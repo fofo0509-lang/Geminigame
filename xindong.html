@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>心動・星光琴鍵節奏</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(160deg, #ffeef6 0%, #f3e8ff 50%, #e0f2fe 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      color: #4a354f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+      height: 100%;
+      max-height: 860px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 3px solid #f9a8d4;
+      border-radius: 26px;
+      box-shadow: 0 14px 36px rgba(219, 39, 119, 0.14);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        border-radius: 0;
+        border: none;
+      }
+    }
+
+    .top-bar {
+      padding: 10px 14px;
+      background: linear-gradient(90deg, #fff1f2 0%, #fdf4ff 100%);
+      border-bottom: 2px solid #fbcfe8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .title-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .game-title {
+      font-size: clamp(16px, 3vw, 20px);
+      font-weight: 900;
+      color: #be185d;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 2px solid #f472b6;
+      background: #ffffff;
+      color: #be185d;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 0 #fbcfe8;
+      transition: transform 0.1s ease;
+    }
+
+    .pill-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .stage-box {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 260px;
+      background: linear-gradient(180deg, #fff5f8 0%, #f5f3ff 65%, #eff6ff 100%);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .piano-deck {
+      padding: 12px 14px 16px;
+      background: #fff7fa;
+      border-top: 2px solid #fbcfe8;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .note-pad {
+      height: clamp(78px, 14vh, 102px);
+      border-radius: 22px;
+      border: 3px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: transform 0.07s ease, filter 0.07s ease;
+      position: relative;
+    }
+
+    .note-pad .solfege {
+      font-size: clamp(19px, 3.6vw, 24px);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .note-pad .key-hint {
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.78;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .pad-0 {
+      background: linear-gradient(180deg, #ffe4e6 0%, #fecdd3 100%);
+      border-color: #fb7185;
+      color: #be123c;
+      box-shadow: 0 5px 0 #fda4af;
+    }
+    .pad-1 {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border-color: #fbbf24;
+      color: #b45309;
+      box-shadow: 0 5px 0 #fcd34d;
+    }
+    .pad-2 {
+      background: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%);
+      border-color: #34d399;
+      color: #047857;
+      box-shadow: 0 5px 0 #6ee7b7;
+    }
+    .pad-3 {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      border-color: #38bdf8;
+      color: #0369a1;
+      box-shadow: 0 5px 0 #7dd3fc;
+    }
+
+    .note-pad:active,
+    .note-pad.active {
+      transform: translateY(4px) scale(0.97);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+      filter: brightness(1.06);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 245, 250, 0.92);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 3px solid #f472b6;
+      border-radius: 26px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 14px 30px rgba(244, 114, 182, 0.22);
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #fce7f3;
+      color: #db2777;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: clamp(21px, 4vw, 26px);
+      font-weight: 900;
+      color: #9d174d;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #6b5370;
+      margin-bottom: 14px;
+    }
+
+    .simple-tips {
+      background: #fff5f8;
+      border: 2px dashed #f9a8d4;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #831843;
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .mode-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 14px;
+      border: 2px solid #fbcfe8;
+      background: #fff;
+      color: #9d174d;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-btn.selected {
+      background: #fce7f3;
+      border-color: #ec4899;
+      color: #be185d;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #be185d;
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #be185d;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-card {
+      background: #fff5f8;
+      border: 2px solid #fbcfe8;
+      border-radius: 14px;
+      padding: 8px 4px;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: #9d174d;
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #be185d;
+      margin-top: 2px;
+    }
+
+    .name-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .name-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid #f9a8d4;
+      background: #fff;
+      color: #4a354f;
+      font-size: 13px;
+      font-weight: 700;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .save-btn {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: none;
+      background: #fbbf24;
+      color: #78350f;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .rank-box {
+      background: #fff5f8;
+      border: 2px solid #fbcfe8;
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .rank-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #be185d;
+      margin-bottom: 6px;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 12.5px;
+    }
+
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .rank-row.hl {
+      background: #fce7f3;
+      border: 1px solid #f472b6;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="title-wrap">
+        <span class="title-icon">🎹</span>
+        <h1 class="game-title">心動・星光琴鍵節奏</h1>
+      </div>
+
+      <div class="hud-actions">
+        <a href="./index.html" class="pill-btn" title="回到遊戲大廳">🏠 大廳</a>
+        <button id="btnAudio" type="button" class="pill-btn">🎵 鋼琴音: 開</button>
+      </div>
+    </header>
+
+    <main class="stage-box" id="stageBox">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="startOverlay" class="overlay">
+        <div class="modal-card">
+          <div class="badge-pill">💖 經典《心動》鋼琴旋律 • 可愛療癒系</div>
+          <h2 class="modal-title">✨ 心動・星光琴鍵 ✨</h2>
+          <p class="modal-desc">
+            跟著《心動》溫柔的鋼琴旋律，當音符星星落到愛心判定線時按下對應琴鍵，小兔兔就會跟著節奏開心跳躍並彈出旋律！
+          </p>
+
+          <div class="simple-tips">
+            🎹 <b>超簡單玩法</b>：只要看準 4 個顏色軌道<br/>
+            📱 手機/iPad 直接點擊下方圓角琴鍵 ｜ 💻 電腦可按 <b>D / F / J / K</b>
+          </div>
+
+          <div class="mode-row">
+            <button type="button" class="mode-btn selected" data-speed="1">🌸 悠閒散步版</button>
+            <button type="button" class="mode-btn" data-speed="1.28">🌟 心動加快版</button>
+          </div>
+
+          <button id="btnStart" type="button" class="primary-btn">▶ 開始演奏《心動》</button>
+        </div>
+      </div>
+
+      <div id="endOverlay" class="overlay hidden">
+        <div class="modal-card">
+          <div class="badge-pill" id="rankTitleBadge">🎶 演奏完成！</div>
+          <h2 class="modal-title">💖 溫柔心動時刻 💖</h2>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-lbl">演奏分數</div>
+              <div class="stat-val" id="endScore">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-lbl">最高連擊</div>
+              <div class="stat-val" id="endCombo" style="color:#d97706;">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-lbl">準確率</div>
+              <div class="stat-val" id="endAcc" style="color:#059669;">100%</div>
+            </div>
+          </div>
+
+          <div class="name-row">
+            <input id="playerName" type="text" maxlength="10" value="星光小樂手" placeholder="輸入你的名字" class="name-input" />
+            <button id="btnSaveScore" type="button" class="save-btn">✨ 登錄分數</button>
+          </div>
+
+          <div class="rank-box">
+            <div class="rank-head">
+              <span>🏆 本機心動琴房排行榜 (TOP 5)</span>
+              <span id="saveHint" style="color:#059669; font-size:11px;"></span>
+            </div>
+            <div id="rankList" class="rank-list"></div>
+          </div>
+
+          <button id="btnRestart" type="button" class="primary-btn">↻ 再彈奏一次</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="piano-deck">
+      <button type="button" class="note-pad pad-0" data-lane="0">
+        <span class="solfege">Do</span>
+        <span class="key-hint">D</span>
+      </button>
+      <button type="button" class="note-pad pad-1" data-lane="1">
+        <span class="solfege">Re / Mi</span>
+        <span class="key-hint">F</span>
+      </button>
+      <button type="button" class="note-pad pad-2" data-lane="2">
+        <span class="solfege">Sol</span>
+        <span class="key-hint">J</span>
+      </button>
+      <button type="button" class="note-pad pad-3" data-lane="3">
+        <span class="solfege">La / Si</span>
+        <span class="key-hint">K</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    class MusicBoxAudio {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      playNote(freq, dur = 0.55, vol = 0.16) {
+        if (!this.enabled || !freq) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+
+        const osc1 = this.ctx.createOscillator();
+        const gain1 = this.ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        gain1.gain.setValueAtTime(0.001, now);
+        gain1.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain1.gain.exponentialRampToValueAtTime(0.0008, now + dur + 0.25);
+
+        osc1.connect(gain1);
+        gain1.connect(this.ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + dur + 0.28);
+
+        const osc2 = this.ctx.createOscillator();
+        const gain2 = this.ctx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        gain2.gain.setValueAtTime(0.001, now);
+        gain2.gain.linearRampToValueAtTime(vol * 0.22, now + 0.01);
+        gain2.gain.exponentialRampToValueAtTime(0.0005, now + dur * 0.65);
+
+        osc2.connect(gain2);
+        gain2.connect(this.ctx.destination);
+        osc2.start(now);
+        osc2.stop(now + dur * 0.7);
+      }
+
+      playMiss() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(135, now + 0.14);
+        g.gain.setValueAtTime(0.06, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+    }
+
+    const synth = new MusicBoxAudio();
+
+    const PITCH = {
+      G3: 196.00, A3: 220.00, B3: 246.94,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+    };
+
+    const XINDONG_SCORE = [
+      ['C4', 0.75, 0, 'Do'], ['G4', 0.75, 2, 'Sol'], ['E5', 0.75, 1, 'Mi'], ['D5', 0.75, 1, 'Re'],
+      ['C5', 1.25, 0, 'Do'], ['G4', 1.00, 2, 'Sol'],
+      ['A3', 0.75, 3, 'La'], ['E4', 0.75, 1, 'Mi'], ['C5', 0.75, 0, 'Do'], ['B4', 0.75, 3, 'Si'],
+      ['A4', 1.50, 3, 'La'],
+
+      ['G4', 0.65, 2, 'Sol'], ['C5', 0.65, 0, 'Do'], ['D5', 0.65, 1, 'Re'], ['E5', 1.15, 1, 'Mi'],
+      ['D5', 0.65, 1, 'Re'], ['C5', 1.35, 0, 'Do'],
+      ['A4', 0.65, 3, 'La'], ['C5', 0.65, 0, 'Do'], ['D5', 0.65, 1, 'Re'], ['C5', 1.15, 0, 'Do'],
+      ['A4', 0.65, 3, 'La'], ['G4', 1.45, 2, 'Sol'],
+
+      ['G4', 0.65, 2, 'Sol'], ['A4', 0.65, 3, 'La'], ['C5', 0.65, 0, 'Do'], ['D5', 1.15, 1, 'Re'],
+      ['C5', 0.65, 0, 'Do'], ['E5', 1.35, 1, 'Mi'],
+      ['D5', 0.65, 1, 'Re'], ['C5', 0.65, 0, 'Do'], ['A4', 0.65, 3, 'La'], ['C5', 1.00, 0, 'Do'],
+      ['D5', 1.65, 1, 'Re'],
+
+      ['E5', 0.65, 1, 'Mi'], ['G5', 0.65, 2, 'Sol'], ['G5', 0.90, 2, 'Sol'], ['E5', 0.65, 1, 'Mi'],
+      ['D5', 0.65, 1, 'Re'], ['C5', 1.25, 0, 'Do'],
+      ['D5', 0.65, 1, 'Re'], ['E5', 0.65, 1, 'Mi'], ['C5', 1.50, 0, 'Do'],
+
+      ['A4', 0.65, 3, 'La'], ['C5', 0.65, 0, 'Do'], ['D5', 0.85, 1, 'Re'], ['E5', 0.65, 1, 'Mi'],
+      ['G5', 1.35, 2, 'Sol'],
+      ['E5', 0.65, 1, 'Mi'], ['G5', 0.65, 2, 'Sol'], ['A5', 0.95, 3, 'La'], ['G5', 0.65, 2, 'Sol'],
+      ['E5', 0.65, 1, 'Mi'], ['D5', 1.35, 1, 'Re'],
+
+      ['C5', 0.70, 0, 'Do'], ['D5', 0.70, 1, 'Re'], ['E5', 0.85, 1, 'Mi'], ['G5', 0.75, 2, 'Sol'],
+      ['E5', 0.70, 1, 'Mi'], ['D5', 0.70, 1, 'Re'], ['C5', 1.30, 0, 'Do'],
+      ['A4', 0.70, 3, 'La'], ['C5', 0.70, 0, 'Do'], ['D5', 0.85, 1, 'Re'], ['E5', 0.75, 1, 'Mi'],
+      ['D5', 0.70, 1, 'Re'], ['C5', 0.70, 0, 'Do'], ['A4', 1.30, 3, 'La'],
+
+      ['G4', 0.70, 2, 'Sol'], ['A4', 0.70, 3, 'La'], ['C5', 0.85, 0, 'Do'], ['D5', 1.35, 1, 'Re'],
+      ['E5', 0.75, 1, 'Mi'], ['D5', 0.75, 1, 'Re'], ['C5', 1.35, 0, 'Do'],
+      ['A4', 0.75, 3, 'La'], ['B4', 0.75, 3, 'Si'], ['C5', 2.20, 0, 'Do']
+    ];
+
+    const LANE_STYLES = [
+      { fill: '#fb7185', light: '#ffe4e6', border: '#e11d48', defaultFreq: PITCH.C5 },
+      { fill: '#fbbf24', light: '#fef3c7', border: '#d97706', defaultFreq: PITCH.E5 },
+      { fill: '#34d399', light: '#d1fae5', border: '#059669', defaultFreq: PITCH.G5 },
+      { fill: '#38bdf8', light: '#e0f2fe', border: '#0284c7', defaultFreq: PITCH.A4 }
+    ];
+
+    const STORAGE_KEY = 'xindong_rhythm_rank_v1';
+
+    function loadRank() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (e) {}
+      return [
+        { name: '星光小兔', score: 6200, acc: 98 },
+        { name: '心動鋼琴家', score: 5400, acc: 92 },
+        { name: '棉花糖雲朵', score: 4500, acc: 86 }
+      ];
+    }
+
+    function saveRank(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 5)));
+      } catch (e) {}
+    }
+
+    let leaderboard = loadRank();
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function renderRank(hlScore = -1) {
+      const box = document.getElementById('rankList');
+      const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
+      box.innerHTML = leaderboard.slice(0, 5).map((item, idx) => `
+        <div class="rank-row ${item.score === hlScore && hlScore > 0 ? 'hl' : ''}">
+          <span><b>${medals[idx]}</b> ${escapeHtml(item.name)} <small style="color:#9d174d;">(${item.acc}%)</small></span>
+          <span style="color:#be185d; font-weight:900;">${item.score} 分</span>
+        </div>
+      `).join('');
+    }
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const stageBox = document.getElementById('stageBox');
+
+    let cw = 640;
+    let ch = 480;
+    let hitLineY = 395;
+
+    const state = {
+      status: 'start',
+      speedMult: 1,
+      songTime: 0,
+      totalSongTime: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      hitCount: 0,
+      totalNotes: 0,
+      notes: [],
+      particles: [],
+      popups: [],
+      laneFlash: [0, 0, 0, 0],
+      bunny: {
+        lane: 1,
+        x: 160,
+        targetX: 160,
+        jumpOffset: 0,
+        jumpVel: 0,
+        happyTimer: 0
+      },
+      saved: false
+    };
+
+    function resize() {
+      const rect = stageBox.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = Math.max(300, rect.width);
+      ch = Math.max(240, rect.height);
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      hitLineY = ch - 58;
+      state.bunny.x = getLaneCenterX(state.bunny.lane);
+      state.bunny.targetX = state.bunny.x;
+    }
+
+    function getLaneCenterX(lane) {
+      const laneW = cw / 4;
+      return laneW * lane + laneW * 0.5;
+    }
+
+    function buildSongNotes() {
+      const beatSec = 0.54 / state.speedMult;
+      let cursor = 1.6;
+      const list = [];
+
+      XINDONG_SCORE.forEach(([pitchName, beats, lane, label], idx) => {
+        list.push({
+          id: idx,
+          time: cursor,
+          dur: beats * beatSec,
+          freq: PITCH[pitchName],
+          lane: lane,
+          label: label,
+          hit: false,
+          missed: false
+        });
+        cursor += beats * beatSec;
+      });
+
+      state.notes = list;
+      state.totalNotes = list.length;
+      state.totalSongTime = cursor + 1.4;
+    }
+
+    function startGame() {
+      synth.init();
+      state.status = 'playing';
+      state.songTime = 0;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.hitCount = 0;
+      state.particles = [];
+      state.popups = [];
+      state.laneFlash = [0, 0, 0, 0];
+      state.saved = false;
+      state.bunny.lane = 1;
+      state.bunny.targetX = getLaneCenterX(1);
+      state.bunny.x = state.bunny.targetX;
+      state.bunny.jumpOffset = 0;
+      state.bunny.jumpVel = 0;
+
+      buildSongNotes();
+      document.getElementById('startOverlay').classList.add('hidden');
+      document.getElementById('endOverlay').classList.add('hidden');
+    }
+
+    function addPopup(x, y, text, color) {
+      state.popups.push({ x, y, text, color, life: 0.75, maxLife: 0.75 });
+    }
+
+    function spawnHearts(x, y, color) {
+      for (let i = 0; i < 9; i++) {
+        const ang = (Math.PI * 2 * i) / 9 + Math.random() * 0.3;
+        const spd = 60 + Math.random() * 110;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 40,
+          size: 5 + Math.random() * 4,
+          color,
+          life: 0.55,
+          maxLife: 0.55
+        });
+      }
+    }
+
+    function pressLane(lane) {
+      synth.init();
+      state.laneFlash[lane] = 1;
+
+      state.bunny.lane = lane;
+      state.bunny.targetX = getLaneCenterX(lane);
+      state.bunny.jumpVel = -260;
+
+      if (state.status !== 'playing') {
+        synth.playNote(LANE_STYLES[lane].defaultFreq, 0.4, 0.14);
+        return;
+      }
+
+      const hitWindow = 0.24;
+      let target = null;
+      let bestDiff = Infinity;
+
+      for (let i = 0; i < state.notes.length; i++) {
+        const n = state.notes[i];
+        if (n.hit || n.missed || n.lane !== lane) continue;
+        const diff = Math.abs(n.time - state.songTime);
+        if (diff <= hitWindow && diff < bestDiff) {
+          bestDiff = diff;
+          target = n;
+        }
+      }
+
+      const cx = getLaneCenterX(lane);
+
+      if (target) {
+        target.hit = true;
+        state.hitCount++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        state.bunny.happyTimer = 0.45;
+
+        synth.playNote(target.freq, Math.max(0.45, target.dur * 1.15), 0.18);
+        spawnHearts(cx, hitLineY, LANE_STYLES[lane].fill);
+
+        if (bestDiff <= 0.10) {
+          const pts = 120 + Math.min(80, state.combo * 2);
+          state.score += pts;
+          addPopup(cx, hitLineY - 34, `💖 完美 +${pts}`, '#e11d48');
+        } else {
+          const pts = 80 + Math.min(50, state.combo);
+          state.score += pts;
+          addPopup(cx, hitLineY - 34, `✨ 心動 +${pts}`, '#d97706');
+        }
+      } else {
+        synth.playNote(LANE_STYLES[lane].defaultFreq, 0.3, 0.08);
+      }
+    }
+
+    function finishSong() {
+      state.status = 'ended';
+      const acc = state.totalNotes > 0 ? Math.round((state.hitCount / state.totalNotes) * 100) : 100;
+
+      document.getElementById('endScore').textContent = state.score;
+      document.getElementById('endCombo').textContent = `${state.maxCombo} 連擊`;
+      document.getElementById('endAcc').textContent = `${acc}%`;
+      document.getElementById('saveHint').textContent = '';
+
+      let title = '🌸 溫柔初心者';
+      if (acc >= 95) title = '👑 心動鋼琴小精靈';
+      else if (acc >= 80) title = '💖 浪漫節奏達人';
+      else if (acc >= 60) title = '✨ 可愛星光樂手';
+      document.getElementById('rankTitleBadge').textContent = title;
+
+      renderRank();
+      document.getElementById('endOverlay').classList.remove('hidden');
+    }
+
+    function update(dt) {
+      for (let i = 0; i < 4; i++) {
+        if (state.laneFlash[i] > 0) {
+          state.laneFlash[i] = Math.max(0, state.laneFlash[i] - dt * 4.5);
+        }
+      }
+
+      state.bunny.x += (state.bunny.targetX - state.bunny.x) * Math.min(1, dt * 18);
+      if (state.bunny.jumpOffset < 0 || state.bunny.jumpVel < 0) {
+        state.bunny.jumpOffset += state.bunny.jumpVel * dt;
+        state.bunny.jumpVel += 1150 * dt;
+        if (state.bunny.jumpOffset >= 0) {
+          state.bunny.jumpOffset = 0;
+          state.bunny.jumpVel = 0;
+        }
+      }
+      if (state.bunny.happyTimer > 0) {
+        state.bunny.happyTimer = Math.max(0, state.bunny.happyTimer - dt);
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 220 * dt;
+        p.life -= dt;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      for (let i = state.popups.length - 1; i >= 0; i--) {
+        const pop = state.popups[i];
+        pop.y -= 42 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) state.popups.splice(i, 1);
+      }
+
+      if (state.status !== 'playing') return;
+
+      state.songTime += dt;
+
+      for (let i = 0; i < state.notes.length; i++) {
+        const n = state.notes[i];
+        if (!n.hit && !n.missed && state.songTime - n.time > 0.25) {
+          n.missed = true;
+          state.combo = 0;
+          synth.playMiss();
+          addPopup(getLaneCenterX(n.lane), hitLineY - 22, '☁️ 錯過拍點', '#94a3b8');
+        }
+      }
+
+      if (state.songTime >= state.totalSongTime) {
+        finishSong();
+      }
+    }
+
+    function drawHeart(x, y, size, color, strokeColor = null) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(0, topCurveHeight);
+      ctx.bezierCurveTo(0, 0, -size, 0, -size, topCurveHeight);
+      ctx.bezierCurveTo(-size, size * 0.85, 0, size * 1.15, 0, size * 1.45);
+      ctx.bezierCurveTo(0, size * 1.15, size, size * 0.85, size, topCurveHeight);
+      ctx.bezierCurveTo(size, 0, 0, 0, 0, topCurveHeight);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (strokeColor) {
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = strokeColor;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCuteBunny(x, baseY) {
+      ctx.save();
+      ctx.translate(x, baseY + state.bunny.jumpOffset);
+
+      ctx.fillStyle = 'rgba(219, 39, 119, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(0, -state.bunny.jumpOffset + 4, 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(-9, -46, 6, 17, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(9, -46, 6, 17, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fbcfe8';
+      ctx.beginPath();
+      ctx.ellipse(-9, -46, 3, 11, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(9, -46, 3, 11, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, -20, 21, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fda4af';
+      ctx.beginPath();
+      ctx.ellipse(-11, -17, 4.5, 2.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(11, -17, 4.5, 2.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#4a354f';
+      ctx.fillStyle = '#4a354f';
+      ctx.lineWidth = 2.2;
+      if (state.bunny.happyTimer > 0) {
+        ctx.beginPath();
+        ctx.arc(-7, -21, 3.2, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(7, -21, 3.2, Math.PI, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-7, -21, 2.6, 0, Math.PI * 2);
+        ctx.arc(7, -21, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, -16, 2.8, 0, Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, cw, ch);
+
+      const laneW = cw / 4;
+
+      for (let i = 0; i < 4; i++) {
+        const lx = i * laneW;
+        if (i % 2 === 1) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.fillRect(lx, 0, laneW, ch);
+        }
+
+        if (state.laneFlash[i] > 0) {
+          ctx.fillStyle = LANE_STYLES[i].light;
+          ctx.globalAlpha = state.laneFlash[i] * 0.75;
+          ctx.fillRect(lx, 0, laneW, ch);
+          ctx.globalAlpha = 1;
+        }
+
+        if (i > 0) {
+          ctx.strokeStyle = 'rgba(244, 114, 182, 0.22)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(lx, 0);
+          ctx.lineTo(lx, ch);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(16, hitLineY);
+      ctx.lineTo(cw - 16, hitLineY);
+      ctx.stroke();
+
+      for (let i = 0; i < 4; i++) {
+        const cx = getLaneCenterX(i);
+        const scale = 1 + state.laneFlash[i] * 0.22;
+        ctx.save();
+        ctx.translate(cx, hitLineY - 12);
+        ctx.scale(scale, scale);
+        drawHeart(0, 0, 17, '#ffffff', LANE_STYLES[i].fill);
+        ctx.restore();
+      }
+
+      const fallSpeed = (hitLineY - 40) / 1.85;
+      if (state.status === 'playing') {
+        for (let i = 0; i < state.notes.length; i++) {
+          const n = state.notes[i];
+          if (n.hit) continue;
+          const dtNote = n.time - state.songTime;
+          if (dtNote > 2.1 || dtNote < -0.35) continue;
+
+          const ny = hitLineY - dtNote * fallSpeed;
+          const nx = getLaneCenterX(n.lane);
+          const style = LANE_STYLES[n.lane];
+
+          ctx.save();
+          ctx.globalAlpha = n.missed ? 0.35 : 1;
+
+          ctx.fillStyle = style.light;
+          ctx.beginPath();
+          ctx.arc(nx, ny, 25, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = style.fill;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(nx, ny, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.label, nx, ny);
+
+          ctx.restore();
+        }
+      }
+
+      drawCuteBunny(state.bunny.x, hitLineY - 22);
+
+      for (let i = 0; i < state.particles.length; i++) {
+        const p = state.particles[i];
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        drawHeart(p.x, p.y, p.size, p.color);
+      }
+      ctx.globalAlpha = 1;
+
+      for (let i = 0; i < state.popups.length; i++) {
+        const pop = state.popups[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+        ctx.font = '900 15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4;
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+
+      if (state.status === 'playing') {
+        const progress = Math.min(1, Math.max(0, state.songTime / state.totalSongTime));
+        ctx.fillStyle = 'rgba(251, 207, 232, 0.6)';
+        ctx.fillRect(0, 0, cw, 6);
+        ctx.fillStyle = '#ec4899';
+        ctx.fillRect(0, 0, cw * progress, 6);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(14, 16, 132, 46, 14);
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillStyle = '#9d174d';
+        ctx.fillText('SCORE 心動分數', 24, 32);
+        ctx.font = '900 18px sans-serif';
+        ctx.fillStyle = '#be185d';
+        ctx.fillText(state.score, 24, 53);
+
+        if (state.combo > 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.beginPath();
+          ctx.roundRect(cw - 126, 16, 112, 46, 14);
+          ctx.fill();
+
+          ctx.textAlign = 'right';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillStyle = '#b45309';
+          ctx.fillText('COMBO 連擊', cw - 24, 32);
+          ctx.font = '900 18px sans-serif';
+          ctx.fillStyle = '#d97706';
+          ctx.fillText(`${state.combo} 🔥`, cw - 24, 53);
+        }
+      }
+    }
+
+    let lastTs = 0;
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
+
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    const pads = document.querySelectorAll('.note-pad');
+    pads.forEach(pad => {
+      const lane = Number(pad.dataset.lane);
+      pad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        pad.classList.add('active');
+        pressLane(lane);
+      });
+      const release = () => pad.classList.remove('active');
+      pad.addEventListener('pointerup', release);
+      pad.addEventListener('pointerleave', release);
+      pad.addEventListener('pointercancel', release);
+    });
+
+    const KEY_MAP = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 };
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      if (e.repeat) return;
+      if (e.code in KEY_MAP) {
+        e.preventDefault();
+        const lane = KEY_MAP[e.code];
+        pads[lane].classList.add('active');
+        pressLane(lane);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code in KEY_MAP) {
+        pads[KEY_MAP[e.code]].classList.remove('active');
+      }
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.speedMult = Number(btn.dataset.speed) || 1;
+      });
+    });
+
+    document.getElementById('btnStart').addEventListener('click', startGame);
+    document.getElementById('btnRestart').addEventListener('click', startGame);
+
+    document.getElementById('btnAudio').addEventListener('click', (e) => {
+      synth.enabled = !synth.enabled;
+      e.currentTarget.textContent = synth.enabled ? '🎵 鋼琴音: 開' : '🔇 鋼琴音: 關';
+      if (synth.enabled) synth.playNote(PITCH.C5, 0.35, 0.14);
+    });
+
+    document.getElementById('btnSaveScore').addEventListener('click', () => {
+      if (state.saved) {
+        document.getElementById('saveHint').textContent = '已經登錄過囉！';
+        return;
+      }
+      const name = (document.getElementById('playerName').value || '').trim() || '星光小樂手';
+      const acc = state.totalNotes > 0 ? Math.round((state.hitCount / state.totalNotes) * 100) : 100;
+      leaderboard.push({ name, score: state.score, acc });
+      leaderboard.sort((a, b) => b.score - a.score);
+      leaderboard = leaderboard.slice(0, 5);
+      saveRank(leaderboard);
+      state.saved = true;
+      document.getElementById('saveHint').textContent = '✅ 已存入排行榜！';
+      renderRank(state.score);
+    });
+
+    window.addEventListener('resize', resize);
+    window.onload = () => {
+      resize();
+      renderRank();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
