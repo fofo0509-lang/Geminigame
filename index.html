@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>原創網頁小遊戲遊樂場</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #fde047, #fb923c, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p.subtitle {
+      color: #94a3b8;
+      font-size: 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      width: 100%;
+      max-width: 1040px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.88);
+      border: 2px solid #334155;
+      border-radius: 20px;
+      padding: 26px 22px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: #facc15;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+    .badge-rpg { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+    .badge-run { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid #eab308; }
+    .badge-sea { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #0284c7; }
+    .icon {
+      font-size: 3.3rem;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+    .card p {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin-bottom: 22px;
+    }
+    .play-btn {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 1.02rem;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      letter-spacing: 1px;
+    }
+    .card.sea:hover { border-color: #38bdf8; }
+    .card.sea .play-btn { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    footer {
+      margin-top: 40px;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 原創網頁小遊戲遊樂場</h1>
+    <p class="subtitle">免登入 • 無廣告 • 手機與電腦點開即玩</p>
+  </header>
+
+  <main class="grid">
+    <!-- 遊戲一：吉吉大陸 RPG -->
+    <a class="card" href="./rpg.html">
+      <div>
+        <span class="badge badge-rpg">回合制冒險 RPG</span>
+        <div class="icon">🏴‍☠️</div>
+        <h2>海賊王冒險 — 吉吉大陸</h2>
+        <p>
+          探索 19 格六角形「吉吉大陸」，挑戰雪地冰屬性怪物、開啟高機率寶箱存錢買神裝，最終決戰 999 HP 血色骷髏大魔王！
+        </p>
+      </div>
+      <span class="play-btn">▶ 立即開始冒險</span>
+    </a>
+
+    <!-- 遊戲二：小獅王山城礦坑 -->
+    <a class="card" href="./lion.html">
+      <div>
+        <span class="badge badge-run">橫向跑酷挑戰</span>
+        <div class="icon">🦁</div>
+        <h2>小獅王山城礦坑大冒險</h2>
+        <p>
+          操控六角鬃毛小獅王奔馳在九份山城礦坑，閃避木條與小石頭，收集便當、頭燈與無敵星星，搭配輕鬆山城小鎮旋律！
+        </p>
+      </div>
+      <span class="play-btn">▶ 立即開始跑酷</span>
+    </a>
+
+    <!-- 遊戲三：小卷少女海底大冒險 -->
+    <a class="card sea" href="./squid.html">
+      <div>
+        <span class="badge badge-sea">深海海底跑酷</span>
+        <div class="icon">🦑</div>
+        <h2>小卷少女海底大冒險</h2>
+        <p>
+          化身可愛的小卷少女潛入珊瑚海！閃避河豚、水豚君與深海魚群，收集珍珠、黃金海星皇冠與愛心貝殼，伴隨熱帶鋼鼓旋律！
+        </p>
+      </div>
+      <span class="play-btn">▶ 立即潛入深海</span>
+    </a>
+  </main>
+
+  <footer>選擇任一款遊戲即可直接遊玩</footer>
+</body>
+</html>
