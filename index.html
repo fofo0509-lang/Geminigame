@@ -1,3 +1,4 @@
+<!-- Game Lobby v5 (5 Games) -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -25,7 +26,7 @@
       font-size: clamp(1.8rem, 4vw, 2.6rem);
       letter-spacing: 2px;
       margin-bottom: 10px;
-      background: linear-gradient(90deg, #fde047, #fb923c, #38bdf8, #f472b6);
+      background: linear-gradient(90deg, #fde047, #fb923c, #38bdf8, #f472b6, #4ade80);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -70,6 +71,7 @@
     .badge-run { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid #eab308; }
     .badge-sea { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #0284c7; }
     .badge-witch { background: rgba(244, 114, 182, 0.2); color: #f9a8d4; border: 1px solid #ec4899; }
+    .badge-catbus { background: rgba(74, 222, 128, 0.2); color: #86efac; border: 1px solid #22c55e; }
     .icon {
       font-size: 3.3rem;
       margin-bottom: 12px;
@@ -100,6 +102,8 @@
     .card.sea .play-btn { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
     .card.witch:hover { border-color: #f472b6; }
     .card.witch .play-btn { background: linear-gradient(135deg, #ec4899, #be185d); }
+    .card.catbus:hover { border-color: #4ade80; }
+    .card.catbus .play-btn { background: linear-gradient(135deg, #22c55e, #15803d); }
     footer {
       margin-top: 40px;
       font-size: 0.85rem;
@@ -164,6 +168,19 @@
         </p>
       </div>
       <span class="play-btn">▶ 騎上掃把出發</span>
+    </a>
+
+    <!-- 遊戲五：龍貓公車田園大冒險 -->
+    <a class="card catbus" href="./catbus.html">
+      <div>
+        <span class="badge badge-catbus">吉卜力田園跑酷</span>
+        <div class="icon">🚌</div>
+        <h2>龍貓公車田園大冒險</h2>
+        <p>
+          駕駛靈活小巧的龍貓公車奔馳在田園稻浪間！接送站牌旁的小女孩上車，遇見撐傘的大龍貓還能增加生命！
+        </p>
+      </div>
+      <span class="play-btn">▶ 啟動龍貓公車</span>
     </a>
   </main>
 
