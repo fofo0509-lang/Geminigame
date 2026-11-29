@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>魔女宅急便：海風快遞大冒險</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap');
+
+    :root {
+      --cream-paper: #fdf8ee;
+      --warm-wood: #5c3a21;
+      --wood-dark: #3b2312;
+      --witch-red: #d9383a;
+      --witch-red-dark: #9e1f21;
+      --witch-navy: #24305e;
+      --sky-gold: #f5b041;
+      --leaf-green: #4a7c59;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #3d5a80 0%, #293241 100%);
+      color: #2f241d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .game-frame {
+      width: min(96vw, 1020px);
+      background: var(--cream-paper);
+      border: 4px solid var(--warm-wood);
+      border-radius: 22px;
+      box-shadow:
+        0 0 0 4px #e8d8b9,
+        0 0 0 7px var(--wood-dark),
+        0 18px 42px rgba(0, 0, 0, 0.55);
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 8px auto;
+    }
+
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: linear-gradient(180deg, #fffdf8 0%, #f5ebd6 100%);
+      border: 2px solid #c8b28e;
+      border-radius: 14px;
+      padding: 6px 10px;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 900;
+      font-size: clamp(14px, 2.1vw, 19px);
+      color: var(--witch-navy);
+      letter-spacing: 0.4px;
+    }
+
+    .bow-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--witch-red);
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 2px 0 var(--witch-red-dark);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .stat-pill {
+      background: #fff;
+      border: 2px solid #d5c1a1;
+      border-radius: 10px;
+      padding: 3px 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: #4a3525;
+      box-shadow: 0 2px 0 rgba(92, 58, 33, 0.12);
+    }
+
+    .stat-pill.lives {
+      border-color: #f1948a;
+      background: #fff5f5;
+      letter-spacing: 1px;
+      font-size: 13.5px;
+    }
+
+    .stat-pill.stage {
+      border-color: #7fb3d5;
+      background: #f0f8ff;
+      color: #1b4f72;
+    }
+
+    .stat-pill.score {
+      border-color: #f5b041;
+      background: #fef9e7;
+      color: #9c640c;
+    }
+
+    .ctrl-chip {
+      background: #fff8eb;
+      border: 2px solid #b7956b;
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: #5c3a21;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #8d6e48;
+      transition: transform 0.08s, opacity 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ctrl-chip.home-link {
+      background: #fdebd0;
+      border-color: #d68910;
+      color: #7e5109;
+    }
+
+    .ctrl-chip.active {
+      background: #fdebd0;
+      border-color: #d68910;
+    }
+
+    .ctrl-chip.gyro-on {
+      background: #d4efdf;
+      border-color: #27ae60;
+      color: #145a32;
+      box-shadow: 0 2px 0 #1e8449;
+    }
+
+    .ctrl-chip.calibrate {
+      background: #ebf5fb;
+      border-color: #2980b9;
+      color: #1b4f72;
+      box-shadow: 0 2px 0 #1f618d;
+    }
+
+    .ctrl-chip.muted {
+      opacity: 0.58;
+      filter: grayscale(0.45);
+    }
+
+    .ctrl-chip:active {
+      transform: translateY(2px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .progress-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f6eedc;
+      border: 2px solid #d5c1a1;
+      border-radius: 12px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #5c3a21;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 11px;
+      background: #e5d6bc;
+      border-radius: 999px;
+      border: 1.5px solid #b7956b;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e74c3c 0%, #f39c12 55%, #f7dc6f 100%);
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 8;
+      min-height: 295px;
+      max-height: 60dvh;
+      border: 3px solid var(--warm-wood);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #87ceeb;
+      box-shadow: inset 0 0 24px rgba(47, 36, 29, 0.25);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .stage-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translate(-50%, -18px) scale(0.95);
+      background: rgba(253, 248, 238, 0.86);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 2px solid rgba(217, 56, 58, 0.85);
+      border-radius: 999px;
+      padding: 5px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      max-width: 94%;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 15;
+    }
+
+    .stage-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .stage-banner-title {
+      font-size: clamp(12.5px, 2vw, 15px);
+      color: var(--witch-red);
+      font-weight: 900;
+    }
+
+    .stage-banner-sub {
+      font-size: clamp(11px, 1.7vw, 13px);
+      font-weight: 700;
+      color: #4a3525;
+      border-left: 1.5px solid #c8b28e;
+      padding-left: 8px;
+    }
+
+    .gyro-indicator {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(253, 248, 238, 0.82);
+      backdrop-filter: blur(3px);
+      border: 1.5px solid #27ae60;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #145a32;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .gyro-meter {
+      width: 44px;
+      height: 6px;
+      background: #d5f5e3;
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gyro-dot {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 10px;
+      height: 6px;
+      background: #1e8449;
+      border-radius: 999px;
+      transform: translateX(-50%);
+      transition: left 0.06s linear;
+    }
+
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(36, 48, 94, 0.7);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      z-index: 25;
+      overflow-y: auto;
+    }
+
+    .parchment-card {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(180deg, #fffdf9 0%, #f8efd9 100%);
+      border: 3px solid var(--warm-wood);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #fff;
+      text-align: center;
+    }
+
+    .parchment-card h1 {
+      margin: 0 0 4px;
+      font-size: clamp(19px, 3.1vw, 28px);
+      color: var(--witch-red);
+      font-weight: 900;
+      text-shadow: 1px 1px 0 #f5cba7;
+    }
+
+    .subtitle {
+      margin: 0 0 10px;
+      font-size: clamp(12px, 1.65vw, 14px);
+      color: #5c3a21;
+      font-weight: 700;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .guide-box {
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #dcc7a1;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      line-height: 1.42;
+      color: #3e2b1d;
+    }
+
+    .guide-box strong {
+      color: var(--witch-navy);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 12.5px;
+    }
+
+    .start-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-gyro-start {
+      background: linear-gradient(180deg, #2ecc71 0%, #27ae60 100%);
+      color: #fff;
+      border: 3px solid #145a32;
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: clamp(14px, 1.9vw, 16px);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #145a32;
+      transition: transform 0.08s;
+    }
+
+    .btn-gyro-start.is-on {
+      background: linear-gradient(180deg, #1abc9c 0%, #16a085 100%);
+    }
+
+    .btn-gyro-start:active {
+      transform: translateY(3px);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .sum-cell {
+      background: #fff;
+      border: 2px solid #d5c1a1;
+      border-radius: 12px;
+      padding: 6px 4px;
+    }
+
+    .sum-cell .lbl {
+      font-size: 11px;
+      color: #7e6348;
+      font-weight: 700;
+    }
+
+    .sum-cell .val {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--witch-navy);
+      margin-top: 2px;
+    }
+
+    .delivery-breakdown {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #fff9ec;
+      border: 1.5px dashed #c8b28e;
+      border-radius: 11px;
+      padding: 6px 12px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #5c3a21;
+    }
+
+    .rank-box {
+      background: #fff;
+      border: 2px solid #d5c1a1;
+      border-radius: 12px;
+      padding: 7px 12px;
+      margin-bottom: 11px;
+      text-align: left;
+    }
+
+    .rank-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #9c640c;
+      border-bottom: 1.5px dashed #e5d6bc;
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .rank-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 88px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: #fcf8f0;
+      font-weight: 700;
+    }
+
+    .rank-item.highlight {
+      background: #fdebd0;
+      border: 1px solid #f5b041;
+      color: #9c640c;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%);
+      color: #fff;
+      border: 3px solid var(--wood-dark);
+      border-radius: 14px;
+      padding: 10px 28px;
+      font-family: inherit;
+      font-size: clamp(15px, 2.1vw, 19px);
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 4px 0 var(--wood-dark);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--wood-dark);
+    }
+
+    .control-deck {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .fly-btn {
+      padding: 12px 10px;
+      border-radius: 16px;
+      border: 3px solid var(--wood-dark);
+      font-family: inherit;
+      font-size: clamp(15px, 2.2vw, 19px);
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.35);
+      transition: transform 0.06s, box-shadow 0.06s;
+      touch-action: manipulation;
+    }
+
+    .fly-btn.up {
+      background: linear-gradient(180deg, #ec7063 0%, #cb4335 100%);
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 5px 0 #78281f;
+    }
+
+    .fly-btn.up:active, .fly-btn.up.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #78281f;
+    }
+
+    .fly-btn.down {
+      background: linear-gradient(180deg, #5dade2 0%, #2e86c1 100%);
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 5px 0 #1b4f72;
+    }
+
+    .fly-btn.down:active, .fly-btn.down.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #1b4f72;
+    }
+
+    .hint-footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: #6e5036;
+      font-weight: 700;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(47, 36, 29, 0.94);
+      color: #fdf8ee;
+      border: 2px solid #f5b041;
+      border-radius: 12px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 99;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .guide-grid {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .canvas-stage {
+        aspect-ratio: auto;
+        height: 320px;
+      }
+      .stage-banner {
+        padding: 4px 12px;
+        gap: 5px;
+      }
+      .stage-banner-sub {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-frame">
+    <header class="hud-bar">
+      <div class="brand-title">
+        <span>🎀 魔女宅急便：海風快遞</span>
+        <span class="bow-badge">吉吉同行</span>
+      </div>
+
+      <div class="hud-stats">
+        <a href="./index.html" class="ctrl-chip home-link" title="回到遊戲大廳">🏠 大廳</a>
+        <div class="stat-pill lives" id="hudLives" title="剩餘生命值">❤️❤️❤️</div>
+        <div class="stat-pill stage">🚩 <span id="hudStage">STAGE 1</span></div>
+        <div class="stat-pill score">✨ <span id="hudScore">0</span> 分</div>
+        <div class="stat-pill">🏆 HI <span id="hudHi">0</span></div>
+
+        <button type="button" id="gyroToggleBtn" class="ctrl-chip">📱 體感: 關</button>
+        <button type="button" id="gyroCalibrateBtn" class="ctrl-chip calibrate hidden" title="將目前握持姿勢設為水平基準">🎯 校準</button>
+
+        <button type="button" id="bgmToggle" class="ctrl-chip active">🎵 圓舞曲</button>
+        <button type="button" id="sfxToggle" class="ctrl-chip active">🔔 音效</button>
+      </div>
+    </header>
+
+    <div class="progress-strip">
+      <span>🧹 距離：<strong id="hudDist">0</strong> m</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="stageProgressFill"></div>
+      </div>
+      <span>下一關：<strong id="hudNextTarget">500</strong> m</span>
+    </div>
+
+    <main class="canvas-stage" id="stageContainer">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="gyro-indicator hidden" id="gyroIndicator">
+        <span>📱 體感中</span>
+        <div class="gyro-meter">
+          <div class="gyro-dot" id="gyroDot"></div>
+        </div>
+      </div>
+
+      <div class="stage-banner" id="stageBanner">
+        <span class="stage-banner-title" id="bannerTitle">🚩 STAGE 2 晴空快遞！速度微微提升</span>
+        <span class="stage-banner-sub" id="bannerSub">過關獎勵 +100 分</span>
+      </div>
+
+      <section class="overlay-screen" id="startOverlay">
+        <div class="parchment-card">
+          <h1>🎀 魔女宅急便：海風快遞 🐈‍⬛</h1>
+          <p class="subtitle">騎上飛天掃把帶著黑貓吉吉，飛越克里克海濱小鎮，把包裹準時送到大家手中！</p>
+
+          <div class="guide-grid">
+            <div class="guide-box">
+              <strong>🧹 雙模操控：按鈕 / 手機陀螺儀體感</strong>
+              可點擊或按住下方 <b>「▲ 向上」/「▼ 向下」</b> 按鈕（支援鍵盤 ↑/↓），也可開啟 <b>「📱 手機體感」</b>，前後傾斜手機控制飛行高低！
+            </div>
+            <div class="guide-box">
+              <strong>📦 收集快遞包裹加分</strong>
+              ✉️ 快遞信件 <b>+50</b> ｜ 🥖 法式麵包籃 <b>+80</b><br>
+              🌿 魔法材料籃 <b>+100</b> ｜ 🔔 吉吉黃金鈴鐺 <b>+150 (磁鐵+護盾)</b>
+            </div>
+            <div class="guide-box">
+              <strong>🐦 閃避空中障礙物</strong>
+              小心拍翅的 <b>黑鴉群</b>、<b>彩色條紋熱氣球</b>、<b>低空海鷗</b> 與 <b>強風烏雲</b>（共有 3 顆愛心生命）。
+            </div>
+            <div class="guide-box">
+              <strong>🚩 每 500m 晉級下一關與微幅加速</strong>
+              每飛行 <b>500m</b> 進入下一關並切換吉卜力天空時段，海風速度<b>微微加快</b>，最後統計快遞成績！
+            </div>
+          </div>
+
+          <div class="start-actions">
+            <button type="button" class="btn-gyro-start" id="startGyroBtn">📱 體感: 關 (點擊開啟)</button>
+            <button type="button" class="btn-primary" id="startBtn">🧹 騎上掃把出發！</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="overlay-screen hidden" id="gameOverOverlay">
+        <div class="parchment-card">
+          <h1 style="font-size: clamp(18px, 2.9vw, 26px);">📬 魔女宅急便 · 快遞任務結算</h1>
+          <p class="subtitle" id="endComment">辛苦了小魔女！吉吉也對今天的飛行很滿意呢～</p>
+
+          <div class="summary-grid">
+            <div class="sum-cell">
+              <div class="lbl">最終總分</div>
+              <div class="val" id="statFinalScore" style="color: #d9383a;">0</div>
+            </div>
+            <div class="sum-cell">
+              <div class="lbl">抵達關卡</div>
+              <div class="val" id="statFinalStage" style="color: #1b4f72;">STAGE 1</div>
+            </div>
+            <div class="sum-cell">
+              <div class="lbl">總飛行距離</div>
+              <div class="val" id="statFinalDist">0 m</div>
+            </div>
+            <div class="sum-cell">
+              <div class="lbl">最高連擊</div>
+              <div class="val" id="statMaxCombo" style="color: #b7791f;">0 連送</div>
+            </div>
+          </div>
+
+          <div class="delivery-breakdown">
+            <span>✉️ 信件送達：<strong id="cntLetter">0</strong> 封</span>
+            <span>🥖 麵包送達：<strong id="cntBread">0</strong> 籃</span>
+            <span>🌿 魔法材料：<strong id="cntHerb">0</strong> 份</span>
+            <span>🔔 黃金鈴鐺：<strong id="cntBell">0</strong> 個</span>
+          </div>
+
+          <div class="rank-box">
+            <div class="rank-title">
+              <span>🏆 克里克小鎮快遞榮譽榜 (TOP 5)</span>
+              <span>歷史最高：<strong id="statHiScore">0</strong> 分</span>
+            </div>
+            <ul class="rank-list" id="highScoreList"></ul>
+          </div>
+
+          <button type="button" class="btn-primary" id="restartBtn">↻ 再飛一次</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="control-deck">
+      <button type="button" class="fly-btn up" id="btnUp">▲ 向上飛行 (↑ / W)</button>
+      <button type="button" class="fly-btn down" id="btnDown">▼ 向下飛行 (↓ / S)</button>
+    </footer>
+    <div class="hint-footer">操作提示：支持按鈕點按/長按、鍵盤 ↑/↓、螢幕觸控滑動，以及開啟「📱 體感」前後傾斜手機操控！</div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script>
+    (() => {
+      const toastEl = document.getElementById('toastMsg');
+      let toastTimer = null;
+      function showToast(msg, duration = 2600) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, duration);
+      }
+
+      class GhibliAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.bgmEnabled = true;
+          this.sfxEnabled = true;
+          this.isPlaying = false;
+          this.timerId = null;
+          this.stepIndex = 0;
+
+          this.waltzNotes = [
+            [440.00, 110.00], [523.25, 164.81], [659.25, 164.81],
+            [587.33, 146.83], [698.46, 174.61], [880.00, 174.61],
+            [783.99, 196.00], [659.25, 246.94], [587.33, 246.94],
+            [523.25, 130.81], [659.25, 196.00], [523.25, 196.00],
+            [440.00, 174.61], [523.25, 220.00], [698.46, 220.00],
+            [659.25, 130.81], [523.25, 196.00], [392.00, 196.00],
+            [493.88, 164.81], [587.33, 207.65], [493.88, 207.65],
+            [440.00, 110.00], [0, 164.81], [329.63, 164.81]
+          ];
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        startBgm() {
+          this.ensureContext();
+          if (this.isPlaying) return;
+          this.isPlaying = true;
+          this.stepIndex = 0;
+
+          const tick = () => {
+            if (!this.isPlaying) return;
+            if (this.bgmEnabled && this.ctx) {
+              const [melody, bass] = this.waltzNotes[this.stepIndex % this.waltzNotes.length];
+              const isDownbeat = (this.stepIndex % 3) === 0;
+              if (melody > 0) {
+                this.playTone(melody, 0.36, 'triangle', isDownbeat ? 0.065 : 0.048);
+                if (isDownbeat) {
+                  this.playTone(melody * 2, 0.25, 'sine', 0.02);
+                }
+              }
+              if (bass > 0) {
+                this.playTone(bass, 0.28, 'sine', isDownbeat ? 0.075 : 0.04);
+              }
+            }
+            this.stepIndex++;
+            this.timerId = setTimeout(tick, 340);
+          };
+          tick();
+        }
+
+        stopBgm() {
+          this.isPlaying = false;
+          if (this.timerId) {
+            clearTimeout(this.timerId);
+            this.timerId = null;
+          }
+        }
+
+        playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (e) {}
+        }
+
+        playCollect(kind) {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          if (kind === 'bell') {
+            [784, 987.77, 1174.66, 1567.98].forEach((f, idx) => {
+              this.playTone(f, 0.26, 'sine', 0.09, idx * 0.055);
+            });
+          } else if (kind === 'herb') {
+            [587.33, 739.99, 880].forEach((f, idx) => {
+              this.playTone(f, 0.18, 'triangle', 0.08, idx * 0.05);
+            });
+          } else if (kind === 'bread') {
+            [523.25, 659.25, 783.99].forEach((f, idx) => {
+              this.playTone(f, 0.16, 'sine', 0.08, idx * 0.045);
+            });
+          } else {
+            this.playTone(659.25, 0.12, 'sine', 0.075, 0);
+            this.playTone(880.00, 0.16, 'sine', 0.075, 0.055);
+          }
+        }
+
+        playStageUp() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
+            this.playTone(f, 0.25, 'triangle', 0.085, i * 0.075);
+          });
+        }
+
+        playHit() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          this.playTone(210, 0.16, 'sawtooth', 0.11, 0);
+          this.playTone(145, 0.24, 'sawtooth', 0.11, 0.09);
+        }
+
+        playGameOver() {
+          if (!this.sfxEnabled) return;
+          this.ensureContext();
+          [440, 392, 349.23, 329.63, 261.63].forEach((f, i) => {
+            this.playTone(f, 0.3, 'triangle', 0.08, i * 0.14);
+          });
+        }
+      }
+
+      const audio = new GhibliAudioEngine();
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageContainer = document.getElementById('stageContainer');
+
+      let W = 960;
+      let H = 480;
+
+      function resizeCanvas() {
+        const rect = stageContainer.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(320, Math.floor(rect.width));
+        H = Math.max(240, Math.floor(rect.height));
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      const SKY_THEMES = [
+        {
+          name: '晴空海風',
+          top: '#4ea8de',
+          mid: '#90e0ef',
+          horizon: '#fefae0',
+          seaTop: '#1d70b8',
+          seaBot: '#48cae4',
+          sunColor: 'rgba(255, 250, 224, 0.9)',
+          hillFar: '#7fb069',
+          hillNear: '#4a7c59',
+          starAlpha: 0
+        },
+        {
+          name: '金黃午後',
+          top: '#5e96c7',
+          mid: '#f6d365',
+          horizon: '#fda085',
+          seaTop: '#247ba0',
+          seaBot: '#f4a261',
+          sunColor: 'rgba(255, 235, 160, 0.92)',
+          hillFar: '#8ab17d',
+          hillNear: '#588157',
+          starAlpha: 0
+        },
+        {
+          name: '浪漫夕陽晚霞',
+          top: '#4a3f6b',
+          mid: '#e76f51',
+          horizon: '#f4a261',
+          seaTop: '#3d348b',
+          seaBot: '#f3722c',
+          sunColor: 'rgba(255, 183, 77, 0.95)',
+          hillFar: '#6d597a',
+          hillNear: '#355070',
+          starAlpha: 0.25
+        },
+        {
+          name: '星夜月光海港',
+          top: '#14213d',
+          mid: '#2b4162',
+          horizon: '#5c7fa3',
+          seaTop: '#0b132b',
+          seaBot: '#1c2541',
+          sunColor: 'rgba(255, 252, 220, 0.95)',
+          hillFar: '#283845',
+          hillNear: '#1b263b',
+          starAlpha: 0.9
+        }
+      ];
+
+      const STORAGE_KEY = 'witch_delivery_ghibli_top5_v1';
+      const STAGE_DISTANCE = 500;
+
+      const state = {
+        running: false,
+        gameOver: false,
+        time: 0,
+        lastTimestamp: 0,
+
+        lives: 3,
+        maxLives: 3,
+        score: 0,
+        hiScore: 0,
+        distance: 0,
+        stage: 1,
+        baseSpeed: 245,
+        currentSpeed: 245,
+
+        combo: 0,
+        maxCombo: 0,
+        stats: {
+          letter: 0,
+          bread: 0,
+          herb: 0,
+          bell: 0
+        },
+
+        witch: {
+          x: 135,
+          y: 220,
+          vy: 0,
+          radius: 22,
+          tilt: 0,
+          invincibleTimer: 0,
+          shieldTimer: 0,
+          magnetTimer: 0
+        },
+
+        input: {
+          up: false,
+          down: false,
+          touchTargetY: null
+        },
+
+        gyro: {
+          enabled: false,
+          listening: false,
+          calibrated: false,
+          basePitch: 0,
+          rawPitch: 0,
+          filteredPitch: 0,
+          normalizedInput: 0
+        },
+
+        obstacles: [],
+        collectibles: [],
+        particles: [],
+        floatingTexts: [],
+        spawnObstacleTimer: 1.2,
+        spawnItemTimer: 0.8,
+
+        clouds: [],
+        townBuildings: [],
+        gulls: [],
+        stars: []
+      };
+
+      function getScreenPitch(e) {
+        const angle = (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number')
+          ? window.screen.orientation.angle
+          : (typeof window.orientation === 'number' ? window.orientation : 0);
+
+        const beta = typeof e.beta === 'number' ? e.beta : 0;
+        const gamma = typeof e.gamma === 'number' ? e.gamma : 0;
+
+        if (angle === 90) {
+          return -gamma;
+        } else if (angle === -90 || angle === 270) {
+          return gamma;
+        } else if (angle === 180) {
+          return -beta;
+        }
+        return beta;
+      }
+
+      function handleDeviceOrientation(e) {
+        if (!state.gyro.enabled) return;
+        if (e.beta === null && e.gamma === null) return;
+
+        const pitch = getScreenPitch(e);
+        state.gyro.rawPitch = pitch;
+
+        if (!state.gyro.calibrated) {
+          state.gyro.basePitch = pitch;
+          state.gyro.filteredPitch = pitch;
+          state.gyro.calibrated = true;
+        }
+
+        state.gyro.filteredPitch += (pitch - state.gyro.filteredPitch) * 0.25;
+
+        let delta = state.gyro.filteredPitch - state.gyro.basePitch;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+
+        const deadzone = 2.8;
+        const maxAngle = 22.0;
+
+        if (Math.abs(delta) <= deadzone) {
+          state.gyro.normalizedInput = 0;
+        } else {
+          const sign = delta > 0 ? 1 : -1;
+          const mag = Math.min(1, (Math.abs(delta) - deadzone) / (maxAngle - deadzone));
+          state.gyro.normalizedInput = sign * mag;
+        }
+
+        const dot = document.getElementById('gyroDot');
+        if (dot) {
+          const pct = 50 + state.gyro.normalizedInput * 42;
+          dot.style.left = `${pct}%`;
+        }
+      }
+
+      function calibrateGyro() {
+        state.gyro.calibrated = false;
+        state.gyro.normalizedInput = 0;
+        showToast('🎯 已將目前握持角度重新校準為水平基準！', 2000);
+      }
+
+      function updateGyroUI() {
+        const hudBtn = document.getElementById('gyroToggleBtn');
+        const calBtn = document.getElementById('gyroCalibrateBtn');
+        const startBtn = document.getElementById('startGyroBtn');
+        const indicator = document.getElementById('gyroIndicator');
+
+        if (state.gyro.enabled) {
+          hudBtn.textContent = '📱 體感: 開';
+          hudBtn.classList.add('gyro-on');
+          calBtn.classList.remove('hidden');
+          indicator.classList.remove('hidden');
+          if (startBtn) {
+            startBtn.textContent = '📱 體感: 開 (前後傾斜控制)';
+            startBtn.classList.add('is-on');
+          }
+        } else {
+          hudBtn.textContent = '📱 體感: 關';
+          hudBtn.classList.remove('gyro-on');
+          calBtn.classList.add('hidden');
+          indicator.classList.add('hidden');
+          if (startBtn) {
+            startBtn.textContent = '📱 體感: 關 (點擊開啟)';
+            startBtn.classList.remove('is-on');
+          }
+        }
+      }
+
+      async function toggleGyro() {
+        if (state.gyro.enabled) {
+          state.gyro.enabled = false;
+          state.gyro.normalizedInput = 0;
+          updateGyroUI();
+          showToast('📱 已關閉手機體感，切換為按鈕 / 觸控操控');
+          return;
+        }
+
+        if (typeof window.DeviceOrientationEvent === 'undefined') {
+          showToast('⚠️ 目前瀏覽器不支援陀螺儀，請使用下方上下按鈕操作！');
+          return;
+        }
+
+        try {
+          if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+            const permission = await DeviceOrientationEvent.requestPermission();
+            if (permission !== 'granted') {
+              showToast('⚠️ 未取得動作感測器權限，請在 Safari 設定中允許存取！');
+              return;
+            }
+          }
+
+          if (!state.gyro.listening) {
+            window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+            state.gyro.listening = true;
+          }
+
+          state.gyro.enabled = true;
+          state.gyro.calibrated = false;
+          state.gyro.normalizedInput = 0;
+          updateGyroUI();
+          showToast('📱 體感已開啟！前後傾斜手機即可控制小魔女飛行高低～');
+        } catch (err) {
+          showToast('⚠️ 無法啟動陀螺儀（需在 HTTPS 網址開啟），可使用下方按鈕遊玩！');
+        }
+      }
+
+      function loadLeaderboard() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveLeaderboard(entry) {
+        const list = loadLeaderboard();
+        list.push(entry);
+        list.sort((a, b) => b.score - a.score);
+        const top5 = list.slice(0, 5);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(top5));
+        } catch (e) {}
+        return top5;
+      }
+
+      const initBoard = loadLeaderboard();
+      state.hiScore = initBoard.length > 0 ? initBoard[0].score : 0;
+      document.getElementById('hudHi').textContent = state.hiScore;
+
+      function initScenery() {
+        state.clouds = [];
+        for (let i = 0; i < 7; i++) {
+          state.clouds.push({
+            x: (W / 6) * i + Math.random() * 80,
+            y: 35 + Math.random() * (H * 0.35),
+            scale: 0.65 + Math.random() * 0.75,
+            speedFactor: 0.12 + Math.random() * 0.1
+          });
+        }
+
+        state.townBuildings = [];
+        let cursorX = -40;
+        const roofColors = ['#c0392b', '#d35400', '#b03a2e', '#cb4335', '#a93226'];
+        const wallColors = ['#fdf2e9', '#fcf3cf', '#fae5d3', '#f9ebea', '#fef9e7'];
+        while (cursorX < W + 320) {
+          const bw = 36 + Math.random() * 34;
+          const bh = 38 + Math.random() * 58;
+          const isClockTower = Math.random() < 0.13;
+          state.townBuildings.push({
+            x: cursorX,
+            w: isClockTower ? 34 : bw,
+            h: isClockTower ? 115 : bh,
+            roof: roofColors[Math.floor(Math.random() * roofColors.length)],
+            wall: wallColors[Math.floor(Math.random() * wallColors.length)],
+            isClockTower,
+            hasWindmill: !isClockTower && Math.random() < 0.12
+          });
+          cursorX += (isClockTower ? 34 : bw) - 4;
+        }
+
+        state.gulls = [];
+        for (let i = 0; i < 5; i++) {
+          state.gulls.push({
+            x: Math.random() * W,
+            y: 55 + Math.random() * (H * 0.45),
+            phase: Math.random() * Math.PI * 2,
+            speed: 35 + Math.random() * 25
+          });
+        }
+
+        state.stars = [];
+        for (let i = 0; i < 42; i++) {
+          state.stars.push({
+            x: Math.random() * W,
+            y: Math.random() * (H * 0.55),
+            r: 0.8 + Math.random() * 1.6,
+            twinkle: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function resetGame() {
+        state.running = true;
+        state.gameOver = false;
+        state.lives = 3;
+        state.score = 0;
+        state.distance = 0;
+        state.stage = 1;
+        state.baseSpeed = 245;
+        state.currentSpeed = 245;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.stats = { letter: 0, bread: 0, herb: 0, bell: 0 };
+
+        state.witch.x = Math.min(135, W * 0.18);
+        state.witch.y = H * 0.46;
+        state.witch.vy = 0;
+        state.witch.tilt = 0;
+        state.witch.invincibleTimer = 0;
+        state.witch.shieldTimer = 0;
+        state.witch.magnetTimer = 0;
+
+        if (state.gyro.enabled) {
+          state.gyro.calibrated = false;
+          state.gyro.normalizedInput = 0;
+        }
+
+        state.obstacles = [];
+        state.collectibles = [];
+        state.particles = [];
+        state.floatingTexts = [];
+        state.spawnObstacleTimer = 1.1;
+        state.spawnItemTimer = 0.6;
+
+        initScenery();
+        updateHud();
+
+        document.getElementById('startOverlay').classList.add('hidden');
+        document.getElementById('gameOverOverlay').classList.add('hidden');
+        audio.startBgm();
+      }
+
+      function updateHud() {
+        const hearts = '❤️'.repeat(Math.max(0, state.lives)) + '🤍'.repeat(Math.max(0, state.maxLives - state.lives));
+        document.getElementById('hudLives').textContent = hearts;
+        document.getElementById('hudStage').textContent = `STAGE ${state.stage}`;
+        document.getElementById('hudScore').textContent = state.score;
+        document.getElementById('hudHi').textContent = state.hiScore;
+
+        const distInt = Math.floor(state.distance);
+        const nextMilestone = state.stage * STAGE_DISTANCE;
+        const prevMilestone = (state.stage - 1) * STAGE_DISTANCE;
+        const pct = Math.min(100, Math.max(0, ((state.distance - prevMilestone) / STAGE_DISTANCE) * 100));
+
+        document.getElementById('hudDist').textContent = distInt;
+        document.getElementById('hudNextTarget').textContent = nextMilestone;
+        document.getElementById('stageProgressFill').style.width = `${pct}%`;
+      }
+
+      function triggerStageBanner(stageNum) {
+        const banner = document.getElementById('stageBanner');
+        const themeName = SKY_THEMES[(stageNum - 1) % SKY_THEMES.length].name;
+        document.getElementById('bannerTitle').textContent = `🚩 STAGE ${stageNum} ${themeName}！速度微微提升`;
+        document.getElementById('bannerSub').textContent = `過關獎勵 +100 分`;
+        banner.classList.add('show');
+        clearTimeout(banner._hideTimer);
+        banner._hideTimer = setTimeout(() => {
+          banner.classList.remove('show');
+        }, 2400);
+      }
+
+      function addFloatingText(x, y, text, color = '#fff') {
+        state.floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          life: 1.0
+        });
+      }
+
+      function spawnMagicSparkles(x, y, count = 8, palette = ['#fff3b0', '#ffccd5', '#bde0fe']) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = 30 + Math.random() * 95;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd - 40,
+            vy: Math.sin(angle) * spd,
+            size: 2.5 + Math.random() * 3.5,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            life: 0.55 + Math.random() * 0.35,
+            maxLife: 0.9
+          });
+        }
+      }
+
+      function spawnObstacle() {
+        const marginTop = 44;
+        const marginBot = 58;
+        const playableH = H - marginTop - marginBot;
+        const y = marginTop + Math.random() * playableH;
+
+        const pool = ['crow', 'crow', 'balloon'];
+        if (state.stage >= 2) pool.push('seagull', 'crow');
+        if (state.stage >= 3) pool.push('stormCloud', 'balloon');
+
+        const kind = pool[Math.floor(Math.random() * pool.length)];
+
+        if (kind === 'crow') {
+          state.obstacles.push({
+            kind: 'crow',
+            x: W + 45,
+            baseY: y,
+            y,
+            radius: 19,
+            speedMult: 1.22,
+            phase: Math.random() * Math.PI * 2,
+            amp: 16 + Math.random() * 14
+          });
+        } else if (kind === 'balloon') {
+          const balloonColors = ['#e74c3c', '#f39c12', '#2ecc71', '#9b59b6', '#3498db'];
+          state.obstacles.push({
+            kind: 'balloon',
+            x: W + 55,
+            baseY: y,
+            y,
+            radius: 25,
+            speedMult: 0.85,
+            phase: Math.random() * Math.PI * 2,
+            color: balloonColors[Math.floor(Math.random() * balloonColors.length)]
+          });
+        } else if (kind === 'seagull') {
+          state.obstacles.push({
+            kind: 'seagull',
+            x: W + 50,
+            baseY: y,
+            y,
+            radius: 18,
+            speedMult: 1.15,
+            phase: Math.random() * Math.PI * 2
+          });
+        } else {
+          state.obstacles.push({
+            kind: 'stormCloud',
+            x: W + 55,
+            baseY: y,
+            y,
+            radius: 24,
+            speedMult: 0.96,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function spawnCollectible() {
+        const marginTop = 48;
+        const marginBot = 62;
+        const y = marginTop + Math.random() * (H - marginTop - marginBot);
+
+        const r = Math.random();
+        let kind = 'letter';
+        let points = 50;
+
+        if (r > 0.91) {
+          kind = 'bell';
+          points = 150;
+        } else if (r > 0.70) {
+          kind = 'herb';
+          points = 100;
+        } else if (r > 0.40) {
+          kind = 'bread';
+          points = 80;
+        }
+
+        state.collectibles.push({
+          kind,
+          x: W + 40,
+          baseY: y,
+          y,
+          radius: 20,
+          points,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function update(dt) {
+        state.time += dt;
+
+        for (const c of state.clouds) {
+          c.x -= (state.running ? state.currentSpeed : 55) * c.speedFactor * dt;
+          if (c.x < -140) c.x = W + 120;
+        }
+        for (const g of state.gulls) {
+          g.x -= ((state.running ? state.currentSpeed * 0.35 : 30) + g.speed) * dt;
+          g.phase += dt * 6.5;
+          if (g.x < -40) {
+            g.x = W + 40;
+            g.y = 50 + Math.random() * (H * 0.42);
+          }
+        }
+
+        if (!state.running) {
+          state.witch.y = H * 0.46 + Math.sin(state.time * 2.6) * 10;
+          state.witch.tilt = Math.cos(state.time * 2.6) * 0.06;
+          return;
+        }
+
+        const metersPerSec = state.currentSpeed * 0.24;
+        state.distance += metersPerSec * dt;
+
+        const targetStage = Math.floor(state.distance / STAGE_DISTANCE) + 1;
+        if (targetStage > state.stage) {
+          state.stage = targetStage;
+          state.currentSpeed = Math.min(440, state.baseSpeed * (1 + (state.stage - 1) * 0.065));
+          state.score += 100;
+          if (state.score > state.hiScore) state.hiScore = state.score;
+          audio.playStageUp();
+          triggerStageBanner(state.stage);
+          spawnMagicSparkles(state.witch.x, state.witch.y, 18, ['#ffd166', '#ff6b6b', '#4ecdc4']);
+        }
+
+        const w = state.witch;
+        const accel = 1350;
+        const maxVy = 320;
+        const friction = 0.86;
+
+        if (state.input.up && !state.input.down) {
+          w.vy -= accel * dt;
+        } else if (state.input.down && !state.input.up) {
+          w.vy += accel * dt;
+        } else if (state.input.touchTargetY !== null) {
+          const diff = state.input.touchTargetY - w.y;
+          w.vy = Math.max(-maxVy, Math.min(maxVy, diff * 7.5));
+        } else if (state.gyro.enabled && Math.abs(state.gyro.normalizedInput) > 0.01) {
+          const targetVy = state.gyro.normalizedInput * maxVy * 1.05;
+          w.vy += (targetVy - w.vy) * Math.min(1, dt * 11);
+        } else {
+          w.vy *= Math.pow(friction, dt * 60);
+          w.y += Math.sin(state.time * 4) * 12 * dt;
+        }
+
+        w.vy = Math.max(-maxVy, Math.min(maxVy, w.vy));
+        w.y += w.vy * dt;
+
+        const minY = 36;
+        const maxY = H - 46;
+        if (w.y < minY) {
+          w.y = minY;
+          w.vy = 0;
+        } else if (w.y > maxY) {
+          w.y = maxY;
+          w.vy = 0;
+        }
+
+        const targetTilt = (w.vy / maxVy) * 0.34;
+        w.tilt += (targetTilt - w.tilt) * Math.min(1, dt * 14);
+
+        if (w.invincibleTimer > 0) w.invincibleTimer = Math.max(0, w.invincibleTimer - dt);
+        if (w.shieldTimer > 0) w.shieldTimer = Math.max(0, w.shieldTimer - dt);
+        if (w.magnetTimer > 0) w.magnetTimer = Math.max(0, w.magnetTimer - dt);
+
+        if (Math.random() < 0.62) {
+          const dustColors = w.shieldTimer > 0 ? ['#ffd166', '#fff3b0'] : ['#ffd166', '#ff9ebb', '#fff3b0'];
+          state.particles.push({
+            x: w.x - 36,
+            y: w.y + 8 + (Math.random() - 0.5) * 8,
+            vx: -state.currentSpeed * 0.45 - Math.random() * 30,
+            vy: (Math.random() - 0.5) * 24,
+            size: 2 + Math.random() * 2.5,
+            color: dustColors[Math.floor(Math.random() * dustColors.length)],
+            life: 0.45,
+            maxLife: 0.45
+          });
+        }
+
+        const townSpeed = state.currentSpeed * 0.38;
+        let maxRight = 0;
+        for (const b of state.townBuildings) {
+          b.x -= townSpeed * dt;
+          if (b.x + b.w > maxRight) maxRight = b.x + b.w;
+        }
+        for (const b of state.townBuildings) {
+          if (b.x + b.w < -60) {
+            b.x = maxRight - 4;
+            maxRight = b.x + b.w;
+          }
+        }
+
+        state.spawnObstacleTimer -= dt;
+        if (state.spawnObstacleTimer <= 0) {
+          spawnObstacle();
+          const intervalBase = Math.max(0.85, 1.85 - (state.stage - 1) * 0.11);
+          state.spawnObstacleTimer = intervalBase + Math.random() * 0.65;
+        }
+
+        state.spawnItemTimer -= dt;
+        if (state.spawnItemTimer <= 0) {
+          spawnCollectible();
+          state.spawnItemTimer = 1.05 + Math.random() * 0.75;
+        }
+
+        for (let i = state.obstacles.length - 1; i >= 0; i--) {
+          const ob = state.obstacles[i];
+          ob.x -= state.currentSpeed * ob.speedMult * dt;
+          ob.phase += dt * 4.5;
+
+          if (ob.kind === 'crow') {
+            ob.y = ob.baseY + Math.sin(ob.phase) * ob.amp;
+          } else {
+            ob.y = ob.baseY + Math.sin(ob.phase * 0.6) * 8;
+          }
+
+          const dx = ob.x - w.x;
+          const dy = ob.y - w.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < ob.radius + w.radius - 4) {
+            if (w.shieldTimer > 0) {
+              audio.playCollect('bread');
+              spawnMagicSparkles(ob.x, ob.y, 12, ['#ffd166', '#ffffff']);
+              state.score += 40;
+              addFloatingText(ob.x, ob.y - 12, '泡泡護盾 +40!', '#ffd166');
+              state.obstacles.splice(i, 1);
+              continue;
+            } else if (w.invincibleTimer <= 0) {
+              state.lives -= 1;
+              state.combo = 0;
+              w.invincibleTimer = 1.6;
+              audio.playHit();
+              spawnMagicSparkles(w.x, w.y, 14, ['#ff6b6b', '#ffe66d']);
+              addFloatingText(w.x, w.y - 24, '哎呀！小心撞到了', '#ff4d4d');
+              state.obstacles.splice(i, 1);
+
+              if (state.lives <= 0) {
+                endGame();
+                return;
+              }
+              continue;
+            }
+          }
+
+          if (ob.x < -80) {
+            state.obstacles.splice(i, 1);
+          }
+        }
+
+        for (let i = state.collectibles.length - 1; i >= 0; i--) {
+          const item = state.collectibles[i];
+          item.phase += dt * 3.8;
+
+          if (w.magnetTimer > 0) {
+            const mdx = w.x - item.x;
+            const mdy = w.y - item.y;
+            const mdist = Math.hypot(mdx, mdy);
+            if (mdist < 260 && mdist > 1) {
+              item.x += (mdx / mdist) * 380 * dt;
+              item.y += (mdy / mdist) * 380 * dt;
+            } else {
+              item.x -= state.currentSpeed * 0.92 * dt;
+              item.y = item.baseY + Math.sin(item.phase) * 9;
+            }
+          } else {
+            item.x -= state.currentSpeed * 0.92 * dt;
+            item.y = item.baseY + Math.sin(item.phase) * 9;
+          }
+
+          const dist = Math.hypot(item.x - w.x, item.y - w.y);
+          if (dist < item.radius + w.radius + 4) {
+            state.combo += 1;
+            if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+            const comboBonus = Math.min(50, (state.combo - 1) * 5);
+            const totalGain = item.points + comboBonus;
+            state.score += totalGain;
+            if (state.score > state.hiScore) state.hiScore = state.score;
+
+            state.stats[item.kind] = (state.stats[item.kind] || 0) + 1;
+
+            if (item.kind === 'bell') {
+              w.shieldTimer = 6.5;
+              w.magnetTimer = 6.5;
+            }
+
+            audio.playCollect(item.kind);
+            spawnMagicSparkles(item.x, item.y, 12);
+            const comboTag = state.combo >= 2 ? ` (${state.combo}連送!)` : '';
+            addFloatingText(item.x, item.y - 16, `+${totalGain}${comboTag}`, '#fff8d6');
+
+            state.collectibles.splice(i, 1);
+            continue;
+          }
+
+          if (item.x < -60) {
+            state.collectibles.splice(i, 1);
+          }
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y -= 38 * dt;
+          ft.life -= dt * 1.1;
+          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        }
+
+        updateHud();
+      }
+
+      function drawBackground() {
+        const theme = SKY_THEMES[(state.stage - 1) % SKY_THEMES.length];
+
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.78);
+        skyGrad.addColorStop(0, theme.top);
+        skyGrad.addColorStop(0.58, theme.mid);
+        skyGrad.addColorStop(1, theme.horizon);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        if (theme.starAlpha > 0) {
+          for (const s of state.stars) {
+            const alpha = theme.starAlpha * (0.5 + 0.5 * Math.sin(state.time * 3 + s.twinkle));
+            ctx.fillStyle = `rgba(255, 253, 224, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        const sunX = W * 0.78;
+        const sunY = H * 0.22;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 76);
+        sunGlow.addColorStop(0, theme.sunColor);
+        sunGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 76, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (const c of state.clouds) {
+          drawGhibliCloud(c.x, c.y, c.scale);
+        }
+
+        const seaY = H * 0.72;
+        const seaGrad = ctx.createLinearGradient(0, seaY, 0, H);
+        seaGrad.addColorStop(0, theme.seaTop);
+        seaGrad.addColorStop(1, theme.seaBot);
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, seaY, W, H - seaY);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.5;
+        for (let r = 0; r < 5; r++) {
+          const wy = seaY + 10 + r * 14;
+          const offset = ((state.time * (22 + r * 5)) % 90);
+          for (let wx = -offset; wx < W; wx += 90) {
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.lineTo(wx + 28, wy);
+            ctx.stroke();
+          }
+        }
+
+        const boatX = ((W * 0.65 - state.time * 10) % (W + 100) + (W + 100)) % (W + 100) - 50;
+        drawSailboat(boatX, seaY + 8);
+
+        ctx.fillStyle = theme.hillFar;
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, H * 0.78);
+        for (let x = 0; x <= W + 40; x += 40) {
+          const hy = H * 0.77 - Math.sin((x + state.distance * 0.25) * 0.008) * 18;
+          ctx.lineTo(x, hy);
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+
+        const groundY = H * 0.91;
+        for (const b of state.townBuildings) {
+          drawTownBuilding(b, groundY);
+        }
+
+        ctx.fillStyle = theme.hillNear;
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, groundY - 4);
+        for (let x = 0; x <= W + 30; x += 30) {
+          const gy = groundY - 4 + Math.sin((x + state.distance * 0.8) * 0.02) * 3.5;
+          ctx.lineTo(x, gy);
+        }
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1.8;
+        for (const g of state.gulls) {
+          const wing = Math.sin(g.phase) * 5;
+          ctx.beginPath();
+          ctx.moveTo(g.x - 8, g.y + wing);
+          ctx.quadraticCurveTo(g.x - 4, g.y - 4, g.x, g.y);
+          ctx.quadraticCurveTo(g.x + 4, g.y - 4, g.x + 8, g.y + wing);
+          ctx.stroke();
+        }
+      }
+
+      function drawGhibliCloud(x, y, s) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+        ctx.fillStyle = 'rgba(218, 226, 238, 0.85)';
+        ctx.beginPath();
+        ctx.arc(0, 6, 26, 0, Math.PI * 2);
+        ctx.arc(26, 4, 32, 0, Math.PI * 2);
+        ctx.arc(58, 7, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 253, 248, 0.95)';
+        ctx.beginPath();
+        ctx.arc(-4, 0, 24, 0, Math.PI * 2);
+        ctx.arc(24, -6, 31, 0, Math.PI * 2);
+        ctx.arc(54, 1, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSailboat(x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = '#7f4f24';
+        ctx.beginPath();
+        ctx.moveTo(-12, 0);
+        ctx.lineTo(12, 0);
+        ctx.lineTo(8, 5);
+        ctx.lineTo(-8, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fffdf9';
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(10, -2);
+        ctx.lineTo(0, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawTownBuilding(b, groundY) {
+        const bx = b.x;
+        const by = groundY - b.h;
+
+        ctx.fillStyle = b.wall;
+        ctx.fillRect(bx, by, b.w, b.h);
+        ctx.strokeStyle = 'rgba(92, 58, 33, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, by, b.w, b.h);
+
+        ctx.fillStyle = b.roof;
+        ctx.beginPath();
+        ctx.moveTo(bx - 4, by);
+        ctx.lineTo(bx + b.w / 2, by - (b.isClockTower ? 26 : 16));
+        ctx.lineTo(bx + b.w + 4, by);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#5c3a21';
+        const cols = Math.max(1, Math.floor(b.w / 14));
+        for (let c = 0; c < cols; c++) {
+          ctx.fillRect(bx + 6 + c * 12, by + 10, 5, 7);
+          if (b.h > 55) {
+            ctx.fillRect(bx + 6 + c * 12, by + 26, 5, 7);
+          }
+        }
+
+        if (b.isClockTower) {
+          ctx.fillStyle = '#fffdf7';
+          ctx.beginPath();
+          ctx.arc(bx + b.w / 2, by + 16, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#3b2312';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        if (b.hasWindmill) {
+          const cx = bx + b.w / 2;
+          const cy = by + 6;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(state.time * 1.4);
+          ctx.strokeStyle = '#fdf8ee';
+          ctx.lineWidth = 2;
+          for (let k = 0; k < 4; k++) {
+            ctx.rotate(Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -18);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawWitchAndJiji() {
+        const w = state.witch;
+
+        if (w.invincibleTimer > 0 && Math.floor(w.invincibleTimer * 14) % 2 === 0) {
+          return;
+        }
+
+        ctx.save();
+        ctx.translate(w.x, w.y);
+        ctx.rotate(w.tilt);
+
+        if (w.shieldTimer > 0) {
+          const pulse = 36 + Math.sin(state.time * 10) * 3;
+          ctx.strokeStyle = 'rgba(255, 214, 102, 0.88)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255, 243, 176, 0.18)';
+          ctx.fill();
+        }
+
+        const flutter = Math.sin(state.time * 13) * 3;
+
+        ctx.strokeStyle = '#8d5524';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-36, 12);
+        ctx.lineTo(34, 7);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e9c46a';
+        ctx.beginPath();
+        ctx.moveTo(-34, 12);
+        ctx.lineTo(-56, 3 + flutter * 0.6);
+        ctx.lineTo(-52, 12);
+        ctx.lineTo(-57, 21 - flutter * 0.6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#b08938';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#d9383a';
+        ctx.fillRect(-37, 8.5, 4, 7);
+
+        ctx.save();
+        ctx.translate(-22, 4);
+        ctx.strokeStyle = '#1f1f24';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-3, 2);
+        ctx.quadraticCurveTo(-11, -6 + flutter, -8, -13);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1f1f24';
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 5.5, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(1, -8, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-4, -12);
+        ctx.lineTo(-5, -21);
+        ctx.lineTo(0, -14);
+        ctx.moveTo(2, -14);
+        ctx.lineTo(6, -21);
+        ctx.lineTo(6, -11);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-0.5, -8.5, 2.3, 0, Math.PI * 2);
+        ctx.arc(4.2, -8.5, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(0, -8.5, 1.1, 0, Math.PI * 2);
+        ctx.arc(4.7, -8.5, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#e63946';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-3, -2.5);
+        ctx.lineTo(5, -2.5);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#24305e';
+        ctx.beginPath();
+        ctx.moveTo(2, -6);
+        ctx.lineTo(-14 - flutter * 0.5, 13);
+        ctx.lineTo(13, 13);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#d9383a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(3, -5);
+        ctx.lineTo(-6, 6);
+        ctx.stroke();
+        ctx.fillStyle = '#e63946';
+        ctx.beginPath();
+        ctx.arc(-7, 7, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffcdb2';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(5, 11);
+        ctx.lineTo(9, 19);
+        ctx.stroke();
+        ctx.fillStyle = '#d9383a';
+        ctx.beginPath();
+        ctx.ellipse(11, 19.5, 4.2, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffcdb2';
+        ctx.beginPath();
+        ctx.arc(7, -13, 8.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#2b1d16';
+        ctx.beginPath();
+        ctx.arc(6, -14.5, 8.8, Math.PI * 0.85, Math.PI * 2.15);
+        ctx.lineTo(14, -10);
+        ctx.lineTo(11, -13);
+        ctx.lineTo(5, -12);
+        ctx.lineTo(-1, -8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#1f1f24';
+        ctx.beginPath();
+        ctx.arc(11.5, -12.5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(230, 57, 70, 0.45)';
+        ctx.beginPath();
+        ctx.arc(10.5, -9.8, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(2, -22);
+        ctx.rotate(-0.2 + flutter * 0.03);
+        ctx.fillStyle = '#e63946';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-11, -7);
+        ctx.lineTo(-9, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(9, -8);
+        ctx.lineTo(10, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#b5171e';
+        ctx.beginPath();
+        ctx.arc(0, -1, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = '#ffcdb2';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(6, -4);
+        ctx.lineTo(14, 7);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawObstacles() {
+        for (const ob of state.obstacles) {
+          ctx.save();
+          ctx.translate(ob.x, ob.y);
+
+          if (ob.kind === 'crow') {
+            const flap = Math.sin(ob.phase * 2.4) * 11;
+            ctx.fillStyle = '#1d1e2c';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 15, 9, -0.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#2b2d42';
+            ctx.beginPath();
+            ctx.moveTo(-2, -2);
+            ctx.quadraticCurveTo(4, -18 + flap, 12, -4 + flap * 0.5);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#f4a261';
+            ctx.beginPath();
+            ctx.moveTo(-14, -2);
+            ctx.lineTo(-22, 1);
+            ctx.lineTo(-14, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-10, -2.5, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(-10.5, -2.5, 1, 0, Math.PI * 2);
+            ctx.fill();
+
+          } else if (ob.kind === 'balloon') {
+            ctx.fillStyle = ob.color;
+            ctx.beginPath();
+            ctx.arc(0, -6, 21, Math.PI * 0.82, Math.PI * 2.18);
+            ctx.lineTo(8, 13);
+            ctx.lineTo(-8, 13);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -27);
+            ctx.quadraticCurveTo(-8, -6, -4, 13);
+            ctx.moveTo(0, -27);
+            ctx.quadraticCurveTo(8, -6, 4, 13);
+            ctx.stroke();
+
+            ctx.fillStyle = '#8d5524';
+            ctx.fillRect(-7, 17, 14, 9);
+            ctx.strokeStyle = '#5c3a21';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-6, 13);
+            ctx.lineTo(-6, 17);
+            ctx.moveTo(6, 13);
+            ctx.lineTo(6, 17);
+            ctx.stroke();
+
+          } else if (ob.kind === 'seagull') {
+            const flap = Math.sin(ob.phase * 2.6) * 10;
+            ctx.fillStyle = '#f8f9fa';
+            ctx.strokeStyle = '#6c757d';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 14, 7, 0.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#e9ecef';
+            ctx.beginPath();
+            ctx.moveTo(-2, -1);
+            ctx.quadraticCurveTo(5, -16 + flap, 13, -3 + flap * 0.4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffb703';
+            ctx.beginPath();
+            ctx.moveTo(-13, -1);
+            ctx.lineTo(-20, 1);
+            ctx.lineTo(-13, 3);
+            ctx.closePath();
+            ctx.fill();
+
+          } else {
+            ctx.fillStyle = '#4a5568';
+            ctx.beginPath();
+            ctx.arc(-10, 2, 13, 0, Math.PI * 2);
+            ctx.arc(4, -3, 16, 0, Math.PI * 2);
+            ctx.arc(16, 3, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f6e05e';
+            ctx.beginPath();
+            ctx.moveTo(2, 8);
+            ctx.lineTo(-4, 18);
+            ctx.lineTo(2, 18);
+            ctx.lineTo(-2, 27);
+            ctx.lineTo(8, 15);
+            ctx.lineTo(2, 15);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function drawCollectibles() {
+        for (const item of state.collectibles) {
+          ctx.save();
+          ctx.translate(item.x, item.y);
+
+          const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, 25);
+          glow.addColorStop(0, item.kind === 'bell' ? 'rgba(255, 215, 0, 0.55)' : 'rgba(255, 255, 255, 0.45)');
+          glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, 25, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (item.kind === 'letter') {
+            ctx.fillStyle = '#f5deb3';
+            ctx.strokeStyle = '#8d5524';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-15, -10, 30, 20, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(-14, -9);
+            ctx.lineTo(0, 2);
+            ctx.lineTo(14, -9);
+            ctx.stroke();
+
+            ctx.fillStyle = '#e63946';
+            ctx.beginPath();
+            ctx.arc(0, 1, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+
+          } else if (item.kind === 'bread') {
+            ctx.fillStyle = '#d4a373';
+            ctx.beginPath();
+            ctx.ellipse(-4, -4, 12, 5, -0.45, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#e9c46a';
+            ctx.beginPath();
+            ctx.ellipse(5, -5, 10, 5, 0.35, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#bc6c25';
+            ctx.beginPath();
+            ctx.moveTo(-15, 0);
+            ctx.lineTo(15, 0);
+            ctx.lineTo(11, 13);
+            ctx.lineTo(-11, 13);
+            ctx.closePath();
+            ctx.fill();
+
+          } else if (item.kind === 'herb') {
+            ctx.fillStyle = '#e63946';
+            ctx.beginPath();
+            ctx.arc(-5, -4, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#52b788';
+            ctx.beginPath();
+            ctx.arc(5, -5, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#8d5524';
+            ctx.beginPath();
+            ctx.moveTo(-14, 0);
+            ctx.lineTo(14, 0);
+            ctx.lineTo(10, 12);
+            ctx.lineTo(-10, 12);
+            ctx.closePath();
+            ctx.fill();
+
+          } else {
+            ctx.fillStyle = '#ffd166';
+            ctx.strokeStyle = '#b7791f';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#e63946';
+            ctx.beginPath();
+            ctx.arc(0, -13, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#5c3a21';
+            ctx.beginPath();
+            ctx.arc(0, 3, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function drawParticlesAndTexts() {
+        for (const p of state.particles) {
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.font = '900 15px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        for (const ft of state.floatingTexts) {
+          ctx.globalAlpha = Math.max(0, ft.life);
+          ctx.strokeStyle = '#3b2312';
+          ctx.lineWidth = 3.5;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function endGame() {
+        state.running = false;
+        state.gameOver = true;
+        audio.playGameOver();
+
+        const finalDist = Math.floor(state.distance);
+        const top5 = saveLeaderboard({
+          score: state.score,
+          stage: state.stage,
+          dist: finalDist,
+          date: new Date().toLocaleDateString('zh-TW', { month: 'numeric', day: 'numeric' })
+        });
+
+        state.hiScore = top5.length > 0 ? top5[0].score : state.score;
+        updateHud();
+
+        document.getElementById('statFinalScore').textContent = state.score;
+        document.getElementById('statFinalStage').textContent = `STAGE ${state.stage}`;
+        document.getElementById('statFinalDist').textContent = `${finalDist} m`;
+        document.getElementById('statMaxCombo').textContent = `${state.maxCombo} 連送`;
+        document.getElementById('statHiScore').textContent = state.hiScore;
+
+        document.getElementById('cntLetter').textContent = state.stats.letter;
+        document.getElementById('cntBread').textContent = state.stats.bread;
+        document.getElementById('cntHerb').textContent = state.stats.herb;
+        document.getElementById('cntBell').textContent = state.stats.bell;
+
+        let comment = '飛得真棒！克里克小鎮的居民都收到了你的溫暖包裹～';
+        if (state.score >= 2500) {
+          comment = '🌟 傳奇級首席魔女快遞員！連麵包店老闆娘都為你鼓掌！';
+        } else if (state.score >= 1200) {
+          comment = '🎀 非常出色的飛行技巧！吉吉也驕傲地豎起了尾巴呢！';
+        }
+        document.getElementById('endComment').textContent = comment;
+
+        const listEl = document.getElementById('highScoreList');
+        listEl.innerHTML = '';
+        let highlightedOnce = false;
+        top5.forEach((item, index) => {
+          const li = document.createElement('li');
+          li.className = 'rank-item';
+          if (!highlightedOnce && item.score === state.score && item.dist === finalDist) {
+            li.classList.add('highlight');
+            highlightedOnce = true;
+          }
+          const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
+          li.innerHTML = `
+            <span>${medal} 第 ${item.stage} 關 (${item.dist}m)</span>
+            <span>${item.score} 分</span>
+          `;
+          listEl.appendChild(li);
+        });
+
+        document.getElementById('gameOverOverlay').classList.remove('hidden');
+      }
+
+      function gameLoop(timestamp) {
+        if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+        state.lastTimestamp = timestamp;
+
+        update(dt);
+
+        ctx.clearRect(0, 0, W, H);
+        drawBackground();
+        drawCollectibles();
+        drawObstacles();
+        drawWitchAndJiji();
+        drawParticlesAndTexts();
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      const btnUp = document.getElementById('btnUp');
+      const btnDown = document.getElementById('btnDown');
+
+      function bindHoldButton(btn, dir) {
+        const startPress = (e) => {
+          e.preventDefault();
+          audio.ensureContext();
+          state.input[dir] = true;
+          state.input.touchTargetY = null;
+          btn.classList.add('pressed');
+          if (state.running) {
+            state.witch.vy += (dir === 'up' ? -135 : 135);
+          }
+        };
+        const endPress = (e) => {
+          if (e) e.preventDefault();
+          state.input[dir] = false;
+          btn.classList.remove('pressed');
+        };
+
+        btn.addEventListener('mousedown', startPress);
+        btn.addEventListener('mouseup', endPress);
+        btn.addEventListener('mouseleave', endPress);
+        btn.addEventListener('touchstart', startPress, { passive: false });
+        btn.addEventListener('touchend', endPress, { passive: false });
+        btn.addEventListener('touchcancel', endPress, { passive: false });
+      }
+
+      bindHoldButton(btnUp, 'up');
+      bindHoldButton(btnDown, 'down');
+
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'KeyW'].includes(e.code)) {
+          e.preventDefault();
+          if (!state.input.up && state.running) state.witch.vy -= 120;
+          state.input.up = true;
+          state.input.touchTargetY = null;
+          btnUp.classList.add('pressed');
+        } else if (['ArrowDown', 'KeyS'].includes(e.code)) {
+          e.preventDefault();
+          if (!state.input.down && state.running) state.witch.vy += 120;
+          state.input.down = true;
+          state.input.touchTargetY = null;
+          btnDown.classList.add('pressed');
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (['ArrowUp', 'KeyW'].includes(e.code)) {
+          state.input.up = false;
+          btnUp.classList.remove('pressed');
+        } else if (['ArrowDown', 'KeyS'].includes(e.code)) {
+          state.input.down = false;
+          btnDown.classList.remove('pressed');
+        }
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (!state.running) return;
+        const rect = canvas.getBoundingClientRect();
+        state.input.touchTargetY = e.touches[0].clientY - rect.top;
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (!state.running) return;
+        const rect = canvas.getBoundingClientRect();
+        state.input.touchTargetY = e.touches[0].clientY - rect.top;
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', () => {
+        state.input.touchTargetY = null;
+      });
+
+      const bgmToggle = document.getElementById('bgmToggle');
+      const sfxToggle = document.getElementById('sfxToggle');
+
+      bgmToggle.addEventListener('click', () => {
+        audio.bgmEnabled = !audio.bgmEnabled;
+        bgmToggle.textContent = audio.bgmEnabled ? '🎵 圓舞曲' : '🎵 靜音';
+        bgmToggle.classList.toggle('active', audio.bgmEnabled);
+        bgmToggle.classList.toggle('muted', !audio.bgmEnabled);
+        if (audio.bgmEnabled) audio.startBgm();
+      });
+
+      sfxToggle.addEventListener('click', () => {
+        audio.sfxEnabled = !audio.sfxEnabled;
+        sfxToggle.textContent = audio.sfxEnabled ? '🔔 音效' : '🔕 靜音';
+        sfxToggle.classList.toggle('active', audio.sfxEnabled);
+        sfxToggle.classList.toggle('muted', !audio.sfxEnabled);
+      });
+
+      document.getElementById('gyroToggleBtn').addEventListener('click', toggleGyro);
+      document.getElementById('startGyroBtn').addEventListener('click', toggleGyro);
+      document.getElementById('gyroCalibrateBtn').addEventListener('click', calibrateGyro);
+
+      document.getElementById('startBtn').addEventListener('click', resetGame);
+      document.getElementById('restartBtn').addEventListener('click', resetGame);
+
+      initScenery();
+      requestAnimationFrame(gameLoop);
+    })();
+  </script>
+</body>
+</html>

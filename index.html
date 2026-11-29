@@ -25,7 +25,7 @@
       font-size: clamp(1.8rem, 4vw, 2.6rem);
       letter-spacing: 2px;
       margin-bottom: 10px;
-      background: linear-gradient(90deg, #fde047, #fb923c, #38bdf8);
+      background: linear-gradient(90deg, #fde047, #fb923c, #38bdf8, #f472b6);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -35,10 +35,10 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 24px;
       width: 100%;
-      max-width: 1040px;
+      max-width: 1120px;
     }
     .card {
       background: rgba(30, 41, 59, 0.88);
@@ -69,6 +69,7 @@
     .badge-rpg { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
     .badge-run { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid #eab308; }
     .badge-sea { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #0284c7; }
+    .badge-witch { background: rgba(244, 114, 182, 0.2); color: #f9a8d4; border: 1px solid #ec4899; }
     .icon {
       font-size: 3.3rem;
       margin-bottom: 12px;
@@ -97,6 +98,8 @@
     }
     .card.sea:hover { border-color: #38bdf8; }
     .card.sea .play-btn { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+    .card.witch:hover { border-color: #f472b6; }
+    .card.witch .play-btn { background: linear-gradient(135deg, #ec4899, #be185d); }
     footer {
       margin-top: 40px;
       font-size: 0.85rem;
@@ -148,6 +151,19 @@
         </p>
       </div>
       <span class="play-btn">▶ 立即潛入深海</span>
+    </a>
+
+    <!-- 遊戲四：魔女宅急便：海風快遞大冒險 -->
+    <a class="card witch" href="./witch.html">
+      <div>
+        <span class="badge badge-witch">吉卜力飛行快遞</span>
+        <div class="icon">🎀</div>
+        <h2>魔女宅急便：海風快遞</h2>
+        <p>
+          騎上飛天掃把帶著黑貓吉吉飛越克里克海濱小鎮！支援上下按鈕與手機陀螺儀體感控制，收集信件、麵包籃與黃金鈴鐺！
+        </p>
+      </div>
+      <span class="play-btn">▶ 騎上掃把出發</span>
     </a>
   </main>
 
