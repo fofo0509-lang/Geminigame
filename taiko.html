@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>龍貓森林太鼓祭</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background-color: #b72b21;
+      color: #231815;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 日式祭典青海波背景紋理 */
+    .seigaiha-crimson {
+      background-color: #c63226;
+      background-image:
+        radial-gradient(circle at 100% 150%, #c63226 24%, #d93f32 25%, #d93f32 28%, #c63226 29%, #c63226 36%, #d93f32 36%, #d93f32 40%, transparent 40%, transparent),
+        radial-gradient(circle at 0    150%, #c63226 24%, #d93f32 25%, #d93f32 28%, #c63226 29%, #c63226 36%, #d93f32 36%, #d93f32 40%, transparent 40%, transparent),
+        radial-gradient(circle at 50%  100%, #d93f32 10%, #c63226 11%, #c63226 23%, #d93f32 24%, #d93f32 30%, #c63226 31%, #c63226 43%, #d93f32 44%, #d93f32 50%, #c63226 51%, #c63226 63%, #d93f32 64%, #d93f32 71%, transparent 71%, transparent),
+        radial-gradient(circle at 100% 50%, #d93f32 5%, #c63226 6%, #c63226 15%, #d93f32 16%, #d93f32 20%, #c63226 21%, #c63226 30%, #d93f32 31%, #d93f32 35%, #c63226 36%, #c63226 45%, #d93f32 46%, #d93f32 49%, transparent 50%, transparent),
+        radial-gradient(circle at 0    50%, #d93f32 5%, #c63226 6%, #c63226 15%, #d93f32 16%, #d93f32 20%, #c63226 21%, #c63226 30%, #d93f32 31%, #d93f32 35%, #c63226 36%, #c63226 45%, #d93f32 46%, #d93f32 49%, transparent 50%, transparent);
+      background-size: 64px 32px;
+    }
+
+    .seigaiha-night {
+      background-color: #1c2c4c;
+      background-image:
+        radial-gradient(circle at 100% 150%, #1c2c4c 24%, #263a63 25%, #263a63 28%, #1c2c4c 29%, #1c2c4c 36%, #263a63 36%, #263a63 40%, transparent 40%, transparent),
+        radial-gradient(circle at 0    150%, #1c2c4c 24%, #263a63 25%, #263a63 28%, #1c2c4c 29%, #1c2c4c 36%, #263a63 36%, #263a63 40%, transparent 40%, transparent),
+        radial-gradient(circle at 50%  100%, #263a63 10%, #1c2c4c 11%, #1c2c4c 23%, #263a63 24%, #263a63 30%, #1c2c4c 31%, #1c2c4c 43%, #263a63 44%, #263a63 50%, #1c2c4c 51%, #1c2c4c 63%, #263a63 64%, #263a63 71%, transparent 71%, transparent),
+        radial-gradient(circle at 100% 50%, #263a63 5%, #1c2c4c 6%, #1c2c4c 15%, #263a63 16%, #263a63 20%, #1c2c4c 21%, #1c2c4c 30%, #263a63 31%, #263a63 35%, #1c2c4c 36%, #1c2c4c 45%, #263a63 46%, #263a63 49%, transparent 50%, transparent),
+        radial-gradient(circle at 0    50%, #263a63 5%, #1c2c4c 6%, #1c2c4c 15%, #263a63 16%, #263a63 20%, #1c2c4c 21%, #1c2c4c 30%, #263a63 31%, #263a63 35%, #1c2c4c 36%, #1c2c4c 45%, #263a63 46%, #263a63 49%, transparent 50%, transparent);
+      background-size: 64px 32px;
+    }
+
+    /* 卡通厚邊按鈕 */
+    .btn-cartoon {
+      border: 4px solid #231815;
+      box-shadow: 0 5px 0 #231815;
+      cursor: pointer;
+      text-decoration: none;
+      color: #231815;
+      font-family: inherit;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-cartoon:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #231815;
+    }
+
+    .title-stroke {
+      color: #ffffff;
+      text-shadow:
+        -3px -3px 0 #231815,
+         3px -3px 0 #231815,
+        -3px  3px 0 #231815,
+         3px  3px 0 #231815,
+         0px  6px 0 #231815;
+    }
+
+    .score-stroke {
+      color: #ffca28;
+      text-shadow:
+        -2px -2px 0 #231815,
+         2px -2px 0 #231815,
+        -2px  2px 0 #231815,
+         2px  2px 0 #231815;
+    }
+
+    .festival-stripe-top {
+      background: repeating-linear-gradient(
+        90deg,
+        #d93829 0px,
+        #d93829 24px,
+        #ffffff 24px,
+        #ffffff 48px
+      );
+      height: 12px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform: translateZ(0);
+    }
+
+    /* ================= 主畫面佈局 ================= */
+    #home-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .home-lobby-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 30;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #fff8e7;
+      font-weight: 900;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    #home-bg-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .top-spacer {
+      height: 54px;
+      flex-shrink: 0;
+    }
+
+    .home-center {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 440px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .hero-box {
+      width: 100%;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .hero-box { height: 230px; }
+    }
+
+    .main-title {
+      margin: 4px 0 8px 0;
+      font-size: clamp(32px, 6vw, 48px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+
+    .main-subtitle {
+      margin: 0 0 14px 0;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: clamp(13px, 2.2vw, 16px);
+      text-align: center;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
+      padding: 0 8px;
+    }
+
+    .level-selector-wrap {
+      width: 100%;
+      max-width: 320px;
+      margin-bottom: 12px;
+    }
+
+    .level-selector-card {
+      background: #fff8e7;
+      border: 4px solid #231815;
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .arrow-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #ffca28;
+      border: 2px solid #231815;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .arrow-btn:active { transform: scale(0.94); }
+
+    .level-info {
+      text-align: center;
+      padding: 0 8px;
+      flex: 1;
+      min-width: 0;
+    }
+    .level-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: #d93829;
+    }
+    .level-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #231815;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .home-btn-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: 13px 0;
+      border-radius: 999px;
+      background: #ffca28;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .sub-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .btn-sub {
+      padding: 10px 0;
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .home-footer {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      padding-top: 8px;
+    }
+
+    .footer-pill {
+      display: inline-block;
+      background: rgba(35, 24, 21, 0.88);
+      color: #ffca28;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 202, 40, 0.45);
+    }
+
+    /* ================= 遊戲遊玩畫面佈局 ================= */
+    #game-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 16px;
+      overflow: hidden;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .hud-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-left-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hud-btn-sm {
+      padding: 6px 11px;
+      border-radius: 14px;
+      background: #fff8e7;
+      font-weight: 900;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .hud-center-info {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .hud-song-title {
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-combo {
+      color: #ffca28;
+      font-weight: 900;
+      font-size: 13px;
+      height: 18px;
+    }
+
+    .hud-score-num {
+      font-size: 28px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .soul-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .soul-label {
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .soul-track {
+      position: relative;
+      flex: 1;
+      height: 20px;
+      background: #121929;
+      border: 2px solid #231815;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .soul-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff7043 0%, #ffca28 55%, #ff3d00 100%);
+      transition: width 0.15s ease;
+    }
+
+    .soul-threshold {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-right: 2px dashed #ffffff;
+      z-index: 10;
+    }
+
+    .soul-pct {
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      width: 40px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .lane-wrap {
+      margin: 8px auto;
+      flex-shrink: 0;
+    }
+
+    .lane-box {
+      position: relative;
+      width: 100%;
+      height: 104px;
+      background: #231b18;
+      border: 4px solid #120d0b;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: rgba(20, 30, 51, 0.92);
+      border: 4px solid #8d5524;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    #webcam-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    #stage-canvas {
+      position: relative;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    .start-banner-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .start-banner-pill {
+      background: rgba(27, 21, 18, 0.92);
+      border: 4px solid #ffca28;
+      border-radius: 999px;
+      padding: 12px 36px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .cam-badge {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.78);
+      color: #ffca28;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 202, 40, 0.5);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* ================= 彈窗系統 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      background: #fff8e7;
+      border: 4px solid #231815;
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 8px 20px;
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 8px 20px 24px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .help-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 12px;
+      border-radius: 16px;
+      border: 2px solid #e6dcc8;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .note-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 4px solid #231815;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .roll-badge {
+      padding: 0 12px;
+      height: 46px;
+      border-radius: 999px;
+      background: #ffca28;
+      border: 4px solid #231815;
+      color: #231815;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .opt-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .opt-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .opt-btn {
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .opt-btn.selected {
+      background: #1c2c4c;
+      color: #ffffff;
+    }
+
+    .result-stats-box {
+      background: #ffffff;
+      border: 2px solid #e2d3b3;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .result-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 13px;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       1. 主畫面 (Start Screen)
+  ========================================================== -->
+  <div id="home-screen" class="seigaiha-crimson">
+    <a href="./index.html" class="btn-cartoon home-lobby-btn">🏠 大廳</a>
+
+    <canvas id="home-bg-canvas"></canvas>
+
+    <div class="top-spacer"></div>
+
+    <div class="home-center">
+      <div class="hero-box">
+        <canvas id="home-hero-canvas"></canvas>
+      </div>
+
+      <h1 class="title-stroke main-title">龍貓森林太鼓祭</h1>
+      <p class="main-subtitle">敲響紅藍荷葉鼓，跟森林龍貓一起打出好節奏！</p>
+
+      <div class="level-selector-wrap">
+        <div class="level-selector-card">
+          <button id="prev-level-btn" class="arrow-btn">◀</button>
+          <div class="level-info">
+            <div id="home-level-badge" class="level-badge">第 1 關・過關門檻 50%</div>
+            <div id="home-level-title" class="level-title">森林微風散步</div>
+          </div>
+          <button id="next-level-btn" class="arrow-btn">▶</button>
+        </div>
+      </div>
+
+      <div class="home-btn-group">
+        <button id="start-game-btn" class="btn-cartoon btn-start">開始遊戲</button>
+
+        <div class="sub-btn-grid">
+          <button id="open-help-btn" class="btn-cartoon btn-sub">怎麼玩</button>
+          <button id="open-settings-btn" class="btn-cartoon btn-sub">設定</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-footer">
+      <div class="footer-pill">支援觸控滑打・鍵盤 (F/J 咚，D/K 咔)・體感鏡頭模式</div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       2. 遊戲遊玩畫面 (Gameplay Screen)
+  ========================================================== -->
+  <div id="game-screen" class="seigaiha-night hidden">
+    <div class="game-container hud-header">
+      <div class="hud-top-row">
+        <div class="hud-left-btns">
+          <a href="./index.html" class="btn-cartoon hud-btn-sm">🏠 大廳</a>
+          <button id="pause-btn" class="btn-cartoon hud-btn-sm" style="background:#fff;">暫停</button>
+        </div>
+
+        <div class="hud-center-info">
+          <div id="hud-song-name" class="hud-song-title">第1關：《森林微風散步》</div>
+          <div id="hud-combo-text" class="hud-combo">準備好節奏！</div>
+        </div>
+
+        <div id="hud-score" class="score-stroke hud-score-num">0</div>
+      </div>
+
+      <div class="soul-row">
+        <span class="soul-label">魂</span>
+        <div class="soul-track">
+          <div id="soul-bar-fill" class="soul-fill"></div>
+          <div id="soul-threshold-line" class="soul-threshold" style="left: 50%;"></div>
+        </div>
+        <span id="soul-percent-text" class="soul-pct">0%</span>
+      </div>
+    </div>
+
+    <div class="game-container lane-wrap">
+      <div class="lane-box">
+        <canvas id="lane-canvas"></canvas>
+      </div>
+    </div>
+
+    <div class="game-container stage-wrap">
+      <video id="webcam-video" playsinline muted class="hidden"></video>
+      <canvas id="stage-canvas"></canvas>
+
+      <div id="start-banner" class="start-banner-overlay hidden">
+        <div class="start-banner-pill">
+          <span class="title-stroke" style="font-size: 40px; font-weight: 900; letter-spacing: 4px;">開始！</span>
+        </div>
+      </div>
+
+      <div id="camera-status-badge" class="cam-badge hidden">
+        鏡頭體感偵測中：揮動雙手劃過左右荷葉區！
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       3. 怎麼玩說明彈窗 (How to Play Modal)
+  ========================================================== -->
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="festival-stripe-top"></div>
+
+      <div class="modal-head">
+        <h2 style="margin:0; font-size:24px; font-weight:900;">怎麼玩</h2>
+        <button id="close-help-btn" class="btn-cartoon" style="padding:6px 18px; border-radius:999px; background:#fff; font-weight:900; font-size:15px;">
+          關閉
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="help-item">
+          <div class="note-badge" style="background:#e04636;">咚</div>
+          <div>
+            紅色音符到左邊圓圈時，點擊或滑過左側<span style="color:#d93829; font-weight:900;">紅色荷葉鼓區</span>（或按鍵盤 <span style="background:#231815; color:#fff; padding:2px 6px; border-radius:4px; font-size:12px;">F / J</span>）。
+          </div>
+        </div>
+
+        <div class="help-item">
+          <div class="note-badge" style="background:#2b8cbe;">咔</div>
+          <div>
+            藍色音符到圓圈時，點擊或滑過右側<span style="color:#1b6ca8; font-weight:900;">藍色荷葉鼓區</span>（或按鍵盤 <span style="background:#231815; color:#fff; padding:2px 6px; border-radius:4px; font-size:12px;">D / K</span>）。
+          </div>
+        </div>
+
+        <div class="help-item">
+          <div class="roll-badge">連打</div>
+          <div>
+            黃色長條經過圓圈時，在任一荷葉鼓區快速連點或來回揮動，打越多分數越高！
+          </div>
+        </div>
+
+        <div style="background:#f7edd4; padding:12px; border-radius:14px; border:2px solid #e2d3b3; font-weight:700; font-size:14px; line-height:1.5;">
+          打得剛剛好是<span style="color:#d93829; font-weight:900;">「良」</span>（還會跳出可愛小灰塵精靈歡呼！）、差一點是<span style="color:#e67e22; font-weight:900;">「可」</span>、沒打到是<span style="color:#6b7280; font-weight:900;">「不可」</span>。上方的「魂」量表超過虛線就過關！
+        </div>
+
+        <div style="background:#f7edd4; padding:12px; border-radius:14px; border:2px solid #e2d3b3; font-weight:700; font-size:13px; line-height:1.5;">
+          <div style="font-weight:900; margin-bottom:4px;">🌿 老師與家長調整小提醒</div>
+          <div>・共有 5 首森林小鎮原創關卡，過關門檻從 50% 逐步提升至 70%。</div>
+          <div>・在「設定」中可自由調慢歌曲速度（最低 0.6×）或把判定調成「寬鬆」，讓小朋友與長輩都能輕鬆享受節奏樂趣！</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       4. 可調參數設定彈窗 (Settings Modal)
+  ========================================================== -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="festival-stripe-top"></div>
+
+      <div class="modal-head">
+        <h2 style="margin:0; font-size:24px; font-weight:900;">遊戲設定</h2>
+        <button id="close-settings-btn" class="btn-cartoon" style="padding:6px 18px; border-radius:999px; background:#fff; font-weight:900; font-size:15px;">
+          完成
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:900;">
+            <span>歌曲速度（音樂＋節奏一起變）</span>
+            <span id="setting-speed-label" style="color:#d93829;">1×</span>
+          </div>
+          <div class="opt-grid-2" id="song-speed-group">
+            <button data-speed="0.6" class="speed-opt btn-cartoon opt-btn">超慢 0.6×</button>
+            <button data-speed="0.8" class="speed-opt btn-cartoon opt-btn">慢 0.8×</button>
+            <button data-speed="1" class="speed-opt btn-cartoon opt-btn selected">標準 1×</button>
+            <button data-speed="1.25" class="speed-opt btn-cartoon opt-btn">快 1.25×</button>
+            <button data-speed="1.5" class="speed-opt btn-cartoon opt-btn">很快 1.5×</button>
+            <button data-speed="2" class="speed-opt btn-cartoon opt-btn">超快 2×</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:900;">
+            <span>音符移動速度（譜面捲動）</span>
+            <span id="setting-scroll-label" style="color:#d93829;">標準</span>
+          </div>
+          <div class="opt-grid-3" id="scroll-speed-group">
+            <button data-scroll="0.75" data-name="慢" class="scroll-opt btn-cartoon opt-btn">慢</button>
+            <button data-scroll="1" data-name="標準" class="scroll-opt btn-cartoon opt-btn selected">標準</button>
+            <button data-scroll="1.3" data-name="快" class="scroll-opt btn-cartoon opt-btn">快</button>
+            <button data-scroll="1.6" data-name="很快" class="scroll-opt btn-cartoon opt-btn">很快</button>
+            <button data-scroll="2.0" data-name="超快" class="scroll-opt btn-cartoon opt-btn" style="grid-column: span 2;">超快</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:900;">
+            <span>判定嚴格度</span>
+            <span id="setting-judge-label" style="color:#d93829;">寬鬆</span>
+          </div>
+          <div class="opt-grid-3" id="judge-mode-group">
+            <button data-judge="lenient" data-name="寬鬆" class="judge-opt btn-cartoon opt-btn selected">寬鬆</button>
+            <button data-judge="normal" data-name="標準" class="judge-opt btn-cartoon opt-btn">標準</button>
+            <button data-judge="strict" data-name="嚴格" class="judge-opt btn-cartoon opt-btn">嚴格</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-weight:900; margin-bottom:8px;">操作模式</div>
+          <div class="opt-grid-2" id="control-mode-group">
+            <button data-mode="touch" class="mode-opt btn-cartoon opt-btn selected">觸控 / 鍵盤雙模式</button>
+            <button data-mode="camera" class="mode-opt btn-cartoon opt-btn">視訊體感揮手模式</button>
+          </div>
+          <p id="camera-note" style="font-size:12px; color:#6d5d54; font-weight:700; margin:8px 0 0 0;">
+            提示：開啟視訊體感時，揮手劃過畫面左右兩側荷葉區即可擊鼓（同時保留觸控與鍵盤點擊）。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       5. 暫停選單彈窗 (Pause Modal)
+  ========================================================== -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div style="width:100%; max-width:320px; background:#fff8e7; border:4px solid #231815; border-radius:24px; padding:22px; text-align:center; display:flex; flex-direction:column; gap:12px; box-shadow:0 20px 45px rgba(0,0,0,0.65);">
+      <h2 style="margin:0 0 4px 0; font-size:24px; font-weight:900;">遊戲暫停</h2>
+      <button id="resume-btn" class="btn-cartoon" style="width:100%; padding:11px; border-radius:999px; background:#ffca28; font-weight:900; font-size:17px;">繼續打鼓</button>
+      <button id="pause-settings-btn" class="btn-cartoon" style="width:100%; padding:11px; border-radius:999px; background:#fff; font-weight:900; font-size:17px;">調整設定</button>
+      <button id="restart-btn" class="btn-cartoon" style="width:100%; padding:11px; border-radius:999px; background:#fff; font-weight:900; font-size:17px;">重新開始本關</button>
+      <button id="quit-home-btn" class="btn-cartoon" style="width:100%; padding:11px; border-radius:999px; background:#e04636; color:#fff; font-weight:900; font-size:17px;">回主畫面選歌</button>
+      <a href="./index.html" class="btn-cartoon" style="display:block; width:100%; padding:10px; border-radius:999px; background:#f7edd4; font-weight:900; font-size:15px;">🏠 返回遊戲大廳</a>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       6. 結算畫面彈窗 (Result Modal)
+  ========================================================== -->
+  <div id="result-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="festival-stripe-top"></div>
+      <div style="padding:22px; text-align:center; display:flex; flex-direction:column; gap:14px;">
+        <div>
+          <span id="result-badge" style="display:inline-block; padding:4px 18px; border-radius:999px; background:#ffca28; border:2px solid #231815; font-weight:900; font-size:17px;">
+            演奏成功！解鎖下一關！
+          </span>
+        </div>
+        <h2 id="result-song-title" style="margin:0; font-size:22px; font-weight:900;">第1關：森林微風散步</h2>
+
+        <div class="result-stats-box">
+          <div style="font-size:12px; font-weight:700; color:#6b7280;">總得分</div>
+          <div id="result-score" style="font-size:36px; font-weight:900; color:#d93829;">0</div>
+          <div class="result-grid-4">
+            <div><span style="color:#d93829;">良</span><br><span id="res-good">0</span></div>
+            <div><span style="color:#e67e22;">可</span><br><span id="res-ok">0</span></div>
+            <div><span style="color:#6b7280;">不可</span><br><span id="res-miss">0</span></div>
+            <div><span style="color:#1b6ca8;">最大連擊</span><br><span id="res-combo">0</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button id="next-stage-btn" class="btn-cartoon" style="width:100%; padding:11px; border-radius:999px; background:#ffca28; font-weight:900; font-size:17px;">挑戰下一關</button>
+          <button id="result-home-btn" class="btn-cartoon" style="width:100%; padding:10px; border-radius:999px; background:#fff; font-weight:900; font-size:15px;">回主畫面</button>
+          <a href="./index.html" class="btn-cartoon" style="display:block; width:100%; padding:10px; border-radius:999px; background:#f7edd4; font-weight:900; font-size:15px;">🏠 返回遊戲大廳</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       遊戲核心程式 (Web Audio MIDI 合成器 + 雙 Canvas 引擎)
+  ========================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const GAME_CONFIG = {
+        songSpeed: 1,
+        scrollSpeed: 1,
+        judgeMode: 'lenient',
+        controlMode: 'touch',
+        selectedLevel: 0
+      };
+
+      const JUDGE_WINDOWS = {
+        lenient: { good: 0.14, ok: 0.28 },
+        normal:  { good: 0.095, ok: 0.19 },
+        strict:  { good: 0.055, ok: 0.12 }
+      };
+
+      const LEVELS = [
+        {
+          id: 1,
+          title: '森林微風散步',
+          bpm: 96,
+          passSoul: 50,
+          notesPattern: [
+            'don', '-', 'don', '-', 'ka', '-', 'don', '-',
+            'don', '-', 'ka', '-', 'don', 'don', 'ka', '-',
+            'don', '-', 'don', '-', 'ka', '-', 'ka', '-',
+            'don', 'ka', 'don', '-', 'roll', '-', '-', '-'
+          ],
+          melody: [261.63, 329.63, 392.00, 329.63, 349.23, 440.00, 392.00, 329.63]
+        },
+        {
+          id: 2,
+          title: '龍貓公車站牌下',
+          bpm: 108,
+          passSoul: 55,
+          notesPattern: [
+            'don', 'ka', 'don', '-', 'ka', 'don', 'ka', '-',
+            'don', 'don', 'ka', 'ka', 'don', '-', 'roll', '-',
+            'ka', '-', 'don', 'ka', 'don', 'don', 'ka', '-',
+            'don', 'ka', 'don', 'ka', 'don', '-', 'don', '-'
+          ],
+          melody: [392.00, 329.63, 261.63, 293.66, 329.63, 392.00, 440.00, 392.00]
+        },
+        {
+          id: 3,
+          title: '煤灰精靈捉迷藏',
+          bpm: 118,
+          passSoul: 60,
+          notesPattern: [
+            'don', 'don', 'ka', '-', 'don', 'ka', 'don', 'ka',
+            'ka', 'ka', 'don', '-', 'roll', '-', '-', '-',
+            'don', 'ka', 'don', 'ka', 'don', 'don', 'ka', 'ka',
+            'don', '-', 'ka', '-', 'don', 'ka', 'don', '-'
+          ],
+          melody: [523.25, 493.88, 440.00, 392.00, 440.00, 523.25, 587.33, 523.25]
+        },
+        {
+          id: 4,
+          title: '月夜飛行旋轉曲',
+          bpm: 128,
+          passSoul: 65,
+          notesPattern: [
+            'don', 'ka', 'don', 'don', 'ka', 'don', 'ka', 'ka',
+            'don', 'ka', 'don', 'ka', 'roll', '-', '-', '-',
+            'ka', 'don', 'ka', 'don', 'don', 'ka', 'don', 'ka',
+            'don', 'don', 'ka', 'ka', 'don', 'ka', 'don', '-'
+          ],
+          melody: [329.63, 392.00, 493.88, 523.25, 587.33, 523.25, 493.88, 392.00]
+        },
+        {
+          id: 5,
+          title: '夏夜祭典大合奏',
+          bpm: 138,
+          passSoul: 70,
+          notesPattern: [
+            'don', 'ka', 'don', 'ka', 'don', 'don', 'ka', 'ka',
+            'don', 'ka', 'don', 'ka', 'don', 'ka', 'don', '-',
+            'roll', '-', '-', '-', 'don', 'ka', 'don', 'ka',
+            'don', 'don', 'ka', 'ka', 'don', 'ka', 'don', 'don'
+          ],
+          melody: [523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 659.25]
+        }
+      ];
+
+      class TaikoAudioEngine {
+        constructor() {
+          this.ctx = null;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        playDon() {
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(155, now);
+          osc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+
+          gain.gain.setValueAtTime(0.85, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        }
+
+        playKa() {
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.08);
+
+          gain.gain.setValueAtTime(0.65, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+
+        playMelodyNote(freq, duration = 0.25, isBass = false) {
+          this.ensureContext();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = isBass ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(isBass ? freq * 0.5 : freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(isBass ? 0.11 : 0.14, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+      }
+
+      const audio = new TaikoAudioEngine();
+
+      function drawTotoroCharacter(ctx, cx, cy, scale, state) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        const bobY = Math.sin(state.beatPhase * Math.PI) * 1.2;
+        const tilt = Math.sin(state.beatPhase * Math.PI * 0.5) * 0.006;
+        ctx.translate(0, bobY);
+        ctx.rotate(tilt);
+
+        ctx.fillStyle = '#5c6662';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.ellipse(-28, 62, 16, 10, 0, 0, Math.PI * 2);
+        ctx.ellipse(28, 62, 16, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#6d7873';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-42, -32);
+        ctx.bezierCurveTo(-66, 4, -64, 62, 0, 62);
+        ctx.bezierCurveTo(64, 62, 66, 4, 42, -32);
+        ctx.bezierCurveTo(34, -56, -34, -56, -42, -32);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        [-22, 22].forEach((earX, idx) => {
+          ctx.save();
+          ctx.translate(earX, -48);
+          ctx.rotate(idx === 0 ? -0.14 : 0.14);
+          ctx.fillStyle = '#6d7873';
+          ctx.beginPath();
+          ctx.moveTo(-7, 6);
+          ctx.lineTo(-4, -26);
+          ctx.lineTo(0, -34);
+          ctx.lineTo(4, -26);
+          ctx.lineTo(7, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.fillStyle = '#f3ebd3';
+        ctx.beginPath();
+        ctx.ellipse(0, 18, 42, 37, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#6d7873';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        const chevrons = [
+          [-22, -2, -15, -9, -8, -2],
+          [-6, -4, 0, -11, 6, -4],
+          [8, -2, 15, -9, 22, -2],
+          [-26, 15, -19, 8, -12, 15],
+          [-7, 13, 0, 6, 7, 13],
+          [12, 15, 19, 8, 26, 15]
+        ];
+        chevrons.forEach(c => {
+          ctx.beginPath();
+          ctx.moveTo(c[0], c[1]);
+          ctx.lineTo(c[2], c[3]);
+          ctx.lineTo(c[4], c[5]);
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#1f3a5f';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-46, -12);
+        ctx.lineTo(-54, 54);
+        ctx.lineTo(-33, 54);
+        ctx.lineTo(-29, -8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(46, -12);
+        ctx.lineTo(54, 54);
+        ctx.lineTo(33, 54);
+        ctx.lineTo(29, -8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-36, -36, 72, 11, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e04636';
+        for (let sx = -30; sx <= 22; sx += 16) {
+          ctx.fillRect(sx, -34.5, 8, 8);
+        }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(-18, -20, 7.5, 0, Math.PI * 2);
+        ctx.arc(18, -20, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#231815';
+        ctx.beginPath();
+        ctx.arc(-17, -20, 3.2, 0, Math.PI * 2);
+        ctx.arc(17, -20, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 5, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#d9534f';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, -10, 14, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        const leftSwing = state.leftHitAnim > 0 ? 0.55 : -0.25;
+        const rightSwing = state.rightHitAnim > 0 ? -0.55 : 0.25;
+
+        ctx.save();
+        ctx.translate(-48, 2);
+        ctx.rotate(leftSwing);
+        ctx.fillStyle = '#6d7873';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.ellipse(-10, 8, 14, 9, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f5deb3';
+        ctx.beginPath();
+        ctx.roundRect(-22, -26, 7, 36, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(48, 2);
+        ctx.rotate(rightSwing);
+        ctx.fillStyle = '#6d7873';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.ellipse(10, 8, 14, 9, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f5deb3';
+        ctx.beginPath();
+        ctx.roundRect(15, -26, 7, 36, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawLotusPad(ctx, cx, cy, radius, type, hitAnim, labelText, keyHint) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        const pulse = 1 + (hitAnim > 0 ? Math.sin(hitAnim * Math.PI) * 0.02 : 0);
+        ctx.scale(pulse, pulse);
+
+        const isDon = type === 'don';
+        const mainColor = isDon ? '#e04636' : '#2b8cbe';
+        const rimColor = isDon ? '#ff8a65' : '#4fc3f7';
+        const veinColor = isDon ? '#b71c1c' : '#01579b';
+
+        if (hitAnim > 0.02) {
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * (1.12 + (1 - hitAnim) * 0.1), 0, Math.PI * 2);
+          ctx.fillStyle = isDon ? `rgba(255, 138, 101, ${hitAnim * 0.35})` : `rgba(79, 195, 247, ${hitAnim * 0.35})`;
+          ctx.fill();
+        }
+
+        ctx.fillStyle = mainColor;
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        const lobes = 14;
+        const notchAngle = isDon ? -Math.PI * 0.25 : -Math.PI * 0.75;
+        for (let i = 0; i <= lobes * 4; i++) {
+          const a = (i / (lobes * 4)) * Math.PI * 2;
+          const diff = Math.atan2(Math.sin(a - notchAngle), Math.cos(a - notchAngle));
+          let r = radius + Math.sin(a * lobes) * (radius * 0.055);
+          if (Math.abs(diff) < 0.22) {
+            r *= 0.65 + (Math.abs(diff) / 0.22) * 0.35;
+          }
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = rimColor;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.78, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = veinColor;
+        ctx.lineWidth = 2;
+        for (let v = 0; v < 8; v++) {
+          const va = (v / 8) * Math.PI * 2 + 0.2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(va) * (radius * 0.28), Math.sin(va) * (radius * 0.28));
+          ctx.lineTo(Math.cos(va) * (radius * 0.85), Math.sin(va) * (radius * 0.85));
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = isDon ? '#ff7043' : '#29b6f6';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 ${Math.round(radius * 0.46)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 3.5;
+        ctx.strokeText(labelText, 0, 1);
+        ctx.fillText(labelText, 0, 1);
+
+        if (keyHint) {
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          ctx.font = `800 ${Math.max(11, Math.round(radius * 0.21))}px sans-serif`;
+          ctx.fillText(keyHint, 0, radius + 16);
+        }
+
+        ctx.restore();
+      }
+
+      function drawCenterTaikoDrum(ctx, cx, cy, radius, glowAlpha) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        if (glowAlpha > 0.02) {
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 1.14, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 213, 79, ${glowAlpha * 0.28})`;
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#6d4c41';
+        ctx.strokeStyle = '#231815';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.72, radius * 0.5);
+        ctx.lineTo(-radius * 0.9, radius * 1.12);
+        ctx.lineTo(-radius * 0.62, radius * 1.12);
+        ctx.lineTo(-radius * 0.45, radius * 0.65);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(radius * 0.72, radius * 0.5);
+        ctx.lineTo(radius * 0.9, radius * 1.12);
+        ctx.lineTo(radius * 0.62, radius * 1.12);
+        ctx.lineTo(radius * 0.45, radius * 0.65);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#a0522d';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f5e6c8';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.82, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffca28';
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * radius * 0.91, Math.sin(a) * radius * 0.91, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#d93829';
+        for (let t = 0; t < 3; t++) {
+          ctx.save();
+          ctx.rotate((t * Math.PI * 2) / 3);
+          ctx.beginPath();
+          ctx.arc(0, -radius * 0.25, radius * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function getSafeDPR() {
+        return Math.min(window.devicePixelRatio || 1, 2);
+      }
+
+      function renderHomeScreenLoop(ts) {
+        const homeEl = document.getElementById('home-screen');
+        const bgCanvas = document.getElementById('home-bg-canvas');
+        const heroCanvas = document.getElementById('home-hero-canvas');
+
+        if (homeEl && !homeEl.classList.contains('hidden') && bgCanvas && heroCanvas) {
+          const dpr = getSafeDPR();
+          [bgCanvas, heroCanvas].forEach(c => {
+            const rect = c.getBoundingClientRect();
+            const tw = Math.floor(rect.width * dpr);
+            const th = Math.floor(rect.height * dpr);
+            if (tw > 0 && th > 0 && (c.width !== tw || c.height !== th)) {
+              c.width = tw;
+              c.height = th;
+            }
+          });
+
+          const t = ts * 0.001;
+
+          const bctx = bgCanvas.getContext('2d');
+          bctx.save();
+          bctx.scale(dpr, dpr);
+          const bw = bgCanvas.width / dpr;
+          const bh = bgCanvas.height / dpr;
+          bctx.clearRect(0, 0, bw, bh);
+
+          const grad = bctx.createRadialGradient(bw * 0.5, bh * 0.36, 10, bw * 0.5, bh * 0.36, Math.min(bw, bh) * 0.44);
+          grad.addColorStop(0, 'rgba(255, 224, 130, 0.92)');
+          grad.addColorStop(0.75, 'rgba(255, 183, 77, 0.55)');
+          grad.addColorStop(1, 'rgba(255, 183, 77, 0)');
+          bctx.fillStyle = grad;
+          bctx.fillRect(0, 0, bw, bh);
+
+          const lanternCount = bw < 500 ? 4 : 6;
+          bctx.strokeStyle = '#231815';
+          bctx.lineWidth = 3;
+          bctx.beginPath();
+          bctx.moveTo(0, 38);
+          bctx.quadraticCurveTo(bw * 0.5, 52, bw, 38);
+          bctx.stroke();
+
+          for (let i = 0; i < lanternCount; i++) {
+            const lx = ((i + 0.5) / lanternCount) * bw;
+            const ly = 44 + Math.sin((i + 0.5) / lanternCount * Math.PI) * 7;
+
+            bctx.save();
+            bctx.translate(lx, ly);
+            bctx.fillStyle = i % 2 === 0 ? '#fff3d1' : '#e04636';
+            bctx.strokeStyle = '#231815';
+            bctx.lineWidth = 3;
+            bctx.beginPath();
+            bctx.ellipse(0, 26, 20, 24, 0, 0, Math.PI * 2);
+            bctx.fill();
+            bctx.stroke();
+
+            bctx.fillStyle = '#231815';
+            bctx.fillRect(-11, 1, 22, 5);
+            bctx.fillRect(-11, 47, 22, 5);
+
+            bctx.fillStyle = i % 2 === 0 ? '#d93829' : '#ffca28';
+            bctx.font = '900 18px sans-serif';
+            bctx.textAlign = 'center';
+            bctx.textBaseline = 'middle';
+            bctx.fillText('祭', 0, 27);
+            bctx.restore();
+          }
+          bctx.restore();
+
+          const hctx = heroCanvas.getContext('2d');
+          hctx.save();
+          hctx.scale(dpr, dpr);
+          const hw = heroCanvas.width / dpr;
+          const hh = heroCanvas.height / dpr;
+          hctx.clearRect(0, 0, hw, hh);
+
+          const unit = Math.min(hw / 360, hh / 240);
+          drawTotoroCharacter(hctx, hw * 0.30, hh * 0.54, unit * 0.92, {
+            beatPhase: t * 1.6,
+            leftHitAnim: Math.max(0, Math.sin(t * 2.8)) * 0.65,
+            rightHitAnim: Math.max(0, Math.sin(t * 2.8 + Math.PI)) * 0.65
+          });
+
+          const drumX = hw * 0.72;
+          const drumY = hh * 0.56;
+          const padR = 34 * unit;
+          drawLotusPad(hctx, drumX - 54 * unit, drumY + 12 * unit, padR, 'don', 0, '咚', '');
+          drawLotusPad(hctx, drumX + 54 * unit, drumY + 12 * unit, padR, 'ka', 0, '咔', '');
+          drawCenterTaikoDrum(hctx, drumX, drumY - 6 * unit, 44 * unit, 0);
+
+          hctx.restore();
+        }
+
+        requestAnimationFrame(renderHomeScreenLoop);
+      }
+
+      const gameState = {
+        status: 'home',
+        level: LEVELS[0],
+        songTime: 0,
+        lastFrameTime: 0,
+        smoothedDt: 1 / 60,
+        audioAnchorCtx: 0,
+        audioAnchorSong: 0,
+        notes: [],
+        bgmEvents: [],
+        totalDuration: 30,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        soul: 0,
+        counts: { good: 0, ok: 0, miss: 0 },
+        leftHitAnim: 0,
+        rightHitAnim: 0,
+        drumBounce: 0,
+        judgePopups: [],
+        sootSprites: [],
+        beatPhase: 0
+      };
+
+      function buildLevelChart(levelObj) {
+        const beatSec = 60 / levelObj.bpm;
+        const stepSec = beatSec * 0.5;
+        const leadIn = 2.0;
+        const notes = [];
+        const bgmEvents = [];
+
+        const repeats = 3;
+        let idx = 0;
+        for (let r = 0; r < repeats; r++) {
+          for (let i = 0; i < levelObj.notesPattern.length; i++) {
+            const token = levelObj.notesPattern[i];
+            const t = leadIn + idx * stepSec;
+
+            const melFreq = levelObj.melody[idx % levelObj.melody.length];
+            bgmEvents.push({ time: t, freq: melFreq, isBass: i % 4 === 0, played: false });
+
+            if (token === 'don' || token === 'ka') {
+              notes.push({
+                id: idx,
+                type: token,
+                time: t,
+                hit: false,
+                missed: false
+              });
+            } else if (token === 'roll') {
+              notes.push({
+                id: idx,
+                type: 'roll',
+                time: t,
+                endTime: t + stepSec * 3.2,
+                hit: false,
+                missed: false,
+                rollHits: 0
+              });
+            }
+            idx++;
+          }
+        }
+
+        const totalDuration = leadIn + idx * stepSec + 1.8;
+        return { notes, bgmEvents, totalDuration };
+      }
+
+      function updateHomeLevelUI() {
+        const lvl = LEVELS[GAME_CONFIG.selectedLevel];
+        document.getElementById('home-level-badge').textContent = `第 ${lvl.id} 關・過關門檻 ${lvl.passSoul}%`;
+        document.getElementById('home-level-title').textContent = lvl.title;
+      }
+
+      function startGame() {
+        audio.ensureContext();
+        const lvl = LEVELS[GAME_CONFIG.selectedLevel];
+        const chart = buildLevelChart(lvl);
+
+        gameState.level = lvl;
+        gameState.notes = chart.notes;
+        gameState.bgmEvents = chart.bgmEvents;
+        gameState.totalDuration = chart.totalDuration;
+        gameState.songTime = 0;
+        gameState.smoothedDt = 1 / 60;
+        gameState.audioAnchorCtx = audio.ctx ? audio.ctx.currentTime : 0;
+        gameState.audioAnchorSong = 0;
+        gameState.score = 0;
+        gameState.combo = 0;
+        gameState.maxCombo = 0;
+        gameState.soul = 0;
+        gameState.counts = { good: 0, ok: 0, miss: 0 };
+        gameState.leftHitAnim = 0;
+        gameState.rightHitAnim = 0;
+        gameState.drumBounce = 0;
+        gameState.judgePopups = [];
+        gameState.sootSprites = [];
+        gameState.status = 'playing';
+
+        document.getElementById('home-screen').classList.add('hidden');
+        document.getElementById('result-modal').classList.add('hidden');
+        document.getElementById('pause-modal').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+
+        document.getElementById('hud-song-name').textContent = `第${lvl.id}關：《${lvl.title}》 (${GAME_CONFIG.songSpeed}×)`;
+        document.getElementById('soul-threshold-line').style.left = `${lvl.passSoul}%`;
+        updateHUD();
+
+        const banner = document.getElementById('start-banner');
+        banner.classList.remove('hidden');
+        setTimeout(() => banner.classList.add('hidden'), 1100);
+
+        if (GAME_CONFIG.controlMode === 'camera') {
+          startCameraMotionDetection();
+        } else {
+          stopCameraMotionDetection();
+        }
+
+        gameState.lastFrameTime = performance.now();
+        requestAnimationFrame(gameLoop);
+      }
+
+      function pauseGame() {
+        if (gameState.status !== 'playing') return;
+        gameState.status = 'paused';
+        document.getElementById('pause-modal').classList.remove('hidden');
+      }
+
+      function resumeGame() {
+        if (gameState.status !== 'paused') return;
+        gameState.status = 'playing';
+        document.getElementById('pause-modal').classList.add('hidden');
+        gameState.lastFrameTime = performance.now();
+        gameState.smoothedDt = 1 / 60;
+        if (audio.ctx) {
+          gameState.audioAnchorCtx = audio.ctx.currentTime;
+          gameState.audioAnchorSong = gameState.songTime;
+        }
+        requestAnimationFrame(gameLoop);
+      }
+
+      function returnToHome() {
+        gameState.status = 'home';
+        stopCameraMotionDetection();
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('pause-modal').classList.add('hidden');
+        document.getElementById('result-modal').classList.add('hidden');
+        document.getElementById('home-screen').classList.remove('hidden');
+      }
+
+      function triggerDrumHit(side) {
+        if (gameState.status !== 'playing') return;
+
+        if (side === 'don') {
+          audio.playDon();
+          gameState.leftHitAnim = 1.0;
+        } else {
+          audio.playKa();
+          gameState.rightHitAnim = 1.0;
+        }
+        gameState.drumBounce = 1.0;
+
+        for (const n of gameState.notes) {
+          if (n.type === 'roll' && gameState.songTime >= n.time - 0.1 && gameState.songTime <= n.endTime + 0.1) {
+            n.rollHits++;
+            gameState.score += 150;
+            gameState.soul = Math.min(100, gameState.soul + 0.8);
+            spawnJudgePopup('連打 +150', '#ffca28');
+            spawnSootSprites(1);
+            updateHUD();
+            return;
+          }
+        }
+
+        const win = JUDGE_WINDOWS[GAME_CONFIG.judgeMode];
+        let bestNote = null;
+        let bestDiff = Infinity;
+
+        for (const n of gameState.notes) {
+          if (n.hit || n.missed || n.type === 'roll') continue;
+          if (n.type !== side) continue;
+          const diff = Math.abs(gameState.songTime - n.time);
+          if (diff <= win.ok && diff < bestDiff) {
+            bestDiff = diff;
+            bestNote = n;
+          }
+        }
+
+        if (bestNote) {
+          bestNote.hit = true;
+          gameState.combo++;
+          if (gameState.combo > gameState.maxCombo) gameState.maxCombo = gameState.combo;
+
+          const totalNotes = Math.max(1, gameState.notes.length);
+          const soulStep = 100 / (totalNotes * 0.78);
+
+          if (bestDiff <= win.good) {
+            gameState.counts.good++;
+            gameState.score += 300 + Math.min(gameState.combo, 50) * 10;
+            gameState.soul = Math.min(100, gameState.soul + soulStep);
+            spawnJudgePopup('良', '#ffca28');
+            spawnSootSprites(2);
+          } else {
+            gameState.counts.ok++;
+            gameState.score += 150 + Math.min(gameState.combo, 50) * 5;
+            gameState.soul = Math.min(100, gameState.soul + soulStep * 0.55);
+            spawnJudgePopup('可', '#ffffff');
+          }
+          updateHUD();
+        }
+      }
+
+      function spawnJudgePopup(text, color) {
+        gameState.judgePopups.push({ text, color, life: 1.0 });
+      }
+
+      function spawnSootSprites(count) {
+        for (let i = 0; i < count; i++) {
+          gameState.sootSprites.push({
+            x: 0.42 + Math.random() * 0.16,
+            y: 0.25 + Math.random() * 0.08,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: -0.25 - Math.random() * 0.2,
+            size: 10 + Math.random() * 5,
+            life: 1.0
+          });
+        }
+      }
+
+      function updateHUD() {
+        document.getElementById('hud-score').textContent = gameState.score.toLocaleString();
+        const soulPct = Math.round(gameState.soul);
+        document.getElementById('soul-bar-fill').style.width = `${soulPct}%`;
+        document.getElementById('soul-percent-text').textContent = `${soulPct}%`;
+
+        const comboEl = document.getElementById('hud-combo-text');
+        if (gameState.combo >= 2) {
+          comboEl.textContent = `${gameState.combo} 連擊！`;
+        } else {
+          comboEl.textContent = '跟著節奏敲打荷葉！';
+        }
+      }
+
+      function finishSong() {
+        gameState.status = 'ended';
+        stopCameraMotionDetection();
+
+        const passed = gameState.soul >= gameState.level.passSoul;
+        const badge = document.getElementById('result-badge');
+        const nextBtn = document.getElementById('next-stage-btn');
+
+        if (passed) {
+          badge.textContent = '演奏成功！太棒了！';
+          badge.style.background = '#ffca28';
+          badge.style.color = '#231815';
+          if (GAME_CONFIG.selectedLevel < LEVELS.length - 1) {
+            nextBtn.classList.remove('hidden');
+          } else {
+            nextBtn.classList.add('hidden');
+          }
+        } else {
+          badge.textContent = '差一點點！再試一次吧！';
+          badge.style.background = '#e04636';
+          badge.style.color = '#ffffff';
+          nextBtn.classList.add('hidden');
+        }
+
+        document.getElementById('result-song-title').textContent = `第${gameState.level.id}關：${gameState.level.title}`;
+        document.getElementById('result-score').textContent = gameState.score.toLocaleString();
+        document.getElementById('res-good').textContent = gameState.counts.good;
+        document.getElementById('res-ok').textContent = gameState.counts.ok;
+        document.getElementById('res-miss').textContent = gameState.counts.miss;
+        document.getElementById('res-combo').textContent = gameState.maxCombo;
+
+        document.getElementById('result-modal').classList.remove('hidden');
+      }
+
+      function gameLoop(now) {
+        if (gameState.status !== 'playing') return;
+
+        const rawDt = Math.min(0.033, Math.max(0.001, (now - gameState.lastFrameTime) / 1000));
+        gameState.lastFrameTime = now;
+        gameState.smoothedDt = gameState.smoothedDt * 0.75 + rawDt * 0.25;
+
+        const dt = gameState.smoothedDt * GAME_CONFIG.songSpeed;
+        gameState.songTime += dt;
+
+        if (audio.ctx && audio.ctx.state === 'running') {
+          const audioElapsed = (audio.ctx.currentTime - gameState.audioAnchorCtx) * GAME_CONFIG.songSpeed;
+          const expectedSongTime = gameState.audioAnchorSong + audioElapsed;
+          const drift = expectedSongTime - gameState.songTime;
+          if (Math.abs(drift) > 0.08) {
+            gameState.songTime = expectedSongTime;
+          } else {
+            gameState.songTime += drift * 0.15;
+          }
+        }
+
+        gameState.beatPhase += dt * (gameState.level.bpm / 60);
+
+        gameState.leftHitAnim = Math.max(0, gameState.leftHitAnim - gameState.smoothedDt * 5.0);
+        gameState.rightHitAnim = Math.max(0, gameState.rightHitAnim - gameState.smoothedDt * 5.0);
+        gameState.drumBounce = Math.max(0, gameState.drumBounce - gameState.smoothedDt * 5.0);
+
+        for (const ev of gameState.bgmEvents) {
+          if (!ev.played && gameState.songTime >= ev.time) {
+            ev.played = true;
+            audio.playMelodyNote(ev.freq, 0.28 / GAME_CONFIG.songSpeed, ev.isBass);
+          }
+        }
+
+        const okWin = JUDGE_WINDOWS[GAME_CONFIG.judgeMode].ok;
+        for (const n of gameState.notes) {
+          if (n.type === 'roll') continue;
+          if (!n.hit && !n.missed && gameState.songTime > n.time + okWin) {
+            n.missed = true;
+            gameState.counts.miss++;
+            gameState.combo = 0;
+            gameState.soul = Math.max(0, gameState.soul - 2.5);
+            spawnJudgePopup('不可', '#90a4ae');
+            updateHUD();
+          }
+        }
+
+        gameState.judgePopups.forEach(p => p.life -= gameState.smoothedDt * 2.4);
+        gameState.judgePopups = gameState.judgePopups.filter(p => p.life > 0);
+
+        gameState.sootSprites.forEach(s => {
+          s.x += s.vx * gameState.smoothedDt;
+          s.y += s.vy * gameState.smoothedDt;
+          s.vy += 0.95 * gameState.smoothedDt;
+          s.life -= gameState.smoothedDt * 1.15;
+        });
+        gameState.sootSprites = gameState.sootSprites.filter(s => s.life > 0);
+
+        renderLaneCanvas();
+        renderStageCanvas();
+
+        if (gameState.songTime >= gameState.totalDuration) {
+          finishSong();
+          return;
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      function renderLaneCanvas() {
+        const canvas = document.getElementById('lane-canvas');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = getSafeDPR();
+        const tw = Math.floor(rect.width * dpr);
+        const th = Math.floor(rect.height * dpr);
+        if (tw > 0 && th > 0 && (canvas.width !== tw || canvas.height !== th)) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        const ctx = canvas.getContext('2d');
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = '#231b18';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#2d231f';
+        ctx.fillRect(0, h * 0.14, w, h * 0.72);
+
+        ctx.strokeStyle = 'rgba(255, 236, 179, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.14);
+        ctx.lineTo(w, h * 0.14);
+        ctx.moveTo(0, h * 0.86);
+        ctx.lineTo(w, h * 0.86);
+        ctx.stroke();
+
+        const targetX = Math.max(54, w * 0.16);
+        const targetY = h * 0.5;
+        const noteR = Math.min(28, h * 0.29);
+
+        const beatSec = 60 / gameState.level.bpm;
+        const pxPerSec = (w * 0.42) * GAME_CONFIG.scrollSpeed;
+        const firstBeat = Math.floor(gameState.songTime / beatSec);
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.lineWidth = 2;
+        for (let b = firstBeat; b < firstBeat + 12; b++) {
+          const bx = targetX + (b * beatSec - gameState.songTime) * pxPerSec;
+          if (bx > targetX && bx < w) {
+            ctx.beginPath();
+            ctx.moveTo(bx, h * 0.14);
+            ctx.lineTo(bx, h * 0.86);
+            ctx.stroke();
+          }
+        }
+
+        ctx.beginPath();
+        ctx.arc(targetX, targetY, noteR + 4, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = gameState.drumBounce > 0.1 ? '#ffca28' : '#b0a69e';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(targetX, targetY, noteR * 0.65, 0, Math.PI * 2);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        ctx.stroke();
+
+        for (let i = gameState.notes.length - 1; i >= 0; i--) {
+          const n = gameState.notes[i];
+          if (n.hit) continue;
+
+          const nx = targetX + (n.time - gameState.songTime) * pxPerSec;
+          if (n.type === 'roll') {
+            const endX = targetX + (n.endTime - gameState.songTime) * pxPerSec;
+            if (endX < -40 || nx > w + 40) continue;
+
+            ctx.fillStyle = '#ffca28';
+            ctx.strokeStyle = '#231815';
+            ctx.lineWidth = 4;
+            const barLeft = Math.min(nx, endX);
+            const barW = Math.max(noteR * 2, Math.abs(endX - nx));
+            ctx.beginPath();
+            ctx.roundRect(barLeft - noteR, targetY - noteR * 0.85, barW + noteR, noteR * 1.7, noteR);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#231815';
+            ctx.font = '900 15px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('連打', nx, targetY);
+          } else {
+            if (nx < -40 || nx > w + 40) continue;
+            const isDon = n.type === 'don';
+
+            ctx.beginPath();
+            ctx.arc(nx, targetY, noteR, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = '#231815';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(nx, targetY, noteR * 0.8, 0, Math.PI * 2);
+            ctx.fillStyle = isDon ? '#e04636' : '#2b8cbe';
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${Math.round(noteR * 0.78)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isDon ? '咚' : '咔', nx, targetY + 1);
+          }
+        }
+
+        for (const p of gameState.judgePopups) {
+          const py = targetY - noteR - 10 - (1 - p.life) * 10;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, p.life * 1.4);
+          ctx.font = '900 22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#231815';
+          ctx.lineWidth = 4;
+          ctx.strokeText(p.text, targetX, py);
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, targetX, py);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function renderStageCanvas() {
+        const canvas = document.getElementById('stage-canvas');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = getSafeDPR();
+        const tw = Math.floor(rect.width * dpr);
+        const th = Math.floor(rect.height * dpr);
+        if (tw > 0 && th > 0 && (canvas.width !== tw || canvas.height !== th)) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        const ctx = canvas.getContext('2d');
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const spot = ctx.createRadialGradient(w * 0.5, h * 0.36, 10, w * 0.5, h * 0.36, Math.min(w, h) * 0.52);
+        spot.addColorStop(0, 'rgba(255, 241, 184, 0.24)');
+        spot.addColorStop(1, 'rgba(255, 241, 184, 0)');
+        ctx.fillStyle = spot;
+        ctx.fillRect(0, 0, w, h);
+
+        const padBoxW = Math.min(w * 0.38, 190);
+        const padBoxH = Math.min(h * 0.52, 230);
+        const boxY = h * 0.43;
+
+        ctx.save();
+        ctx.setLineDash([12, 8]);
+        ctx.lineWidth = 4;
+
+        ctx.strokeStyle = '#ff5252';
+        ctx.fillStyle = gameState.leftHitAnim > 0.05 ? 'rgba(224, 70, 54, 0.26)' : 'rgba(224, 70, 54, 0.11)';
+        ctx.beginPath();
+        ctx.roundRect(w * 0.25 - padBoxW * 0.5, boxY, padBoxW, padBoxH, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#40c4ff';
+        ctx.fillStyle = gameState.rightHitAnim > 0.05 ? 'rgba(43, 140, 190, 0.26)' : 'rgba(43, 140, 190, 0.11)';
+        ctx.beginPath();
+        ctx.roundRect(w * 0.75 - padBoxW * 0.5, boxY, padBoxW, padBoxH, 22);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        const totoroScale = Math.min(w / 420, h / 340) * 0.85;
+        drawTotoroCharacter(ctx, w * 0.5, h * 0.27, totoroScale, {
+          beatPhase: gameState.beatPhase,
+          leftHitAnim: gameState.leftHitAnim,
+          rightHitAnim: gameState.rightHitAnim
+        });
+
+        const padRadius = Math.min(padBoxW * 0.42, padBoxH * 0.34, 68);
+        const padCenterY = boxY + padBoxH * 0.52;
+        drawLotusPad(ctx, w * 0.25, padCenterY, padRadius, 'don', gameState.leftHitAnim, '咚', 'F / J');
+        drawLotusPad(ctx, w * 0.75, padCenterY, padRadius, 'ka', gameState.rightHitAnim, '咔', 'D / K');
+
+        drawCenterTaikoDrum(ctx, w * 0.5, padCenterY + 6, padRadius * 0.65, gameState.drumBounce);
+
+        for (const s of gameState.sootSprites) {
+          const sx = s.x * w;
+          const sy = s.y * h;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, s.life);
+          ctx.fillStyle = '#1f1f1f';
+          ctx.beginPath();
+          for (let a = 0; a < 16; a++) {
+            const ang = (a / 16) * Math.PI * 2;
+            const rad = a % 2 === 0 ? s.size : s.size * 0.72;
+            if (a === 0) ctx.moveTo(sx + Math.cos(ang) * rad, sy + Math.sin(ang) * rad);
+            else ctx.lineTo(sx + Math.cos(ang) * rad, sy + Math.sin(ang) * rad);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sx - 3.5, sy - 1, 2.8, 0, Math.PI * 2);
+          ctx.arc(sx + 3.5, sy - 1, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#000000';
+          ctx.beginPath();
+          ctx.arc(sx - 3.5, sy - 1, 1.3, 0, Math.PI * 2);
+          ctx.arc(sx + 3.5, sy - 1, 1.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      let cameraStream = null;
+      let motionTimer = null;
+      let prevFrameData = null;
+
+      async function startCameraMotionDetection() {
+        const video = document.getElementById('webcam-video');
+        const badge = document.getElementById('camera-status-badge');
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: 160, height: 120 },
+            audio: false
+          });
+          video.srcObject = cameraStream;
+          await video.play();
+          video.classList.remove('hidden');
+          badge.classList.remove('hidden');
+
+          const offCanvas = document.createElement('canvas');
+          offCanvas.width = 64;
+          offCanvas.height = 48;
+          const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+          let lastLeftHit = 0;
+          let lastRightHit = 0;
+
+          motionTimer = setInterval(() => {
+            if (gameState.status !== 'playing') return;
+            offCtx.drawImage(video, 0, 0, 64, 48);
+            const frame = offCtx.getImageData(0, 0, 64, 48).data;
+            if (prevFrameData) {
+              let leftDiff = 0;
+              let rightDiff = 0;
+              for (let y = 12; y < 44; y++) {
+                for (let x = 2; x < 62; x++) {
+                  const idx = (y * 64 + x) * 4;
+                  const delta = Math.abs(frame[idx] - prevFrameData[idx]) +
+                                Math.abs(frame[idx + 1] - prevFrameData[idx + 1]);
+                  if (delta > 65) {
+                    if (x > 36) leftDiff++;
+                    else if (x < 28) rightDiff++;
+                  }
+                }
+              }
+              const now = performance.now();
+              if (leftDiff > 28 && now - lastLeftHit > 190) {
+                lastLeftHit = now;
+                triggerDrumHit('don');
+              }
+              if (rightDiff > 28 && now - lastRightHit > 190) {
+                lastRightHit = now;
+                triggerDrumHit('ka');
+              }
+            }
+            prevFrameData = new Uint8ClampedArray(frame);
+          }, 50);
+        } catch (err) {
+          badge.textContent = '無法存取鏡頭，已自動維持觸控／鍵盤打鼓模式';
+          badge.classList.remove('hidden');
+          setTimeout(() => badge.classList.add('hidden'), 3000);
+        }
+      }
+
+      function stopCameraMotionDetection() {
+        if (motionTimer) {
+          clearInterval(motionTimer);
+          motionTimer = null;
+        }
+        prevFrameData = null;
+        const video = document.getElementById('webcam-video');
+        if (video) {
+          video.classList.add('hidden');
+          video.srcObject = null;
+        }
+        const badge = document.getElementById('camera-status-badge');
+        if (badge) badge.classList.add('hidden');
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+          cameraStream = null;
+        }
+      }
+
+      function setupInteractions() {
+        const stageCanvas = document.getElementById('stage-canvas');
+        const activePointers = new Map();
+
+        stageCanvas.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const rect = stageCanvas.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width;
+          const side = relX < 0.5 ? 'don' : 'ka';
+          activePointers.set(e.pointerId, side);
+          triggerDrumHit(side);
+        });
+
+        stageCanvas.addEventListener('pointermove', (e) => {
+          if (!activePointers.has(e.pointerId)) return;
+          const rect = stageCanvas.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width;
+          const newSide = relX < 0.5 ? 'don' : 'ka';
+          if (activePointers.get(e.pointerId) !== newSide) {
+            activePointers.set(e.pointerId, newSide);
+            triggerDrumHit(newSide);
+          }
+        });
+
+        stageCanvas.addEventListener('pointerup', (e) => activePointers.delete(e.pointerId));
+        stageCanvas.addEventListener('pointercancel', (e) => activePointers.delete(e.pointerId));
+
+        window.addEventListener('keydown', (e) => {
+          if (e.repeat) return;
+          const k = e.key.toLowerCase();
+          if (k === 'f' || k === 'j') {
+            triggerDrumHit('don');
+          } else if (k === 'd' || k === 'k') {
+            triggerDrumHit('ka');
+          } else if (k === 'escape') {
+            if (gameState.status === 'playing') pauseGame();
+            else if (gameState.status === 'paused') resumeGame();
+          }
+        });
+
+        document.getElementById('prev-level-btn').addEventListener('click', () => {
+          GAME_CONFIG.selectedLevel = (GAME_CONFIG.selectedLevel - 1 + LEVELS.length) % LEVELS.length;
+          updateHomeLevelUI();
+          audio.playKa();
+        });
+
+        document.getElementById('next-level-btn').addEventListener('click', () => {
+          GAME_CONFIG.selectedLevel = (GAME_CONFIG.selectedLevel + 1) % LEVELS.length;
+          updateHomeLevelUI();
+          audio.playDon();
+        });
+
+        document.getElementById('start-game-btn').addEventListener('click', startGame);
+        document.getElementById('open-help-btn').addEventListener('click', () => {
+          document.getElementById('help-modal').classList.remove('hidden');
+        });
+        document.getElementById('close-help-btn').addEventListener('click', () => {
+          document.getElementById('help-modal').classList.add('hidden');
+        });
+        document.getElementById('open-settings-btn').addEventListener('click', () => {
+          document.getElementById('settings-modal').classList.remove('hidden');
+        });
+        document.getElementById('close-settings-btn').addEventListener('click', () => {
+          document.getElementById('settings-modal').classList.add('hidden');
+        });
+
+        document.getElementById('pause-btn').addEventListener('click', pauseGame);
+        document.getElementById('resume-btn').addEventListener('click', resumeGame);
+        document.getElementById('pause-settings-btn').addEventListener('click', () => {
+          document.getElementById('settings-modal').classList.remove('hidden');
+        });
+        document.getElementById('restart-btn').addEventListener('click', startGame);
+        document.getElementById('quit-home-btn').addEventListener('click', returnToHome);
+
+        document.getElementById('next-stage-btn').addEventListener('click', () => {
+          if (GAME_CONFIG.selectedLevel < LEVELS.length - 1) {
+            GAME_CONFIG.selectedLevel++;
+            updateHomeLevelUI();
+          }
+          startGame();
+        });
+        document.getElementById('result-home-btn').addEventListener('click', returnToHome);
+
+        document.querySelectorAll('.speed-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.speed-opt').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            GAME_CONFIG.songSpeed = parseFloat(btn.dataset.speed);
+            document.getElementById('setting-speed-label').textContent = `${GAME_CONFIG.songSpeed}×`;
+          });
+        });
+
+        document.querySelectorAll('.scroll-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.scroll-opt').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            GAME_CONFIG.scrollSpeed = parseFloat(btn.dataset.scroll);
+            document.getElementById('setting-scroll-label').textContent = btn.dataset.name;
+          });
+        });
+
+        document.querySelectorAll('.judge-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.judge-opt').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            GAME_CONFIG.judgeMode = btn.dataset.judge;
+            document.getElementById('setting-judge-label').textContent = btn.dataset.name;
+          });
+        });
+
+        document.querySelectorAll('.mode-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.mode-opt').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            GAME_CONFIG.controlMode = btn.dataset.mode;
+          });
+        });
+      }
+
+      // 立即初始化（不依賴 window load，確保任何瀏覽器都馬上執行）
+      updateHomeLevelUI();
+      setupInteractions();
+      requestAnimationFrame(renderHomeScreenLoop);
+    })();
+  </script>
+</body>
+</html>
