@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>酷洛米星光大冒險 - 像素音樂跑酷版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #110918;
+            --panel-bg: #1e112b;
+            --kuromi-black: #16121c;
+            --kuromi-purple: #8e44ad;
+            --kuromi-lavender: #c39bd3;
+            --kuromi-pink: #ff69b4;
+            --kuromi-hot-pink: #ff1493;
+            --pixel-white: #fdf6ff;
+            --gold: #ffd700;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(circle at 18% 18%, rgba(142, 68, 173, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 82% 82%, rgba(255, 105, 180, 0.22) 0%, transparent 45%);
+            color: var(--pixel-white);
+            font-family: 'DotGothic16', 'Press Start 2P', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 全裝置自適應主框架 (手機 / 平板 / 電腦) */
+        .arcade-frame {
+            width: min(97vw, 1040px);
+            height: min(96dvh, 760px);
+            background: var(--panel-bg);
+            border: 4px solid var(--kuromi-pink);
+            border-radius: 18px;
+            box-shadow:
+                0 0 0 4px var(--kuromi-black),
+                0 0 0 8px var(--kuromi-purple),
+                0 18px 45px rgba(0, 0, 0, 0.85),
+                0 0 35px rgba(255, 105, 180, 0.35);
+            padding: clamp(8px, 1.8vw, 16px);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(8px, 1.4vh, 12px);
+            position: relative;
+        }
+
+        /* 頂部狀態、返回大廳與音訊控制列 */
+        .top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 12px;
+            background: rgba(20, 14, 28, 0.92);
+            border: 2px solid var(--kuromi-purple);
+            border-radius: 12px;
+            flex-shrink: 0;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: clamp(15px, 2.2vw, 22px);
+            color: var(--kuromi-pink);
+            text-shadow: 2px 2px 0 #000, 0 0 10px rgba(255, 105, 180, 0.65);
+            letter-spacing: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .lobby-link {
+            text-decoration: none;
+            background: linear-gradient(180deg, #3b1f54 0%, #241036 100%);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 5px 11px;
+            font-family: 'DotGothic16', monospace;
+            font-size: clamp(12px, 1.5vw, 14px);
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 3px 0 #8e5600;
+            transition: transform 0.08s, filter 0.15s;
+        }
+
+        .lobby-link:hover {
+            filter: brightness(1.15);
+        }
+
+        .lobby-link:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #8e5600;
+        }
+
+        .audio-toggle {
+            background: var(--kuromi-black);
+            color: var(--kuromi-pink);
+            border: 2px solid var(--kuromi-pink);
+            border-radius: 10px;
+            padding: 5px 11px;
+            font-family: 'DotGothic16', monospace;
+            font-size: clamp(12px, 1.5vw, 14px);
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--kuromi-hot-pink);
+            transition: transform 0.08s, opacity 0.15s;
+        }
+
+        .audio-toggle.bgm-btn {
+            color: #ffeaa7;
+            border-color: #f39c12;
+            box-shadow: 0 3px 0 #b7791f;
+        }
+
+        .audio-toggle.is-off {
+            opacity: 0.65;
+            filter: grayscale(0.4);
+        }
+
+        .audio-toggle:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--kuromi-hot-pink);
+        }
+
+        /* 寬視野遊戲畫布區 */
+        .stage-viewport {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            min-height: 220px;
+            background: #170d22;
+            border: 4px solid var(--kuromi-black);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.75);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* 覆蓋層面板 (開始 / 排行榜 / 結算) */
+        .overlay-panel {
+            position: absolute;
+            inset: 0;
+            background: rgba(17, 9, 24, 0.84);
+            backdrop-filter: blur(3px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 12px 18px;
+            z-index: 20;
+            overflow-y: auto;
+        }
+
+        .overlay-panel.hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
+
+        .overlay-title {
+            margin: 0 0 6px 0;
+            font-size: clamp(20px, 3.2vw, 34px);
+            color: var(--kuromi-pink);
+            text-shadow: 3px 3px 0 #000, -1px -1px 0 var(--kuromi-purple);
+            letter-spacing: 1.5px;
+        }
+
+        .overlay-subtitle {
+            margin: 0 0 10px 0;
+            font-size: clamp(12px, 1.7vw, 16px);
+            color: var(--pixel-white);
+            opacity: 0.95;
+        }
+
+        /* 四格道具與操作圖鑑 */
+        .guide-cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 340px));
+            gap: 8px 16px;
+            margin-bottom: 12px;
+            background: rgba(30, 17, 43, 0.92);
+            border: 2px solid var(--kuromi-purple);
+            border-radius: 12px;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: clamp(12px, 1.5vw, 15px);
+        }
+
+        .guide-card-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            line-height: 1.35;
+        }
+
+        .pill-gold {
+            color: var(--gold);
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid var(--kuromi-purple);
+            padding: 1px 6px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .action-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* 像素立體主按鈕 */
+        .btn-primary-pixel {
+            background: linear-gradient(180deg, #ff7eb9 0%, #ff1493 100%);
+            color: #fff;
+            border: 3px solid #000;
+            border-radius: 12px;
+            padding: 10px 26px;
+            font-family: 'DotGothic16', monospace;
+            font-size: clamp(16px, 2vw, 21px);
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            text-shadow: 2px 2px 0 #000;
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.55),
+                0 5px 0 #7a0043,
+                0 8px 18px rgba(0, 0, 0, 0.6);
+            transition: transform 0.06s, box-shadow 0.06s;
+        }
+
+        .btn-primary-pixel:active {
+            transform: translateY(3px);
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.4),
+                0 2px 0 #7a0043;
+        }
+
+        .btn-secondary-pixel {
+            background: linear-gradient(180deg, #9b59b6 0%, #6c3483 100%);
+            color: #fff;
+            border: 3px solid #000;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-family: 'DotGothic16', monospace;
+            font-size: clamp(15px, 1.9vw, 19px);
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-shadow: 2px 2px 0 #000;
+            box-shadow:
+                inset 0 3px 0 rgba(255, 255, 255, 0.4),
+                0 5px 0 #3b174a,
+                0 8px 18px rgba(0, 0, 0, 0.6);
+            transition: transform 0.06s, box-shadow 0.06s;
+        }
+
+        .btn-secondary-pixel:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #3b174a;
+        }
+
+        /* 結算數據與排行榜樣式 */
+        .stats-bar {
+            display: flex;
+            gap: clamp(14px, 3vw, 28px);
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--kuromi-pink);
+            border-radius: 12px;
+            padding: 6px 18px;
+            margin-bottom: 8px;
+        }
+
+        .stat-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-cell-label {
+            font-size: 11px;
+            color: var(--kuromi-lavender);
+        }
+
+        .stat-cell-value {
+            font-size: clamp(18px, 2.4vw, 23px);
+            color: var(--gold);
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .name-form {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .name-form.hidden {
+            display: none;
+        }
+
+        .pixel-text-input {
+            background: #110918;
+            color: #fff;
+            border: 3px solid var(--kuromi-pink);
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-family: 'DotGothic16', monospace;
+            font-size: 15px;
+            width: 185px;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .pixel-text-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.55);
+        }
+
+        .btn-gold-pixel {
+            background: linear-gradient(180deg, #ffe066 0%, #f39c12 100%);
+            color: #16121c;
+            border: 3px solid #000;
+            border-radius: 10px;
+            padding: 7px 14px;
+            font-family: 'DotGothic16', monospace;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), 0 4px 0 #8e5600;
+        }
+
+        .btn-gold-pixel:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #8e5600;
+        }
+
+        .rank-card {
+            width: 100%;
+            max-width: 520px;
+            background: rgba(22, 13, 32, 0.95);
+            border: 3px solid var(--kuromi-purple);
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+        }
+
+        .rank-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px dashed var(--kuromi-purple);
+            padding-bottom: 4px;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: var(--gold);
+        }
+
+        .rank-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            max-height: 120px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .rank-item {
+            display: grid;
+            grid-template-columns: 48px 1fr 68px 76px;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .rank-item.is-new {
+            background: linear-gradient(90deg, rgba(255, 105, 180, 0.35), rgba(142, 68, 173, 0.35));
+            border: 1px solid var(--kuromi-pink);
+        }
+
+        .new-tag {
+            background: var(--kuromi-hot-pink);
+            color: #fff;
+            font-size: 10px;
+            padding: 1px 4px;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+
+        .btn-mini-danger {
+            background: transparent;
+            color: #ff7675;
+            border: 1px solid #ff7675;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-family: 'DotGothic16', monospace;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* 全裝置通用觸控與快捷提示操作區 */
+        .control-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(10px, 2vw, 18px);
+            flex-shrink: 0;
+        }
+
+        .action-pad {
+            height: clamp(54px, 8dvh, 68px);
+            border-radius: 14px;
+            border: 3px solid #000;
+            font-family: 'DotGothic16', monospace;
+            font-size: clamp(15px, 2.1vw, 21px);
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-shadow: 2px 2px 0 #000;
+            transition: transform 0.05s, filter 0.05s;
+        }
+
+        .pad-duck {
+            background: linear-gradient(180deg, #9b59b6 0%, #6c3483 100%);
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 5px 0 #3b174a;
+        }
+
+        .pad-duck:active, .pad-duck.pressed {
+            transform: translateY(3px);
+            filter: brightness(1.12);
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 2px 0 #3b174a;
+        }
+
+        .pad-jump {
+            background: linear-gradient(180deg, #ff69b4 0%, #d81b60 100%);
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4), 0 5px 0 #7a0b34;
+        }
+
+        .pad-jump:active, .pad-jump.pressed {
+            transform: translateY(3px);
+            filter: brightness(1.12);
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 2px 0 #7a0b34;
+        }
+
+        .key-hint {
+            font-size: 11px;
+            opacity: 0.85;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 680px) {
+            .guide-cards {
+                grid-template-columns: 1fr;
+                gap: 6px;
+                padding: 8px 12px;
+            }
+            .key-hint {
+                display: none;
+            }
+            .action-pad {
+                height: 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="arcade-frame">
+    <!-- 頂部狀態、返回大廳與獨立音樂/音效控制列 -->
+    <header class="top-header">
+        <div class="brand-title">
+            <svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                <rect x="4" y="2" width="8" height="2" fill="#ff69b4"/>
+                <rect x="2" y="4" width="12" height="6" fill="#ff69b4"/>
+                <rect x="4" y="10" width="8" height="2" fill="#ff69b4"/>
+                <rect x="5" y="12" width="2" height="2" fill="#ff69b4"/>
+                <rect x="9" y="12" width="2" height="2" fill="#ff69b4"/>
+                <rect x="4" y="6" width="3" height="3" fill="#16121c"/>
+                <rect x="9" y="6" width="3" height="3" fill="#16121c"/>
+                <rect x="7" y="9" width="2" height="1" fill="#16121c"/>
+            </svg>
+            <span>酷洛米星光大冒險</span>
+        </div>
+        <div class="header-actions">
+            <a href="./index.html" class="lobby-link" title="回到遊戲大廳">🏠 大廳</a>
+            <button type="button" id="bgmToggleBtn" class="audio-toggle bgm-btn">🎵 音樂: 開</button>
+            <button type="button" id="sfxToggleBtn" class="audio-toggle">🔊 音效: 開</button>
+        </div>
+    </header>
+
+    <!-- 寬視野遊戲畫布 -->
+    <main class="stage-viewport" id="stageViewport">
+        <canvas id="gameCanvas" width="960" height="420"></canvas>
+
+        <!-- 開始畫面覆蓋層 -->
+        <section id="startOverlay" class="overlay-panel">
+            <h1 class="overlay-title">★ 酷洛米星光大冒險 ★</h1>
+            <p class="overlay-subtitle">伴隨小惡魔八音盒 MIDI 旋律，帶領酷洛米跨越魔界寶石與關卡！（支援觸控與鍵盤）</p>
+            <div class="guide-cards">
+                <div class="guide-card-item">💎 <b>紫水晶 / 荊棘 / 大釜</b>：跳躍閃避（支援二段跳）</div>
+                <div class="guide-card-item">🦇 <b>魔法蝙蝠 / 幽靈燭</b>：第2關登場，按住下蹲閃避</div>
+                <div class="guide-card-item">💖 <b>粉紅愛心寶石</b>：收集獲得 <span class="pill-gold">+50 分</span></div>
+                <div class="guide-card-item">👑 <b>黃金魔法皇冠</b>：<span class="pill-gold">+100 分</span> + 5秒無敵衝撞護盾！</div>
+            </div>
+            <div class="action-row">
+                <button type="button" id="startBtn" class="btn-primary-pixel">▶ 開始冒險</button>
+                <button type="button" id="openRankBtn" class="btn-secondary-pixel">🏆 排行榜</button>
+            </div>
+        </section>
+
+        <!-- 獨立排行榜覆蓋層 -->
+        <section id="rankOverlay" class="overlay-panel hidden">
+            <h1 class="overlay-title">🏆 魔界星光排行榜 🏆</h1>
+            <div class="rank-card">
+                <div class="rank-card-head">
+                    <span>TOP 8 最高分英雄榜</span>
+                    <div id="clearBox">
+                        <button type="button" id="clearRankBtn" class="btn-mini-danger">🗑 清除紀錄</button>
+                    </div>
+                </div>
+                <ul id="startRankList" class="rank-list" style="max-height: 200px;"></ul>
+            </div>
+            <button type="button" id="closeRankBtn" class="btn-primary-pixel" style="padding: 10px 26px; font-size: 18px;">◀ 返回主畫面</button>
+        </section>
+
+        <!-- 遊戲結束結算覆蓋層 -->
+        <section id="gameOverOverlay" class="overlay-panel hidden">
+            <h1 class="overlay-title" style="color: #ff4757; font-size: clamp(20px, 2.8vw, 30px);">💀 冒險結束 GAME OVER 💀</h1>
+            <div class="stats-bar">
+                <div class="stat-cell">
+                    <span class="stat-cell-label">最終分數 SCORE</span>
+                    <span class="stat-cell-value" id="finalScoreText">0</span>
+                </div>
+                <div class="stat-cell">
+                    <span class="stat-cell-label">到達關卡 STAGE</span>
+                    <span class="stat-cell-value" id="finalStageText" style="color: #ff69b4;">1</span>
+                </div>
+                <div class="stat-cell">
+                    <span class="stat-cell-label">最高紀錄 HI</span>
+                    <span class="stat-cell-value" id="finalHiText" style="color: #7bed9f;">0</span>
+                </div>
+            </div>
+
+            <div id="nameFormBox" class="name-form">
+                <input type="text" id="playerNameInput" class="pixel-text-input" maxlength="12" placeholder="輸入玩家名字..." autocomplete="off">
+                <button type="button" id="saveScoreBtn" class="btn-gold-pixel">✨ 登錄分數</button>
+            </div>
+
+            <div class="rank-card">
+                <div class="rank-card-head">
+                    <span>🏆 本機最高分排行榜 (TOP 8)</span>
+                    <span id="saveStatusLabel" style="font-size: 12px; color: #ff69b4;">輸入名字留下紀錄！</span>
+                </div>
+                <ul id="endRankList" class="rank-list"></ul>
+            </div>
+
+            <div class="action-row">
+                <button type="button" id="restartBtn" class="btn-primary-pixel" style="padding: 10px 26px; font-size: 18px;">↻ 再玩一次</button>
+                <a href="./index.html" class="btn-secondary-pixel" style="text-decoration:none; padding: 10px 20px; font-size: 18px;">🏠 返回大廳</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- 全裝置通用觸控 / 鍵盤操作按鈕區 -->
+    <footer class="control-bar">
+        <button type="button" id="duckPad" class="action-pad pad-duck">
+            <span>⬇ 按住下蹲 / 快速落地</span>
+            <span class="key-hint">↓ / S</span>
+        </button>
+        <button type="button" id="jumpPad" class="action-pad pad-jump">
+            <span>⬆ 跳躍 / 二段跳</span>
+            <span class="key-hint">空白鍵 / ↑</span>
+        </button>
+    </footer>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 《酷洛米星光大冒險》全裝置通用 MIDI 音樂與 60/120Hz 流暢引擎
+ * ============================================================================
+ */
+
+// ----------------------------------------------------------------------------
+// 1. 酷洛米主題 8-Bit MIDI 八音盒背景音樂 + 音效系統
+// ----------------------------------------------------------------------------
+class KuromiMidiAudioEngine {
+    constructor() {
+        this.ctx = null;
+        this.sfxEnabled = true;
+        this.bgmEnabled = true;
+        this.bgmPlaying = false;
+        this.bgmTimer = null;
+        this.stepIndex = 0;
+
+        // 108 BPM 八分音符步進時間（悠閒輕快的小惡魔八音盒節奏）
+        this.tempoBpm = 108;
+        this.stepDurationSec = 60 / this.tempoBpm / 2;
+
+        // 酷洛米風格原創旋律：A 和聲小調（A Harmonic Minor）甜美哥德八音盒
+        this.sequence = [
+            // 第 1 小節：Am (小惡魔俏皮登場)
+            { lead: 69, bass: 45 }, // A4 + A2
+            { lead: 72, bass: null }, // C5
+            { lead: 76, bass: 52 }, // E5 + E3
+            { lead: 77, bass: null }, // F5
+            { lead: 76, bass: 45 }, // E5 + A2
+            { lead: 72, bass: null }, // C5
+            { lead: 71, bass: 52 }, // B4 + E3
+            { lead: 68, bass: null }, // G#4
+
+            // 第 2 小節：Dm -> E7 (夢幻旋轉八音盒)
+            { lead: 69, bass: 50 }, // A4 + D3
+            { lead: null, bass: null },
+            { lead: 74, bass: 53 }, // D5 + F3
+            { lead: 77, bass: null }, // F5
+            { lead: 76, bass: 40 }, // E5 + E2
+            { lead: 74, bass: null }, // D5
+            { lead: 72, bass: 44 }, // C5 + G#2
+            { lead: 71, bass: null }, // B4
+
+            // 第 3 小節：F -> C (粉紅甜美副歌轉折)
+            { lead: 72, bass: 41 }, // C5 + F2
+            { lead: 76, bass: null }, // E5
+            { lead: 79, bass: 48 }, // G5 + C3
+            { lead: 77, bass: null }, // F5
+            { lead: 76, bass: 48 }, // E5 + C3
+            { lead: 74, bass: null }, // D5
+            { lead: 72, bass: 55 }, // C5 + G3
+            { lead: 74, bass: null }, // D5
+
+            // 第 4 小節：Dm -> E7 -> Am (優雅可愛收尾)
+            { lead: 76, bass: 50 }, // E5 + D3
+            { lead: 72, bass: null }, // C5
+            { lead: 71, bass: 40 }, // B4 + E2
+            { lead: 68, bass: null }, // G#4
+            { lead: 69, bass: 45 }, // A4 + A2
+            { lead: null, bass: 52 }, // E3
+            { lead: 69, bass: 45 }, // A4 + A2
+            { lead: null, bass: null }
+        ];
+    }
+
+    midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    ensureContext() {
+        try {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state !== 'running') {
+                this.ctx.resume().catch(() => {});
+            }
+        } catch (e) {}
+        return this.ctx;
+    }
+
+    playMusicBoxLead(midiNote, duration) {
+        const ctx = this.ensureContext();
+        if (!ctx || !this.bgmEnabled || ctx.state !== 'running') return;
+        try {
+            const now = ctx.currentTime;
+            const freq = this.midiToFreq(midiNote);
+
+            const osc = ctx.createOscillator();
+            const subOsc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            subOsc.type = 'square';
+            subOsc.frequency.setValueAtTime(freq * 2, now);
+
+            const subGain = ctx.createGain();
+            subGain.gain.setValueAtTime(0.012, now);
+            subGain.gain.exponentialRampToValueAtTime(0.0005, now + duration * 0.7);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration * 1.35);
+
+            osc.connect(gain);
+            subOsc.connect(subGain);
+            subGain.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now);
+            subOsc.start(now);
+            osc.stop(now + duration * 1.4);
+            subOsc.stop(now + duration * 1.4);
+        } catch (e) {}
+    }
+
+    playMusicBoxBass(midiNote, duration) {
+        const ctx = this.ensureContext();
+        if (!ctx || !this.bgmEnabled || ctx.state !== 'running') return;
+        try {
+            const now = ctx.currentTime;
+            const freq = this.midiToFreq(midiNote);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.048, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration * 1.6);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration * 1.65);
+        } catch (e) {}
+    }
+
+    startBgm(resetToBeginning = false) {
+        this.ensureContext();
+        if (resetToBeginning) {
+            this.stepIndex = 0;
+        }
+        if (this.bgmPlaying) return;
+        this.bgmPlaying = true;
+
+        const tick = () => {
+            if (!this.bgmPlaying) return;
+            if (this.bgmEnabled) {
+                this.ensureContext();
+                const step = this.sequence[this.stepIndex % this.sequence.length];
+                if (step.lead !== null) {
+                    this.playMusicBoxLead(step.lead, this.stepDurationSec);
+                }
+                if (step.bass !== null) {
+                    this.playMusicBoxBass(step.bass, this.stepDurationSec);
+                }
+                this.stepIndex = (this.stepIndex + 1) % this.sequence.length;
+            }
+            this.bgmTimer = setTimeout(tick, this.stepDurationSec * 1000);
+        };
+
+        tick();
+    }
+
+    stopBgm() {
+        this.bgmPlaying = false;
+        if (this.bgmTimer) {
+            clearTimeout(this.bgmTimer);
+            this.bgmTimer = null;
+        }
+    }
+
+    toggleBgm(isCurrentlyPlayingGame) {
+        this.bgmEnabled = !this.bgmEnabled;
+        this.ensureContext();
+        if (this.bgmEnabled) {
+            if (isCurrentlyPlayingGame) {
+                this.startBgm(false);
+            } else {
+                this.playMusicBoxLead(69, 0.16);
+                setTimeout(() => this.playMusicBoxLead(76, 0.22), 140);
+            }
+        } else {
+            this.stopBgm();
+        }
+        return this.bgmEnabled;
+    }
+
+    toggleSfx() {
+        this.sfxEnabled = !this.sfxEnabled;
+        this.ensureContext();
+        if (this.sfxEnabled) {
+            this.playGem();
+        }
+        return this.sfxEnabled;
+    }
+
+    beep(freqStart, freqEnd, duration, type = 'square', gainVal = 0.08, delay = 0) {
+        const ctx = this.ensureContext();
+        if (!this.sfxEnabled || !ctx) return;
+
+        const scheduleSound = () => {
+            try {
+                const now = ctx.currentTime + delay;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freqStart, now);
+                if (freqEnd !== freqStart) {
+                    osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+                }
+                gain.gain.setValueAtTime(gainVal, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration);
+            } catch (e) {}
+        };
+
+        if (ctx.state === 'suspended') {
+            ctx.resume().then(scheduleSound).catch(() => {});
+        } else {
+            scheduleSound();
+        }
+    }
+
+    playJump(isDouble) {
+        if (isDouble) {
+            this.beep(480, 920, 0.14, 'square', 0.075);
+            this.beep(720, 1180, 0.12, 'triangle', 0.065, 0.04);
+        } else {
+            this.beep(310, 620, 0.13, 'square', 0.075);
+        }
+    }
+
+    playGem() {
+        this.beep(880, 880, 0.07, 'square', 0.07, 0);
+        this.beep(1320, 1320, 0.14, 'square', 0.075, 0.06);
+    }
+
+    playCrown() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this.beep(f, f, 0.11, 'square', 0.075, i * 0.065);
+        });
+    }
+
+    playSmash() {
+        this.beep(260, 70, 0.16, 'sawtooth', 0.085);
+    }
+
+    playStageUp() {
+        [440, 554.37, 659.25, 880].forEach((f, i) => {
+            this.beep(f, f, 0.12, 'triangle', 0.095, i * 0.075);
+        });
+    }
+
+    playGameOver() {
+        [392, 349.23, 311.13, 220].forEach((f, i) => {
+            this.beep(f, f * 0.9, 0.17, 'sawtooth', 0.085, i * 0.12);
+        });
+    }
+}
+
+const audio = new KuromiMidiAudioEngine();
+
+// ----------------------------------------------------------------------------
+// 2. 離屏像素精靈圖預快取系統 (Offscreen Sprite Baking)
+// ----------------------------------------------------------------------------
+function bakePixelArt(matrix, palette, scale = 3) {
+    const h = matrix.length;
+    const w = matrix[0].length;
+    const off = document.createElement('canvas');
+    off.width = w * scale;
+    off.height = h * scale;
+    const octx = off.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+    for (let y = 0; y < h; y++) {
+        const row = matrix[y];
+        for (let x = 0; x < w; x++) {
+            const ch = row[x];
+            if (ch !== '.' && palette[ch]) {
+                octx.fillStyle = palette[ch];
+                octx.fillRect(x * scale, y * scale, scale, scale);
+            }
+        }
+    }
+    return off;
+}
+
+const PALETTE = {
+    'B': '#16121c',
+    'D': '#2c2338',
+    'W': '#ffffff',
+    'P': '#ff69b4',
+    'H': '#ff1493',
+    'E': '#1a1025',
+    'C': '#9b59b6',
+    'L': '#e056fd',
+    'R': '#eb4d4b',
+    'F': '#ff7979',
+    'G': '#2ecc71',
+    'Y': '#ffd700',
+    'O': '#f39c12',
+    'S': '#7ed6df',
+    'M': '#6c5ce7'
+};
+
+const KUROMI_RUN_1 = [
+    '..PP............PP..',
+    '.PPPP..........PPPP.',
+    '.BBBB..........BBBB.',
+    '..BBBB........BBBB..',
+    '..BBBBB......BBBBB..',
+    '...BBBBBBBBBBBBBB...',
+    '..BBBBBBBBBBBBBBBB..',
+    '..BBBBBBPPPPBBBBBB..',
+    '.BBBBBBPPPPPPBBBBBB.',
+    '.BBBBBBBPPPPBBBBBBB.',
+    '.BBBBWWWWWWWWWWBBBB.',
+    '.BBBWWEEWWWWEEWWBBB.',
+    '.BBBWWEEWWWWEEWWBBB.',
+    '.BBBBWWWWPPWWWWBBBB.',
+    '..BBBBWWWWWWWWBBBB..',
+    '...WWBBBBBBBBBBWW...',
+    '..BBBBBBBBBBBBBBBB..',
+    '.PP.BBBBBBBBBBBB.PP.',
+    '....BBBB....BBBB....',
+    '...BBBB......BBBB...',
+    '..BBBB........BBBB..',
+    '....................'
+];
+
+const KUROMI_RUN_2 = [
+    '.PP..............PP.',
+    'PPPP............PPPP',
+    'BBBB............BBBB',
+    '.BBBB..........BBBB.',
+    '.BBBBBB......BBBBBB.',
+    '...BBBBBBBBBBBBBB...',
+    '..BBBBBBBBBBBBBBBB..',
+    '..BBBBBBPPPPBBBBBB..',
+    '.BBBBBBPPPPPPBBBBBB.',
+    '.BBBBBBBPPPPBBBBBBB.',
+    '.BBBBWWWWWWWWWWBBBB.',
+    '.BBBWWEEWWWWEEWWBBB.',
+    '.BBBWWEEWWWWEEWWBBB.',
+    '.BBBBWWWWPPWWWWBBBB.',
+    '..BBBBWWWWWWWWBBBB..',
+    '...WWBBBBBBBBBBWW...',
+    '..BBBBBBBBBBBBBBBB..',
+    '...BBBBBBBBBBBBBB...',
+    '.....BBBB..BBBB.....',
+    '......BBBBBBBB......',
+    '.....BBBB..BBBB.....',
+    '....................'
+];
+
+const KUROMI_JUMP = [
+    '...PP..........PP...',
+    '..PPPP........PPPP..',
+    '..BBBB........BBBB..',
+    '...BBBB......BBBB...',
+    '...BBBBB....BBBBB...',
+    '...BBBBBBBBBBBBBB...',
+    '..BBBBBBBBBBBBBBBB..',
+    '..BBBBBBPPPPBBBBBB..',
+    '.BBBBBBPPPPPPBBBBBB.',
+    '.BBBBBBBPPPPBBBBBBB.',
+    '.BBBBWWWWWWWWWWBBBB.',
+    '.BBBWWEEWWWWEEWWBBB.',
+    '.BBBWWEEWWWWEEWWBBB.',
+    '.BBBBWWWWPPWWWWBBBB.',
+    '..BBBBWWWWWWWWBBBB..',
+    '.PPWWBBBBBBBBBBWWPP.',
+    '..BBBBBBBBBBBBBBBB..',
+    '...BBBBBBBBBBBBBB...',
+    '..BBBB........BBBB..',
+    '.BBBB..........BBBB.',
+    '....................',
+    '....................'
+];
+
+const KUROMI_DUCK = [
+    '......................',
+    'PP..................PP',
+    'BBBB..BBBBBBBBBB..BBBB',
+    '.BBBBBBBBPPPPBBBBBBBB.',
+    '..BBBBBBPPPPPPBBBBBB..',
+    '..BBBBWWWWWWWWWWBBBB..',
+    '.BBBBWWEEWWWWEEWWBBBB.',
+    '.BBBBWWWWPPWWWWWWBBBB.',
+    '..WWBBBBBBBBBBBBBBWW..',
+    '.BBBBBBBBBBBBBBBBBBBB.',
+    'PP.BBBBBBBBBBBBBBBB.PP',
+    '....BBBB......BBBB....',
+    '......................',
+    '......................'
+];
+
+const SPRITE_CRYSTAL = [
+    '.......LL.......',
+    '......LCCL......',
+    '.....LCCCCL.....',
+    '....LCCCCCCL....',
+    '...LCCCCCCCCL...',
+    '..LLCCCCCCCCLL..',
+    '.LCCLCCCCCCLCCL.',
+    'LCCCCLCCCCLCCCCL',
+    'LCCCCLCCCCLCCCCL',
+    'LCCCCLCCCCLCCCCL',
+    'LCCCCLCCCCLCCCCL',
+    'LCCCCLCCCCLCCCCL',
+    'CCCCCCCCCCCCCCCC',
+    'CCCCCCCCCCCCCCCC',
+    'BBBBBBBBBBBBBBBB',
+    'BBBBBBBBBBBBBBBB'
+];
+
+const SPRITE_THORN = [
+    '....HH......HH....',
+    '...HPPH....HPPH...',
+    '....HH......HH....',
+    '...GGGG....GGGG...',
+    '..GGBBGG..GGBBGG..',
+    '.GGBBBBGGGGGBBBBG.',
+    'GGBBBBBBBBBBBBBBBG',
+    '.GGBBBBBBBBBBBBBG.',
+    'GGBBBBBBBBBBBBBBBG',
+    '.GGBBBBBBBBBBBBBG.',
+    'BBBBBBBBBBBBBBBBBB',
+    'BBBBBBBBBBBBBBBBBB'
+];
+
+const SPRITE_CAULDRON = [
+    '....GG....GG....',
+    '.....GG..GG.....',
+    '....GGGGGGGG....',
+    '..BBBBBBBBBBBB..',
+    '.BBBBBBBBBBBBBB.',
+    'BBBBBBPPPPBBBBBB',
+    'BBBBBBBBBBBBBBBB',
+    'BBBBBBBBBBBBBBBB',
+    'BBBBBBBBBBBBBBBB',
+    '.BBBBBBBBBBBBBB.',
+    '..BBBBBBBBBBBB..',
+    '...BBB....BBB...',
+    '..BBBB....BBBB..'
+];
+
+const SPRITE_BAT_1 = [
+    'MM..............MM',
+    'MMMM..........MMMM',
+    'MMMMMM.BBBB.MMMMMM',
+    '.MMMMBBBBBBBBMMMM.',
+    '..MMBBEEBBEEBBMM..',
+    '....BBBBPPBBBB....',
+    '.....BBBBBBBB.....',
+    '......BB..BB......'
+];
+
+const SPRITE_BAT_2 = [
+    '..................',
+    '......BBBBBB......',
+    '.....BBBBBBBB.....',
+    '...MMBBEEBBEEBBMM.',
+    '.MMMMBBBBPPBBBBMMM',
+    'MMMMM.BBBBBBBB.MMM',
+    'MM......BB..BB..MM',
+    '..................'
+];
+
+const SPRITE_CANDLE = [
+    '......YY......',
+    '.....YYYY.....',
+    '.....YOOY.....',
+    '......BB......',
+    '....WWWWWW....',
+    '...WWWWWWWW...',
+    '...WWEEWWEE...',
+    '...WWWWWWWW...',
+    '...WWWWPPWW...',
+    '....WWWWWW....',
+    '.....WWWW.....',
+    '......WW......'
+];
+
+const SPRITE_HEART = [
+    '..HHH....HHH..',
+    '.HPPPH..HPPPH.',
+    'HWWWWPHHPPPPPH',
+    'HWWPPPPPPPPPPH',
+    'HPPPPPPPPPPPPH',
+    '.HPPPPPPPPPPH.',
+    '..HPPPPPPPPH..',
+    '...HPPPPPPH...',
+    '....HPPPPH....',
+    '.....HPPH.....',
+    '......HH......'
+];
+
+const SPRITE_CROWN = [
+    '.YY....YY....YY.',
+    'YYYY..YYYY..YYYY',
+    'YYYYYYYYYYYYYYYY',
+    'YYPPYYYYYYYYPPYY',
+    'YYYYYYHHHHYYYYYY',
+    'YYYYYYYYYYYYYYYY',
+    'OOOOOOOOOOOOOOOO',
+    'YYYYYYYYYYYYYYYY',
+    'OOOOOOOOOOOOOOOO'
+];
+
+const SPRITES = {
+    kuromiRun1: bakePixelArt(KUROMI_RUN_1, PALETTE, 3),
+    kuromiRun2: bakePixelArt(KUROMI_RUN_2, PALETTE, 3),
+    kuromiJump: bakePixelArt(KUROMI_JUMP, PALETTE, 3),
+    kuromiDuck: bakePixelArt(KUROMI_DUCK, PALETTE, 3),
+    crystal: bakePixelArt(SPRITE_CRYSTAL, PALETTE, 3),
+    thorn: bakePixelArt(SPRITE_THORN, PALETTE, 3),
+    cauldron: bakePixelArt(SPRITE_CAULDRON, PALETTE, 3),
+    bat1: bakePixelArt(SPRITE_BAT_1, PALETTE, 3),
+    bat2: bakePixelArt(SPRITE_BAT_2, PALETTE, 3),
+    candle: bakePixelArt(SPRITE_CANDLE, PALETTE, 3),
+    heart: bakePixelArt(SPRITE_HEART, PALETTE, 3),
+    crown: bakePixelArt(SPRITE_CROWN, PALETTE, 3)
+};
+
+// ----------------------------------------------------------------------------
+// 3. 遊戲核心狀態與關卡主題設定
+// ----------------------------------------------------------------------------
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const LOGIC_W = 960;
+const LOGIC_H = 420;
+const GROUND_Y = 352;
+
+const STAGE_THEMES = [
+    {
+        name: 'Lv.1 黃昏哥德花園',
+        skyTop: '#1b102c',
+        skyBottom: '#4a2159',
+        moonColor: '#ffeaa7',
+        hillColor: '#2a163d',
+        groundTop: '#ff69b4',
+        groundBody: '#1e1229',
+        tileAccent: '#8e44ad'
+    },
+    {
+        name: 'Lv.2 星光魔法森林',
+        skyTop: '#0d1b36',
+        skyBottom: '#233b6e',
+        moonColor: '#a29bfe',
+        hillColor: '#152647',
+        groundTop: '#7ed6df',
+        groundBody: '#131d33',
+        tileAccent: '#4834d4'
+    },
+    {
+        name: 'Lv.3 夢幻水晶洞窟',
+        skyTop: '#240b2c',
+        skyBottom: '#6c1d5f',
+        moonColor: '#ff9ff3',
+        hillColor: '#3b1145',
+        groundTop: '#e056fd',
+        groundBody: '#210c29',
+        tileAccent: '#be2edd'
+    },
+    {
+        name: 'Lv.4 無盡狂熱派對',
+        skyTop: '#190a1e',
+        skyBottom: '#5c1638',
+        moonColor: '#ffd700',
+        hillColor: '#330f26',
+        groundTop: '#ffd700',
+        groundBody: '#1c0d1f',
+        tileAccent: '#ff1493'
+    }
+];
+
+let gameState = 'START';
+let score = 0;
+let highScore = Number(localStorage.getItem('kuromi_star_hi') || 0);
+let stage = 1;
+let baseSpeed = 420;
+let currentSpeed = 420;
+let distanceTraveled = 0;
+let stageBannerTimer = 0;
+let screenShakeTimer = 0;
+
+const stars = Array.from({ length: 36 }, (_, i) => ({
+    x: (i * 73) % LOGIC_W,
+    y: 25 + ((i * 41) % 190),
+    size: (i % 3) + 2,
+    speedFactor: 0.08 + (i % 3) * 0.04,
+    phase: i * 0.7
+}));
+
+const clouds = Array.from({ length: 6 }, (_, i) => ({
+    x: i * 180 + 40,
+    y: 45 + (i % 3) * 35,
+    w: 75 + (i % 3) * 25
+}));
+
+const player = {
+    x: 110,
+    y: GROUND_Y - 66,
+    w: 54,
+    h: 66,
+    vy: 0,
+    gravity: 2350,
+    jumpForce: -790,
+    doubleJumpForce: -710,
+    jumpCount: 0,
+    maxJumps: 2,
+    isDucking: false,
+    invincibleTimer: 0,
+    animTimer: 0,
+    animFrame: 0,
+
+    reset() {
+        this.x = 110;
+        this.isDucking = false;
+        this.w = 54;
+        this.h = 66;
+        this.y = GROUND_Y - this.h;
+        this.vy = 0;
+        this.jumpCount = 0;
+        this.invincibleTimer = 0;
+        this.animTimer = 0;
+        this.animFrame = 0;
+    },
+
+    jump() {
+        if (this.jumpCount < this.maxJumps) {
+            const isSecond = this.jumpCount === 1;
+            this.setDuck(false);
+            this.vy = isSecond ? this.doubleJumpForce : this.jumpForce;
+            this.jumpCount++;
+            audio.playJump(isSecond);
+            spawnParticles(
+                this.x + this.w * 0.5,
+                this.y + this.h,
+                isSecond ? '#ffd700' : '#ff69b4',
+                isSecond ? 14 : 8
+            );
+        }
+    },
+
+    setDuck(ducking) {
+        if (this.isDucking === ducking) return;
+        this.isDucking = ducking;
+        if (ducking) {
+            this.h = 42;
+            this.w = 66;
+            if (this.y + this.h < GROUND_Y) {
+                this.vy = Math.max(this.vy, 950);
+            } else {
+                this.y = GROUND_Y - this.h;
+            }
+        } else {
+            const oldBottom = this.y + this.h;
+            this.h = 66;
+            this.w = 54;
+            this.y = Math.min(GROUND_Y - this.h, oldBottom - this.h);
+        }
+    },
+
+    update(dt) {
+        if (this.invincibleTimer > 0) {
+            this.invincibleTimer = Math.max(0, this.invincibleTimer - dt);
+        }
+
+        this.vy += this.gravity * dt;
+        this.y += this.vy * dt;
+
+        if (this.y + this.h >= GROUND_Y) {
+            this.y = GROUND_Y - this.h;
+            this.vy = 0;
+            this.jumpCount = 0;
+        }
+
+        this.animTimer += dt * (currentSpeed / 420);
+        if (this.animTimer >= 0.11) {
+            this.animTimer = 0;
+            this.animFrame = (this.animFrame + 1) % 2;
+        }
+    },
+
+    getHitbox() {
+        return {
+            x: this.x + 10,
+            y: this.y + 8,
+            w: this.w - 20,
+            h: this.h - 12
+        };
+    },
+
+    draw(ctx) {
+        const drawX = Math.round(this.x);
+        const drawY = Math.round(this.y);
+
+        if (this.invincibleTimer > 0) {
+            const blink = this.invincibleTimer < 1.2 && Math.floor(this.invincibleTimer * 12) % 2 === 0;
+            if (!blink) {
+                ctx.save();
+                ctx.strokeStyle = '#ffd700';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(drawX + this.w / 2, drawY + this.h / 2, Math.max(this.w, this.h) * 0.62, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.16)';
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        let sprite = SPRITES.kuromiRun1;
+        if (this.isDucking) {
+            sprite = SPRITES.kuromiDuck;
+        } else if (this.jumpCount > 0) {
+            sprite = SPRITES.kuromiJump;
+        } else {
+            sprite = this.animFrame === 0 ? SPRITES.kuromiRun1 : SPRITES.kuromiRun2;
+        }
+
+        ctx.drawImage(sprite, drawX, drawY);
+    }
+};
+
+// ----------------------------------------------------------------------------
+// 4. 障礙物、加分寶石與粒子特效系統
+// ----------------------------------------------------------------------------
+let entities = [];
+let particles = [];
+let floatingTexts = [];
+let spawnCooldown = 1.2;
+
+function spawnParticles(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const speed = 90 + Math.random() * 210;
+        particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 60,
+            size: 4 + Math.floor(Math.random() * 4),
+            color,
+            life: 0.45 + Math.random() * 0.25
+        });
+    }
+}
+
+function spawnFloatingText(x, y, text, color = '#ffd700') {
+    floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        life: 0.85
+    });
+}
+
+function spawnNextEntity() {
+    const roll = Math.random();
+
+    if (roll < 0.26) {
+        const isCrown = Math.random() < 0.24;
+        const flyHigh = Math.random() < 0.55;
+        entities.push({
+            kind: isCrown ? 'crown' : 'heart',
+            isBonus: true,
+            x: LOGIC_W + 30,
+            y: flyHigh ? GROUND_Y - 135 : GROUND_Y - 58,
+            w: isCrown ? 48 : 42,
+            h: isCrown ? 39 : 39,
+            bobPhase: Math.random() * Math.PI * 2
+        });
+        spawnCooldown = 0.65 + Math.random() * 0.45;
+        return;
+    }
+
+    if (stage >= 2 && Math.random() < 0.34) {
+        const isCandle = Math.random() < 0.45;
+        const airY = Math.random() < 0.72 ? GROUND_Y - 88 : GROUND_Y - 135;
+        entities.push({
+            kind: isCandle ? 'candle' : 'bat',
+            isBonus: false,
+            x: LOGIC_W + 30,
+            y: airY,
+            w: isCandle ? 42 : 54,
+            h: isCandle ? 48 : 36,
+            animTimer: 0,
+            animFrame: 0
+        });
+    } else {
+        const types = [
+            { kind: 'crystal', w: 48, h: 48 },
+            { kind: 'thorn', w: 54, h: 36 },
+            { kind: 'cauldron', w: 48, h: 39 }
+        ];
+        const chosen = types[Math.floor(Math.random() * types.length)];
+        entities.push({
+            kind: chosen.kind,
+            isBonus: false,
+            x: LOGIC_W + 30,
+            y: GROUND_Y - chosen.h,
+            w: chosen.w,
+            h: chosen.h
+        });
+    }
+
+    const speedRatio = 420 / currentSpeed;
+    spawnCooldown = (0.95 + Math.random() * 0.65) * Math.max(0.62, speedRatio);
+}
+
+function checkAABB(a, b) {
+    return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+    );
+}
+
+// ----------------------------------------------------------------------------
+// 5. 主更新與渲染迴圈 (Delta-Time 穩定驅動)
+// ----------------------------------------------------------------------------
+function resetGame() {
+    score = 0;
+    stage = 1;
+    baseSpeed = 420;
+    currentSpeed = 420;
+    distanceTraveled = 0;
+    stageBannerTimer = 2.0;
+    screenShakeTimer = 0;
+    entities = [];
+    particles = [];
+    floatingTexts = [];
+    spawnCooldown = 0.85;
+    player.reset();
+}
+
+function update(dt) {
+    const worldSpeed = gameState === 'PLAYING' ? currentSpeed : 95;
+    distanceTraveled += worldSpeed * dt;
+
+    for (const s of stars) {
+        s.x -= worldSpeed * s.speedFactor * dt;
+        s.phase += dt * 3;
+        if (s.x < -10) s.x = LOGIC_W + 10;
+    }
+
+    for (const c of clouds) {
+        c.x -= worldSpeed * 0.22 * dt;
+        if (c.x + c.w < -20) c.x = LOGIC_W + 40;
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 520 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 55 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    if (screenShakeTimer > 0) {
+        screenShakeTimer = Math.max(0, screenShakeTimer - dt);
+    }
+
+    if (gameState !== 'PLAYING') {
+        player.animTimer += dt * 0.7;
+        if (player.animTimer >= 0.25) {
+            player.animTimer = 0;
+            player.animFrame = (player.animFrame + 1) % 2;
+        }
+        return;
+    }
+
+    score += dt * 24 * (1 + (stage - 1) * 0.15);
+    const newStage = Math.floor(score / 500) + 1;
+    if (newStage > stage) {
+        stage = newStage;
+        stageBannerTimer = 2.4;
+        audio.playStageUp();
+        spawnParticles(player.x + 28, player.y + 20, '#ffd700', 18);
+    }
+
+    if (stageBannerTimer > 0) {
+        stageBannerTimer = Math.max(0, stageBannerTimer - dt);
+    }
+
+    currentSpeed = Math.min(880, baseSpeed + (stage - 1) * 58 + (score % 500) * 0.08);
+
+    player.update(dt);
+
+    spawnCooldown -= dt;
+    if (spawnCooldown <= 0) {
+        spawnNextEntity();
+    }
+
+    const pBox = player.getHitbox();
+
+    for (let i = entities.length - 1; i >= 0; i--) {
+        const ent = entities[i];
+        ent.x -= currentSpeed * dt;
+
+        if (ent.isBonus) {
+            ent.bobPhase += dt * 5;
+        } else if (ent.kind === 'bat') {
+            ent.animTimer += dt;
+            if (ent.animTimer >= 0.14) {
+                ent.animTimer = 0;
+                ent.animFrame = (ent.animFrame + 1) % 2;
+            }
+        }
+
+        const eBox = {
+            x: ent.x + 6,
+            y: ent.y + 6 + (ent.isBonus ? Math.sin(ent.bobPhase) * 6 : 0),
+            w: ent.w - 12,
+            h: ent.h - 12
+        };
+
+        if (checkAABB(pBox, eBox)) {
+            if (ent.isBonus) {
+                if (ent.kind === 'heart') {
+                    score += 50;
+                    audio.playGem();
+                    spawnParticles(ent.x + 20, ent.y + 20, '#ff69b4', 14);
+                    spawnFloatingText(ent.x, ent.y - 10, '+50 💖', '#ff69b4');
+                } else if (ent.kind === 'crown') {
+                    score += 100;
+                    player.invincibleTimer = 5.0;
+                    audio.playCrown();
+                    spawnParticles(ent.x + 24, ent.y + 20, '#ffd700', 22);
+                    spawnFloatingText(ent.x - 10, ent.y - 12, '+100 👑 無敵護盾!', '#ffd700');
+                }
+                entities.splice(i, 1);
+                continue;
+            } else {
+                if (player.invincibleTimer > 0) {
+                    score += 30;
+                    screenShakeTimer = 0.14;
+                    audio.playSmash();
+                    spawnParticles(ent.x + 24, ent.y + 20, '#e056fd', 18);
+                    spawnFloatingText(ent.x, ent.y - 10, 'SMASH +30!', '#e056fd');
+                    entities.splice(i, 1);
+                    continue;
+                } else {
+                    screenShakeTimer = 0.3;
+                    spawnParticles(player.x + 28, player.y + 30, '#ff4757', 24);
+                    triggerGameOver();
+                    return;
+                }
+            }
+        }
+
+        if (ent.x + ent.w < -40) {
+            entities.splice(i, 1);
+        }
+    }
+}
+
+function drawBackground(theme) {
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    skyGrad.addColorStop(0, theme.skyTop);
+    skyGrad.addColorStop(1, theme.skyBottom);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, LOGIC_W, GROUND_Y);
+
+    for (const s of stars) {
+        const alpha = 0.45 + 0.55 * Math.abs(Math.sin(s.phase));
+        ctx.fillStyle = `rgba(255, 250, 240, ${alpha.toFixed(2)})`;
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
+    }
+
+    ctx.fillStyle = theme.moonColor;
+    ctx.beginPath();
+    ctx.arc(790, 82, 36, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = theme.skyTop;
+    ctx.beginPath();
+    ctx.arc(804, 74, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    for (const c of clouds) {
+        const cx = Math.round(c.x);
+        const cy = Math.round(c.y);
+        ctx.fillRect(cx, cy, c.w, 14);
+        ctx.fillRect(cx + 12, cy - 10, c.w - 24, 10);
+    }
+
+    ctx.fillStyle = theme.hillColor;
+    const castleScroll = (distanceTraveled * 0.18) % 320;
+    for (let x = -castleScroll; x < LOGIC_W + 320; x += 320) {
+        const bx = Math.round(x);
+        ctx.fillRect(bx + 20, GROUND_Y - 75, 55, 75);
+        ctx.fillRect(bx + 35, GROUND_Y - 105, 25, 30);
+        ctx.fillRect(bx + 44, GROUND_Y - 125, 7, 20);
+        ctx.fillRect(bx + 140, GROUND_Y - 55, 95, 55);
+        ctx.fillRect(bx + 170, GROUND_Y - 82, 35, 27);
+    }
+
+    ctx.fillStyle = theme.groundBody;
+    ctx.fillRect(0, GROUND_Y, LOGIC_W, LOGIC_H - GROUND_Y);
+
+    ctx.fillStyle = theme.groundTop;
+    ctx.fillRect(0, GROUND_Y, LOGIC_W, 6);
+
+    ctx.fillStyle = theme.tileAccent;
+    const tileOffset = Math.round(distanceTraveled % 48);
+    for (let x = -tileOffset; x < LOGIC_W + 48; x += 48) {
+        ctx.fillRect(x, GROUND_Y + 14, 24, 6);
+        ctx.fillRect(x + 24, GROUND_Y + 30, 24, 6);
+    }
+}
+
+function drawHUD(theme) {
+    ctx.fillStyle = 'rgba(17, 9, 24, 0.72)';
+    ctx.fillRect(16, 14, 235, 38);
+    ctx.strokeStyle = '#ff69b4';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(16, 14, 235, 38);
+
+    ctx.font = 'bold 17px "DotGothic16", monospace';
+    ctx.fillStyle = '#ff69b4';
+    ctx.textAlign = 'left';
+    ctx.fillText(theme.name, 28, 39);
+
+    if (player.invincibleTimer > 0) {
+        ctx.fillStyle = 'rgba(17, 9, 24, 0.8)';
+        ctx.fillRect(16, 60, 235, 22);
+        ctx.fillStyle = '#ffd700';
+        const ratio = Math.min(1, player.invincibleTimer / 5.0);
+        ctx.fillRect(20, 64, Math.round(227 * ratio), 14);
+        ctx.fillStyle = '#16121c';
+        ctx.font = 'bold 12px "DotGothic16", monospace';
+        ctx.fillText(`👑 無敵護盾 ${player.invincibleTimer.toFixed(1)}s`, 26, 75);
+    }
+
+    ctx.fillStyle = 'rgba(17, 9, 24, 0.72)';
+    ctx.fillRect(LOGIC_W - 295, 14, 279, 38);
+    ctx.strokeStyle = '#8e44ad';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(LOGIC_W - 295, 14, 279, 38);
+
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 18px "DotGothic16", monospace';
+    ctx.fillStyle = '#c39bd3';
+    ctx.fillText(`HI ${String(Math.floor(highScore)).padStart(5, '0')}`, LOGIC_W - 155, 39);
+    ctx.fillStyle = '#ffd700';
+    ctx.fillText(`SCORE ${String(Math.floor(score)).padStart(5, '0')}`, LOGIC_W - 26, 39);
+
+    if (gameState === 'PLAYING' && stageBannerTimer > 0) {
+        const alpha = Math.min(1, stageBannerTimer * 1.5);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = 'rgba(22, 12, 32, 0.85)';
+        ctx.fillRect(LOGIC_W / 2 - 210, 92, 420, 56);
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(LOGIC_W / 2 - 210, 92, 420, 56);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffd700';
+        ctx.font = 'bold 24px "DotGothic16", monospace';
+        ctx.fillText(`★ ${theme.name} ★`, LOGIC_W / 2, 128);
+        ctx.restore();
+    }
+}
+
+function render() {
+    const theme = STAGE_THEMES[(stage - 1) % STAGE_THEMES.length];
+
+    ctx.save();
+    if (screenShakeTimer > 0) {
+        const mag = 7 * (screenShakeTimer / 0.3);
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    drawBackground(theme);
+
+    for (const ent of entities) {
+        const ex = Math.round(ent.x);
+        const ey = Math.round(ent.y + (ent.isBonus ? Math.sin(ent.bobPhase) * 6 : 0));
+        let spr = SPRITES.crystal;
+        if (ent.kind === 'thorn') spr = SPRITES.thorn;
+        else if (ent.kind === 'cauldron') spr = SPRITES.cauldron;
+        else if (ent.kind === 'bat') spr = ent.animFrame === 0 ? SPRITES.bat1 : SPRITES.bat2;
+        else if (ent.kind === 'candle') spr = SPRITES.candle;
+        else if (ent.kind === 'heart') spr = SPRITES.heart;
+        else if (ent.kind === 'crown') spr = SPRITES.crown;
+
+        ctx.drawImage(spr, ex, ey);
+    }
+
+    player.draw(ctx);
+
+    for (const p of particles) {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 18px "DotGothic16", monospace';
+    for (const ft of floatingTexts) {
+        ctx.fillStyle = '#000';
+        ctx.fillText(ft.text, Math.round(ft.x) + 2, Math.round(ft.y) + 2);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+    }
+
+    drawHUD(theme);
+    ctx.restore();
+}
+
+let lastTimestamp = 0;
+function mainLoop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = Math.min(0.05, Math.max(0.001, (timestamp - lastTimestamp) / 1000));
+    lastTimestamp = timestamp;
+
+    update(dt);
+    render();
+    requestAnimationFrame(mainLoop);
+}
+
+// ----------------------------------------------------------------------------
+// 6. 排行榜資料管理與 UI 事件綁定
+// ----------------------------------------------------------------------------
+const RANK_STORAGE_KEY = 'kuromi_star_leaderboard_v1';
+const NAME_STORAGE_KEY = 'kuromi_star_player_name';
+
+const startOverlay = document.getElementById('startOverlay');
+const rankOverlay = document.getElementById('rankOverlay');
+const gameOverOverlay = document.getElementById('gameOverOverlay');
+const startBtn = document.getElementById('startBtn');
+const openRankBtn = document.getElementById('openRankBtn');
+const closeRankBtn = document.getElementById('closeRankBtn');
+const restartBtn = document.getElementById('restartBtn');
+const bgmToggleBtn = document.getElementById('bgmToggleBtn');
+const sfxToggleBtn = document.getElementById('sfxToggleBtn');
+const duckPad = document.getElementById('duckPad');
+const jumpPad = document.getElementById('jumpPad');
+
+const startRankList = document.getElementById('startRankList');
+const endRankList = document.getElementById('endRankList');
+const clearBox = document.getElementById('clearBox');
+const nameFormBox = document.getElementById('nameFormBox');
+const playerNameInput = document.getElementById('playerNameInput');
+const saveScoreBtn = document.getElementById('saveScoreBtn');
+const saveStatusLabel = document.getElementById('saveStatusLabel');
+
+let scoreSubmittedThisRun = false;
+
+function loadRanks() {
+    try {
+        const data = JSON.parse(localStorage.getItem(RANK_STORAGE_KEY) || '[]');
+        return Array.isArray(data) ? data : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveRanks(list) {
+    try {
+        localStorage.setItem(RANK_STORAGE_KEY, JSON.stringify(list));
+        if (list.length > 0 && list[0].score > highScore) {
+            highScore = list[0].score;
+        }
+        localStorage.setItem('kuromi_star_hi', String(highScore));
+    } catch (e) {}
+}
+
+function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[c]));
+}
+
+function renderRankList(ul, highlightId = null) {
+    const list = loadRanks();
+    if (list.length === 0) {
+        ul.innerHTML = `<li style="text-align:center; color:#c39bd3; padding:14px 0;">尚無紀錄，快來成為第一位星光冠軍！</li>`;
+        return;
+    }
+    ul.innerHTML = list.map((item, idx) => {
+        const medal = idx === 0 ? '👑 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : `#${idx + 1}`;
+        const isNew = highlightId && item.id === highlightId;
+        return `
+            <li class="rank-item ${isNew ? 'is-new' : ''}">
+                <span style="color:#c39bd3; font-weight:bold;">${medal}</span>
+                <span style="color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    ${escapeHtml(item.name)}${isNew ? '<span class="new-tag">NEW</span>' : ''}
+                </span>
+                <span style="color:#ff69b4;">STG ${item.stage}</span>
+                <span style="color:#ffd700; text-align:right; font-weight:bold;">${item.score}</span>
+            </li>
+        `;
+    }).join('');
+}
+
+function handleSaveScore() {
+    if (scoreSubmittedThisRun) return;
+    const raw = playerNameInput.value.trim();
+    const playerName = raw || '酷洛米粉絲';
+    try {
+        localStorage.setItem(NAME_STORAGE_KEY, playerName);
+    } catch (e) {}
+
+    const finalInt = Math.floor(score);
+    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const list = loadRanks();
+    list.push({ id, name: playerName, score: finalInt, stage });
+    list.sort((a, b) => (b.score - a.score) || (b.stage - a.stage));
+    const top8 = list.slice(0, 8);
+    saveRanks(top8);
+
+    scoreSubmittedThisRun = true;
+    nameFormBox.classList.add('hidden');
+    audio.playGem();
+
+    const onBoard = top8.some((r) => r.id === id);
+    saveStatusLabel.textContent = onBoard ? '✨ 成功登錄前 8 名！' : '已記錄成績（未進前 8 名）';
+    document.getElementById('finalHiText').textContent = highScore;
+    renderRankList(endRankList, onBoard ? id : null);
+}
+
+function bindClearConfirm() {
+    clearBox.innerHTML = `<button type="button" id="clearRankBtn" class="btn-mini-danger">🗑 清除紀錄</button>`;
+    document.getElementById('clearRankBtn').addEventListener('click', () => {
+        clearBox.innerHTML = `
+            <span style="font-size:12px; color:#ff7675; margin-right:4px;">確定清空？</span>
+            <button type="button" id="yesClearBtn" class="btn-mini-danger" style="background:#ff4757; color:#fff;">確定</button>
+            <button type="button" id="noClearBtn" class="btn-mini-danger" style="border-color:#aaa; color:#ddd;">取消</button>
+        `;
+        document.getElementById('yesClearBtn').addEventListener('click', () => {
+            localStorage.removeItem(RANK_STORAGE_KEY);
+            localStorage.removeItem('kuromi_star_hi');
+            highScore = 0;
+            renderRankList(startRankList);
+            bindClearConfirm();
+        });
+        document.getElementById('noClearBtn').addEventListener('click', bindClearConfirm);
+    });
+}
+
+function startNewRun() {
+    audio.ensureContext();
+    resetGame();
+    gameState = 'PLAYING';
+    startOverlay.classList.add('hidden');
+    rankOverlay.classList.add('hidden');
+    gameOverOverlay.classList.add('hidden');
+
+    if (audio.bgmEnabled) {
+        audio.startBgm(true);
+    }
+}
+
+function triggerGameOver() {
+    gameState = 'GAMEOVER';
+    audio.stopBgm();
+    audio.playGameOver();
+
+    const finalInt = Math.floor(score);
+    if (finalInt > highScore) {
+        highScore = finalInt;
+        try {
+            localStorage.setItem('kuromi_star_hi', String(highScore));
+        } catch (e) {}
+    }
+
+    document.getElementById('finalScoreText').textContent = finalInt;
+    document.getElementById('finalStageText').textContent = stage;
+    document.getElementById('finalHiText').textContent = highScore;
+
+    scoreSubmittedThisRun = false;
+    nameFormBox.classList.remove('hidden');
+    saveStatusLabel.textContent = '輸入名字留下紀錄！';
+    playerNameInput.value = localStorage.getItem(NAME_STORAGE_KEY) || '酷洛米粉絲';
+
+    renderRankList(endRankList);
+    gameOverOverlay.classList.remove('hidden');
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+        audio.ensureContext();
+    }
+});
+
+// 按鈕事件綁定
+startBtn.addEventListener('click', startNewRun);
+restartBtn.addEventListener('click', startNewRun);
+
+startOverlay.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    startNewRun();
+});
+
+openRankBtn.addEventListener('click', () => {
+    audio.ensureContext();
+    renderRankList(startRankList);
+    bindClearConfirm();
+    startOverlay.classList.add('hidden');
+    rankOverlay.classList.remove('hidden');
+});
+
+closeRankBtn.addEventListener('click', () => {
+    rankOverlay.classList.add('hidden');
+    startOverlay.classList.remove('hidden');
+});
+
+saveScoreBtn.addEventListener('click', handleSaveScore);
+
+playerNameInput.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSaveScore();
+    }
+});
+
+bgmToggleBtn.addEventListener('click', () => {
+    const isOn = audio.toggleBgm(gameState === 'PLAYING');
+    bgmToggleBtn.textContent = isOn ? '🎵 音樂: 開' : '🎵 音樂: 關';
+    bgmToggleBtn.classList.toggle('is-off', !isOn);
+});
+
+sfxToggleBtn.addEventListener('click', () => {
+    const isOn = audio.toggleSfx();
+    sfxToggleBtn.textContent = isOn ? '🔊 音效: 開' : '🔇 音效: 關';
+    sfxToggleBtn.classList.toggle('is-off', !isOn);
+});
+
+// 觸控與滑鼠點擊控制 (全裝置通用)
+canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    audio.ensureContext();
+    if (gameState === 'PLAYING') {
+        player.jump();
+    }
+});
+
+jumpPad.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    audio.ensureContext();
+    jumpPad.classList.add('pressed');
+    if (gameState === 'PLAYING') {
+        player.jump();
+    }
+});
+const releaseJumpPad = () => jumpPad.classList.remove('pressed');
+jumpPad.addEventListener('pointerup', releaseJumpPad);
+jumpPad.addEventListener('pointerleave', releaseJumpPad);
+jumpPad.addEventListener('pointercancel', releaseJumpPad);
+
+duckPad.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    audio.ensureContext();
+    duckPad.classList.add('pressed');
+    if (gameState === 'PLAYING') {
+        player.setDuck(true);
+    }
+});
+const releaseDuckPad = () => {
+    duckPad.classList.remove('pressed');
+    player.setDuck(false);
+};
+duckPad.addEventListener('pointerup', releaseDuckPad);
+duckPad.addEventListener('pointerleave', releaseDuckPad);
+duckPad.addEventListener('pointercancel', releaseDuckPad);
+
+// 鍵盤操作控制 (電腦版)
+window.addEventListener('keydown', (e) => {
+    if (document.activeElement === playerNameInput) return;
+
+    if (['Space', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(e.code)) {
+        e.preventDefault();
+    }
+
+    if (gameState === 'START' && (e.code === 'Space' || e.code === 'Enter')) {
+        if (rankOverlay.classList.contains('hidden')) startNewRun();
+        return;
+    }
+
+    if (gameState === 'GAMEOVER' && (e.code === 'Space' || e.code === 'Enter')) {
+        startNewRun();
+        return;
+    }
+
+    if (gameState !== 'PLAYING') return;
+
+    if ((e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') && !e.repeat) {
+        player.jump();
+        jumpPad.classList.add('pressed');
+    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        player.setDuck(true);
+        duckPad.classList.add('pressed');
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        jumpPad.classList.remove('pressed');
+    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        player.setDuck(false);
+        duckPad.classList.remove('pressed');
+    }
+});
+
+window.onload = function () {
+    requestAnimationFrame(mainLoop);
+};
+</script>
+</body>
+</html>
