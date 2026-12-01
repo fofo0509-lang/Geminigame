@@ -23,7 +23,7 @@
       background: radial-gradient(circle at 50% 35%, #3d281a 0%, #170f0a 100%);
       color: #f8fafc;
       margin: 0;
-      padding: 10px 12px;
+      padding: 8px 10px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -34,7 +34,7 @@
 
     .container {
       width: 100%;
-      max-width: 896px;
+      max-width: 960px;
     }
 
     /* 經典勇者鬥惡龍黑底雙層白框視窗 */
@@ -79,8 +79,8 @@
 
     /* 頂部 HUD 佈局 */
     .hud-header {
-      padding: 12px;
-      margin-bottom: 8px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
     }
     .hud-top {
       display: flex;
@@ -137,8 +137,8 @@
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
+      gap: 6px;
+      margin-top: 8px;
       padding-top: 8px;
       border-top: 1px solid #334155;
       font-size: 13px;
@@ -155,19 +155,19 @@
       padding: 4px 8px;
     }
 
-    /* 中央大地圖區塊 */
+    /* 中央大地圖區塊（放大可滑動拖曳探索） */
     .map-wrapper {
       width: 100%;
       border-radius: 16px;
-      border: 4px solid rgba(120, 53, 15, 0.92);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8);
+      border: 4px solid rgba(146, 64, 14, 0.95);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85);
       overflow: hidden;
       position: relative;
-      background: radial-gradient(circle at 50% 45%, #1d4e6b 0%, #0b192c 100%);
+      background: radial-gradient(circle at 50% 45%, #1d4e6b 0%, #091526 100%);
     }
     .map-banner-left {
       position: absolute;
-      top: 8px;
+      top: 10px;
       left: 10px;
       z-index: 10;
       display: flex;
@@ -178,18 +178,18 @@
     .map-pill {
       font-size: 12px;
       font-weight: 900;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       padding: 4px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(251, 191, 36, 0.7);
+      border: 1px solid rgba(251, 191, 36, 0.75);
       color: #fcd34d;
     }
     .map-tip {
       font-size: 11px;
-      background: rgba(0, 0, 0, 0.68);
+      background: rgba(0, 0, 0, 0.72);
       padding: 4px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(100, 116, 139, 0.6);
+      border: 1px solid rgba(100, 116, 139, 0.65);
       color: #e2e8f0;
     }
     @media (max-width: 639px) {
@@ -197,41 +197,83 @@
     }
     .map-banner-right {
       position: absolute;
-      top: 8px;
+      top: 10px;
       right: 10px;
       z-index: 10;
       font-size: 12px;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.8);
       padding: 4px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(250, 204, 21, 0.55);
+      border: 1px solid rgba(250, 204, 21, 0.6);
       color: #fef08a;
       pointer-events: none;
     }
-    #hex-map {
+    .center-hero-btn {
+      position: absolute;
+      bottom: 38px;
+      right: 10px;
+      z-index: 12;
+      padding: 6px 12px;
+      font-size: 12px;
+      background: rgba(7, 7, 12, 0.88);
+      border: 2px solid #38bdf8;
+      color: #bae6fd;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.65);
+    }
+
+    /* 可滑動/拖曳的超大高畫質地圖視窗 */
+    .map-scroll-viewport {
       width: 100%;
-      height: 50vh;
-      min-height: 320px;
-      max-height: 540px;
+      height: 56vh;
+      min-height: 360px;
+      max-height: 600px;
+      overflow: auto;
+      cursor: grab;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .map-scroll-viewport:active {
+      cursor: grabbing;
+    }
+    .map-scroll-viewport::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .map-scroll-viewport::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .map-scroll-viewport::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.45);
+      border-radius: 999px;
+    }
+    #hex-map {
+      width: 980px;
+      height: 860px;
+      flex-shrink: 0;
       display: block;
     }
+
     .map-legend {
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.78);
       border-top: 1px solid rgba(51, 65, 85, 0.85);
       padding: 6px 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 6px 16px;
+      gap: 6px 14px;
       font-size: 11px;
       color: #cbd5e1;
     }
 
     /* 底部區域面板 */
     .footer-panel {
-      padding: 12px;
-      margin-top: 8px;
+      padding: 10px 12px;
+      margin-top: 6px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -269,7 +311,7 @@
       margin: 4px 0 0 0;
       font-size: 13px;
       color: #e2e8f0;
-      line-height: 1.5;
+      line-height: 1.45;
     }
     .tile-actions {
       display: flex;
@@ -444,29 +486,26 @@
     /* 六角黏土浮雕互動動畫 */
     .hex-tile {
       cursor: pointer;
-      transition: transform 0.18s ease, filter 0.18s ease;
+      transition: filter 0.18s ease;
     }
     .hex-tile.fogged {
-      filter: brightness(0.72) saturate(0.85);
+      filter: brightness(0.75) saturate(0.88);
     }
     .hex-tile.reachable:hover {
-      filter: brightness(1.2) drop-shadow(0 0 8px rgba(250, 204, 21, 0.9));
-    }
-    .hex-tile.current-tile {
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.95));
+      filter: brightness(1.16);
     }
 
     @keyframes reachablePulse {
-      0%, 100% { stroke-opacity: 0.95; }
-      50% { stroke-opacity: 0.45; }
+      0%, 100% { stroke-opacity: 0.98; stroke-width: 4.5; }
+      50% { stroke-opacity: 0.45; stroke-width: 3; }
     }
     .reachable-ring {
-      animation: reachablePulse 1.4s ease-in-out infinite;
+      animation: reachablePulse 1.35s ease-in-out infinite;
     }
 
     @keyframes heroBounce {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
+      50% { transform: translateY(-7px); }
     }
     .hero-token {
       animation: heroBounce 1.35s ease-in-out infinite;
@@ -572,18 +611,24 @@
     </div>
   </header>
 
-  <!-- 中央：吉吉大陸 19 格六角大地圖 -->
-  <main class="container" style="margin: 4px 0;">
+  <!-- 中央：吉吉大陸 19 格高畫質手工黏土浮雕六角大地圖（放大可滑動瀏覽） -->
+  <main class="container" style="margin: 2px 0;">
     <div class="map-wrapper">
       <div class="map-banner-left">
-        <span class="map-pill">🧭 吉吉大陸</span>
-        <span class="map-tip">點擊發光相鄰六角格移動（支援方向鍵 / WASD）</span>
+        <span class="map-pill">🧭 吉吉大陸 · 黏土浮雕圖板</span>
+        <span class="map-tip">手指滑動/拖曳瀏覽全圖 · 點擊發光六角格移動</span>
       </div>
       <div class="map-banner-right">
         🎁 已開寶箱：<span id="hud-chests" style="font-weight:700;" class="pixel-num">0</span>
       </div>
 
-      <svg id="hex-map" viewBox="-295 -258 590 516" preserveAspectRatio="xMidYMid meet"></svg>
+      <button onclick="centerOnHero(true)" class="dq-btn center-hero-btn" title="將地圖鏡頭置中到海賊勇者">
+        🎯 置中勇者
+      </button>
+
+      <div id="map-viewport" class="map-scroll-viewport">
+        <svg id="hex-map" viewBox="-490 -430 980 860" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
 
       <div class="map-legend">
         <span>🏰 黃金王城（宿屋/商店）</span>
@@ -602,7 +647,7 @@
         <h2 id="tile-title" class="tile-title">🏰 黃金王城</h2>
       </div>
       <p id="tile-desc" class="tile-desc">
-        歡迎來到吉吉大陸！從黃金王城出發，鍛鍊實力並征服北方血色骷髏迷宮 999 HP 的強大魔王吧！
+        歡迎來到吉吉大陸！手指滑動地圖可欣賞手工黏土浮雕地形，點擊相鄰發光六角格出發冒險！
       </p>
     </div>
     <div id="tile-actions" class="tile-actions"></div>
@@ -786,28 +831,290 @@
     }
 
     /* =========================================================================
-       2. 吉吉大陸 19 格手工黏土浮雕六角地圖資料
+       2. 吉吉大陸 19 格高畫質手工黏土浮雕六角地圖資料（還原參考照片雕刻細節）
        ========================================================================= */
     const MAP_TILES = [
-      { id: 'castle', q: 0, r: 0, name: '黃金王城', icon: '🏰', badge: '安全王都', type: 'town', color: '#d97706', edge: '#78350f', desc: '吉吉大陸的中心王都！可免費在宿屋恢復體力魔力，也能購買進階海賊武器與防具。' },
-      { id: 'forest', q: 1, r: 0, name: '翠綠森林', icon: '🌲', badge: '初級練功區', type: 'battle', color: '#15803d', edge: '#052e16', monsters: ['snake', 'frog'], desc: '長滿古老松樹與蘑菇的黏土森林，適合剛出航的海賊勇者練等與尋找寶箱。' },
-      { id: 'swamp', q: 0, r: 1, name: '橘蛙沼澤', icon: '🐸', badge: '初級練功區', type: 'battle', color: '#4d7c0f', edge: '#1a2e05', monsters: ['frog', 'snake'], desc: '泥濘的青苔沼澤，手持短劍的橘色青蛙劍士在此巡邏。' },
-      { id: 'riverBridge', q: -1, r: 1, name: '河畔石橋', icon: '🌉', badge: '中級海域', type: 'battle', color: '#0369a1', edge: '#082f49', monsters: ['frog', 'twinJaw'], desc: '連接內陸與海岸的古老石橋，河水湍急且時常出現兇猛的水棲魔物。' },
-      { id: 'snowPine', q: -1, r: 0, name: '冰雪松河', icon: '🏔️', badge: '❄️ 冰屬性雪原', type: 'snow', color: '#bae6fd', edge: '#0284c7', monsters: ['iceSlime', 'snowOwl'], desc: '終年積雪的冰藍松河！出沒「❄️ 冰屬性」魔物，使用火焰咒文可造成 1.5 倍弱點傷害！' },
-      { id: 'frostCastle', q: 0, r: -1, name: '冰霜貓頭鷹古堡', icon: '🦉', badge: '❄️ 冰屬性雪原', type: 'snow', color: '#e0f2fe', edge: '#0369a1', monsters: ['snowOwl', 'frostGolem'], desc: '矗立在白雪之上的藍色古堡，極寒雪魔與雪原貓頭鷹守護著通往北方迷宮的要道。' },
-      { id: 'emeraldAltar', q: 1, r: -1, name: '翡翠神劍祭壇', icon: '💎', badge: '神聖秘境', type: 'shrine', color: '#1d4ed8', edge: '#172554', desc: '插著四把古劍與閃耀綠寶石的海岸祭壇！祈禱可完全回復並獲得攻擊力 +6 祝福。' },
-      { id: 'labyrinth', q: 0, r: -2, name: '血色骷髏迷宮', icon: '💀', badge: '👑 最終魔王殿', type: 'boss', color: '#991b1b', edge: '#450a0a', monsters: ['skeletonLord'], desc: '吉吉大陸最北端的紅色迷宮！盤踞著擁有 999 HP 的「血色骷髏魔王」，準備萬全再來決戰！' },
-      { id: 'ruinPortal', q: 1, r: -2, name: '烈焰符文遺跡', icon: '🔥', badge: '高級危險區', type: 'battle', color: '#374151', edge: '#111827', monsters: ['frostGolem', 'twinJaw'], desc: '刻滿神秘象形文字的焦黑石板遺跡，熊熊烈焰在裂縫中燃燒。' },
-      { id: 'coralTreasure', q: 2, r: -2, name: '寶藏珊瑚礁', icon: '🪸', badge: '🎁 60% 高寶箱率', type: 'battle', color: '#0d9488', edge: '#115e59', monsters: ['twinShark', 'twinJaw'], desc: '陽光灑落的繽紛海底珊瑚礁，藏有大量海賊黃金寶箱（高達 60% 寶箱發現率！）。' },
-      { id: 'mermaidLagoon', q: 2, r: -1, name: '人魚海灣', icon: '🧜‍♀️', badge: '高級海域', type: 'battle', color: '#0284c7', edge: '#0c4a6e', monsters: ['twinShark', 'twinJaw'], desc: '湛藍深邃的人魚海域，海面下潛伏著雙頭深海狂鯊與巨顎海怪。' },
-      { id: 'sunSharkSea', q: 2, r: 0, name: '烈日狂鯊海', icon: '🦈', badge: '高級海域', type: 'battle', color: '#1e40af', edge: '#172554', monsters: ['twinShark', 'mummy'], desc: '烈日高照的遠洋航道，海賊船與巨鯊在此展開激烈交鋒。' },
-      { id: 'desertSkull', q: 1, r: 1, name: '白骨荒漠', icon: '🏜️', badge: '中級荒原', type: 'battle', color: '#ca8a04', edge: '#713f12', monsters: ['mummy', 'snake'], desc: '枯樹與白骨散落的金黃沙海，毒蛇與沙漠木乃伊在沙丘間遊蕩。' },
-      { id: 'dinoCoast', q: 0, r: 2, name: '巨獸化石海岸', icon: '🦖', badge: '中級荒原', type: 'battle', color: '#b45309', edge: '#451a03', monsters: ['mummy', 'twinJaw'], desc: '海浪拍打著巨大暴龍頭骨化石的古老沙灘，埋藏著失落的古代財寶。' },
-      { id: 'mummyTomb', q: -1, r: 2, name: '古墓木乃伊殿', icon: '🧟', badge: '中級遺跡', type: 'battle', color: '#a16207', edge: '#422006', monsters: ['mummy', 'frog'], desc: '塵封千年的黃土石室，纏滿繃帶的木乃伊守護著法老的密寶。' },
-      { id: 'volcanoOctopus', q: -2, r: 2, name: '火山章魚巢穴', icon: '🐙', badge: '🔥 區域小頭目', type: 'boss', color: '#b91c1c', edge: '#450a0a', monsters: ['volcanoOctopus'], desc: '樹根盤據的噴火口巢穴！憤怒的「火山章魚王」盤踞在此，擊敗牠可獲得豐厚賞金！' },
-      { id: 'lavaCave', q: -2, r: 1, name: '熔岩礦脈洞窟', icon: '🌋', badge: '高級危險區', type: 'battle', color: '#57534e', edge: '#1c1917', monsters: ['twinJaw', 'frostGolem'], desc: '岩漿奔流的黑曜石礦坑，閃耀著金礦光芒與危險氣息。' },
-      { id: 'redSeaJaw', q: -2, r: 0, name: '紅海雙顎深淵', icon: '👹', badge: '高級海域', type: 'battle', color: '#9f1239', edge: '#4c0519', monsters: ['twinJaw', 'twinShark'], desc: '暗潮洶湧的深紅海溝，巨大的雙顎海怪張開利齒等待獵物上門。' },
-      { id: 'glacierFountain', q: -1, r: -1, name: '冰晶聖泉', icon: '⛲', badge: '神聖秘境', type: 'shrine', color: '#0ea5e9', edge: '#0c4a6e', desc: '雪山山麓湧出的奇蹟聖泉！飲用泉水可完全回復體力魔力並獲得攻擊力 +6 祝福。' }
+      {
+        id: 'castle', q: 0, r: 0, name: '黃金王城', badge: '安全王都', type: 'town',
+        topColor: '#eab308', midColor: '#b45309', edgeColor: '#5c2808',
+        desc: '吉吉大陸的中心王都！可免費在宿屋恢復體力魔力，也能購買進階海賊武器與防具。',
+        renderArt: (x, y) => `
+          <ellipse cx="${x}" cy="${y + 18}" rx="42" ry="14" fill="#a16207"/>
+          <rect x="${x - 32}" y="${y - 6}" width="64" height="24" rx="4" fill="#d97706" stroke="#451a03" stroke-width="2.5"/>
+          <rect x="${x - 24}" y="${y - 26}" width="18" height="26" rx="2" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>
+          <rect x="${x + 6}" y="${y - 26}" width="18" height="26" rx="2" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>
+          <rect x="${x - 10}" y="${y - 34}" width="20" height="34" rx="2" fill="#fbbf24" stroke="#451a03" stroke-width="2.2"/>
+          <polygon points="${x - 26},${y - 26} ${x - 15},${y - 40} ${x - 4},${y - 26}" fill="#b91c1c" stroke="#450a0a" stroke-width="1.8"/>
+          <polygon points="${x + 4},${y - 26} ${x + 15},${y - 40} ${x + 26},${y - 26}" fill="#b91c1c" stroke="#450a0a" stroke-width="1.8"/>
+          <polygon points="${x - 12},${y - 34} ${x},${y - 50} ${x + 12},${y - 34}" fill="#dc2626" stroke="#450a0a" stroke-width="2"/>
+          <path d="M${x - 8} ${y + 18} L${x - 8} ${y + 4} A8 8 0 0 1 ${x + 8} ${y + 4} L${x + 8} ${y + 18} Z" fill="#451a03"/>
+          <circle cx="${x - 28}" cy="${y + 16}" r="5" fill="#15803d"/><circle cx="${x + 28}" cy="${y + 16}" r="5" fill="#16a34a"/>
+        `
+      },
+      {
+        id: 'forest', q: 1, r: 0, name: '翠綠森林', badge: '初級練功區', type: 'battle',
+        topColor: '#22c55e', midColor: '#15803d', edgeColor: '#052e16',
+        monsters: ['snake', 'frog'],
+        desc: '長滿古老松樹與彩色小蛇的黏土森林，適合剛出航的海賊勇者練等與尋找寶箱。',
+        renderArt: (x, y) => `
+          <path d="M${x - 18} ${y + 24} Q${x + 4} ${y + 6} ${x - 6} ${y - 12} T${x + 14} ${y - 32}" stroke="#d6d3d1" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M${x - 18} ${y + 24} Q${x + 4} ${y + 6} ${x - 6} ${y - 12} T${x + 14} ${y - 32}" stroke="#78716c" stroke-width="2" stroke-dasharray="5,4" fill="none"/>
+          <g transform="translate(${x - 26}, ${y - 16})"><rect x="-3" y="8" width="6" height="10" fill="#78350f"/><polygon points="0,-18 -14,2 14,2" fill="#166534"/><polygon points="0,-10 -16,10 16,10" fill="#15803d"/></g>
+          <g transform="translate(${x + 26}, ${y - 12})"><rect x="-3" y="8" width="6" height="10" fill="#78350f"/><polygon points="0,-16 -13,2 13,2" fill="#166534"/><polygon points="0,-8 -15,10 15,10" fill="#22c55e"/></g>
+          <g transform="translate(${x}, ${y - 26})"><rect x="-4" y="10" width="8" height="14" fill="#92400e"/><circle cx="0" cy="-4" r="14" fill="#4d7c0f"/><circle cx="-8" cy="2" r="10" fill="#65a30d"/><circle cx="8" cy="2" r="10" fill="#84cc16"/></g>
+          <circle cx="${x + 22}" cy="${y + 18}" r="6" fill="#a855f7" stroke="#3b0764" stroke-width="1.5"/>
+          <circle cx="${x - 24}" cy="${y + 16}" r="5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+        `
+      },
+      {
+        id: 'swamp', q: 0, r: 1, name: '橘蛙沼澤', badge: '初級練功區', type: 'battle',
+        topColor: '#84cc16', midColor: '#4d7c0f', edgeColor: '#1a2e05',
+        monsters: ['frog', 'snake'],
+        desc: '泥濘的青苔沼澤，手持黃金短劍的橘色青蛙劍士在此巡邏。',
+        renderArt: (x, y) => `
+          <ellipse cx="${x}" cy="${y + 6}" rx="34" ry="26" fill="#ea580c" stroke="#7c2d12" stroke-width="3"/>
+          <ellipse cx="${x}" cy="${y + 10}" rx="22" ry="16" fill="#fb923c"/>
+          <circle cx="${x - 15}" cy="${y - 20}" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>
+          <circle cx="${x + 15}" cy="${y - 20}" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>
+          <circle cx="${x - 15}" cy="${y - 20}" r="5.5" fill="#fef08a"/><circle cx="${x - 15}" cy="${y - 20}" r="2.5" fill="#000"/>
+          <circle cx="${x + 15}" cy="${y - 20}" r="5.5" fill="#fef08a"/><circle cx="${x + 15}" cy="${y - 20}" r="2.5" fill="#000"/>
+          <path d="M${x - 18} ${y - 2} Q${x} ${y + 6} ${x + 18} ${y - 2}" stroke="#7c2d12" stroke-width="3" fill="none"/>
+          <rect x="${x - 36}" y="${y + 14}" width="72" height="7" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+          <rect x="${x + 22}" y="${y + 8}" width="6" height="19" rx="2" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+        `
+      },
+      {
+        id: 'riverBridge', q: -1, r: 1, name: '河畔石橋', badge: '中級海域', type: 'battle',
+        topColor: '#0284c7', midColor: '#0369a1', edgeColor: '#082f49',
+        monsters: ['frog', 'twinJaw'],
+        desc: '連接內陸與火山的古老石橋，河岸邊有紅莓樹、鱷魚與河豚守護。',
+        renderArt: (x, y) => `
+          <path d="M${x + 10} ${y - 42} Q${x - 18} ${y - 10} ${x + 8} ${y + 12} T${x - 12} ${y + 42}" stroke="#38bdf8" stroke-width="16" fill="none" stroke-linecap="round"/>
+          <path d="M${x + 10} ${y - 42} Q${x - 18} ${y - 10} ${x + 8} ${y + 12} T${x - 12} ${y + 42}" stroke="#bae6fd" stroke-width="3" stroke-dasharray="6,6" fill="none"/>
+          <rect x="${x - 20}" y="${y - 16}" width="26" height="14" rx="3" fill="#d6d3d1" stroke="#44403c" stroke-width="2" transform="rotate(-18 ${x - 7} ${y - 9})"/>
+          <rect x="${x + 14}" y="${y - 8}" width="20" height="16" rx="2" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+          <polygon points="${x + 12},${y - 8} ${x + 24},${y - 18} ${x + 36},${y - 8}" fill="#78350f"/>
+          <ellipse cx="${x - 22}" cy="${y + 16}" rx="14" ry="5" fill="#4d7c0f" stroke="#1a2e05" stroke-width="1.5" transform="rotate(25 ${x - 22} ${y + 16})"/>
+          <circle cx="${x + 22}" cy="${y + 18}" r="8" fill="#fef08a" stroke="#713f12" stroke-width="1.8"/>
+        `
+      },
+      {
+        id: 'snowPine', q: -1, r: 0, name: '冰雪松河', badge: '❄️ 冰屬性雪原', type: 'snow',
+        topColor: '#e0f2fe', midColor: '#7dd3fc', edgeColor: '#0369a1',
+        monsters: ['iceSlime', 'snowOwl'],
+        desc: '終年積雪的冰藍松河！出沒「❄️ 冰屬性」魔物，使用火焰咒文可造成 1.5 倍弱點傷害！',
+        renderArt: (x, y) => `
+          <path d="M${x + 8} ${y - 44} Q${x - 16} ${y - 8} ${x + 12} ${y + 14} T${x - 8} ${y + 44}" stroke="#0284c7" stroke-width="18" fill="none" stroke-linecap="round"/>
+          <path d="M${x + 8} ${y - 44} Q${x - 16} ${y - 8} ${x + 12} ${y + 14} T${x - 8} ${y + 44}" stroke="#bae6fd" stroke-width="4" stroke-dasharray="8,6" fill="none"/>
+          <polygon points="${x + 8},${y - 8} ${x + 26},${y - 34} ${x + 42},${y - 6} ${x + 30},${y + 12} ${x + 8},${y + 10}" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+          <polygon points="${x + 18},${y - 22} ${x + 26},${y - 34} ${x + 34},${y - 20}" fill="#ffffff"/>
+          <g transform="translate(${x - 24}, ${y - 14})">
+            <rect x="-3" y="12" width="6" height="12" fill="#451a03"/>
+            <polygon points="0,-24 -16,0 16,0" fill="#14532d"/><polygon points="0,-24 -10,-9 10,-9" fill="#f8fafc"/>
+            <polygon points="0,-10 -20,14 20,14" fill="#166534"/><polygon points="0,-10 -12,4 12,4" fill="#f8fafc"/>
+          </g>
+        `
+      },
+      {
+        id: 'frostCastle', q: 0, r: -1, name: '冰霜貓頭鷹古堡', badge: '❄️ 冰屬性雪原', type: 'snow',
+        topColor: '#f8fafc', midColor: '#bae6fd', edgeColor: '#0284c7',
+        monsters: ['snowOwl', 'frostGolem'],
+        desc: '矗立在白雪之上的藍色古堡，極寒雪魔與雪原貓頭鷹守護著通往北方迷宮的要道。',
+        renderArt: (x, y) => `
+          <rect x="${x - 32}" y="${y - 26}" width="38" height="24" rx="3" fill="#0284c7" stroke="#0c4a6e" stroke-width="2"/>
+          <polygon points="${x - 34},${y - 26} ${x - 23},${y - 40} ${x - 12},${y - 26}" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+          <polygon points="${x - 14},${y - 26} ${x - 3},${y - 40} ${x + 8},${y - 26}" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+          <g transform="translate(${x + 20}, ${y - 6})">
+            <ellipse cx="0" cy="0" rx="13" ry="16" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+            <circle cx="-5" cy="-5" r="4" fill="#fef08a"/><circle cx="-5" cy="-5" r="2" fill="#000"/>
+            <circle cx="5" cy="-5" r="4" fill="#fef08a"/><circle cx="5" cy="-5" r="2" fill="#000"/>
+            <polygon points="-3,1 3,1 0,6" fill="#f59e0b"/>
+          </g>
+          <path d="M${x - 14} ${y - 2} Q${x + 6} ${y + 14} ${x - 10} ${y + 34}" stroke="#38bdf8" stroke-width="7" fill="none" stroke-linecap="round"/>
+        `
+      },
+      {
+        id: 'emeraldAltar', q: 1, r: -1, name: '翡翠神劍祭壇', badge: '神聖秘境', type: 'shrine',
+        topColor: '#2563eb', midColor: '#1e3a8a', edgeColor: '#172554',
+        desc: '插著四把古劍與閃耀綠寶石的海岸祭壇！祈禱可完全回復並獲得攻擊力 +6 祝福。',
+        renderArt: (x, y) => `
+          <polygon points="${x - 28},${y + 10} ${x - 18},${y - 16} ${x + 18},${y - 16} ${x + 28},${y + 10}" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="${x - 30}" y1="${y - 24}" x2="${x - 22}" y2="${y + 2}" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+          <line x1="${x - 36}" y1="${y - 18}" x2="${x - 24}" y2="${y - 22}" stroke="#94a3b8" stroke-width="3"/>
+          <line x1="${x + 30}" y1="${y - 24}" x2="${x + 22}" y2="${y + 2}" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+          <line x1="${x + 24}" y1="${y - 22}" x2="${x + 36}" y2="${y - 18}" stroke="#94a3b8" stroke-width="3"/>
+          <polygon points="${x},${y - 32} ${x + 11},${y - 22} ${x},${y - 12} ${x - 11},${y - 22}" fill="#10b981" stroke="#fef08a" stroke-width="2.5"/>
+          <circle cx="${x - 20}" cy="${y + 24}" r="7" fill="#f5f5f4" stroke="#1e293b" stroke-width="1.5"/>
+          <circle cx="${x + 20}" cy="${y + 24}" r="7" fill="#f5f5f4" stroke="#1e293b" stroke-width="1.5"/>
+        `
+      },
+      {
+        id: 'labyrinth', q: 0, r: -2, name: '血色骷髏迷宮', badge: '👑 最終魔王殿', type: 'boss',
+        topColor: '#b91c1c', midColor: '#7f1d1d', edgeColor: '#450a0a',
+        monsters: ['skeletonLord'],
+        desc: '吉吉大陸最北端的紅色迷宮！盤踞著擁有 999 HP 的「血色骷髏魔王」，準備萬全再來決戰！',
+        renderArt: (x, y) => `
+          <polygon points="${x},${y - 42} ${x + 38},${y - 20} ${x + 38},${y + 20} ${x},${y + 42} ${x - 38},${y + 20} ${x - 38},${y - 20}" fill="none" stroke="#450a0a" stroke-width="4.5" stroke-dasharray="18,7"/>
+          <polygon points="${x},${y - 28} ${x + 25},${y - 13} ${x + 25},${y + 13} ${x},${y + 28} ${x - 25},${y + 13} ${x - 25},${y - 13}" fill="none" stroke="#fca5a5" stroke-width="3.5" stroke-dasharray="14,6"/>
+          <circle cx="${x}" cy="${y}" r="18" fill="#450a0a" stroke="#fca5a5" stroke-width="2"/>
+          <path d="M${x - 12} ${y - 8} Q${x - 18} ${y - 20} ${x - 7} ${y - 14}" stroke="#fef08a" stroke-width="3" fill="none"/>
+          <path d="M${x + 12} ${y - 8} Q${x + 18} ${y - 20} ${x + 7} ${y - 14}" stroke="#fef08a" stroke-width="3" fill="none"/>
+          <circle cx="${x}" cy="${y - 1}" r="10" fill="#f5f5f4"/>
+          <circle cx="${x - 3.5}" cy="${y - 2}" r="2.2" fill="#991b1b"/><circle cx="${x + 3.5}" cy="${y - 2}" r="2.2" fill="#991b1b"/>
+          <rect x="${x - 5}" y="${y + 5}" width="10" height="5" rx="1" fill="#f5f5f4"/>
+        `
+      },
+      {
+        id: 'ruinPortal', q: 1, r: -2, name: '烈焰符文遺跡', badge: '高級危險區', type: 'battle',
+        topColor: '#4b5563', midColor: '#1f2937', edgeColor: '#090d16',
+        monsters: ['frostGolem', 'twinJaw'],
+        desc: '刻滿神秘象形文字的焦黑石板遺跡，熊熊烈焰在裂縫中燃燒。',
+        renderArt: (x, y) => `
+          <text x="${x - 24}" y="${y - 18}" font-size="12" fill="#9ca3af" font-weight="900">T 0 0</text>
+          <text x="${x - 18}" y="${y - 2}" font-size="13" fill="#f472b6" font-weight="900">⚡ S ⇄</text>
+          <polygon points="${x - 34},${y + 26} ${x - 22},${y + 2} ${x - 10},${y + 22} ${x},${y - 4} ${x + 12},${y + 22} ${x + 24},${y + 2} ${x + 34},${y + 26}" fill="#ea580c" stroke="#fef08a" stroke-width="2"/>
+          <polygon points="${x - 22},${y + 26} ${x - 12},${y + 10} ${x},${y + 26} ${x + 12},${y + 10} ${x + 22},${y + 26}" fill="#facc15"/>
+        `
+      },
+      {
+        id: 'coralTreasure', q: 2, r: -2, name: '寶藏珊瑚礁', badge: '🎁 60% 高寶箱率', type: 'battle',
+        topColor: '#14b8a6', midColor: '#0f766e', edgeColor: '#042f2e',
+        monsters: ['twinShark', 'twinJaw'],
+        desc: '陽光灑落的繽紛海底珊瑚礁，藏有大量海賊黃金寶箱（高達 60% 寶箱發現率！）。',
+        renderArt: (x, y) => `
+          <circle cx="${x + 24}" cy="${y - 24}" r="9" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+          <path d="M${x - 22} ${y - 24} L${x + 4} ${y - 24} L${x - 4} ${y - 16} L${x - 16} ${y - 16} Z" fill="#92400e"/>
+          <polygon points="${x - 12},${y - 24} ${x - 12},${y - 36} ${x - 2},${y - 28}" fill="#fef3c7"/>
+          <path d="M${x - 30} ${y + 14} L${x - 34} ${y - 6} M${x - 26} ${y + 14} L${x - 20} ${y - 8}" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="${x - 22}" cy="${y + 18}" r="9" fill="#a855f7"/>
+          <rect x="${x - 4}" y="${y + 2}" width="32" height="22" rx="4" fill="#b45309" stroke="#fef08a" stroke-width="2.5"/>
+          <line x1="${x - 4}" y1="${y + 11}" x2="${x + 28}" y2="${y + 11}" stroke="#fef08a" stroke-width="2.5"/>
+          <circle cx="${x + 12}" cy="${y + 11}" r="4" fill="#facc15" stroke="#451a03" stroke-width="1.5"/>
+        `
+      },
+      {
+        id: 'mermaidLagoon', q: 2, r: -1, name: '人魚海灣', badge: '高級海域', type: 'battle',
+        topColor: '#0284c7', midColor: '#0369a1', edgeColor: '#082f49',
+        monsters: ['twinShark', 'twinJaw'],
+        desc: '湛藍深邃的人魚海域，海面下潛伏著雙頭深海狂鯊與寶箱。',
+        renderArt: (x, y) => `
+          <circle cx="${x + 4}" cy="${y - 14}" r="8" fill="#fed7aa"/>
+          <path d="M${x - 2} ${y - 6} L${x + 10} ${y - 6} L${x + 8} ${y + 8} L${x} ${y + 8} Z" fill="#fed7aa"/>
+          <path d="M${x} ${y + 8} Q${x + 14} ${y + 18} ${x + 24} ${y + 12} L${x + 30} ${y + 18} L${x + 26} ${y + 6} Q${x + 12} ${y + 8} ${x + 8} ${y + 8} Z" fill="#10b981"/>
+          <polygon points="${x - 32},${y - 18} ${x - 12},${y - 24} ${x - 18},${y - 12}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+          <polygon points="${x - 34},${y + 4} ${x - 12},${y - 2} ${x - 18},${y + 10}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+          <rect x="${x - 24}" y="${y + 16}" width="18" height="12" rx="2" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+        `
+      },
+      {
+        id: 'sunSharkSea', q: 2, r: 0, name: '烈日狂鯊海', badge: '高級海域', type: 'battle',
+        topColor: '#1d4ed8', midColor: '#1e3a8a', edgeColor: '#172554',
+        monsters: ['twinShark', 'mummy'],
+        desc: '烈日高照的遠洋航道，怒目太陽下海賊與巨鯊展開激烈交鋒。',
+        renderArt: (x, y) => `
+          <circle cx="${x + 18}" cy="${y - 22}" r="11" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+          <circle cx="${x + 14}" cy="${y - 24}" r="2" fill="#000"/><circle cx="${x + 22}" cy="${y - 24}" r="2" fill="#000"/>
+          <path d="M${x - 34} ${y + 6} Q${x - 6} ${y - 14} ${x + 26} ${y + 4} Q${x - 4} ${y + 18} ${x - 34} ${y + 6} Z" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>
+          <polygon points="${x - 10},${y - 6} ${x - 2},${y - 20} ${x + 6},${y - 5}" fill="#475569"/>
+          <circle cx="${x + 14}" cy="${y + 2}" r="2.5" fill="#fef08a"/>
+          <rect x="${x + 6}" y="${y + 18}" width="16" height="11" rx="2" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+        `
+      },
+      {
+        id: 'desertSkull', q: 1, r: 1, name: '白骨荒漠', badge: '中級荒原', type: 'battle',
+        topColor: '#eab308', midColor: '#a16207', edgeColor: '#422006',
+        monsters: ['mummy', 'snake'],
+        desc: '枯樹與白骨散落的金黃沙海，毒蛇與沙漠木乃伊在沙丘間遊蕩。',
+        renderArt: (x, y) => `
+          <path d="M${x - 18} ${y - 8} L${x - 18} ${y - 28} M${x - 18} ${y - 20} L${x - 28} ${y - 28} M${x - 18} ${y - 18} L${x - 10} ${y - 26}" stroke="#451a03" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M${x + 14} ${y - 10} L${x + 14} ${y - 28} M${x + 14} ${y - 20} L${x + 6} ${y - 27}" stroke="#451a03" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="${x + 12}" cy="${y + 4}" r="8" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+          <line x1="${x + 6}" y1="${y + 12}" x2="${x - 6}" y2="${y + 24}" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
+          <path d="M${x - 32} ${y + 6} Q${x - 20} ${y - 2} ${x - 12} ${y + 8}" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="${x - 24}" cy="${y + 20}" r="5" fill="#1e293b"/>
+        `
+      },
+      {
+        id: 'dinoCoast', q: 0, r: 2, name: '巨獸化石海岸', badge: '中級荒原', type: 'battle',
+        topColor: '#d97706', midColor: '#92400e', edgeColor: '#451a03',
+        monsters: ['mummy', 'twinJaw'],
+        desc: '海浪拍打著巨大暴龍頭骨化石的古老沙灘，埋藏著失落的古代財寶。',
+        renderArt: (x, y) => `
+          <path d="M${x + 12} ${y - 40} Q${x + 28} ${y - 10} ${x + 36} ${y + 18}" stroke="#0284c7" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <ellipse cx="${x + 4}" cy="${y + 4}" rx="18" ry="13" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>
+          <circle cx="${x + 10}" cy="${y + 1}" r="4.5" fill="#451a03"/>
+          <path d="M${x - 12} ${y + 6} L${x + 6} ${y + 10}" stroke="#991b1b" stroke-width="4"/>
+          <circle cx="${x - 22}" cy="${y - 16}" r="6" fill="#f8fafc" stroke="#451a03" stroke-width="1.5"/>
+          <line x1="${x - 22}" y1="${y - 10}" x2="${x - 22}" y2="${y + 6}" stroke="#f8fafc" stroke-width="4"/>
+          <circle cx="${x - 22}" cy="${y + 16}" r="6" fill="#b45309" stroke="#fef08a" stroke-width="1.5"/>
+        `
+      },
+      {
+        id: 'mummyTomb', q: -1, r: 2, name: '古墓木乃伊殿', badge: '中級遺跡', type: 'battle',
+        topColor: '#ca8a04', midColor: '#854d0e', edgeColor: '#422006',
+        monsters: ['mummy', 'frog'],
+        desc: '塵封千年的黃土石室，纏滿繃帶的木乃伊守護著法老的密寶。',
+        renderArt: (x, y) => `
+          <rect x="${x - 16}" y="${y - 28}" width="32" height="22" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+          <rect x="${x + 2}" y="${y - 14}" width="18" height="36" rx="8" fill="#e7e5e4" stroke="#44403c" stroke-width="2.5"/>
+          <path d="M${x + 2} ${y - 4} L${x + 20} ${y} M${x + 2} ${y + 8} L${x + 20} ${y + 4}" stroke="#78716c" stroke-width="2.5"/>
+          <line x1="${x + 2}" y1="${y - 2}" x2="${x - 12}" y2="${y + 6}" stroke="#e7e5e4" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="${x + 8}" cy="${y - 8}" r="2" fill="#ef4444"/><circle cx="${x + 15}" cy="${y - 8}" r="2" fill="#ef4444"/>
+        `
+      },
+      {
+        id: 'volcanoOctopus', q: -2, r: 2, name: '火山章魚巢穴', badge: '🔥 區域小頭目', type: 'boss',
+        topColor: '#dc2626', midColor: '#991b1b', edgeColor: '#450a0a',
+        monsters: ['volcanoOctopus'],
+        desc: '樹根盤據的噴火口巢穴！憤怒的「火山章魚王」盤踞在此，擊敗牠可獲得豐厚賞金！',
+        renderArt: (x, y) => `
+          <polygon points="${x - 20},${y - 4} ${x},${y - 34} ${x + 20},${y - 4}" fill="#57534e" stroke="#1c1917" stroke-width="2"/>
+          <polygon points="${x - 7},${y - 28} ${x},${y - 44} ${x + 7},${y - 28}" fill="#f97316"/>
+          <polygon points="${x - 32},${y - 4} ${x - 24},${y - 24} ${x - 16},${y - 4}" fill="#15803d"/>
+          <polygon points="${x + 16},${y - 4} ${x + 24},${y - 24} ${x + 32},${y - 4}" fill="#15803d"/>
+          <circle cx="${x}" cy="${y + 4}" r="14" fill="#ef4444" stroke="#450a0a" stroke-width="2.5"/>
+          <circle cx="${x - 5}" cy="${y + 1}" r="3" fill="#fef08a"/><circle cx="${x - 5}" cy="${y + 1}" r="1.5" fill="#000"/>
+          <circle cx="${x + 5}" cy="${y + 1}" r="3" fill="#fef08a"/><circle cx="${x + 5}" cy="${y + 1}" r="1.5" fill="#000"/>
+          <path d="M${x - 12} ${y + 14} Q${x - 22} ${y + 24} ${x - 16} ${y + 28} M${x} ${y + 16} L${x} ${y + 30} M${x + 12} ${y + 14} Q${x + 22} ${y + 24} ${x + 16} ${y + 28}" stroke="#ef4444" stroke-width="4" stroke-linecap="round" fill="none"/>
+        `
+      },
+      {
+        id: 'lavaCave', q: -2, r: 1, name: '熔岩礦脈洞窟', badge: '高級危險區', type: 'battle',
+        topColor: '#57534e', midColor: '#292524', edgeColor: '#0c0a09',
+        monsters: ['twinJaw', 'frostGolem'],
+        desc: '岩漿奔流的黑曜石礦坑，閃耀著金礦光芒與危險氣息。',
+        renderArt: (x, y) => `
+          <rect x="${x - 14}" y="${y - 30}" width="28" height="22" rx="4" fill="#1c1917" stroke="#78716c" stroke-width="2"/>
+          <path d="M${x - 8} ${y - 22} Q${x + 8} ${y - 4} ${x - 12} ${y + 26}" stroke="#f97316" stroke-width="14" fill="none" stroke-linecap="round"/>
+          <path d="M${x - 8} ${y - 22} Q${x + 8} ${y - 4} ${x - 12} ${y + 26}" stroke="#fef08a" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="${x - 22}" cy="${y - 4}" r="8" fill="#44403c"/><circle cx="${x + 22}" cy="${y + 2}" r="9" fill="#44403c"/>
+          <circle cx="${x + 20}" cy="${y + 20}" r="7" fill="#57534e"/>
+        `
+      },
+      {
+        id: 'redSeaJaw', q: -2, r: 0, name: '紅海雙顎深淵', badge: '高級海域', type: 'battle',
+        topColor: '#be123c', midColor: '#881337', edgeColor: '#4c0519',
+        monsters: ['twinJaw', 'twinShark'],
+        desc: '暗潮洶湧的深紅海溝，巨大的雙顎海怪張開利齒等待獵物上門。',
+        renderArt: (x, y) => `
+          <path d="M${x - 28} ${y + 12} C${x - 28} ${y - 18} ${x + 12} ${y - 24} ${x + 22} ${y - 4} C${x + 4} ${y - 2} ${x - 2} ${y + 10} ${x + 24} ${y + 14} C${x + 20} ${y + 30} ${x - 20} ${y + 32} ${x - 28} ${y + 12} Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.5"/>
+          <circle cx="${x + 6}" cy="${y - 10}" r="4.5" fill="#fef08a"/><circle cx="${x + 6}" cy="${y - 10}" r="2" fill="#000"/>
+          <path d="M${x} ${y - 2} L${x + 18} ${y - 2} M${x + 2} ${y + 13} L${x + 18} ${y + 13}" stroke="#ffffff" stroke-width="3" stroke-dasharray="3,2"/>
+          <ellipse cx="${x - 8}" cy="${y - 24}" rx="16" ry="4" fill="#78716c"/>
+        `
+      },
+      {
+        id: 'glacierFountain', q: -1, r: -1, name: '冰晶聖泉', badge: '神聖秘境', type: 'shrine',
+        topColor: '#38bdf8', midColor: '#0284c7', edgeColor: '#0c4a6e',
+        desc: '雪山山麓湧出的奇蹟聖泉！飲用泉水可完全回復體力魔力並獲得攻擊力 +6 祝福。',
+        renderArt: (x, y) => `
+          <polygon points="${x - 24},${y + 12} ${x - 14},${y - 14} ${x + 14},${y - 14} ${x + 24},${y + 12}" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+          <polygon points="${x},${y - 30} ${x + 10},${y - 20} ${x},${y - 10} ${x - 10},${y - 20}" fill="#10b981" stroke="#fef08a" stroke-width="2.5"/>
+          <path d="M${x} ${y + 12} Q${x + 14} ${y + 24} ${x - 8} ${y + 36}" stroke="#bae6fd" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <polygon points="${x - 28},${y + 6} ${x - 22},${y - 8} ${x - 16},${y + 6}" fill="#a855f7"/>
+          <polygon points="${x + 16},${y + 6} ${x + 22},${y - 8} ${x + 28},${y + 6}" fill="#a855f7"/>
+        `
+      }
     ];
 
     /* =========================================================================
@@ -896,9 +1203,14 @@
     const getDef = () => state.baseDef + state.armorDef;
 
     /* =========================================================================
-       5. 六角地圖幾何運算與 SVG 渲染（完全相容 Safari / iPad / Chrome）
+       5. 超大高畫質六角黏土浮雕地圖渲染與滑動拖曳控制
        ========================================================================= */
-    const HEX_SIZE = 44;
+    const HEX_SIZE = 86;
+    const SVG_MIN_X = -490;
+    const SVG_MIN_Y = -430;
+    const SVG_W = 980;
+    const SVG_H = 860;
+
     function hexToPixel(q, r) {
       return {
         x: HEX_SIZE * Math.sqrt(3) * (q + r / 2),
@@ -924,6 +1236,52 @@
       return MAP_TILES.find(t => t.q === q && t.r === r);
     }
 
+    function centerOnHero(smooth = true) {
+      const vp = document.getElementById('map-viewport');
+      if (!vp) return;
+      const { x, y } = hexToPixel(state.q, state.r);
+      const px = x - SVG_MIN_X;
+      const py = y - SVG_MIN_Y;
+      const targetLeft = Math.max(0, px - vp.clientWidth / 2);
+      const targetTop = Math.max(0, py - vp.clientHeight / 2);
+      if (smooth && vp.scrollTo) {
+        vp.scrollTo({ left: targetLeft, top: targetTop, behavior: 'smooth' });
+      } else {
+        vp.scrollLeft = targetLeft;
+        vp.scrollTop = targetTop;
+      }
+    }
+
+    let isDraggingMap = false;
+    let dragStartX = 0, dragStartY = 0, scrollStartLeft = 0, scrollStartTop = 0;
+    let mapDragMoved = false;
+
+    function setupMapDrag() {
+      const vp = document.getElementById('map-viewport');
+      if (!vp) return;
+      vp.addEventListener('mousedown', (e) => {
+        isDraggingMap = true;
+        mapDragMoved = false;
+        dragStartX = e.pageX - vp.offsetLeft;
+        dragStartY = e.pageY - vp.offsetTop;
+        scrollStartLeft = vp.scrollLeft;
+        scrollStartTop = vp.scrollTop;
+      });
+      window.addEventListener('mouseup', () => {
+        isDraggingMap = false;
+      });
+      vp.addEventListener('mousemove', (e) => {
+        if (!isDraggingMap) return;
+        const x = e.pageX - vp.offsetLeft;
+        const y = e.pageY - vp.offsetTop;
+        if (Math.abs(x - dragStartX) > 5 || Math.abs(y - dragStartY) > 5) {
+          mapDragMoved = true;
+        }
+        vp.scrollLeft = scrollStartLeft - (x - dragStartX);
+        vp.scrollTop = scrollStartTop - (y - dragStartY);
+      });
+    }
+
     function renderMap() {
       const svg = document.getElementById('hex-map');
       const sorted = [...MAP_TILES].sort((a, b) => hexToPixel(a.q, a.r).y - hexToPixel(b.q, b.r).y);
@@ -939,27 +1297,44 @@
         const fogClass = (!isVisited && !reachable && !isCurrent) ? 'fogged' : '';
         const cls = `hex-tile ${isCurrent ? 'current-tile' : ''} ${reachable ? 'reachable' : ''} ${fogClass}`;
         const strokeColor = isCurrent ? '#38bdf8' : (reachable ? '#facc15' : (t.type === 'snow' ? '#e0f2fe' : '#1e293b'));
-        const strokeW = isCurrent || reachable ? 3.2 : 1.8;
+        const strokeW = isCurrent || reachable ? 4.5 : 2.5;
 
         html += `
           <g class="${cls}" onclick="onHexClick(${t.q}, ${t.r})">
-            <polygon points="${hexPoints(x, y + 7.5, HEX_SIZE - 1.5)}" fill="${t.edge}" />
-            <polygon points="${hexPoints(x, y, HEX_SIZE - 1.5)}" fill="${t.color}" stroke="${strokeColor}" stroke-width="${strokeW}" class="${reachable ? 'reachable-ring' : ''}" />
-            <polygon points="${hexPoints(x, y, HEX_SIZE - 6.5)}" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.6" />
-            <text x="${x}" y="${y + 2}" text-anchor="middle" dominant-baseline="central" font-size="21" style="pointer-events:none;">${t.icon}</text>
-            <text x="${x}" y="${y + 24}" text-anchor="middle" font-size="8.2" font-weight="900" fill="#fff" stroke="#000" stroke-width="2.6" paint-order="stroke" style="pointer-events:none;">${t.name}</text>
-            ${isConquered && t.type !== 'town' ? `<text x="${x + 19}" y="${y - 18}" font-size="11" style="pointer-events:none;">⭐</text>` : ''}
-            ${t.type === 'snow' ? `<text x="${x - 21}" y="${y - 18}" font-size="10" style="pointer-events:none;">❄️</text>` : ''}
-            ${t.id === 'labyrinth' ? `<text x="${x}" y="${y - 22}" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fef08a" stroke="#7f1d1d" stroke-width="2.2" paint-order="stroke" style="pointer-events:none;">999HP</text>` : ''}
+            <!-- 黏土底盤陰影與厚實底座 -->
+            <polygon points="${hexPoints(x, y + 17, HEX_SIZE - 1)}" fill="rgba(0,0,0,0.48)" />
+            <polygon points="${hexPoints(x, y + 13, HEX_SIZE - 2)}" fill="${t.edgeColor}" />
+            <polygon points="${hexPoints(x, y + 6, HEX_SIZE - 2)}" fill="${t.midColor}" />
+            <!-- 黏土表面主體 -->
+            <polygon points="${hexPoints(x, y, HEX_SIZE - 2)}" fill="${t.topColor}" stroke="${strokeColor}" stroke-width="${strokeW}" class="${reachable ? 'reachable-ring' : ''}" />
+            <!-- 立體內倒角高光框 -->
+            <polygon points="${hexPoints(x, y, HEX_SIZE - 8)}" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2.2" />
+            <polygon points="${hexPoints(x, y + 1.5, HEX_SIZE - 11)}" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="1.5" />
+
+            <!-- 手工黏土浮雕地景插畫 -->
+            <g style="pointer-events:none;">
+              ${t.renderArt(x, y - 4)}
+            </g>
+
+            <!-- 地塊名稱銘牌 -->
+            <rect x="${x - 46}" y="${y + 34}" width="92" height="19" rx="9.5" fill="rgba(7,7,12,0.82)" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" style="pointer-events:none;"/>
+            <text x="${x}" y="${y + 47}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff" style="pointer-events:none;">${t.name}</text>
+
+            ${isConquered && t.type !== 'town' ? `<text x="${x + 38}" y="${y - 38}" font-size="18" style="pointer-events:none;">⭐</text>` : ''}
+            ${t.type === 'snow' ? `<text x="${x - 42}" y="${y - 36}" font-size="16" style="pointer-events:none;">❄️</text>` : ''}
+            ${t.id === 'labyrinth' ? `
+              <rect x="${x - 32}" y="${y - 54}" width="64" height="18" rx="9" fill="#7f1d1d" stroke="#fef08a" stroke-width="1.5" style="pointer-events:none;"/>
+              <text x="${x}" y="${y - 42}" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a" style="pointer-events:none;">999 HP</text>
+            ` : ''}
           </g>`;
       }
 
       const heroPos = hexToPixel(state.q, state.r);
       html += `
         <g class="hero-token">
-          <ellipse cx="${heroPos.x}" cy="${heroPos.y - 2}" rx="12" ry="5" fill="rgba(0,0,0,0.48)"/>
-          <circle cx="${heroPos.x}" cy="${heroPos.y - 16}" r="14.5" fill="#b91c1c" stroke="#fef08a" stroke-width="2.5"/>
-          <text x="${heroPos.x}" y="${heroPos.y - 15}" text-anchor="middle" dominant-baseline="central" font-size="16">🏴‍☠️</text>
+          <ellipse cx="${heroPos.x}" cy="${heroPos.y - 4}" rx="18" ry="7" fill="rgba(0,0,0,0.55)"/>
+          <circle cx="${heroPos.x}" cy="${heroPos.y - 24}" r="22" fill="#b91c1c" stroke="#fef08a" stroke-width="3.5"/>
+          <text x="${heroPos.x}" y="${heroPos.y - 23}" text-anchor="middle" dominant-baseline="central" font-size="24">🏴‍☠️</text>
         </g>`;
 
       svg.innerHTML = html;
@@ -984,7 +1359,7 @@
         ? 'badge badge-sky'
         : (tile.type === 'boss' ? 'badge badge-rose' : 'badge badge-amber');
 
-      document.getElementById('tile-title').textContent = `${tile.icon} ${tile.name}`;
+      document.getElementById('tile-title').textContent = `🧭 ${tile.name}`;
       document.getElementById('tile-desc').textContent = tile.desc;
 
       const actions = document.getElementById('tile-actions');
@@ -1005,6 +1380,10 @@
     }
 
     function onHexClick(q, r) {
+      if (mapDragMoved) {
+        mapDragMoved = false;
+        return;
+      }
       if (state.inBattle || state.modalOpen) return;
       if (q === state.q && r === state.r) return;
       if (!isAdjacent(state.q, state.r, q, r)) return;
@@ -1015,9 +1394,10 @@
       const tile = getTile(q, r);
       state.visited.add(tile.id);
       renderMap();
+      centerOnHero(true);
 
       if (tile.type === 'battle' || tile.type === 'snow' || tile.type === 'boss') {
-        setTimeout(() => triggerTileEncounter(tile.id), 220);
+        setTimeout(() => triggerTileEncounter(tile.id), 260);
       } else if (tile.type === 'shrine') {
         state.conquered.add(tile.id);
         renderMap();
@@ -1047,6 +1427,7 @@
       const target = getTile(state.q + d[0], state.r + d[1]);
       if (target) {
         e.preventDefault();
+        mapDragMoved = false;
         onHexClick(target.q, target.r);
       }
     });
@@ -1627,11 +2008,14 @@
       document.getElementById('end-modal').classList.remove('open');
       initState();
       renderMap();
+      centerOnHero(false);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       initState();
+      setupMapDrag();
       renderMap();
+      setTimeout(() => centerOnHero(false), 60);
     });
   </script>
 </body>
