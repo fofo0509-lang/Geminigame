@@ -19,13 +19,13 @@
     }
     header {
       text-align: center;
-      margin-bottom: 34px;
+      margin-bottom: 36px;
     }
     h1 {
       font-size: clamp(1.8rem, 4vw, 2.6rem);
       letter-spacing: 2px;
       margin-bottom: 10px;
-      background: linear-gradient(90deg, #fde047, #fb923c, #38bdf8, #f472b6, #c084fc);
+      background: linear-gradient(90deg, #fde047, #fb923c, #38bdf8, #f472b6, #4ade80, #c084fc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -36,15 +36,15 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 22px;
+      gap: 24px;
       width: 100%;
-      max-width: 1160px;
+      max-width: 1120px;
     }
     .card {
       background: rgba(30, 41, 59, 0.88);
       border: 2px solid #334155;
       border-radius: 20px;
-      padding: 24px 20px;
+      padding: 26px 22px;
       text-decoration: none;
       color: inherit;
       display: flex;
@@ -64,39 +64,38 @@
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: bold;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .badge-rpg { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
     .badge-run { background: rgba(250, 204, 21, 0.2); color: #fde047; border: 1px solid #eab308; }
     .badge-sea { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid #0284c7; }
     .badge-witch { background: rgba(244, 114, 182, 0.2); color: #f9a8d4; border: 1px solid #ec4899; }
     .badge-catbus { background: rgba(74, 222, 128, 0.2); color: #86efac; border: 1px solid #22c55e; }
-    .badge-game6 { background: rgba(251, 146, 60, 0.2); color: #fdba74; border: 1px solid #f97316; }
-    .badge-rhythm { background: rgba(232, 121, 249, 0.2); color: #f0abfc; border: 1px solid #d946ef; }
-    .badge-kuromi { background: rgba(192, 132, 252, 0.22); color: #f5d0fe; border: 1px solid #a855f7; }
-
+    .badge-taiko { background: rgba(248, 113, 113, 0.22); color: #fecaca; border: 1px solid #dc2626; }
+    .badge-xindong { background: rgba(251, 113, 133, 0.22); color: #fda4af; border: 1px solid #f43f5e; }
+    .badge-kuromi { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; border: 1px solid #a855f7; }
     .icon {
-      font-size: 3.1rem;
-      margin-bottom: 10px;
+      font-size: 3.3rem;
+      margin-bottom: 12px;
     }
     .card h2 {
-      font-size: 1.3rem;
-      margin-bottom: 8px;
+      font-size: 1.35rem;
+      margin-bottom: 10px;
       color: #ffffff;
     }
     .card p {
-      font-size: 0.92rem;
-      line-height: 1.55;
+      font-size: 0.94rem;
+      line-height: 1.6;
       color: #cbd5e1;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
     .play-btn {
       display: block;
       text-align: center;
-      padding: 11px;
+      padding: 12px;
       border-radius: 12px;
       font-weight: bold;
-      font-size: 1rem;
+      font-size: 1.02rem;
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #fff;
       letter-spacing: 1px;
@@ -107,13 +106,14 @@
     .card.witch .play-btn { background: linear-gradient(135deg, #ec4899, #be185d); }
     .card.catbus:hover { border-color: #4ade80; }
     .card.catbus .play-btn { background: linear-gradient(135deg, #22c55e, #15803d); }
-    .card.rhythm:hover { border-color: #e879f9; }
-    .card.rhythm .play-btn { background: linear-gradient(135deg, #d946ef, #9333ea); }
-    .card.kuromi:hover { border-color: #ff69b4; box-shadow: 0 14px 30px rgba(255, 105, 180, 0.28); }
-    .card.kuromi .play-btn { background: linear-gradient(135deg, #ff69b4, #8e44ad); }
-
+    .card.taiko:hover { border-color: #f87171; }
+    .card.taiko .play-btn { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .card.xindong:hover { border-color: #fb7185; }
+    .card.xindong .play-btn { background: linear-gradient(135deg, #f472b6, #e11d48); }
+    .card.kuromi:hover { border-color: #c084fc; }
+    .card.kuromi .play-btn { background: linear-gradient(135deg, #9333ea, #6b21a8); }
     footer {
-      margin-top: 38px;
+      margin-top: 40px;
       font-size: 0.85rem;
       color: #64748b;
     }
@@ -122,7 +122,7 @@
 <body>
   <header>
     <h1>🎮 原創網頁小遊戲遊樂場</h1>
-    <p class="subtitle">免登入 • 無廣告 • 手機、平板與電腦點開即玩</p>
+    <p class="subtitle">免登入 • 無廣告 • 手機與電腦點開即玩</p>
   </header>
 
   <main class="grid">
@@ -191,46 +191,46 @@
       <span class="play-btn">▶ 啟動龍貓公車</span>
     </a>
 
-    <!-- 遊戲六 -->
-    <a class="card" href="./game6.html">
+    <!-- 遊戲六：龍貓森林太鼓祭 -->
+    <a class="card taiko" href="./taiko.html">
       <div>
-        <span class="badge badge-game6">第六款原創挑戰</span>
-        <div class="icon">🎯</div>
-        <h2>原創小遊戲第六彈</h2>
+        <span class="badge badge-taiko">吉卜力音樂節奏</span>
+        <div class="icon">🥁</div>
+        <h2>龍貓森林太鼓祭</h2>
         <p>
-          點擊進入第六款原創網頁小遊戲，隨時都能透過上方返回按鈕回到遊樂場大廳切換其他遊戲！
+          敲響紅藍荷葉鼓與龍貓一起打出好節奏！收錄 5 首森林祭典旋律，支援觸控滑打、鍵盤與視訊鏡頭體感揮手模式！
         </p>
       </div>
-      <span class="play-btn">▶ 立即開始遊玩</span>
+      <span class="play-btn">▶ 敲響森林太鼓</span>
     </a>
 
     <!-- 遊戲七：心動・星光琴鍵節奏 -->
-    <a class="card rhythm" href="./xindong.html">
+    <a class="card xindong" href="./xindong.html">
       <div>
-        <span class="badge badge-rhythm">音樂節奏琴鍵</span>
+        <span class="badge badge-xindong">鋼琴音遊節奏</span>
         <div class="icon">🎹</div>
         <h2>心動・星光琴鍵節奏</h2>
         <p>
-          跟隨浪漫星空旋律敲擊發光琴鍵！挑戰精準連擊與華麗星光特效，享受純粹流暢的音樂節奏體驗！
+          跟著經典《心動》溫柔鋼琴旋律點擊四色琴鍵，小兔兔會隨節奏開心跳躍並彈出心動樂章！
         </p>
       </div>
-      <span class="play-btn">▶ 奏響星光琴鍵</span>
+      <span class="play-btn">▶ 開始演奏《心動》</span>
     </a>
 
-    <!-- 遊戲八：酷洛米星光大冒險 -->
+    <!-- 遊戲八：庫洛米大冒險 -->
     <a class="card kuromi" href="./kuromi.html">
       <div>
-        <span class="badge badge-kuromi">復古像素音樂跑酷</span>
+        <span class="badge badge-kuromi">酷萌冒險挑戰</span>
         <div class="icon">😈</div>
-        <h2>酷洛米星光大冒險</h2>
+        <h2>庫洛米大冒險</h2>
         <p>
-          伴隨小惡魔八音盒 MIDI 旋律，操控酷洛米二段跳與下蹲閃避紫水晶、魔法蝙蝠與幽靈燭，收集粉紅愛心與黃金皇冠無敵衝撞！
+          跟著可愛又帥氣的庫洛米展開奇幻大冒險！閃避障礙、收集魔法道具，挑戰最高分紀錄！
         </p>
       </div>
-      <span class="play-btn">▶ 展開星光冒險</span>
+      <span class="play-btn">▶ 開始庫洛米冒險</span>
     </a>
   </main>
 
-  <footer>選擇任一款遊戲即可直接遊玩 • 共有 8 款原創小遊戲</footer>
+  <footer>選擇任一款遊戲即可直接遊玩</footer>
 </body>
 </html>
