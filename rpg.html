@@ -233,9 +233,7 @@
       cursor: grab;
       -webkit-overflow-scrolling: touch;
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
     }
     .map-scroll-viewport:active {
       cursor: grabbing;
@@ -252,10 +250,11 @@
       border-radius: 999px;
     }
     #hex-map {
-      width: 980px;
-      height: 860px;
+      width: 1120px;
+      height: 1020px;
       flex-shrink: 0;
       display: block;
+      margin: auto;
     }
 
     .map-legend {
@@ -632,7 +631,7 @@
       </button>
 
       <div id="map-viewport" class="map-scroll-viewport">
-        <svg id="hex-map" viewBox="-490 -430 980 860" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="hex-map" viewBox="-560 -510 1120 1020" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
 
       <div class="map-legend">
@@ -1388,8 +1387,8 @@
        5. 超大高畫質六角黏土浮雕地圖渲染與滑動拖曳控制
        ========================================================================= */
     const HEX_SIZE = 86;
-    const SVG_MIN_X = -490;
-    const SVG_MIN_Y = -430;
+    const SVG_MIN_X = -560;
+    const SVG_MIN_Y = -510;
 
     function hexToPixel(q, r) {
       return {
