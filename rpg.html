@@ -400,7 +400,7 @@
       justify-content: center;
     }
 
-    /* 中置海賊勇者 HP / MP 狀態欄 */
+    /* 中置海賊王 HP / MP 狀態欄 */
     .hero-battle-bar {
       padding: 10px 14px;
       display: flex;
@@ -626,7 +626,7 @@
         🎁 已開寶箱：<span id="hud-chests" style="font-weight:700;" class="pixel-num">0</span>
       </div>
 
-      <button onclick="centerOnHero(true)" class="dq-btn center-hero-btn" title="將地圖鏡頭置中到海賊勇者">
+      <button onclick="centerOnHero(true)" class="dq-btn center-hero-btn" title="將地圖鏡頭置中到海賊王">
         🎯 置中勇者
       </button>
 
@@ -682,10 +682,10 @@
         <div id="b-fx-layer" style="position: absolute; inset: 0; pointer-events: none;"></div>
       </div>
 
-      <!-- 2. 戰鬥中央：海賊勇者 HP / MP 狀態欄（位於怪物與指令之間） -->
+      <!-- 2. 戰鬥中央：海賊王 HP / MP 狀態欄（位於怪物與指令之間） -->
       <div class="dq-window hero-battle-bar">
         <div style="font-weight: 900; color: #fcd34d; display: flex; align-items: center; gap: 8px; font-size: 14px;">
-          <span>🏴‍☠️ 海賊勇者 LV.<span id="b-lv" class="pixel-num">1</span></span>
+          <span>🏴‍☠️ 海賊王 LV.<span id="b-lv" class="pixel-num">1</span></span>
           <span id="b-guard-tag" class="hidden" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #0284c7; color: #fff;">🛡️ 防禦中</span>
         </div>
         <div class="hero-bars-grid">
@@ -812,20 +812,22 @@
       } catch (e) {}
     }
 
-    /* 勇者鬥惡龍風格原創交響進行曲旋律序列 */
+    /* 勇者鬥惡龍風格原創交響進行曲旋律序列（內圈戰鬥 / 外圈強敵戰鬥分開編曲） */
     const BGM_TRACKS = {
-      // 大地圖：宏偉明亮的冒險者序曲進行曲（8拍子循環，每個step = 0.19秒）
+      // 大地圖：宏偉明亮的冒險者序曲進行曲（64拍循環）
       field: {
         tempo: 190,
+        leadType: 'triangle',
+        leadVol: 0.055,
         lead: [
-          392.00, 0,      523.25, 0,      659.25, 587.33, 523.25, 659.25, // G4 C5 E5 D5 C5 E5
-          783.99, 0,      0,      659.25, 587.33, 0,      493.88, 0,      // G5 E5 D5 B4
-          523.25, 0,      587.33, 659.25, 698.46, 0,      659.25, 587.33, // C5 D5 E5 F5 E5 D5
-          523.25, 0,      493.88, 440.00, 392.00, 0,      0,      0,      // C5 B4 A4 G4
-          440.00, 0,      523.25, 659.25, 587.33, 0,      523.25, 493.88, // A4 C5 E5 D5 C5 B4
-          523.25, 587.33, 659.25, 783.99, 880.00, 0,      783.99, 0,      // C5 D5 E5 G5 A5 G5
-          698.46, 659.25, 587.33, 523.25, 587.33, 0,      659.25, 587.33, // F5 E5 D5 C5 D5 E5 D5
-          523.25, 0,      0,      0,      523.25, 0,      0,      0       // C5
+          392.00, 0,      523.25, 0,      659.25, 587.33, 523.25, 659.25,
+          783.99, 0,      0,      659.25, 587.33, 0,      493.88, 0,
+          523.25, 0,      587.33, 659.25, 698.46, 0,      659.25, 587.33,
+          523.25, 0,      493.88, 440.00, 392.00, 0,      0,      0,
+          440.00, 0,      523.25, 659.25, 587.33, 0,      523.25, 493.88,
+          523.25, 587.33, 659.25, 783.99, 880.00, 0,      783.99, 0,
+          698.46, 659.25, 587.33, 523.25, 587.33, 0,      659.25, 587.33,
+          523.25, 0,      0,      0,      523.25, 0,      0,      0
         ],
         bass: [
           130.81, 0,      196.00, 0,      130.81, 0,      196.00, 0,
@@ -838,25 +840,67 @@
           130.81, 0,      196.00, 0,      130.81, 0,      0,      0
         ]
       },
-      // 一般/強敵戰鬥曲：緊湊熱血的八分音符急行曲
-      battle: {
-        tempo: 135,
+      // 內圈戰鬥曲：輕快悠揚的冒險小調圓舞進行曲（柔和三角波主奏＋分解和弦低音，長樂句耐聽不膩）
+      battleInner: {
+        tempo: 168,
+        leadType: 'triangle',
+        leadVol: 0.056,
         lead: [
-          329.63, 329.63, 392.00, 440.00, 493.88, 0,      440.00, 392.00,
-          329.63, 392.00, 493.88, 587.33, 659.25, 0,      0,      0,
-          587.33, 523.25, 493.88, 440.00, 493.88, 0,      392.00, 0,
-          440.00, 392.00, 349.23, 329.63, 293.66, 0,      329.63, 0
+          // A段：輕快躍動的冒險旋律
+          440.00, 0,      523.25, 659.25, 587.33, 0,      523.25, 493.88, // A4 C5 E5 D5 C5 B4
+          523.25, 0,      392.00, 0,      440.00, 0,      0,      0,      // C5 G4 A4
+          349.23, 0,      440.00, 523.25, 493.88, 0,      440.00, 392.00, // F4 A4 C5 B4 A4 G4
+          440.00, 0,      493.88, 0,      523.25, 0,      0,      0,      // A4 B4 C5
+          // B段：明亮上揚的副旋律，帶來新鮮變化感
+          659.25, 0,      587.33, 659.25, 783.99, 0,      659.25, 587.33, // E5 D5 E5 G5 E5 D5
+          523.25, 0,      587.33, 659.25, 587.33, 0,      0,      0,      // C5 D5 E5 D5
+          440.00, 523.25, 659.25, 587.33, 523.25, 0,      493.88, 0,      // A4 C5 E5 D5 C5 B4
+          440.00, 0,      0,      0,      440.00, 0,      0,      0       // A4
         ],
         bass: [
-          164.81, 164.81, 164.81, 164.81, 146.83, 146.83, 196.00, 196.00,
-          164.81, 164.81, 196.00, 196.00, 130.81, 130.81, 196.00, 196.00,
-          146.83, 146.83, 174.61, 174.61, 196.00, 196.00, 164.81, 164.81,
-          174.61, 174.61, 146.83, 146.83, 123.47, 123.47, 164.81, 0
+          110.00, 0,      164.81, 0,      146.83, 0,      196.00, 0,
+          130.81, 0,      196.00, 0,      110.00, 0,      164.81, 0,
+          174.61, 0,      130.81, 0,      196.00, 0,      146.83, 0,
+          110.00, 0,      196.00, 0,      130.81, 0,      196.00, 0,
+          130.81, 0,      196.00, 0,      196.00, 0,      146.83, 0,
+          110.00, 0,      164.81, 0,      146.83, 0,      196.00, 0,
+          174.61, 0,      130.81, 0,      146.83, 0,      196.00, 0,
+          110.00, 0,      164.81, 0,      110.00, 0,      0,      0
+        ]
+      },
+      // 外圈強敵戰鬥曲：稍微緊張、節奏推進感更強的疾走進行曲（64拍雙段變奏）
+      battleOuter: {
+        tempo: 142,
+        leadType: 'square',
+        leadVol: 0.036,
+        lead: [
+          // A段：緊張感十足的小調切分旋律
+          329.63, 0,      329.63, 349.23, 392.00, 0,      349.23, 329.63, // E4 E4 F4 G4 F4 E4
+          293.66, 0,      329.63, 349.23, 329.63, 0,      246.94, 0,      // D4 E4 F4 E4 B3
+          329.63, 0,      392.00, 440.00, 493.88, 0,      440.00, 392.00, // E4 G4 A4 B4 A4 G4
+          415.30, 0,      329.63, 0,      493.88, 0,      0,      0,      // G#4 E4 B4
+          // B段：高音區緊迫對峙樂句
+          523.25, 0,      493.88, 440.00, 493.88, 0,      392.00, 0,      // C5 B4 A4 B4 G4
+          440.00, 0,      392.00, 349.23, 392.00, 0,      329.63, 0,      // A4 G4 F4 G4 E4
+          349.23, 329.63, 293.66, 329.63, 392.00, 0,      493.88, 0,      // F4 E4 D4 E4 G4 B4
+          659.25, 0,      0,      0,      329.63, 0,      0,      0       // E5 E4
+        ],
+        bass: [
+          164.81, 164.81, 0,      164.81, 164.81, 164.81, 0,      164.81,
+          146.83, 146.83, 0,      146.83, 164.81, 164.81, 123.47, 0,
+          130.81, 130.81, 0,      130.81, 196.00, 196.00, 0,      196.00,
+          207.65, 207.65, 0,      207.65, 196.00, 196.00, 123.47, 0,
+          110.00, 110.00, 0,      110.00, 196.00, 196.00, 0,      196.00,
+          174.61, 174.61, 0,      174.61, 164.81, 164.81, 0,      164.81,
+          146.83, 146.83, 146.83, 146.83, 196.00, 196.00, 196.00, 196.00,
+          164.81, 164.81, 0,      164.81, 164.81, 0,      0,      0
         ]
       },
       // 魔王決戰曲：低沉威壓的半音階交響曲
       boss: {
         tempo: 145,
+        leadType: 'square',
+        leadVol: 0.042,
         lead: [
           220.00, 0,      233.08, 220.00, 261.63, 0,      246.94, 220.00,
           329.63, 0,      349.23, 329.63, 293.66, 261.63, 246.94, 0,
@@ -886,27 +930,27 @@
         if (leadFreq > 0) {
           const osc1 = ctx.createOscillator();
           const gain1 = ctx.createGain();
-          osc1.type = bgmMode === 'field' ? 'triangle' : 'square';
+          osc1.type = track.leadType || 'triangle';
           osc1.frequency.setValueAtTime(leadFreq, ctx.currentTime);
-          gain1.gain.setValueAtTime(bgmMode === 'field' ? 0.055 : 0.042, ctx.currentTime);
+          gain1.gain.setValueAtTime(track.leadVol || 0.045, ctx.currentTime);
           gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
           osc1.connect(gain1);
           gain1.connect(ctx.destination);
           osc1.start();
           osc1.stop(ctx.currentTime + dur);
 
-          // 大地圖進行曲加入高八度銅管和聲層次
-          if (bgmMode === 'field' && idx % 4 === 0) {
+          // 大地圖進行曲與內圈戰鬥曲加入柔和和聲層次，聽起來更豐滿耐聽
+          if ((bgmMode === 'field' || bgmMode === 'battleInner') && idx % 4 === 0) {
             const oscHarm = ctx.createOscillator();
             const gainHarm = ctx.createGain();
             oscHarm.type = 'sine';
             oscHarm.frequency.setValueAtTime(leadFreq * 0.5, ctx.currentTime);
-            gainHarm.gain.setValueAtTime(0.03, ctx.currentTime);
-            gainHarm.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur * 1.4);
+            gainHarm.gain.setValueAtTime(0.028, ctx.currentTime);
+            gainHarm.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur * 1.45);
             oscHarm.connect(gainHarm);
             gainHarm.connect(ctx.destination);
             oscHarm.start();
-            oscHarm.stop(ctx.currentTime + dur * 1.4);
+            oscHarm.stop(ctx.currentTime + dur * 1.45);
           }
         }
 
@@ -1015,7 +1059,7 @@
         id: 'forest', q: 1, r: 0, ring: 1, name: '翠綠森林', badge: '內圈 · LV1~3 練功', type: 'battle',
         topColor: '#22c55e', midColor: '#15803d', edgeColor: '#052e16',
         monsters: ['snake', 'frog'],
-        desc: '【內圈】長滿古老松樹與彩色小蛇的黏土森林，適合剛出航的海賊勇者練功賺錢。',
+        desc: '【內圈】長滿古老松樹與彩色小蛇的黏土森林，適合剛出航的海賊王練功賺錢。',
         renderArt: (x, y) => `
           <path d="M${x - 18} ${y + 24} Q${x + 4} ${y + 6} ${x - 6} ${y - 12} T${x + 14} ${y - 32}" stroke="#d6d3d1" stroke-width="8" fill="none" stroke-linecap="round"/>
           <path d="M${x - 18} ${y + 24} Q${x + 4} ${y + 6} ${x - 6} ${y - 12} T${x + 14} ${y - 32}" stroke="#78716c" stroke-width="2" stroke-dasharray="5,4" fill="none"/>
@@ -1339,7 +1383,7 @@
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="42,40 60,12 78,40" fill="#57534e"/><polygon points="54,18 60,6 66,18" fill="#f97316"/><circle cx="60" cy="56" r="26" fill="#dc2626" stroke="#450a0a" stroke-width="3"/><circle cx="50" cy="50" r="6" fill="#fef08a"/><circle cx="50" cy="50" r="3" fill="#000"/><circle cx="70" cy="50" r="6" fill="#fef08a"/><circle cx="70" cy="50" r="3" fill="#000"/><ellipse cx="60" cy="66" rx="10" ry="8" fill="#450a0a"/><path d="M36 74 Q22 88 28 98 M48 78 Q42 96 48 104 M60 80 L60 106 M72 78 Q78 96 72 104 M84 74 Q98 88 92 98" stroke="#dc2626" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`
       },
       skeletonLord: {
-        name: '血色骷髏魔王', isBoss: true, isFinal: true, hp: 999, maxHp: 999, atk: 58, def: 26, exp: 999, gold: 999,
+        name: '血色骷髏魔王', isBoss: true, isFinal: true, hp: 999, maxHp: 999, atk: 58, def: 68, exp: 999, gold: 999,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="46" fill="rgba(220,38,38,0.2)"/><path d="M30 42 Q20 18 42 26 Q38 36 44 42 Z" fill="#fef08a" stroke="#7f1d1d" stroke-width="2.5"/><path d="M90 42 Q100 18 78 26 Q82 36 76 42 Z" fill="#fef08a" stroke="#7f1d1d" stroke-width="2.5"/><path d="M36 56 C36 32 84 32 84 56 C84 70 74 76 74 88 L46 88 C46 76 36 70 36 56 Z" fill="#f5f5f4" stroke="#7f1d1d" stroke-width="3.5"/><circle cx="48" cy="56" r="8" fill="#1c1917"/><circle cx="48" cy="56" r="3.5" fill="#ef4444"/><circle cx="72" cy="56" r="8" fill="#1c1917"/><circle cx="72" cy="56" r="3.5" fill="#ef4444"/><polygon points="60,62 56,70 64,70" fill="#1c1917"/><path d="M50 78 L50 88 M56 78 L56 88 M64 78 L64 88 M70 78 L70 88" stroke="#1c1917" stroke-width="3"/></svg>`
       }
     };
@@ -1825,15 +1869,18 @@
 
       document.getElementById('battle-modal').classList.add('open');
 
+      const tileObj = MAP_TILES.find(t => t.id === tileId);
+      const isOuterBattle = battle.isOuter || (tileObj && tileObj.ring === 2);
+
       if (battle.isFinal) {
         setBgmMode('boss');
         Sound.bossEncounter();
         typeLog(`【史詩決戰】${m.name}（HP 999）降臨了！\n「渺小的海賊，就在暗黑烈焰中化為灰燼吧！」`, () => { battle.busy = false; });
       } else {
-        setBgmMode('battle');
+        setBgmMode(isOuterBattle ? 'battleOuter' : 'battleInner');
         Sound.encounter();
         const attrIntro = battle.element === 'ice' ? '（❄️ 冰屬性：弱點是火焰咒文！）' : '';
-        const outerIntro = battle.isOuter ? '\n⚠️ 外圈強化強敵！請善用技能、防禦與高級藥草！' : '';
+        const outerIntro = isOuterBattle ? '\n⚠️ 外圈強化強敵！請善用技能、防禦與高級藥草！' : '';
         typeLog(`${m.name} 出現了！${attrIntro}${outerIntro}`, () => { battle.busy = false; });
       }
     }
@@ -1941,8 +1988,8 @@
         updateBattleUI();
 
         const msg = isCrit
-          ? `海賊勇者的斬擊！\n會心一擊！！對 ${battle.name} 造成 ${dmg} 點傷害！`
-          : `海賊勇者的攻擊！\n對 ${battle.name} 造成 ${dmg} 點傷害！`;
+          ? `海賊王的斬擊！\n會心一擊！！對 ${battle.name} 造成 ${dmg} 點傷害！`
+          : `海賊王的攻擊！\n對 ${battle.name} 造成 ${dmg} 點傷害！`;
         typeLog(msg, () => checkBattleEnd());
       } else if (action === 'defend') {
         battle.defending = true;
@@ -1951,7 +1998,7 @@
         Sound.defend();
         popDamage(`防禦! +${mpGain} MP`, '#38bdf8');
         updateBattleUI();
-        typeLog(`海賊勇者擺出防禦架勢！\n本回合受到傷害減半，並凝聚回復了 ${mpGain} 點 MP！`, () => setTimeout(enemyTurn, 480));
+        typeLog(`海賊王擺出防禦架勢！\n本回合受到傷害減半，並凝聚回復了 ${mpGain} 點 MP！`, () => setTimeout(enemyTurn, 480));
       } else if (action === 'run') {
         Sound.step();
         if (Math.random() < 0.72) {
@@ -1975,7 +2022,7 @@
         Sound.heal();
         popDamage(`+${heal} HP`, '#4ade80');
         updateBattleUI();
-        typeLog(`海賊勇者詠唱了「回復咒文」！\n回復了 ${heal} 點 HP！`, () => setTimeout(enemyTurn, 500));
+        typeLog(`海賊王詠唱了「回復咒文」！\n回復了 ${heal} 點 HP！`, () => setTimeout(enemyTurn, 500));
       } else if (spell === 'fire') {
         state.mp -= 4;
         let dmg = 22 + state.lv * 6 + Math.floor(Math.random() * 6);
@@ -1986,31 +2033,31 @@
         hitMonsterVisual(isWeak ? `弱點 ${dmg}!` : `-${dmg}`, isWeak ? '#f97316' : '#fb923c');
         updateBattleUI();
         const weakText = isWeak ? '\n效果拔群！冰屬性弱點 1.5 倍傷害！' : '';
-        typeLog(`海賊勇者施放了「火焰咒文」！${weakText}\n對 ${battle.name} 造成 ${dmg} 點傷害！`, () => checkBattleEnd());
+        typeLog(`海賊王施放了「火焰咒文」！${weakText}\n對 ${battle.name} 造成 ${dmg} 點傷害！`, () => checkBattleEnd());
       } else if (spell === 'slash') {
         state.mp -= 6;
-        const dmg = Math.max(10, Math.floor(getAtk() * 1.65) - Math.floor(battle.def * 0.35) + state.lv * 3);
+        const dmg = Math.max(12, Math.floor(getAtk() * 1.55) - Math.floor(battle.def * 0.65) + state.lv * 3);
         battle.hp = Math.max(0, battle.hp - dmg);
         Sound.crit();
         hitMonsterVisual(`爆裂 ${dmg}!`, '#facc15');
         updateBattleUI();
-        typeLog(`海賊勇者使出絕技「爆裂斬」！\n對 ${battle.name} 造成 ${dmg} 點猛烈傷害！`, () => checkBattleEnd());
+        typeLog(`海賊王使出絕技「爆裂斬」！\n對 ${battle.name} 造成 ${dmg} 點猛烈傷害！`, () => checkBattleEnd());
       } else if (spell === 'thunder') {
         state.mp -= 9;
-        const dmg = 52 + state.lv * 10 + Math.floor(Math.random() * 12);
+        const dmg = Math.max(25, 58 + state.lv * 10 - Math.floor(battle.def * 0.35) + Math.floor(Math.random() * 12));
         battle.hp = Math.max(0, battle.hp - dmg);
         Sound.thunder();
         hitMonsterVisual(`雷擊 ${dmg}!`, '#38bdf8');
         updateBattleUI();
-        typeLog(`海賊勇者召喚了「雷擊咒文」！\n天降落雷造成 ${dmg} 點巨大傷害！`, () => checkBattleEnd());
+        typeLog(`海賊王召喚了「雷擊咒文」！\n天降落雷造成 ${dmg} 點巨大傷害！`, () => checkBattleEnd());
       } else if (spell === 'pirateUlt') {
         state.mp -= 12;
-        const dmg = Math.floor(getAtk() * 2.2) + state.lv * 9 + Math.floor(Math.random() * 14);
+        const dmg = Math.max(30, Math.floor(getAtk() * 2.15) - Math.floor(battle.def * 0.85) + state.lv * 8 + Math.floor(Math.random() * 12));
         battle.hp = Math.max(0, battle.hp - dmg);
         Sound.ultimate();
         hitMonsterVisual(`極限海賊斬 ${dmg}!`, '#fbbf24');
         updateBattleUI();
-        typeLog(`海賊勇者爆發霸氣使出「極限海賊斬」！！\n驚天動地的一擊造成 ${dmg} 點超高傷害！`, () => checkBattleEnd());
+        typeLog(`海賊王爆發霸氣使出「極限海賊斬」！！\n驚天動地的一擊造成 ${dmg} 點超高傷害！`, () => checkBattleEnd());
       }
     }
 
@@ -2026,21 +2073,21 @@
         Sound.heal();
         popDamage('+45 HP', '#4ade80');
         updateBattleUI();
-        typeLog('海賊勇者使用了「藥草」！\n回復了 45 點 HP！', () => setTimeout(enemyTurn, 500));
+        typeLog('海賊王使用了「藥草」！\n回復了 45 點 HP！', () => setTimeout(enemyTurn, 500));
       } else if (item === 'hiHerb') {
         state.hiHerbs--;
         state.hp = Math.min(state.maxHp, state.hp + 95);
         Sound.heal();
         popDamage('+95 HP', '#34d399');
         updateBattleUI();
-        typeLog('海賊勇者使用了「高級藥草」！\n生命力大幅回復了 95 點 HP！', () => setTimeout(enemyTurn, 500));
+        typeLog('海賊王使用了「高級藥草」！\n生命力大幅回復了 95 點 HP！', () => setTimeout(enemyTurn, 500));
       } else {
         state.water--;
         state.mp = Math.min(state.maxMp, state.mp + 20);
         Sound.heal();
         popDamage('+20 MP', '#38bdf8');
         updateBattleUI();
-        typeLog('海賊勇者喝下了「魔力水」！\n回復了 20 點 MP！', () => setTimeout(enemyTurn, 500));
+        typeLog('海賊王喝下了「魔力水」！\n回復了 20 點 MP！', () => setTimeout(enemyTurn, 500));
       }
     }
 
@@ -2123,10 +2170,10 @@
         updateBattleUI();
 
         const skillLabel = wasCharged
-          ? `${battle.name} 釋放蓄力已久的「暗黑烈焰」！！🔥💀\n海賊勇者承受了 ${raw} 點劇烈傷害！${guardNote}`
+          ? `${battle.name} 釋放蓄力已久的「暗黑烈焰」！！🔥💀\n海賊王承受了 ${raw} 點劇烈傷害！${guardNote}`
           : (isDarkFlame
-              ? `${battle.name} 噴吐出「暗黑烈焰」！🔥\n海賊勇者受到了 ${raw} 點傷害！${guardNote}`
-              : `${battle.name} 揮出「骷髏重擊」！💀\n海賊勇者受到了 ${raw} 點傷害！${guardNote}`);
+              ? `${battle.name} 噴吐出「暗黑烈焰」！🔥\n海賊王受到了 ${raw} 點傷害！${guardNote}`
+              : `${battle.name} 揮出「骷髏重擊」！💀\n海賊王受到了 ${raw} 點傷害！${guardNote}`);
 
         typeLog(skillLabel, () => {
           if (state.hp <= 0) {
@@ -2159,7 +2206,7 @@
 
       const atkText = useIceSkill
         ? `${battle.name} 施放了「${battle.skillName}」！❄️\n刺骨寒氣造成 ${raw} 點傷害！${guardNote}`
-        : `${battle.name} 發動攻擊！\n海賊勇者受到了 ${raw} 點傷害！${guardNote}`;
+        : `${battle.name} 發動攻擊！\n海賊王受到了 ${raw} 點傷害！${guardNote}`;
 
       typeLog(atkText, () => {
         if (state.hp <= 0) {
@@ -2192,7 +2239,7 @@
       state.modalOpen = true;
       setBgmMode('field');
       document.getElementById('end-icon').textContent = victory ? '👑' : '💀';
-      document.getElementById('end-title').textContent = victory ? '恭喜通關！成為吉吉大陸海賊王！' : '海賊勇者力盡倒下了...';
+      document.getElementById('end-title').textContent = victory ? '恭喜通關！成為吉吉大陸海賊王！' : '海賊王力盡倒下了...';
       document.getElementById('end-desc').textContent = victory
         ? '你成功征服了吉吉大陸的血色骷髏迷宮，擊敗了擁有 999 HP 的血色骷髏魔王，成為傳說中的海賊王！'
         : '別氣餒！先在第一圈（內圈）練功開寶箱存錢，到黃金王城買齊鋼鐵巨劍／傳說海王劍、鎖子戰甲與高級藥草，再挑戰外圈強敵與大魔王吧！';
