@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>海賊王冒險 — 吉吉大陸回合制 RPG</title>
+  <title>海賊王冒險 — 雙章節六角大陸回合制 RPG</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Silkscreen:wght@400;700&display=swap');
 
@@ -30,6 +30,11 @@
       align-items: center;
       justify-content: space-between;
       overflow-x: hidden;
+      transition: background 0.6s ease;
+    }
+
+    body.chapter-2 {
+      background: radial-gradient(circle at 50% 35%, #122b45 0%, #060d1a 100%);
     }
 
     .container {
@@ -97,7 +102,7 @@
     .hud-title-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .hud-title {
@@ -111,10 +116,15 @@
       font-size: 11px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid rgba(251, 191, 36, 0.6);
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(251, 191, 36, 0.65);
       color: #fde68a;
       font-weight: 700;
+    }
+    .continent-tag.ch2 {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: #38bdf8;
+      color: #bae6fd;
     }
     .hud-loc {
       font-size: 12px;
@@ -165,6 +175,10 @@
       overflow: hidden;
       position: relative;
       background: radial-gradient(circle at 50% 45%, #1d4e6b 0%, #091526 100%);
+    }
+    body.chapter-2 .map-wrapper {
+      border-color: rgba(14, 116, 144, 0.95);
+      background: radial-gradient(circle at 50% 45%, #133b5c 0%, #050b16 100%);
     }
     .map-banner-left {
       position: absolute;
@@ -226,9 +240,9 @@
     /* 可滑動/拖曳的超大高畫質地圖視窗 */
     .map-scroll-viewport {
       width: 100%;
-      height: 56vh;
-      min-height: 360px;
-      max-height: 600px;
+      height: 55vh;
+      min-height: 350px;
+      max-height: 590px;
       overflow: auto;
       cursor: grab;
       -webkit-overflow-scrolling: touch;
@@ -250,8 +264,6 @@
       border-radius: 999px;
     }
     #hex-map {
-      width: 1120px;
-      height: 1020px;
       flex-shrink: 0;
       display: block;
       margin: auto;
@@ -302,6 +314,7 @@
     .badge-sky { background: #0284c7; }
     .badge-rose { background: #be123c; }
     .badge-purple { background: #7e22ce; }
+    .badge-cyan { background: #0e7490; }
     .tile-title {
       margin: 0;
       font-size: 16px;
@@ -325,18 +338,55 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.86);
+      background: rgba(0, 0, 0, 0.88);
       z-index: 40;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 12px;
+      overflow-y: auto;
     }
     .modal-backdrop.open {
       display: flex;
     }
     .modal-backdrop.top-z {
       z-index: 50;
+    }
+
+    /* 教學說明卡片與章節故事卡片 */
+    .guide-card {
+      width: 100%;
+      max-width: 600px;
+      padding: 20px 22px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin: 14px 0 18px 0;
+      text-align: left;
+    }
+    @media (min-width: 600px) {
+      .guide-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .guide-cell {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e2e8f0;
+    }
+    .guide-cell strong {
+      display: block;
+      color: #fcd34d;
+      font-size: 13.5px;
+      margin-bottom: 3px;
     }
 
     /* 戰鬥視窗排版 */
@@ -462,14 +512,35 @@
     /* 商店列表 */
     .shop-box {
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       padding: 16px;
+    }
+    .shop-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .shop-tab {
+      flex: 1;
+      padding: 6px;
+      font-size: 12.5px;
+      border-radius: 6px;
+      background: #0f172a;
+      border: 1.5px solid #475569;
+      color: #cbd5e1;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .shop-tab.active {
+      background: #1e293b;
+      border-color: #fbbf24;
+      color: #fde68a;
     }
     .shop-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 54vh;
+      max-height: 52vh;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -583,7 +654,7 @@
         <div>
           <div class="hud-title-row">
             <h1 class="hud-title">海賊王冒險</h1>
-            <span class="continent-tag">🗺️ 吉吉大陸</span>
+            <span id="chapter-badge" class="continent-tag">第一章 · 🗺️ 吉吉大陸</span>
           </div>
           <div id="hud-location" class="hud-loc">吉吉大陸 · 黃金王城</div>
         </div>
@@ -593,6 +664,9 @@
         <a href="./index.html" class="dq-btn" style="padding: 4px 10px; font-size: 12px; border-color: #fbbf24; color: #fde68a;" title="回到遊戲大廳">
           <span>🏠</span><span>大廳</span>
         </a>
+        <button onclick="openHelpModal()" class="dq-btn" style="padding: 4px 10px; font-size: 12px; border-color: #34d399; color: #a7f3d0;" title="查看遊玩說明">
+          <span>📖</span><span>說明</span>
+        </button>
         <div class="progress-box">
           探索：<span id="hud-progress" style="color: #fcd34d; font-weight: 700;" class="pixel-num">1/19</span>
         </div>
@@ -615,26 +689,26 @@
     </div>
   </header>
 
-  <!-- 中央：吉吉大陸 19 格高畫質手工黏土浮雕六角大地圖 -->
+  <!-- 中央：六角黏土浮雕大地圖（第一章 19 格吉吉大陸 / 第二章 37 格幻海星辰新世界） -->
   <main class="container" style="margin: 2px 0;">
     <div class="map-wrapper">
       <div class="map-banner-left">
-        <span class="map-pill">🧭 吉吉大陸 · 黏土浮雕圖板</span>
-        <span class="map-tip">手指滑動/拖曳瀏覽 · 內圈初級 / 外圈強化強敵</span>
+        <span id="map-pill-title" class="map-pill">🧭 第一章：吉吉大陸（19格）</span>
+        <span class="map-tip">手指滑動/拖曳瀏覽 · 點擊發光六角格航行</span>
       </div>
       <div class="map-banner-right">
         🎁 已開寶箱：<span id="hud-chests" style="font-weight:700;" class="pixel-num">0</span>
       </div>
 
       <button onclick="centerOnHero(true)" class="dq-btn center-hero-btn" title="將地圖鏡頭置中到海賊王">
-        🎯 置中勇者
+        🎯 置中海賊王
       </button>
 
       <div id="map-viewport" class="map-scroll-viewport">
         <svg id="hex-map" viewBox="-560 -510 1120 1020" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
 
-      <div class="map-legend">
+      <div id="map-legend" class="map-legend">
         <span>🟢 內圈（LV1~3 練功區）</span>
         <span>🔥 外圈（LV4~5 裝備強化強敵）</span>
         <span>❄️ 雪地（冰怪弱火 1.5x）</span>
@@ -651,11 +725,76 @@
         <h2 id="tile-title" class="tile-title">🏰 黃金王城</h2>
       </div>
       <p id="tile-desc" class="tile-desc">
-        歡迎來到吉吉大陸！內圈適合 LV1～3 練功，外圈盤踞著高血量強化強敵（需 LV4+ 並購買武器防具），點擊相鄰發光六角格出發冒險！
+        歡迎來到吉吉大陸！內圈適合 LV1～3 練功，外圈盤踞著高血量強化強敵，擊敗北方 999 HP 大魔王後將揚帆前往更遼闊的「第二章新世界」！
       </p>
     </div>
     <div id="tile-actions" class="tile-actions"></div>
   </footer>
+
+  <!-- =========================================================================
+       彈窗 1：遊戲開始遊玩教學提示（開局自動彈出，也可隨時按頂部「📖 說明」開啟）
+       ========================================================================= -->
+  <div id="help-modal" class="modal-backdrop top-z open">
+    <div class="dq-window guide-card" style="text-align: center;">
+      <div style="font-size: 38px; margin-bottom: 4px;">🏴‍☠️🧭⚔️</div>
+      <h2 style="margin: 0 0 6px 0; font-size: 21px; font-weight: 900; color: #fcd34d;">海賊王冒險 · 航海遊玩指南</h2>
+      <p style="margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55;">
+        你將扮演傳說中的「海賊王」，在手工黏土浮雕六角大陸上展開兩大章節的史詩冒險！
+      </p>
+
+      <div class="guide-grid">
+        <div class="guide-cell">
+          <strong>🗺️ 1. 滑動地圖與移動方式</strong>
+          手指滑動或滑鼠拖曳可瀏覽整張六角大陸；點擊海賊王周圍<b>發光相鄰六角格</b>即可航行（支援鍵盤 WASD / 方向鍵）。
+        </div>
+        <div class="guide-cell">
+          <strong>⚔️ 2. 回合制戰鬥與屬性弱點</strong>
+          遇敵可選擇<b>攻擊、咒文、道具、防禦</b>。雪地冰屬性魔物弱火（火焰咒文 <b>1.5 倍傷害</b>）；BOSS 蓄力時記得按「🛡️ 防禦」減傷回 MP！
+        </div>
+        <div class="guide-cell">
+          <strong>🏰 3. 王城宿屋與進階神裝商店</strong>
+          在中央安全王城可<b>免費宿屋回血回魔</b>，並用打怪與開寶箱（最高 60% 發現率）賺的金幣購買強力武器、防具與大瓶藥水。
+        </div>
+        <div class="guide-cell">
+          <strong>🌊 4. 雙章節史詩主線目標</strong>
+          <b>第一章（19格）</b>：擊敗北方 999 HP「血色骷髏魔王」後，將揚帆遠航進入<b>第二章（37格超大新世界）</b>，迎戰更強魔物與終極海神霸王！
+        </div>
+      </div>
+
+      <button onclick="closeHelpModal()" class="dq-btn" style="width: 100%; padding: 11px; font-size: 16px; border-color: #fbbf24; color: #fde68a; background: #1e1b18;">
+        ⚓ 揚帆起航！開始冒險
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       彈窗 2：第一章破關 → 進入第二章節故事過場視窗
+       ========================================================================= -->
+  <div id="chapter2-modal" class="modal-backdrop top-z">
+    <div class="dq-window guide-card" style="text-align: center; border-color: #38bdf8;">
+      <div style="font-size: 44px; margin-bottom: 6px;">⛵🌊✨</div>
+      <div style="display:inline-block; padding: 3px 12px; border-radius: 999px; background: rgba(14,165,233,0.25); border: 1px solid #38bdf8; color: #bae6fd; font-size: 12px; font-weight: 900; margin-bottom: 8px;">
+        第一章完全制霸 · 新章節開啟！
+      </div>
+      <h2 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 900; color: #fcd34d;">第二章：航向幻海星辰新世界！</h2>
+
+      <div style="background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px 16px; text-align: left; font-size: 13.5px; line-height: 1.75; color: #e2e8f0; margin-bottom: 16px;">
+        <p style="margin: 0 0 8px 0;">
+          擊敗擁有 999 HP 的「血色骷髏魔王」後，海賊王在迷宮深處發現了一張散發湛藍星輝的古老海圖——原來吉吉大陸之外，還存在著傳說中的海域<strong style="color:#7dd3fc;">「幻海星辰新世界」</strong>！
+        </p>
+        <p style="margin: 0 0 8px 0;">
+          海賊王立刻升起黑骷髏帆船，乘著巨浪穿越迷霧海峽，抵達了比吉吉大陸更遼闊（<strong style="color:#fde68a;">足足 37 格六角領域</strong>）的新大陸！這裡有三眼章魚與巨蛤守護的珊瑚秘境、復活暴龍化石荒原、雙頭狂鯊海溝，以及盤踞在最深處的終極霸主<strong style="color:#fda4af;">「深淵海神・克蘇魯霸王（2500 HP）」</strong>！
+        </p>
+        <p style="margin: 0; color: #6ee7b7; font-weight: 700;">
+          ✨ 你的等級、金幣與裝備全數繼承！新世界的港口商店也已解鎖更頂級的傳說神兵與秘藥！
+        </p>
+      </div>
+
+      <button onclick="enterChapter2()" class="dq-btn" style="width: 100%; padding: 12px; font-size: 16px; border-color: #38bdf8; color: #bae6fd; background: #0c192c;">
+        🚢 登入「幻海星辰新世界」（37 格大地圖）！
+      </button>
+    </div>
+  </div>
 
   <!-- 經典勇者鬥惡龍戰鬥視窗 -->
   <div id="battle-modal" class="modal-backdrop">
@@ -665,7 +804,7 @@
       <div id="b-stage" class="dq-window battle-stage">
         <div class="monster-title-row">
           <span id="b-monster-name" style="font-size: 18px; font-weight: 900; color: #fde68a;">怪物名稱</span>
-          <span id="b-monster-tier" class="hidden" style="font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: rgba(168,85,247,0.35); border: 1px solid #d8b4fe; color: #f3e8ff;">⚔️ 外圈強敵</span>
+          <span id="b-monster-tier" class="hidden" style="font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: rgba(168,85,247,0.35); border: 1px solid #d8b4fe; color: #f3e8ff;">⚔️ 強敵</span>
           <span id="b-monster-attr" class="hidden" style="font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: rgba(14,165,233,0.3); border: 1px solid #7dd3fc; color: #bae6fd;">❄️ 冰屬性</span>
           <span id="b-boss-badge" class="hidden" style="font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: rgba(225,29,72,0.4); border: 1px solid #fbbf24; color: #fde68a;">👑 史詩大魔王</span>
           <span id="b-charge-badge" class="hidden" style="font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: #ea580c; color: #fef9c3;">🔥 蓄力爆發中！</span>
@@ -736,7 +875,7 @@
     <div class="dq-window" style="width: 100%; max-width: 380px; padding: 20px; text-align: center;">
       <div style="font-size: 46px; margin-bottom: 8px;">🎁</div>
       <h3 style="margin: 0 0 4px 0; font-size: 20px; font-weight: 900; color: #fcd34d;">發現隱藏寶箱！</h3>
-      <p id="chest-subtitle" style="margin: 0 0 12px 0; font-size: 12px; color: #7dd3fc;">在吉吉大陸的角落找到了閃亮的海賊寶箱！</p>
+      <p id="chest-subtitle" style="margin: 0 0 12px 0; font-size: 12px; color: #7dd3fc;">在探索時找到了閃亮的海賊寶箱！</p>
       <div id="chest-loot" style="background: #0f172a; border: 1px solid rgba(245,158,11,0.6); border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 700; color: #fef08a; margin-bottom: 16px; line-height: 1.7;"></div>
       <button onclick="closeChestModal()" class="dq-btn" style="width: 100%; padding: 8px; font-size: 14px; border-color: #fbbf24; color: #fde68a;">
         ✨ 收進背包！
@@ -744,41 +883,47 @@
     </div>
   </div>
 
-  <!-- 黃金王城商店視窗 -->
+  <!-- 王城商店視窗（支援分類頁籤：補給道具 / 武器神兵 / 防具鎧甲） -->
   <div id="shop-modal" class="modal-backdrop">
     <div class="dq-window shop-box">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #475569; padding-bottom: 8px; margin-bottom: 12px;">
-        <h3 style="margin: 0; font-size: 17px; font-weight: 900; color: #fcd34d;">🏰 黃金王城 · 海賊裝備與道具店</h3>
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #475569; padding-bottom: 8px; margin-bottom: 10px;">
+        <h3 id="shop-title" style="margin: 0; font-size: 16px; font-weight: 900; color: #fcd34d;">🏰 黃金王城 · 海賊裝備與道具店</h3>
         <span style="font-size: 14px; color: #facc15; font-weight: 700;">持有：<span id="shop-gold" class="pixel-num">0</span> G</span>
       </div>
+      <div class="shop-tabs">
+        <button id="tab-all" onclick="setShopFilter('all')" class="shop-tab active">全部商品</button>
+        <button id="tab-weapon" onclick="setShopFilter('weapon')" class="shop-tab">⚔️ 武器</button>
+        <button id="tab-armor" onclick="setShopFilter('armor')" class="shop-tab">🛡️ 防具</button>
+        <button id="tab-item" onclick="setShopFilter('item')" class="shop-tab">🧪 藥水</button>
+      </div>
       <div id="shop-list" class="shop-list"></div>
-      <div id="shop-msg" style="font-size: 12px; color: #6ee7b7; margin-top: 12px; min-height: 18px;">歡迎來到黃金王城！買齊裝備與高級藥草，準備挑戰外圈強敵與 999 HP 大魔王吧！</div>
-      <div style="margin-top: 12px; text-align: right;">
+      <div id="shop-msg" style="font-size: 12px; color: #6ee7b7; margin-top: 10px; min-height: 18px;">買齊強力武器、防具與回復秘藥，準備迎戰強敵與大魔王！</div>
+      <div style="margin-top: 10px; text-align: right;">
         <button onclick="closeShop()" class="dq-btn" style="padding: 6px 20px; font-size: 14px;">離開商店</button>
       </div>
     </div>
   </div>
 
-  <!-- 通關 / 戰敗結算視窗 -->
+  <!-- 最終通關 / 戰敗結算視窗 -->
   <div id="end-modal" class="modal-backdrop top-z">
-    <div class="dq-window" style="width: 100%; max-width: 440px; padding: 24px; text-align: center;">
+    <div class="dq-window" style="width: 100%; max-width: 450px; padding: 24px; text-align: center;">
       <div id="end-icon" style="font-size: 48px; margin-bottom: 8px;">👑</div>
-      <h2 id="end-title" style="margin: 0 0 8px 0; font-size: 22px; font-weight: 900; color: #fcd34d;">海賊王傳說誕生！</h2>
+      <h2 id="end-title" style="margin: 0 0 8px 0; font-size: 22px; font-weight: 900; color: #fcd34d;">制霸雙大陸的傳說海賊王！</h2>
       <p id="end-desc" style="margin: 0 0 16px 0; font-size: 14px; color: #e2e8f0; line-height: 1.6;"></p>
       <div id="end-stats" style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-size: 14px; text-align: left; margin-bottom: 20px; line-height: 1.8;"></div>
       <button onclick="restartGame()" class="dq-btn" style="width: 100%; padding: 10px; font-size: 15px; border-color: #fbbf24; color: #fde68a;">
-        🔄 重新展開海賊王冒險
+        🔄 從第一章重新展開海賊王冒險
       </button>
     </div>
   </div>
 
   <script>
     /* =========================================================================
-       1. 8-bit 復古音效 + 勇者冒險交響 BGM 引擎（Web Audio API）
+       1. 8-bit 復古音效 + 勇者冒險交響 BGM 引擎（內圈 / 外圈 / 魔王獨立配樂）
        ========================================================================= */
     let soundEnabled = true;
     let bgmEnabled = true;
-    let bgmMode = 'field'; // 'field' 大地圖進行曲 | 'battle' 緊迫戰鬥曲 | 'boss' 史詩魔王交響曲
+    let bgmMode = 'field';
     let bgmTimer = null;
     let bgmStep = 0;
     let audioCtx = null;
@@ -812,13 +957,9 @@
       } catch (e) {}
     }
 
-    /* 勇者鬥惡龍風格原創交響進行曲旋律序列（內圈戰鬥 / 外圈強敵戰鬥分開編曲） */
     const BGM_TRACKS = {
-      // 大地圖：宏偉明亮的冒險者序曲進行曲（64拍循環）
       field: {
-        tempo: 190,
-        leadType: 'triangle',
-        leadVol: 0.055,
+        tempo: 190, leadType: 'triangle', leadVol: 0.055,
         lead: [
           392.00, 0,      523.25, 0,      659.25, 587.33, 523.25, 659.25,
           783.99, 0,      0,      659.25, 587.33, 0,      493.88, 0,
@@ -840,22 +981,17 @@
           130.81, 0,      196.00, 0,      130.81, 0,      0,      0
         ]
       },
-      // 內圈戰鬥曲：輕快悠揚的冒險小調圓舞進行曲（柔和三角波主奏＋分解和弦低音，長樂句耐聽不膩）
       battleInner: {
-        tempo: 168,
-        leadType: 'triangle',
-        leadVol: 0.056,
+        tempo: 168, leadType: 'triangle', leadVol: 0.056,
         lead: [
-          // A段：輕快躍動的冒險旋律
-          440.00, 0,      523.25, 659.25, 587.33, 0,      523.25, 493.88, // A4 C5 E5 D5 C5 B4
-          523.25, 0,      392.00, 0,      440.00, 0,      0,      0,      // C5 G4 A4
-          349.23, 0,      440.00, 523.25, 493.88, 0,      440.00, 392.00, // F4 A4 C5 B4 A4 G4
-          440.00, 0,      493.88, 0,      523.25, 0,      0,      0,      // A4 B4 C5
-          // B段：明亮上揚的副旋律，帶來新鮮變化感
-          659.25, 0,      587.33, 659.25, 783.99, 0,      659.25, 587.33, // E5 D5 E5 G5 E5 D5
-          523.25, 0,      587.33, 659.25, 587.33, 0,      0,      0,      // C5 D5 E5 D5
-          440.00, 523.25, 659.25, 587.33, 523.25, 0,      493.88, 0,      // A4 C5 E5 D5 C5 B4
-          440.00, 0,      0,      0,      440.00, 0,      0,      0       // A4
+          440.00, 0,      523.25, 659.25, 587.33, 0,      523.25, 493.88,
+          523.25, 0,      392.00, 0,      440.00, 0,      0,      0,
+          349.23, 0,      440.00, 523.25, 493.88, 0,      440.00, 392.00,
+          440.00, 0,      493.88, 0,      523.25, 0,      0,      0,
+          659.25, 0,      587.33, 659.25, 783.99, 0,      659.25, 587.33,
+          523.25, 0,      587.33, 659.25, 587.33, 0,      0,      0,
+          440.00, 523.25, 659.25, 587.33, 523.25, 0,      493.88, 0,
+          440.00, 0,      0,      0,      440.00, 0,      0,      0
         ],
         bass: [
           110.00, 0,      164.81, 0,      146.83, 0,      196.00, 0,
@@ -868,22 +1004,17 @@
           110.00, 0,      164.81, 0,      110.00, 0,      0,      0
         ]
       },
-      // 外圈強敵戰鬥曲：稍微緊張、節奏推進感更強的疾走進行曲（64拍雙段變奏）
       battleOuter: {
-        tempo: 142,
-        leadType: 'square',
-        leadVol: 0.036,
+        tempo: 142, leadType: 'square', leadVol: 0.036,
         lead: [
-          // A段：緊張感十足的小調切分旋律
-          329.63, 0,      329.63, 349.23, 392.00, 0,      349.23, 329.63, // E4 E4 F4 G4 F4 E4
-          293.66, 0,      329.63, 349.23, 329.63, 0,      246.94, 0,      // D4 E4 F4 E4 B3
-          329.63, 0,      392.00, 440.00, 493.88, 0,      440.00, 392.00, // E4 G4 A4 B4 A4 G4
-          415.30, 0,      329.63, 0,      493.88, 0,      0,      0,      // G#4 E4 B4
-          // B段：高音區緊迫對峙樂句
-          523.25, 0,      493.88, 440.00, 493.88, 0,      392.00, 0,      // C5 B4 A4 B4 G4
-          440.00, 0,      392.00, 349.23, 392.00, 0,      329.63, 0,      // A4 G4 F4 G4 E4
-          349.23, 329.63, 293.66, 329.63, 392.00, 0,      493.88, 0,      // F4 E4 D4 E4 G4 B4
-          659.25, 0,      0,      0,      329.63, 0,      0,      0       // E5 E4
+          329.63, 0,      329.63, 349.23, 392.00, 0,      349.23, 329.63,
+          293.66, 0,      329.63, 349.23, 329.63, 0,      246.94, 0,
+          329.63, 0,      392.00, 440.00, 493.88, 0,      440.00, 392.00,
+          415.30, 0,      329.63, 0,      493.88, 0,      0,      0,
+          523.25, 0,      493.88, 440.00, 493.88, 0,      392.00, 0,
+          440.00, 0,      392.00, 349.23, 392.00, 0,      329.63, 0,
+          349.23, 329.63, 293.66, 329.63, 392.00, 0,      493.88, 0,
+          659.25, 0,      0,      0,      329.63, 0,      0,      0
         ],
         bass: [
           164.81, 164.81, 0,      164.81, 164.81, 164.81, 0,      164.81,
@@ -896,11 +1027,8 @@
           164.81, 164.81, 0,      164.81, 164.81, 0,      0,      0
         ]
       },
-      // 魔王決戰曲：低沉威壓的半音階交響曲
       boss: {
-        tempo: 145,
-        leadType: 'square',
-        leadVol: 0.042,
+        tempo: 145, leadType: 'square', leadVol: 0.042,
         lead: [
           220.00, 0,      233.08, 220.00, 261.63, 0,      246.94, 220.00,
           329.63, 0,      349.23, 329.63, 293.66, 261.63, 246.94, 0,
@@ -939,7 +1067,6 @@
           osc1.start();
           osc1.stop(ctx.currentTime + dur);
 
-          // 大地圖進行曲與內圈戰鬥曲加入柔和和聲層次，聽起來更豐滿耐聽
           if ((bgmMode === 'field' || bgmMode === 'battleInner') && idx % 4 === 0) {
             const oscHarm = ctx.createOscillator();
             const gainHarm = ctx.createGain();
@@ -1024,7 +1151,8 @@
       bossCharge: () => { [130, 165, 196, 247].forEach((f, i) => playTone(f, 0.14, 'sawtooth', 0.14, i * 0.08)); },
       darkFlame: () => { [190, 140, 105, 80].forEach((f, i) => playTone(f, 0.16, 'sawtooth', 0.16, i * 0.07)); },
       victory: () => { [523, 523, 523, 659, 587, 659, 784].forEach((f, i) => playTone(f, 0.13, 'square', 0.11, i * 0.1)); },
-      levelUp: () => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => playTone(f, 0.12, 'triangle', 0.14, i * 0.09)); }
+      levelUp: () => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => playTone(f, 0.12, 'triangle', 0.14, i * 0.09)); },
+      newChapter: () => { [392, 493, 587, 784, 659, 784, 1046].forEach((f, i) => playTone(f, 0.16, 'triangle', 0.15, i * 0.11)); }
     };
 
     function toggleSound() {
@@ -1034,300 +1162,298 @@
     }
 
     /* =========================================================================
-       2. 吉吉大陸 19 格高畫質手工黏土浮雕六角地圖資料（內圈初級 / 外圈強化強敵）
+       2. 手工黏土浮雕六角地景繪製器（還原所有參考圖片：章魚巨蛤礁、雙頭鯊、火山章魚、暴龍化石、人魚灣、神劍祭壇等）
        ========================================================================= */
-    const MAP_TILES = [
-      {
-        id: 'castle', q: 0, r: 0, ring: 0, name: '黃金王城', badge: '安全王都', type: 'town',
-        topColor: '#eab308', midColor: '#b45309', edgeColor: '#5c2808',
-        desc: '吉吉大陸的中心王都！內圈適合 LV1～3 練功，外圈（第二圈）盤踞著極具挑戰性的強化強敵！',
-        renderArt: (x, y) => `
-          <ellipse cx="${x}" cy="${y + 18}" rx="42" ry="14" fill="#a16207"/>
-          <rect x="${x - 32}" y="${y - 6}" width="64" height="24" rx="4" fill="#d97706" stroke="#451a03" stroke-width="2.5"/>
-          <rect x="${x - 24}" y="${y - 26}" width="18" height="26" rx="2" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>
-          <rect x="${x + 6}" y="${y - 26}" width="18" height="26" rx="2" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>
-          <rect x="${x - 10}" y="${y - 34}" width="20" height="34" rx="2" fill="#fbbf24" stroke="#451a03" stroke-width="2.2"/>
-          <polygon points="${x - 26},${y - 26} ${x - 15},${y - 40} ${x - 4},${y - 26}" fill="#b91c1c" stroke="#450a0a" stroke-width="1.8"/>
-          <polygon points="${x + 4},${y - 26} ${x + 15},${y - 40} ${x + 26},${y - 26}" fill="#b91c1c" stroke="#450a0a" stroke-width="1.8"/>
-          <polygon points="${x - 12},${y - 34} ${x},${y - 50} ${x + 12},${y - 34}" fill="#dc2626" stroke="#450a0a" stroke-width="2"/>
-          <path d="M${x - 8} ${y + 18} L${x - 8} ${y + 4} A8 8 0 0 1 ${x + 8} ${y + 4} L${x + 8} ${y + 18} Z" fill="#451a03"/>
-          <circle cx="${x - 28}" cy="${y + 16}" r="5" fill="#15803d"/><circle cx="${x + 28}" cy="${y + 16}" r="5" fill="#16a34a"/>
-        `
-      },
-      /* ---------------- 第一圈（內圈 6 格：適合 LV.1 ~ LV.3 新手練功） ---------------- */
-      {
-        id: 'forest', q: 1, r: 0, ring: 1, name: '翠綠森林', badge: '內圈 · LV1~3 練功', type: 'battle',
-        topColor: '#22c55e', midColor: '#15803d', edgeColor: '#052e16',
-        monsters: ['snake', 'frog'],
-        desc: '【內圈】長滿古老松樹與彩色小蛇的黏土森林，適合剛出航的海賊王練功賺錢。',
-        renderArt: (x, y) => `
-          <path d="M${x - 18} ${y + 24} Q${x + 4} ${y + 6} ${x - 6} ${y - 12} T${x + 14} ${y - 32}" stroke="#d6d3d1" stroke-width="8" fill="none" stroke-linecap="round"/>
-          <path d="M${x - 18} ${y + 24} Q${x + 4} ${y + 6} ${x - 6} ${y - 12} T${x + 14} ${y - 32}" stroke="#78716c" stroke-width="2" stroke-dasharray="5,4" fill="none"/>
-          <g transform="translate(${x - 26}, ${y - 16})"><rect x="-3" y="8" width="6" height="10" fill="#78350f"/><polygon points="0,-18 -14,2 14,2" fill="#166534"/><polygon points="0,-10 -16,10 16,10" fill="#15803d"/></g>
-          <g transform="translate(${x + 26}, ${y - 12})"><rect x="-3" y="8" width="6" height="10" fill="#78350f"/><polygon points="0,-16 -13,2 13,2" fill="#166534"/><polygon points="0,-8 -15,10 15,10" fill="#22c55e"/></g>
-          <g transform="translate(${x}, ${y - 26})"><rect x="-4" y="10" width="8" height="14" fill="#92400e"/><circle cx="0" cy="-4" r="14" fill="#4d7c0f"/><circle cx="-8" cy="2" r="10" fill="#65a30d"/><circle cx="8" cy="2" r="10" fill="#84cc16"/></g>
-          <circle cx="${x + 22}" cy="${y + 18}" r="6" fill="#a855f7" stroke="#3b0764" stroke-width="1.5"/>
-          <circle cx="${x - 24}" cy="${y + 16}" r="5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
-        `
-      },
-      {
-        id: 'swamp', q: 0, r: 1, ring: 1, name: '橘蛙沼澤', badge: '內圈 · LV1~3 練功', type: 'battle',
-        topColor: '#84cc16', midColor: '#4d7c0f', edgeColor: '#1a2e05',
-        monsters: ['frog', 'snake'],
-        desc: '【內圈】泥濘的青苔沼澤，手持黃金短劍的橘色青蛙劍士在此巡邏。',
-        renderArt: (x, y) => `
-          <ellipse cx="${x}" cy="${y + 6}" rx="34" ry="26" fill="#ea580c" stroke="#7c2d12" stroke-width="3"/>
-          <ellipse cx="${x}" cy="${y + 10}" rx="22" ry="16" fill="#fb923c"/>
-          <circle cx="${x - 15}" cy="${y - 20}" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>
-          <circle cx="${x + 15}" cy="${y - 20}" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>
-          <circle cx="${x - 15}" cy="${y - 20}" r="5.5" fill="#fef08a"/><circle cx="${x - 15}" cy="${y - 20}" r="2.5" fill="#000"/>
-          <circle cx="${x + 15}" cy="${y - 20}" r="5.5" fill="#fef08a"/><circle cx="${x + 15}" cy="${y - 20}" r="2.5" fill="#000"/>
-          <path d="M${x - 18} ${y - 2} Q${x} ${y + 6} ${x + 18} ${y - 2}" stroke="#7c2d12" stroke-width="3" fill="none"/>
-          <rect x="${x - 36}" y="${y + 14}" width="72" height="7" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
-          <rect x="${x + 22}" y="${y + 8}" width="6" height="19" rx="2" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
-        `
-      },
-      {
-        id: 'riverBridge', q: -1, r: 1, ring: 1, name: '河畔石橋', badge: '內圈 · LV2~3 練功', type: 'battle',
-        topColor: '#0284c7', midColor: '#0369a1', edgeColor: '#082f49',
-        monsters: ['frog', 'riverCroc'],
-        desc: '【內圈】連接內陸的古老石橋，河岸邊有青蛙劍士與鐵甲河鱷巡邏。',
-        renderArt: (x, y) => `
-          <path d="M${x + 10} ${y - 42} Q${x - 18} ${y - 10} ${x + 8} ${y + 12} T${x - 12} ${y + 42}" stroke="#38bdf8" stroke-width="16" fill="none" stroke-linecap="round"/>
-          <path d="M${x + 10} ${y - 42} Q${x - 18} ${y - 10} ${x + 8} ${y + 12} T${x - 12} ${y + 42}" stroke="#bae6fd" stroke-width="3" stroke-dasharray="6,6" fill="none"/>
-          <rect x="${x - 20}" y="${y - 16}" width="26" height="14" rx="3" fill="#d6d3d1" stroke="#44403c" stroke-width="2" transform="rotate(-18 ${x - 7} ${y - 9})"/>
-          <rect x="${x + 14}" y="${y - 8}" width="20" height="16" rx="2" fill="#92400e" stroke="#451a03" stroke-width="2"/>
-          <polygon points="${x + 12},${y - 8} ${x + 24},${y - 18} ${x + 36},${y - 8}" fill="#78350f"/>
-          <ellipse cx="${x - 22}" cy="${y + 16}" rx="14" ry="5" fill="#4d7c0f" stroke="#1a2e05" stroke-width="1.5" transform="rotate(25 ${x - 22} ${y + 16})"/>
-          <circle cx="${x + 22}" cy="${y + 18}" r="8" fill="#fef08a" stroke="#713f12" stroke-width="1.8"/>
-        `
-      },
-      {
-        id: 'snowPine', q: -1, r: 0, ring: 1, name: '冰雪松河', badge: '❄️ 內圈雪原', type: 'snow',
-        topColor: '#e0f2fe', midColor: '#7dd3fc', edgeColor: '#0369a1',
-        monsters: ['iceSlime', 'snowOwl'],
-        desc: '【內圈雪原】終年積雪的冰藍松河！出沒「❄️ 冰屬性」魔物，使用火焰咒文可造成 1.5 倍弱點傷害！',
-        renderArt: (x, y) => `
-          <path d="M${x + 8} ${y - 44} Q${x - 16} ${y - 8} ${x + 12} ${y + 14} T${x - 8} ${y + 44}" stroke="#0284c7" stroke-width="18" fill="none" stroke-linecap="round"/>
-          <path d="M${x + 8} ${y - 44} Q${x - 16} ${y - 8} ${x + 12} ${y + 14} T${x - 8} ${y + 44}" stroke="#bae6fd" stroke-width="4" stroke-dasharray="8,6" fill="none"/>
-          <polygon points="${x + 8},${y - 8} ${x + 26},${y - 34} ${x + 42},${y - 6} ${x + 30},${y + 12} ${x + 8},${y + 10}" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
-          <polygon points="${x + 18},${y - 22} ${x + 26},${y - 34} ${x + 34},${y - 20}" fill="#ffffff"/>
-          <g transform="translate(${x - 24}, ${y - 14})">
-            <rect x="-3" y="12" width="6" height="12" fill="#451a03"/>
-            <polygon points="0,-24 -16,0 16,0" fill="#14532d"/><polygon points="0,-24 -10,-9 10,-9" fill="#f8fafc"/>
-            <polygon points="0,-10 -20,14 20,14" fill="#166534"/><polygon points="0,-10 -12,4 12,4" fill="#f8fafc"/>
-          </g>
-        `
-      },
-      {
-        id: 'frostCastle', q: 0, r: -1, ring: 1, name: '冰霜貓頭鷹古堡', badge: '❄️ 內圈雪原', type: 'snow',
-        topColor: '#f8fafc', midColor: '#bae6fd', edgeColor: '#0284c7',
-        monsters: ['snowOwl', 'iceSlime'],
-        desc: '【內圈雪原】矗立在白雪之上的藍色古堡，雪原貓頭鷹與冰晶史萊姆在此巡守。',
-        renderArt: (x, y) => `
-          <rect x="${x - 32}" y="${y - 26}" width="38" height="24" rx="3" fill="#0284c7" stroke="#0c4a6e" stroke-width="2"/>
-          <polygon points="${x - 34},${y - 26} ${x - 23},${y - 40} ${x - 12},${y - 26}" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
-          <polygon points="${x - 14},${y - 26} ${x - 3},${y - 40} ${x + 8},${y - 26}" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
-          <g transform="translate(${x + 20}, ${y - 6})">
-            <ellipse cx="0" cy="0" rx="13" ry="16" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
-            <circle cx="-5" cy="-5" r="4" fill="#fef08a"/><circle cx="-5" cy="-5" r="2" fill="#000"/>
-            <circle cx="5" cy="-5" r="4" fill="#fef08a"/><circle cx="5" cy="-5" r="2" fill="#000"/>
-            <polygon points="-3,1 3,1 0,6" fill="#f59e0b"/>
-          </g>
-          <path d="M${x - 14} ${y - 2} Q${x + 6} ${y + 14} ${x - 10} ${y + 34}" stroke="#38bdf8" stroke-width="7" fill="none" stroke-linecap="round"/>
-        `
-      },
-      {
-        id: 'emeraldAltar', q: 1, r: -1, ring: 1, name: '翡翠神劍祭壇', badge: '神聖秘境', type: 'shrine',
-        topColor: '#2563eb', midColor: '#1e3a8a', edgeColor: '#172554',
-        desc: '插著四把古劍與閃耀綠寶石的海岸祭壇！祈禱可完全回復並獲得攻擊力 +6 祝福。',
-        renderArt: (x, y) => `
-          <polygon points="${x - 28},${y + 10} ${x - 18},${y - 16} ${x + 18},${y - 16} ${x + 28},${y + 10}" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
-          <line x1="${x - 30}" y1="${y - 24}" x2="${x - 22}" y2="${y + 2}" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
-          <line x1="${x - 36}" y1="${y - 18}" x2="${x - 24}" y2="${y - 22}" stroke="#94a3b8" stroke-width="3"/>
-          <line x1="${x + 30}" y1="${y - 24}" x2="${x + 22}" y2="${y + 2}" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
-          <line x1="${x + 24}" y1="${y - 22}" x2="${x + 36}" y2="${y - 18}" stroke="#94a3b8" stroke-width="3"/>
-          <polygon points="${x},${y - 32} ${x + 11},${y - 22} ${x},${y - 12} ${x - 11},${y - 22}" fill="#10b981" stroke="#fef08a" stroke-width="2.5"/>
-          <circle cx="${x - 20}" cy="${y + 24}" r="7" fill="#f5f5f4" stroke="#1e293b" stroke-width="1.5"/>
-          <circle cx="${x + 20}" cy="${y + 24}" r="7" fill="#f5f5f4" stroke="#1e293b" stroke-width="1.5"/>
-        `
-      },
-      /* ---------------- 第二圈（外圈 12 格：高血量厚甲強敵，需 LV4+ 與商店裝備再戰） ---------------- */
-      {
-        id: 'labyrinth', q: 0, r: -2, ring: 2, name: '血色骷髏迷宮', badge: '👑 最終魔王殿', type: 'boss',
-        topColor: '#b91c1c', midColor: '#7f1d1d', edgeColor: '#450a0a',
-        monsters: ['skeletonLord'],
-        desc: '吉吉大陸最北端的紅色迷宮！盤踞著擁有 999 HP 的「血色骷髏魔王」，建議買齊傳說神裝再決戰！',
-        renderArt: (x, y) => `
-          <polygon points="${x},${y - 42} ${x + 38},${y - 20} ${x + 38},${y + 20} ${x},${y + 42} ${x - 38},${y + 20} ${x - 38},${y - 20}" fill="none" stroke="#450a0a" stroke-width="4.5" stroke-dasharray="18,7"/>
-          <polygon points="${x},${y - 28} ${x + 25},${y - 13} ${x + 25},${y + 13} ${x},${y + 28} ${x - 25},${y + 13} ${x - 25},${y - 13}" fill="none" stroke="#fca5a5" stroke-width="3.5" stroke-dasharray="14,6"/>
-          <circle cx="${x}" cy="${y}" r="18" fill="#450a0a" stroke="#fca5a5" stroke-width="2"/>
-          <path d="M${x - 12} ${y - 8} Q${x - 18} ${y - 20} ${x - 7} ${y - 14}" stroke="#fef08a" stroke-width="3" fill="none"/>
-          <path d="M${x + 12} ${y - 8} Q${x + 18} ${y - 20} ${x + 7} ${y - 14}" stroke="#fef08a" stroke-width="3" fill="none"/>
-          <circle cx="${x}" cy="${y - 1}" r="10" fill="#f5f5f4"/>
-          <circle cx="${x - 3.5}" cy="${y - 2}" r="2.2" fill="#991b1b"/><circle cx="${x + 3.5}" cy="${y - 2}" r="2.2" fill="#991b1b"/>
-          <rect x="${x - 5}" y="${y + 5}" width="10" height="5" rx="1" fill="#f5f5f4"/>
-        `
-      },
-      {
-        id: 'ruinPortal', q: 1, r: -2, ring: 2, name: '烈焰符文遺跡', badge: '⚔️ 外圈強敵區', type: 'battle',
-        topColor: '#4b5563', midColor: '#1f2937', edgeColor: '#090d16',
-        monsters: ['frostGolem', 'magmaBehemoth'],
-        desc: '【外圈強敵區】刻滿神秘符文的焦黑石板遺跡！盤踞著極高防禦與厚血的符文巨像與極寒雪魔。',
-        renderArt: (x, y) => `
-          <text x="${x - 24}" y="${y - 18}" font-size="12" fill="#9ca3af" font-weight="900">T 0 0</text>
-          <text x="${x - 18}" y="${y - 2}" font-size="13" fill="#f472b6" font-weight="900">⚡ S ⇄</text>
-          <polygon points="${x - 34},${y + 26} ${x - 22},${y + 2} ${x - 10},${y + 22} ${x},${y - 4} ${x + 12},${y + 22} ${x + 24},${y + 2} ${x + 34},${y + 26}" fill="#ea580c" stroke="#fef08a" stroke-width="2"/>
-          <polygon points="${x - 22},${y + 26} ${x - 12},${y + 10} ${x},${y + 26} ${x + 12},${y + 10} ${x + 22},${y + 26}" fill="#facc15"/>
-        `
-      },
-      {
-        id: 'coralTreasure', q: 2, r: -2, ring: 2, name: '寶藏珊瑚礁', badge: '🎁 60% 寶箱 · 外圈強敵', type: 'battle',
-        topColor: '#14b8a6', midColor: '#0f766e', edgeColor: '#042f2e',
-        monsters: ['twinShark', 'abyssHydra'],
-        desc: '【外圈強敵區】藏有海量海賊黃金寶箱（60% 寶箱發現率！），但由 240+ HP 的深海霸主重兵把守！',
-        renderArt: (x, y) => `
-          <circle cx="${x + 24}" cy="${y - 24}" r="9" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
-          <path d="M${x - 22} ${y - 24} L${x + 4} ${y - 24} L${x - 4} ${y - 16} L${x - 16} ${y - 16} Z" fill="#92400e"/>
-          <polygon points="${x - 12},${y - 24} ${x - 12},${y - 36} ${x - 2},${y - 28}" fill="#fef3c7"/>
-          <path d="M${x - 30} ${y + 14} L${x - 34} ${y - 6} M${x - 26} ${y + 14} L${x - 20} ${y - 8}" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="${x - 22}" cy="${y + 18}" r="9" fill="#a855f7"/>
-          <rect x="${x - 4}" y="${y + 2}" width="32" height="22" rx="4" fill="#b45309" stroke="#fef08a" stroke-width="2.5"/>
-          <line x1="${x - 4}" y1="${y + 11}" x2="${x + 28}" y2="${y + 11}" stroke="#fef08a" stroke-width="2.5"/>
-          <circle cx="${x + 12}" cy="${y + 11}" r="4" fill="#facc15" stroke="#451a03" stroke-width="1.5"/>
-        `
-      },
-      {
-        id: 'mermaidLagoon', q: 2, r: -1, ring: 2, name: '人魚海灣', badge: '⚔️ 外圈強敵區', type: 'battle',
-        topColor: '#0284c7', midColor: '#0369a1', edgeColor: '#082f49',
-        monsters: ['twinShark', 'abyssHydra'],
-        desc: '【外圈強敵區】湛藍深邃的人魚海域，海面下潛伏著雙頭深海狂鯊與深淵海龍。',
-        renderArt: (x, y) => `
-          <circle cx="${x + 4}" cy="${y - 14}" r="8" fill="#fed7aa"/>
-          <path d="M${x - 2} ${y - 6} L${x + 10} ${y - 6} L${x + 8} ${y + 8} L${x} ${y + 8} Z" fill="#fed7aa"/>
-          <path d="M${x} ${y + 8} Q${x + 14} ${y + 18} ${x + 24} ${y + 12} L${x + 30} ${y + 18} L${x + 26} ${y + 6} Q${x + 12} ${y + 8} ${x + 8} ${y + 8} Z" fill="#10b981"/>
-          <polygon points="${x - 32},${y - 18} ${x - 12},${y - 24} ${x - 18},${y - 12}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
-          <polygon points="${x - 34},${y + 4} ${x - 12},${y - 2} ${x - 18},${y + 10}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
-          <rect x="${x - 24}" y="${y + 16}" width="18" height="12" rx="2" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
-        `
-      },
-      {
-        id: 'sunSharkSea', q: 2, r: 0, ring: 2, name: '烈日狂鯊海', badge: '⚔️ 外圈強敵區', type: 'battle',
-        topColor: '#1d4ed8', midColor: '#1e3a8a', edgeColor: '#172554',
-        monsters: ['twinShark', 'twinJaw'],
-        desc: '【外圈強敵區】烈日高照的遠洋航道，身披厚鱗的深海巨鯊在此攔截海賊船。',
-        renderArt: (x, y) => `
-          <circle cx="${x + 18}" cy="${y - 22}" r="11" fill="#facc15" stroke="#b45309" stroke-width="2"/>
-          <circle cx="${x + 14}" cy="${y - 24}" r="2" fill="#000"/><circle cx="${x + 22}" cy="${y - 24}" r="2" fill="#000"/>
-          <path d="M${x - 34} ${y + 6} Q${x - 6} ${y - 14} ${x + 26} ${y + 4} Q${x - 4} ${y + 18} ${x - 34} ${y + 6} Z" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>
-          <polygon points="${x - 10},${y - 6} ${x - 2},${y - 20} ${x + 6},${y - 5}" fill="#475569"/>
-          <circle cx="${x + 14}" cy="${y + 2}" r="2.5" fill="#fef08a"/>
-          <rect x="${x + 6}" y="${y + 18}" width="16" height="11" rx="2" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
-        `
-      },
-      {
-        id: 'desertSkull', q: 1, r: 1, ring: 2, name: '白骨荒漠', badge: '⚔️ 外圈強敵區', type: 'battle',
-        topColor: '#eab308', midColor: '#a16207', edgeColor: '#422006',
-        monsters: ['mummy', 'sandRex'],
-        desc: '【外圈強敵區】枯樹與白骨散落的金黃沙海，不死木乃伊領主與暴龍骨魔在沙丘間徘徊。',
-        renderArt: (x, y) => `
-          <path d="M${x - 18} ${y - 8} L${x - 18} ${y - 28} M${x - 18} ${y - 20} L${x - 28} ${y - 28} M${x - 18} ${y - 18} L${x - 10} ${y - 26}" stroke="#451a03" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M${x + 14} ${y - 10} L${x + 14} ${y - 28} M${x + 14} ${y - 20} L${x + 6} ${y - 27}" stroke="#451a03" stroke-width="3.5" stroke-linecap="round"/>
-          <circle cx="${x + 12}" cy="${y + 4}" r="8" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
-          <line x1="${x + 6}" y1="${y + 12}" x2="${x - 6}" y2="${y + 24}" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
-          <path d="M${x - 32} ${y + 6} Q${x - 20} ${y - 2} ${x - 12} ${y + 8}" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>
-          <circle cx="${x - 24}" cy="${y + 20}" r="5" fill="#1e293b"/>
-        `
-      },
-      {
-        id: 'dinoCoast', q: 0, r: 2, ring: 2, name: '巨獸化石海岸', badge: '⚔️ 外圈強敵區', type: 'battle',
-        topColor: '#d97706', midColor: '#92400e', edgeColor: '#451a03',
-        monsters: ['sandRex', 'mummy'],
-        desc: '【外圈強敵區】海浪拍打著巨大暴龍頭骨化石的古老沙灘，復活的暴龍骨魔擁有驚人防禦力！',
-        renderArt: (x, y) => `
-          <path d="M${x + 12} ${y - 40} Q${x + 28} ${y - 10} ${x + 36} ${y + 18}" stroke="#0284c7" stroke-width="14" fill="none" stroke-linecap="round"/>
-          <ellipse cx="${x + 4}" cy="${y + 4}" rx="18" ry="13" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>
-          <circle cx="${x + 10}" cy="${y + 1}" r="4.5" fill="#451a03"/>
-          <path d="M${x - 12} ${y + 6} L${x + 6} ${y + 10}" stroke="#991b1b" stroke-width="4"/>
-          <circle cx="${x - 22}" cy="${y - 16}" r="6" fill="#f8fafc" stroke="#451a03" stroke-width="1.5"/>
-          <line x1="${x - 22}" y1="${y - 10}" x2="${x - 22}" y2="${y + 6}" stroke="#f8fafc" stroke-width="4"/>
-          <circle cx="${x - 22}" cy="${y + 16}" r="6" fill="#b45309" stroke="#fef08a" stroke-width="1.5"/>
-        `
-      },
-      {
-        id: 'mummyTomb', q: -1, r: 2, ring: 2, name: '古墓木乃伊殿', badge: '⚔️ 外圈強敵區', type: 'battle',
-        topColor: '#ca8a04', midColor: '#854d0e', edgeColor: '#422006',
-        monsters: ['mummy', 'sandRex'],
-        desc: '【外圈強敵區】塵封千年的黃土石室，咒縛木乃伊王守護著法老的密寶。',
-        renderArt: (x, y) => `
-          <rect x="${x - 16}" y="${y - 28}" width="32" height="22" fill="#78350f" stroke="#451a03" stroke-width="2"/>
-          <rect x="${x + 2}" y="${y - 14}" width="18" height="36" rx="8" fill="#e7e5e4" stroke="#44403c" stroke-width="2.5"/>
-          <path d="M${x + 2} ${y - 4} L${x + 20} ${y} M${x + 2} ${y + 8} L${x + 20} ${y + 4}" stroke="#78716c" stroke-width="2.5"/>
-          <line x1="${x + 2}" y1="${y - 2}" x2="${x - 12}" y2="${y + 6}" stroke="#e7e5e4" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="${x + 8}" cy="${y - 8}" r="2" fill="#ef4444"/><circle cx="${x + 15}" cy="${y - 8}" r="2" fill="#ef4444"/>
-        `
-      },
-      {
-        id: 'volcanoOctopus', q: -2, r: 2, ring: 2, name: '火山章魚巢穴', badge: '🔥 區域小頭目', type: 'boss',
-        topColor: '#dc2626', midColor: '#991b1b', edgeColor: '#450a0a',
-        monsters: ['volcanoOctopus'],
-        desc: '【外圈頭目】樹根盤據的噴火口巢穴！420 HP 的「火山章魚王」盤踞在此，擊敗牠可獲得豐厚賞金！',
-        renderArt: (x, y) => `
-          <polygon points="${x - 20},${y - 4} ${x},${y - 34} ${x + 20},${y - 4}" fill="#57534e" stroke="#1c1917" stroke-width="2"/>
-          <polygon points="${x - 7},${y - 28} ${x},${y - 44} ${x + 7},${y - 28}" fill="#f97316"/>
-          <polygon points="${x - 32},${y - 4} ${x - 24},${y - 24} ${x - 16},${y - 4}" fill="#15803d"/>
-          <polygon points="${x + 16},${y - 4} ${x + 24},${y - 24} ${x + 32},${y - 4}" fill="#15803d"/>
-          <circle cx="${x}" cy="${y + 4}" r="14" fill="#ef4444" stroke="#450a0a" stroke-width="2.5"/>
-          <circle cx="${x - 5}" cy="${y + 1}" r="3" fill="#fef08a"/><circle cx="${x - 5}" cy="${y + 1}" r="1.5" fill="#000"/>
-          <circle cx="${x + 5}" cy="${y + 1}" r="3" fill="#fef08a"/><circle cx="${x + 5}" cy="${y + 1}" r="1.5" fill="#000"/>
-          <path d="M${x - 12} ${y + 14} Q${x - 22} ${y + 24} ${x - 16} ${y + 28} M${x} ${y + 16} L${x} ${y + 30} M${x + 12} ${y + 14} Q${x + 22} ${y + 24} ${x + 16} ${y + 28}" stroke="#ef4444" stroke-width="4" stroke-linecap="round" fill="none"/>
-        `
-      },
-      {
-        id: 'lavaCave', q: -2, r: 1, ring: 2, name: '熔岩礦脈洞窟', badge: '⚔️ 外圈強敵區', type: 'battle',
-        topColor: '#57534e', midColor: '#292524', edgeColor: '#0c0a09',
-        monsters: ['magmaBehemoth', 'twinJaw'],
-        desc: '【外圈強敵區】岩漿奔流的黑曜石礦坑，熔岩巨像與紅海雙顎怪擁有極高血量與護甲！',
-        renderArt: (x, y) => `
-          <rect x="${x - 14}" y="${y - 30}" width="28" height="22" rx="4" fill="#1c1917" stroke="#78716c" stroke-width="2"/>
-          <path d="M${x - 8} ${y - 22} Q${x + 8} ${y - 4} ${x - 12} ${y + 26}" stroke="#f97316" stroke-width="14" fill="none" stroke-linecap="round"/>
-          <path d="M${x - 8} ${y - 22} Q${x + 8} ${y - 4} ${x - 12} ${y + 26}" stroke="#fef08a" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <circle cx="${x - 22}" cy="${y - 4}" r="8" fill="#44403c"/><circle cx="${x + 22}" cy="${y + 2}" r="9" fill="#44403c"/>
-          <circle cx="${x + 20}" cy="${y + 20}" r="7" fill="#57534e"/>
-        `
-      },
-      {
-        id: 'redSeaJaw', q: -2, r: 0, ring: 2, name: '紅海雙顎深淵', badge: '⚔️ 外圈強敵區', type: 'battle',
-        topColor: '#be123c', midColor: '#881337', edgeColor: '#4c0519',
-        monsters: ['twinJaw', 'abyssHydra'],
-        desc: '【外圈強敵區】暗潮洶湧的深紅海溝，巨大的雙顎海怪與深淵海龍張開利齒等待強者。',
-        renderArt: (x, y) => `
-          <path d="M${x - 28} ${y + 12} C${x - 28} ${y - 18} ${x + 12} ${y - 24} ${x + 22} ${y - 4} C${x + 4} ${y - 2} ${x - 2} ${y + 10} ${x + 24} ${y + 14} C${x + 20} ${y + 30} ${x - 20} ${y + 32} ${x - 28} ${y + 12} Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.5"/>
-          <circle cx="${x + 6}" cy="${y - 10}" r="4.5" fill="#fef08a"/><circle cx="${x + 6}" cy="${y - 10}" r="2" fill="#000"/>
-          <path d="M${x} ${y - 2} L${x + 18} ${y - 2} M${x + 2} ${y + 13} L${x + 18} ${y + 13}" stroke="#ffffff" stroke-width="3" stroke-dasharray="3,2"/>
-          <ellipse cx="${x - 8}" cy="${y - 24}" rx="16" ry="4" fill="#78716c"/>
-        `
-      },
-      {
-        id: 'glacierFountain', q: -1, r: -1, ring: 2, name: '冰晶聖泉', badge: '❄️ 外圈雪原聖泉', type: 'snow',
-        topColor: '#38bdf8', midColor: '#0284c7', edgeColor: '#0c4a6e',
-        monsters: ['frostGolem', 'snowOwl'],
-        desc: '【外圈雪原】極北冰峰下的寒泉領域！鎮守著 235 HP 的「極寒雪魔」，弱點是火焰咒文！',
-        renderArt: (x, y) => `
-          <polygon points="${x - 24},${y + 12} ${x - 14},${y - 14} ${x + 14},${y - 14} ${x + 24},${y + 12}" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
-          <polygon points="${x},${y - 30} ${x + 10},${y - 20} ${x},${y - 10} ${x - 10},${y - 20}" fill="#10b981" stroke="#fef08a" stroke-width="2.5"/>
-          <path d="M${x} ${y + 12} Q${x + 14} ${y + 24} ${x - 8} ${y + 36}" stroke="#bae6fd" stroke-width="8" fill="none" stroke-linecap="round"/>
-          <polygon points="${x - 28},${y + 6} ${x - 22},${y - 8} ${x - 16},${y + 6}" fill="#a855f7"/>
-          <polygon points="${x + 16},${y + 6} ${x + 22},${y - 8} ${x + 28},${y + 6}" fill="#a855f7"/>
-        `
-      }
+    const TILE_ART = {
+      castle: (x, y) => `
+        <ellipse cx="${x}" cy="${y + 18}" rx="42" ry="14" fill="#a16207"/>
+        <rect x="${x - 32}" y="${y - 6}" width="64" height="24" rx="4" fill="#d97706" stroke="#451a03" stroke-width="2.5"/>
+        <rect x="${x - 24}" y="${y - 26}" width="18" height="26" rx="2" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>
+        <rect x="${x + 6}" y="${y - 26}" width="18" height="26" rx="2" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>
+        <rect x="${x - 10}" y="${y - 34}" width="20" height="34" rx="2" fill="#fbbf24" stroke="#451a03" stroke-width="2.2"/>
+        <polygon points="${x - 26},${y - 26} ${x - 15},${y - 40} ${x - 4},${y - 26}" fill="#b91c1c" stroke="#450a0a" stroke-width="1.8"/>
+        <polygon points="${x + 4},${y - 26} ${x + 15},${y - 40} ${x + 26},${y - 26}" fill="#b91c1c" stroke="#450a0a" stroke-width="1.8"/>
+        <polygon points="${x - 12},${y - 34} ${x},${y - 50} ${x + 12},${y - 34}" fill="#dc2626" stroke="#450a0a" stroke-width="2"/>
+        <path d="M${x - 8} ${y + 18} L${x - 8} ${y + 4} A8 8 0 0 1 ${x + 8} ${y + 4} L${x + 8} ${y + 18} Z" fill="#451a03"/>
+        <circle cx="${x - 28}" cy="${y + 16}" r="5" fill="#15803d"/><circle cx="${x + 28}" cy="${y + 16}" r="5" fill="#16a34a"/>
+      `,
+      starPort: (x, y) => `
+        <ellipse cx="${x}" cy="${y + 18}" rx="42" ry="14" fill="#0e7490"/>
+        <rect x="${x - 30}" y="${y - 6}" width="60" height="24" rx="5" fill="#0284c7" stroke="#082f49" stroke-width="2.5"/>
+        <rect x="${x - 14}" y="${y - 32}" width="28" height="32" rx="4" fill="#38bdf8" stroke="#082f49" stroke-width="2.2"/>
+        <polygon points="${x - 18},${y - 32} ${x},${y - 50} ${x + 18},${y - 32}" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+        <circle cx="${x}" cy="${y - 18}" r="6" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
+        <path d="M${x - 8} ${y + 18} L${x - 8} ${y + 4} A8 8 0 0 1 ${x + 8} ${y + 4} L${x + 8} ${y + 18} Z" fill="#082f49"/>
+      `,
+      forest: (x, y) => `
+        <path d="M${x - 18} ${y + 24} Q${x + 4} ${y + 6} ${x - 6} ${y - 12} T${x + 14} ${y - 32}" stroke="#d6d3d1" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M${x - 18} ${y + 24} Q${x + 4} ${y + 6} ${x - 6} ${y - 12} T${x + 14} ${y - 32}" stroke="#78716c" stroke-width="2" stroke-dasharray="5,4" fill="none"/>
+        <g transform="translate(${x - 26}, ${y - 16})"><rect x="-3" y="8" width="6" height="10" fill="#78350f"/><polygon points="0,-18 -14,2 14,2" fill="#166534"/><polygon points="0,-10 -16,10 16,10" fill="#15803d"/></g>
+        <g transform="translate(${x + 26}, ${y - 12})"><rect x="-3" y="8" width="6" height="10" fill="#78350f"/><polygon points="0,-16 -13,2 13,2" fill="#166534"/><polygon points="0,-8 -15,10 15,10" fill="#22c55e"/></g>
+        <g transform="translate(${x}, ${y - 26})"><rect x="-4" y="10" width="8" height="14" fill="#92400e"/><circle cx="0" cy="-4" r="14" fill="#4d7c0f"/><circle cx="-8" cy="2" r="10" fill="#65a30d"/><circle cx="8" cy="2" r="10" fill="#84cc16"/></g>
+        <circle cx="${x + 22}" cy="${y + 18}" r="6" fill="#a855f7" stroke="#3b0764" stroke-width="1.5"/>
+        <circle cx="${x - 24}" cy="${y + 16}" r="5" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+      `,
+      swamp: (x, y) => `
+        <ellipse cx="${x}" cy="${y + 6}" rx="34" ry="26" fill="#ea580c" stroke="#7c2d12" stroke-width="3"/>
+        <ellipse cx="${x}" cy="${y + 10}" rx="22" ry="16" fill="#fb923c"/>
+        <circle cx="${x - 15}" cy="${y - 20}" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>
+        <circle cx="${x + 15}" cy="${y - 20}" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="2.5"/>
+        <circle cx="${x - 15}" cy="${y - 20}" r="5.5" fill="#fef08a"/><circle cx="${x - 15}" cy="${y - 20}" r="2.5" fill="#000"/>
+        <circle cx="${x + 15}" cy="${y - 20}" r="5.5" fill="#fef08a"/><circle cx="${x + 15}" cy="${y - 20}" r="2.5" fill="#000"/>
+        <path d="M${x - 18} ${y - 2} Q${x} ${y + 6} ${x + 18} ${y - 2}" stroke="#7c2d12" stroke-width="3" fill="none"/>
+        <rect x="${x - 36}" y="${y + 14}" width="72" height="7" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+        <rect x="${x + 22}" y="${y + 8}" width="6" height="19" rx="2" fill="#facc15" stroke="#713f12" stroke-width="1.5"/>
+      `,
+      riverBridge: (x, y) => `
+        <path d="M${x + 10} ${y - 42} Q${x - 18} ${y - 10} ${x + 8} ${y + 12} T${x - 12} ${y + 42}" stroke="#38bdf8" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <path d="M${x + 10} ${y - 42} Q${x - 18} ${y - 10} ${x + 8} ${y + 12} T${x - 12} ${y + 42}" stroke="#bae6fd" stroke-width="3" stroke-dasharray="6,6" fill="none"/>
+        <rect x="${x - 20}" y="${y - 16}" width="26" height="14" rx="3" fill="#d6d3d1" stroke="#44403c" stroke-width="2" transform="rotate(-18 ${x - 7} ${y - 9})"/>
+        <rect x="${x + 14}" y="${y - 8}" width="20" height="16" rx="2" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+        <polygon points="${x + 12},${y - 8} ${x + 24},${y - 18} ${x + 36},${y - 8}" fill="#78350f"/>
+        <ellipse cx="${x - 22}" cy="${y + 16}" rx="14" ry="5" fill="#4d7c0f" stroke="#1a2e05" stroke-width="1.5" transform="rotate(25 ${x - 22} ${y + 16})"/>
+        <circle cx="${x + 22}" cy="${y + 18}" r="8" fill="#fef08a" stroke="#713f12" stroke-width="1.8"/>
+      `,
+      snowPine: (x, y) => `
+        <path d="M${x + 8} ${y - 44} Q${x - 16} ${y - 8} ${x + 12} ${y + 14} T${x - 8} ${y + 44}" stroke="#0284c7" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <path d="M${x + 8} ${y - 44} Q${x - 16} ${y - 8} ${x + 12} ${y + 14} T${x - 8} ${y + 44}" stroke="#bae6fd" stroke-width="4" stroke-dasharray="8,6" fill="none"/>
+        <polygon points="${x + 8},${y - 8} ${x + 26},${y - 34} ${x + 42},${y - 6} ${x + 30},${y + 12} ${x + 8},${y + 10}" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+        <polygon points="${x + 18},${y - 22} ${x + 26},${y - 34} ${x + 34},${y - 20}" fill="#ffffff"/>
+        <g transform="translate(${x - 24}, ${y - 14})">
+          <rect x="-3" y="12" width="6" height="12" fill="#451a03"/>
+          <polygon points="0,-24 -16,0 16,0" fill="#14532d"/><polygon points="0,-24 -10,-9 10,-9" fill="#f8fafc"/>
+          <polygon points="0,-10 -20,14 20,14" fill="#166534"/><polygon points="0,-10 -12,4 12,4" fill="#f8fafc"/>
+        </g>
+      `,
+      frostCastle: (x, y) => `
+        <rect x="${x - 32}" y="${y - 26}" width="38" height="24" rx="3" fill="#0284c7" stroke="#0c4a6e" stroke-width="2"/>
+        <polygon points="${x - 34},${y - 26} ${x - 23},${y - 40} ${x - 12},${y - 26}" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+        <polygon points="${x - 14},${y - 26} ${x - 3},${y - 40} ${x + 8},${y - 26}" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+        <g transform="translate(${x + 20}, ${y - 6})">
+          <ellipse cx="0" cy="0" rx="13" ry="16" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+          <circle cx="-5" cy="-5" r="4" fill="#fef08a"/><circle cx="-5" cy="-5" r="2" fill="#000"/>
+          <circle cx="5" cy="-5" r="4" fill="#fef08a"/><circle cx="5" cy="-5" r="2" fill="#000"/>
+          <polygon points="-3,1 3,1 0,6" fill="#f59e0b"/>
+        </g>
+        <path d="M${x - 14} ${y - 2} Q${x + 6} ${y + 14} ${x - 10} ${y + 34}" stroke="#38bdf8" stroke-width="7" fill="none" stroke-linecap="round"/>
+      `,
+      emeraldAltar: (x, y) => `
+        <polygon points="${x - 28},${y + 10} ${x - 18},${y - 16} ${x + 18},${y - 16} ${x + 28},${y + 10}" fill="#64748b" stroke="#1e293b" stroke-width="2.5"/>
+        <line x1="${x - 30}" y1="${y - 24}" x2="${x - 22}" y2="${y + 2}" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+        <line x1="${x - 36}" y1="${y - 18}" x2="${x - 24}" y2="${y - 22}" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="${x + 30}" y1="${y - 24}" x2="${x + 22}" y2="${y + 2}" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+        <line x1="${x + 24}" y1="${y - 22}" x2="${x + 36}" y2="${y - 18}" stroke="#94a3b8" stroke-width="3"/>
+        <polygon points="${x},${y - 32} ${x + 11},${y - 22} ${x},${y - 12} ${x - 11},${y - 22}" fill="#10b981" stroke="#fef08a" stroke-width="2.5"/>
+        <circle cx="${x - 20}" cy="${y + 24}" r="7" fill="#f5f5f4" stroke="#1e293b" stroke-width="1.5"/>
+        <circle cx="${x + 20}" cy="${y + 24}" r="7" fill="#f5f5f4" stroke="#1e293b" stroke-width="1.5"/>
+      `,
+      labyrinth: (x, y) => `
+        <polygon points="${x},${y - 42} ${x + 38},${y - 20} ${x + 38},${y + 20} ${x},${y + 42} ${x - 38},${y + 20} ${x - 38},${y - 20}" fill="none" stroke="#450a0a" stroke-width="4.5" stroke-dasharray="18,7"/>
+        <polygon points="${x},${y - 28} ${x + 25},${y - 13} ${x + 25},${y + 13} ${x},${y + 28} ${x - 25},${y + 13} ${x - 25},${y - 13}" fill="none" stroke="#fca5a5" stroke-width="3.5" stroke-dasharray="14,6"/>
+        <circle cx="${x}" cy="${y}" r="18" fill="#450a0a" stroke="#fca5a5" stroke-width="2"/>
+        <path d="M${x - 12} ${y - 8} Q${x - 18} ${y - 20} ${x - 7} ${y - 14}" stroke="#fef08a" stroke-width="3" fill="none"/>
+        <path d="M${x + 12} ${y - 8} Q${x + 18} ${y - 20} ${x + 7} ${y - 14}" stroke="#fef08a" stroke-width="3" fill="none"/>
+        <circle cx="${x}" cy="${y - 1}" r="10" fill="#f5f5f4"/>
+        <circle cx="${x - 3.5}" cy="${y - 2}" r="2.2" fill="#991b1b"/><circle cx="${x + 3.5}" cy="${y - 2}" r="2.2" fill="#991b1b"/>
+        <rect x="${x - 5}" y="${y + 5}" width="10" height="5" rx="1" fill="#f5f5f4"/>
+      `,
+      ruinPortal: (x, y) => `
+        <text x="${x - 24}" y="${y - 18}" font-size="12" fill="#9ca3af" font-weight="900">T 0 0</text>
+        <text x="${x - 18}" y="${y - 2}" font-size="13" fill="#f472b6" font-weight="900">⚡ S ⇄</text>
+        <polygon points="${x - 34},${y + 26} ${x - 22},${y + 2} ${x - 10},${y + 22} ${x},${y - 4} ${x + 12},${y + 22} ${x + 24},${y + 2} ${x + 34},${y + 26}" fill="#ea580c" stroke="#fef08a" stroke-width="2"/>
+        <polygon points="${x - 22},${y + 26} ${x - 12},${y + 10} ${x},${y + 26} ${x + 12},${y + 10} ${x + 22},${y + 26}" fill="#facc15"/>
+      `,
+      coralTreasure: (x, y) => `
+        <circle cx="${x + 24}" cy="${y - 24}" r="9" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/>
+        <path d="M${x - 22} ${y - 24} L${x + 4} ${y - 24} L${x - 4} ${y - 16} L${x - 16} ${y - 16} Z" fill="#92400e"/>
+        <polygon points="${x - 12},${y - 24} ${x - 12},${y - 36} ${x - 2},${y - 28}" fill="#fef3c7"/>
+        <path d="M${x - 30} ${y + 14} L${x - 34} ${y - 6} M${x - 26} ${y + 14} L${x - 20} ${y - 8}" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="${x - 22}" cy="${y + 18}" r="9" fill="#a855f7"/>
+        <rect x="${x - 4}" y="${y + 2}" width="32" height="22" rx="4" fill="#b45309" stroke="#fef08a" stroke-width="2.5"/>
+        <line x1="${x - 4}" y1="${y + 11}" x2="${x + 28}" y2="${y + 11}" stroke="#fef08a" stroke-width="2.5"/>
+        <circle cx="${x + 12}" cy="${y + 11}" r="4" fill="#facc15" stroke="#451a03" stroke-width="1.5"/>
+      `,
+      mermaidLagoon: (x, y) => `
+        <circle cx="${x + 4}" cy="${y - 14}" r="8" fill="#fed7aa"/>
+        <path d="M${x - 2} ${y - 6} L${x + 10} ${y - 6} L${x + 8} ${y + 8} L${x} ${y + 8} Z" fill="#fed7aa"/>
+        <path d="M${x} ${y + 8} Q${x + 14} ${y + 18} ${x + 24} ${y + 12} L${x + 30} ${y + 18} L${x + 26} ${y + 6} Q${x + 12} ${y + 8} ${x + 8} ${y + 8} Z" fill="#10b981"/>
+        <polygon points="${x - 32},${y - 18} ${x - 12},${y - 24} ${x - 18},${y - 12}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+        <polygon points="${x - 34},${y + 4} ${x - 12},${y - 2} ${x - 18},${y + 10}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+        <rect x="${x - 24}" y="${y + 16}" width="18" height="12" rx="2" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+      `,
+      sunSharkSea: (x, y) => `
+        <circle cx="${x + 18}" cy="${y - 22}" r="11" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+        <circle cx="${x + 14}" cy="${y - 24}" r="2" fill="#000"/><circle cx="${x + 22}" cy="${y - 24}" r="2" fill="#000"/>
+        <path d="M${x - 34} ${y + 6} Q${x - 6} ${y - 14} ${x + 26} ${y + 4} Q${x - 4} ${y + 18} ${x - 34} ${y + 6} Z" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>
+        <polygon points="${x - 10},${y - 6} ${x - 2},${y - 20} ${x + 6},${y - 5}" fill="#475569"/>
+        <circle cx="${x + 14}" cy="${y + 2}" r="2.5" fill="#fef08a"/>
+        <rect x="${x + 6}" y="${y + 18}" width="16" height="11" rx="2" fill="#d97706" stroke="#fef08a" stroke-width="1.5"/>
+      `,
+      desertSkull: (x, y) => `
+        <path d="M${x - 18} ${y - 8} L${x - 18} ${y - 28} M${x - 18} ${y - 20} L${x - 28} ${y - 28} M${x - 18} ${y - 18} L${x - 10} ${y - 26}" stroke="#451a03" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M${x + 14} ${y - 10} L${x + 14} ${y - 28} M${x + 14} ${y - 20} L${x + 6} ${y - 27}" stroke="#451a03" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="${x + 12}" cy="${y + 4}" r="8" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+        <line x1="${x + 6}" y1="${y + 12}" x2="${x - 6}" y2="${y + 24}" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
+        <path d="M${x - 32} ${y + 6} Q${x - 20} ${y - 2} ${x - 12} ${y + 8}" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="${x - 24}" cy="${y + 20}" r="5" fill="#1e293b"/>
+      `,
+      dinoCoast: (x, y) => `
+        <path d="M${x + 12} ${y - 40} Q${x + 28} ${y - 10} ${x + 36} ${y + 18}" stroke="#0284c7" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <ellipse cx="${x + 4}" cy="${y + 4}" rx="18" ry="13" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>
+        <circle cx="${x + 10}" cy="${y + 1}" r="4.5" fill="#451a03"/>
+        <path d="M${x - 12} ${y + 6} L${x + 6} ${y + 10}" stroke="#991b1b" stroke-width="4"/>
+        <circle cx="${x - 22}" cy="${y - 16}" r="6" fill="#f8fafc" stroke="#451a03" stroke-width="1.5"/>
+        <line x1="${x - 22}" y1="${y - 10}" x2="${x - 22}" y2="${y + 6}" stroke="#f8fafc" stroke-width="4"/>
+        <circle cx="${x - 22}" cy="${y + 16}" r="6" fill="#b45309" stroke="#fef08a" stroke-width="1.5"/>
+      `,
+      mummyTomb: (x, y) => `
+        <rect x="${x - 16}" y="${y - 28}" width="32" height="22" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+        <rect x="${x + 2}" y="${y - 14}" width="18" height="36" rx="8" fill="#e7e5e4" stroke="#44403c" stroke-width="2.5"/>
+        <path d="M${x + 2} ${y - 4} L${x + 20} ${y} M${x + 2} ${y + 8} L${x + 20} ${y + 4}" stroke="#78716c" stroke-width="2.5"/>
+        <line x1="${x + 2}" y1="${y - 2}" x2="${x - 12}" y2="${y + 6}" stroke="#e7e5e4" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="${x + 8}" cy="${y - 8}" r="2" fill="#ef4444"/><circle cx="${x + 15}" cy="${y - 8}" r="2" fill="#ef4444"/>
+      `,
+      volcanoOctopus: (x, y) => `
+        <polygon points="${x - 20},${y - 4} ${x},${y - 34} ${x + 20},${y - 4}" fill="#57534e" stroke="#1c1917" stroke-width="2"/>
+        <polygon points="${x - 7},${y - 28} ${x},${y - 44} ${x + 7},${y - 28}" fill="#f97316"/>
+        <polygon points="${x - 32},${y - 4} ${x - 24},${y - 24} ${x - 16},${y - 4}" fill="#15803d"/>
+        <polygon points="${x + 16},${y - 4} ${x + 24},${y - 24} ${x + 32},${y - 4}" fill="#15803d"/>
+        <circle cx="${x}" cy="${y + 4}" r="14" fill="#ef4444" stroke="#450a0a" stroke-width="2.5"/>
+        <circle cx="${x - 5}" cy="${y + 1}" r="3" fill="#fef08a"/><circle cx="${x - 5}" cy="${y + 1}" r="1.5" fill="#000"/>
+        <circle cx="${x + 5}" cy="${y + 1}" r="3" fill="#fef08a"/><circle cx="${x + 5}" cy="${y + 1}" r="1.5" fill="#000"/>
+        <path d="M${x - 12} ${y + 14} Q${x - 22} ${y + 24} ${x - 16} ${y + 28} M${x} ${y + 16} L${x} ${y + 30} M${x + 12} ${y + 14} Q${x + 22} ${y + 24} ${x + 16} ${y + 28}" stroke="#ef4444" stroke-width="4" stroke-linecap="round" fill="none"/>
+      `,
+      lavaCave: (x, y) => `
+        <rect x="${x - 14}" y="${y - 30}" width="28" height="22" rx="4" fill="#1c1917" stroke="#78716c" stroke-width="2"/>
+        <path d="M${x - 8} ${y - 22} Q${x + 8} ${y - 4} ${x - 12} ${y + 26}" stroke="#f97316" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M${x - 8} ${y - 22} Q${x + 8} ${y - 4} ${x - 12} ${y + 26}" stroke="#fef08a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="${x - 22}" cy="${y - 4}" r="8" fill="#44403c"/><circle cx="${x + 22}" cy="${y + 2}" r="9" fill="#44403c"/>
+        <circle cx="${x + 20}" cy="${y + 20}" r="7" fill="#57534e"/>
+      `,
+      redSeaJaw: (x, y) => `
+        <path d="M${x - 28} ${y + 12} C${x - 28} ${y - 18} ${x + 12} ${y - 24} ${x + 22} ${y - 4} C${x + 4} ${y - 2} ${x - 2} ${y + 10} ${x + 24} ${y + 14} C${x + 20} ${y + 30} ${x - 20} ${y + 32} ${x - 28} ${y + 12} Z" fill="#ef4444" stroke="#450a0a" stroke-width="2.5"/>
+        <circle cx="${x + 6}" cy="${y - 10}" r="4.5" fill="#fef08a"/><circle cx="${x + 6}" cy="${y - 10}" r="2" fill="#000"/>
+        <path d="M${x} ${y - 2} L${x + 18} ${y - 2} M${x + 2} ${y + 13} L${x + 18} ${y + 13}" stroke="#ffffff" stroke-width="3" stroke-dasharray="3,2"/>
+        <ellipse cx="${x - 8}" cy="${y - 24}" rx="16" ry="4" fill="#78716c"/>
+      `,
+      glacierFountain: (x, y) => `
+        <polygon points="${x - 24},${y + 12} ${x - 14},${y - 14} ${x + 14},${y - 14} ${x + 24},${y + 12}" fill="#64748b" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="${x},${y - 30} ${x + 10},${y - 20} ${x},${y - 10} ${x - 10},${y - 20}" fill="#10b981" stroke="#fef08a" stroke-width="2.5"/>
+        <path d="M${x} ${y + 12} Q${x + 14} ${y + 24} ${x - 8} ${y + 36}" stroke="#bae6fd" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <polygon points="${x - 28},${y + 6} ${x - 22},${y - 8} ${x - 16},${y + 6}" fill="#a855f7"/>
+        <polygon points="${x + 16},${y + 6} ${x + 22},${y - 8} ${x + 28},${y + 6}" fill="#a855f7"/>
+      `,
+      /* 新增參考圖專屬地塊：三眼章魚與巨蛤珊瑚礁（對應 IMG_5858.jpeg） */
+      octopusClamReef: (x, y) => `
+        <path d="M${x - 28} ${y + 4} Q${x - 34} ${y - 14} ${x - 24} ${y - 22}" stroke="#16a34a" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <circle cx="${x - 6}" cy="${y - 14}" r="12" fill="#ea580c" stroke="#450a0a" stroke-width="2"/>
+        <circle cx="${x - 11}" cy="${y - 12}" r="3" fill="#fff"/><circle cx="${x - 11}" cy="${y - 12}" r="1.4" fill="#000"/>
+        <circle cx="${x - 6}" cy="${y - 18}" r="3" fill="#fff"/><circle cx="${x - 6}" cy="${y - 18}" r="1.4" fill="#000"/>
+        <circle cx="${x - 1}" cy="${y - 12}" r="3" fill="#fff"/><circle cx="${x - 1}" cy="${y - 12}" r="1.4" fill="#000"/>
+        <path d="M${x - 14} ${y - 4} Q${x - 18} ${y + 6} ${x - 12} ${y + 8} M${x - 6} ${y - 2} L${x - 6} ${y + 8} M${x + 2} ${y - 4} Q${x + 8} ${y + 4} ${x + 4} ${y + 8}" stroke="#ea580c" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+        <circle cx="${x + 18}" cy="${y + 12}" r="13" fill="#d97706" stroke="#451a03" stroke-width="2"/>
+        <ellipse cx="${x + 18}" cy="${y + 12}" rx="10" ry="5" fill="#1e293b"/>
+        <circle cx="${x + 14}" cy="${y + 12}" r="2.5" fill="#fff"/><circle cx="${x + 22}" cy="${y + 12}" r="2.5" fill="#fff"/>
+        <polygon points="${x - 22},${y + 14} ${x - 18},${y + 22} ${x - 26},${y + 22}" fill="#f43f5e"/>
+      `,
+      /* 新增參考圖專屬地塊：雙頭綠狂鯊與海底神殿（對應 IMG_5857.jpeg） */
+      twinHeadSharkBay: (x, y) => `
+        <path d="M${x - 36} ${y - 18} Q${x} ${y - 24} ${x + 36} ${y - 18}" stroke="#bae6fd" stroke-width="3" fill="none"/>
+        <circle cx="${x + 18}" cy="${y - 28}" r="7" fill="#facc15"/>
+        <path d="M${x - 28} ${y + 2} L${x - 4} ${y - 12} L${x + 26} ${y - 6} L${x + 10} ${y + 6} L${x + 22} ${y + 18} L${x - 6} ${y + 14} Z" fill="#0d9488" stroke="#042f2e" stroke-width="2.5"/>
+        <circle cx="${x + 12}" cy="${y - 7}" r="3.5" fill="#fff"/><circle cx="${x + 12}" cy="${y - 7}" r="1.6" fill="#000"/>
+        <circle cx="${x + 8}" cy="${y + 11}" r="3.5" fill="#fff"/><circle cx="${x + 8}" cy="${y + 11}" r="1.6" fill="#000"/>
+        <rect x="${x - 24}" y="${y + 16}" width="14" height="12" rx="2" fill="#d97706" stroke="#451a03" stroke-width="1.5"/>
+      `,
+      /* 第二章最終魔王殿：深淵克蘇魯海神神殿 */
+      abyssCitadel: (x, y) => `
+        <polygon points="${x},${y - 44} ${x + 40},${y - 22} ${x + 40},${y + 22} ${x},${y + 44} ${x - 40},${y + 22} ${x - 40},${y - 22}" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="16,6"/>
+        <polygon points="${x},${y - 30} ${x + 26},${y - 14} ${x + 26},${y + 14} ${x},${y + 30} ${x - 26},${y + 14} ${x - 26},${y - 14}" fill="none" stroke="#f43f5e" stroke-width="3.5"/>
+        <circle cx="${x}" cy="${y - 4}" r="17" fill="#581c87" stroke="#facc15" stroke-width="2.5"/>
+        <circle cx="${x - 6}" cy="${y - 7}" r="3.5" fill="#fef08a"/><circle cx="${x + 6}" cy="${y - 7}" r="3.5" fill="#fef08a"/>
+        <circle cx="${x}" cy="${y - 13}" r="3" fill="#ef4444"/>
+        <path d="M${x - 12} ${y + 10} Q${x - 20} ${y + 24} ${x - 14} ${y + 28} M${x} ${y + 12} L${x} ${y + 30} M${x + 12} ${y + 10} Q${x + 20} ${y + 24} ${x + 14} ${y + 28}" stroke="#a855f7" stroke-width="4" stroke-linecap="round" fill="none"/>
+      `
+    };
+
+    /* =========================================================================
+       3. 第一章（19 格吉吉大陸）與 第二章（37 格幻海星辰新世界）完整地圖配置
+       ========================================================================= */
+    const CHAPTER_1_TILES = [
+      { id: 'castle', q: 0, r: 0, ring: 0, name: '黃金王城', badge: '第一章 · 安全王都', type: 'town', topColor: '#eab308', midColor: '#b45309', edgeColor: '#5c2808', artKey: 'castle', desc: '吉吉大陸的中心王都！內圈適合 LV1～3 練功，外圈盤踞著高血量強化強敵，擊敗北方 999 HP 大魔王後可前往第二章新世界！' },
+      { id: 'forest', q: 1, r: 0, ring: 1, name: '翠綠森林', badge: '內圈 · LV1~3 練功', type: 'battle', topColor: '#22c55e', midColor: '#15803d', edgeColor: '#052e16', artKey: 'forest', monsters: ['snake', 'frog'], desc: '【內圈】長滿古老松樹與彩色小蛇的黏土森林，適合剛出航的海賊王練功賺錢。' },
+      { id: 'swamp', q: 0, r: 1, ring: 1, name: '橘蛙沼澤', badge: '內圈 · LV1~3 練功', type: 'battle', topColor: '#84cc16', midColor: '#4d7c0f', edgeColor: '#1a2e05', artKey: 'swamp', monsters: ['frog', 'snake'], desc: '【內圈】泥濘的青苔沼澤，手持黃金短劍的橘色青蛙劍士在此巡邏。' },
+      { id: 'riverBridge', q: -1, r: 1, ring: 1, name: '河畔石橋', badge: '內圈 · LV2~3 練功', type: 'battle', topColor: '#0284c7', midColor: '#0369a1', edgeColor: '#082f49', artKey: 'riverBridge', monsters: ['frog', 'riverCroc'], desc: '【內圈】連接內陸的古老石橋，河岸邊有青蛙劍士與鐵甲河鱷巡邏。' },
+      { id: 'snowPine', q: -1, r: 0, ring: 1, name: '冰雪松河', badge: '❄️ 內圈雪原', type: 'snow', topColor: '#e0f2fe', midColor: '#7dd3fc', edgeColor: '#0369a1', artKey: 'snowPine', monsters: ['iceSlime', 'snowOwl'], desc: '【內圈雪原】終年積雪的冰藍松河！出沒「❄️ 冰屬性」魔物，火焰咒文可造成 1.5 倍弱點傷害！' },
+      { id: 'frostCastle', q: 0, r: -1, ring: 1, name: '冰霜貓頭鷹古堡', badge: '❄️ 內圈雪原', type: 'snow', topColor: '#f8fafc', midColor: '#bae6fd', edgeColor: '#0284c7', artKey: 'frostCastle', monsters: ['snowOwl', 'iceSlime'], desc: '【內圈雪原】矗立在白雪之上的藍色古堡，雪原貓頭鷹與冰晶史萊姆在此巡守。' },
+      { id: 'emeraldAltar', q: 1, r: -1, ring: 1, name: '翡翠神劍祭壇', badge: '神聖秘境', type: 'shrine', topColor: '#2563eb', midColor: '#1e3a8a', edgeColor: '#172554', artKey: 'emeraldAltar', desc: '插著四把古劍與閃耀綠寶石的海岸祭壇！祈禱可完全回復並獲得攻擊力 +6 祝福。' },
+      { id: 'labyrinth', q: 0, r: -2, ring: 2, name: '血色骷髏迷宮', badge: '👑 第一章最終魔王', type: 'boss', bossHpLabel: '999 HP', topColor: '#b91c1c', midColor: '#7f1d1d', edgeColor: '#450a0a', artKey: 'labyrinth', monsters: ['skeletonLord'], desc: '吉吉大陸最北端的紅色迷宮！盤踞著擁有 999 HP 與高防禦的「血色骷髏魔王」，擊敗牠即可開啟第二章新世界！' },
+      { id: 'ruinPortal', q: 1, r: -2, ring: 2, name: '烈焰符文遺跡', badge: '⚔️ 外圈強敵區', type: 'battle', topColor: '#4b5563', midColor: '#1f2937', edgeColor: '#090d16', artKey: 'ruinPortal', monsters: ['frostGolem', 'magmaBehemoth'], desc: '【外圈強敵區】刻滿神秘符文的焦黑石板遺跡，盤踞著高防禦的符文巨像與極寒雪魔。' },
+      { id: 'coralTreasure', q: 2, r: -2, ring: 2, name: '寶藏珊瑚礁', badge: '🎁 60% 寶箱 · 外圈強敵', type: 'battle', topColor: '#14b8a6', midColor: '#0f766e', edgeColor: '#042f2e', artKey: 'coralTreasure', monsters: ['twinShark', 'abyssHydra'], desc: '【外圈強敵區】藏有海量海賊黃金寶箱（60% 寶箱發現率！），由深海霸主重兵把守。' },
+      { id: 'mermaidLagoon', q: 2, r: -1, ring: 2, name: '人魚海灣', badge: '⚔️ 外圈強敵區', type: 'battle', topColor: '#0284c7', midColor: '#0369a1', edgeColor: '#082f49', artKey: 'mermaidLagoon', monsters: ['twinShark', 'abyssHydra'], desc: '【外圈強敵區】湛藍深邃的人魚海域，海面下潛伏著雙頭深海狂鯊與深淵海龍。' },
+      { id: 'sunSharkSea', q: 2, r: 0, ring: 2, name: '烈日狂鯊海', badge: '⚔️ 外圈強敵區', type: 'battle', topColor: '#1d4ed8', midColor: '#1e3a8a', edgeColor: '#172554', artKey: 'sunSharkSea', monsters: ['twinShark', 'twinJaw'], desc: '【外圈強敵區】烈日高照的遠洋航道，身披厚鱗的深海巨鯊在此攔截海賊船。' },
+      { id: 'desertSkull', q: 1, r: 1, ring: 2, name: '白骨荒漠', badge: '⚔️ 外圈強敵區', type: 'battle', topColor: '#eab308', midColor: '#a16207', edgeColor: '#422006', artKey: 'desertSkull', monsters: ['mummy', 'sandRex'], desc: '【外圈強敵區】枯樹與白骨散落的金黃沙海，不死木乃伊領主與暴龍骨魔在沙丘間徘徊。' },
+      { id: 'dinoCoast', q: 0, r: 2, ring: 2, name: '巨獸化石海岸', badge: '⚔️ 外圈強敵區', type: 'battle', topColor: '#d97706', midColor: '#92400e', edgeColor: '#451a03', artKey: 'dinoCoast', monsters: ['sandRex', 'mummy'], desc: '【外圈強敵區】海浪拍打著巨大暴龍頭骨化石的古老沙灘，復活的暴龍骨魔擁有驚人防禦力！' },
+      { id: 'mummyTomb', q: -1, r: 2, ring: 2, name: '古墓木乃伊殿', badge: '⚔️ 外圈強敵區', type: 'battle', topColor: '#ca8a04', midColor: '#854d0e', edgeColor: '#422006', artKey: 'mummyTomb', monsters: ['mummy', 'sandRex'], desc: '【外圈強敵區】塵封千年的黃土石室，咒縛木乃伊王守護著法老的密寶。' },
+      { id: 'volcanoOctopus', q: -2, r: 2, ring: 2, name: '火山章魚巢穴', badge: '🔥 區域小頭目', type: 'boss', topColor: '#dc2626', midColor: '#991b1b', edgeColor: '#450a0a', artKey: 'volcanoOctopus', monsters: ['volcanoOctopus'], desc: '【外圈頭目】樹根盤據的噴火口巢穴！420 HP 的「火山章魚王」盤踞在此，擊敗牠可獲得豐厚賞金！' },
+      { id: 'lavaCave', q: -2, r: 1, ring: 2, name: '熔岩礦脈洞窟', badge: '⚔️ 外圈強敵區', type: 'battle', topColor: '#57534e', midColor: '#292524', edgeColor: '#0c0a09', artKey: 'lavaCave', monsters: ['magmaBehemoth', 'twinJaw'], desc: '【外圈強敵區】岩漿奔流的黑曜石礦坑，熔岩巨像與紅海雙顎怪擁有極高血量與護甲！' },
+      { id: 'redSeaJaw', q: -2, r: 0, ring: 2, name: '紅海雙顎深淵', badge: '⚔️ 外圈強敵區', type: 'battle', topColor: '#be123c', midColor: '#881337', edgeColor: '#4c0519', artKey: 'redSeaJaw', monsters: ['twinJaw', 'abyssHydra'], desc: '【外圈強敵區】暗潮洶湧的深紅海溝，巨大的雙顎海怪與深淵海龍張開利齒等待強者。' },
+      { id: 'glacierFountain', q: -1, r: -1, ring: 2, name: '冰晶聖泉', badge: '❄️ 外圈雪原聖泉', type: 'snow', topColor: '#38bdf8', midColor: '#0284c7', edgeColor: '#0c4a6e', artKey: 'glacierFountain', monsters: ['frostGolem', 'snowOwl'], desc: '【外圈雪原】極北冰峰下的寒泉領域！鎮守著「極寒雪魔將軍」，弱點是火焰咒文！' }
+    ];
+
+    /* 第二章：幻海星辰新世界（半徑 3 圈，共 37 格超大型六角黏土浮雕大陸！） */
+    const CHAPTER_2_TILES = [
+      // Ring 0: 中心港口王都
+      { id: 'c2_port', q: 0, r: 0, ring: 0, name: '星辰海賊王港', badge: '第二章 · 新世界港口', type: 'town', topColor: '#0284c7', midColor: '#0369a1', edgeColor: '#082f49', artKey: 'starPort', desc: '歡迎抵達「幻海星辰新世界」！港口商店已全面上架【新世界傳說神裝與超回復秘藥】，往外圈探索並挑戰極北「深淵海神殿（2500 HP）」！' },
+
+      // Ring 1 (6 格): 新世界內海圈
+      { id: 'c2_r1_1', q: 1, r: 0, ring: 1, name: '三眼章魚淺灘', badge: '新世界 · 一重海域', type: 'battle', topColor: '#0d9488', midColor: '#0f766e', edgeColor: '#042f2e', artKey: 'octopusClamReef', monsters: ['triEyeOctopus', 'twinHeadSharkEx'], desc: '【新世界一重海域】三眼紅章魚與巨蛤守護的淺海礁石區，掉落大量新世界金幣！' },
+      { id: 'c2_r1_2', q: 0, r: 1, ring: 1, name: '雙頭狂鯊海峽', badge: '新世界 · 一重海域', type: 'battle', topColor: '#1d4ed8', midColor: '#1e3a8a', edgeColor: '#172554', artKey: 'twinHeadSharkBay', monsters: ['twinHeadSharkEx', 'triEyeOctopus'], desc: '【新世界一重海域】變異雙頭綠巨鯊出沒的急流海峽，攻防全面大幅提升！' },
+      { id: 'c2_r1_3', q: -1, r: 1, ring: 1, name: '遠古暴龍沙洲', badge: '新世界 · 一重荒原', type: 'battle', topColor: '#d97706', midColor: '#92400e', edgeColor: '#451a03', artKey: 'dinoCoast', monsters: ['ancientRexLord', 'cursedPharaoh'], desc: '【新世界一重荒原】巨型暴龍頭骨半埋在血紅沙灘上，古代暴龍霸主在此甦醒。' },
+      { id: 'c2_r1_4', q: -1, r: 0, ring: 1, name: '極北寒霜海灣', badge: '❄️ 新世界 · 冰屬性海域', type: 'snow', topColor: '#e0f2fe', midColor: '#7dd3fc', edgeColor: '#0369a1', artKey: 'snowPine', monsters: ['glacialTitan', 'blizzardOwl'], desc: '【新世界冰域】終年飄雪的極寒海灣，冰屬性巨獸弱點依然是火焰咒文（1.5x）！' },
+      { id: 'c2_r1_5', q: 0, r: -1, ring: 1, name: '星輝聖劍祭壇', badge: '新世界 · 神聖秘境', type: 'shrine', topColor: '#2563eb', midColor: '#1e3a8a', edgeColor: '#172554', artKey: 'emeraldAltar', desc: '插著四把星辰古劍的聖壇！祈禱可完全回復並獲得攻擊力 +6 祝福。' },
+      { id: 'c2_r1_6', q: 1, r: -1, ring: 1, name: '人魚珍珠潟湖', badge: '🎁 60% 寶箱 · 一重海域', type: 'battle', topColor: '#0284c7', midColor: '#0369a1', edgeColor: '#082f49', artKey: 'mermaidLagoon', monsters: ['triEyeOctopus', 'twinHeadSharkEx'], desc: '【新世界一重海域】人魚守護的寶藏潟湖，擁有高達 60% 寶箱發現率！' },
+
+      // Ring 2 (12 格): 新世界二重深海圈
+      { id: 'c2_r2_1', q: 0, r: -2, ring: 2, name: '血紅迷宮前哨', badge: '⚔️ 新世界 · 二重強敵', type: 'battle', topColor: '#991b1b', midColor: '#7f1d1d', edgeColor: '#450a0a', artKey: 'labyrinth', monsters: ['crimsonDreadKnight', 'lavaKraken'], desc: '【新世界二重強敵】通往最北端深淵神殿的紅色迷宮前哨，血紅死靈騎士鎮守於此。' },
+      { id: 'c2_r2_2', q: 1, r: -2, ring: 2, name: '太古符文焦土', badge: '⚔️ 新世界 · 二重強敵', type: 'battle', topColor: '#4b5563', midColor: '#1f2937', edgeColor: '#090d16', artKey: 'ruinPortal', monsters: ['obsidianColossus', 'crimsonDreadKnight'], desc: '【新世界二重強敵】刻滿禁斷象形文字的烈焰石板地帶，黑曜巨像擁有極高裝甲。' },
+      { id: 'c2_r2_3', q: 2, r: -2, ring: 2, name: '黃金沉船珊瑚礁', badge: '🎁 60% 寶箱 · 二重強敵', type: 'battle', topColor: '#14b8a6', midColor: '#0f766e', edgeColor: '#042f2e', artKey: 'coralTreasure', monsters: ['twinHeadSharkEx', 'obsidianColossus'], desc: '【新世界二重強敵】古代海賊王沉船遺址，寶箱發現率高達 60%，金幣獎勵極為豐厚！' },
+      { id: 'c2_r2_4', q: 2, r: -1, ring: 2, name: '幻彩巨蛤海溝', badge: '⚔️ 新世界 · 二重強敵', type: 'battle', topColor: '#0e7490', midColor: '#155e75', edgeColor: '#083344', artKey: 'octopusClamReef', monsters: ['triEyeOctopus', 'lavaKraken'], desc: '【新世界二重強敵】深不見底的海溝珊瑚群，巨型三眼章魚與巨蛤在此伏擊。' },
+      { id: 'c2_r2_5', q: 2, r: 0, ring: 2, name: '怒日雙鯊洋流', badge: '⚔️ 新世界 · 二重強敵', type: 'battle', topColor: '#1e40af', midColor: '#1e3a8a', edgeColor: '#172554', artKey: 'sunSharkSea', monsters: ['twinHeadSharkEx', 'ancientRexLord'], desc: '【新世界二重強敵】炙熱烈日下的狂暴洋流，雙頭狂鯊成群結隊巡弋。' },
+      { id: 'c2_r2_6', q: 1, r: 1, ring: 2, name: '詛咒法老沙丘', badge: '⚔️ 新世界 · 二重強敵', type: 'battle', topColor: '#ca8a04', midColor: '#854d0e', edgeColor: '#422006', artKey: 'mummyTomb', monsters: ['cursedPharaoh', 'ancientRexLord'], desc: '【新世界二重強敵】黃金沙暴籠罩的法老神殿，不死法老王施展強力詛咒。' },
+      { id: 'c2_r2_7', q: 0, r: 2, ring: 2, name: '巨獸骸骨荒野', badge: '⚔️ 新世界 · 二重強敵', type: 'battle', topColor: '#b45309', midColor: '#78350f', edgeColor: '#451a03', artKey: 'desertSkull', monsters: ['ancientRexLord', 'cursedPharaoh'], desc: '【新世界二重強敵】遍布遠古巨獸遺骸的荒漠，暴龍骸骨王在此咆哮。' },
+      { id: 'c2_r2_8', q: -1, r: 2, ring: 2, name: '翡翠毒藤密林', badge: '⚔️ 新世界 · 二重強敵', type: 'battle', topColor: '#15803d', midColor: '#166534', edgeColor: '#052e16', artKey: 'forest', monsters: ['ancientRexLord', 'obsidianColossus'], desc: '【新世界二重強敵】遮天蔽日的原始巨木叢林，隱藏著古代巨獸。' },
+      { id: 'c2_r2_9', q: -2, r: 2, ring: 2, name: '煉獄火山章魚島', badge: '🔥 二重區域頭目', type: 'boss', topColor: '#dc2626', midColor: '#991b1b', edgeColor: '#450a0a', artKey: 'volcanoOctopus', monsters: ['lavaKraken'], desc: '【新世界二重頭目】噴發熾熱岩漿的火山島！680 HP 的「煉獄火山海怪王」盤踞於此！' },
+      { id: 'c2_r2_10', q: -2, r: 1, ring: 2, name: '熔金黑曜地穴', badge: '⚔️ 新世界 · 二重強敵', type: 'battle', topColor: '#57534e', midColor: '#292524', edgeColor: '#0c0a09', artKey: 'lavaCave', monsters: ['obsidianColossus', 'crimsonDreadKnight'], desc: '【新世界二重強敵】流淌著黃金岩漿的地底洞窟，防禦極高的黑曜巨像擋住去路。' },
+      { id: 'c2_r2_11', q: -2, r: 0, ring: 2, name: '深紅雙顎海淵', badge: '⚔️ 新世界 · 二重強敵', type: 'battle', topColor: '#be123c', midColor: '#881337', edgeColor: '#4c0519', artKey: 'redSeaJaw', monsters: ['crimsonDreadKnight', 'twinHeadSharkEx'], desc: '【新世界二重強敵】被魔力染紅的深海裂谷，潛伏著兇猛的深淵巨顎怪。' },
+      { id: 'c2_r2_12', q: -1, r: -1, ring: 2, name: '永凍貓頭鷹雪堡', badge: '❄️ 新世界 · 冰屬性強敵', type: 'snow', topColor: '#f8fafc', midColor: '#bae6fd', edgeColor: '#0284c7', artKey: 'frostCastle', monsters: ['glacialTitan', 'blizzardOwl'], desc: '【新世界冰域】冰封千年的雪原古堡，極凍泰坦弱點為火焰咒文（1.5x）！' },
+
+      // Ring 3 (18 格): 新世界最外圍三重大洋圈 + 最終海神殿
+      { id: 'c2_r3_1', q: 0, r: -3, ring: 3, name: '深淵克蘇魯海神殿', badge: '👑 第二章終極大魔王', type: 'boss', bossHpLabel: '2500 HP', topColor: '#581c87', midColor: '#3b0764', edgeColor: '#1e1b4b', artKey: 'abyssCitadel', monsters: ['abyssSeaGod'], desc: '【新世界最終決戰】幻海星辰最北端的深淵神殿！終極霸主「深淵海神・克蘇魯霸王（2500 HP）」在此等待海賊王！' },
+      { id: 'c2_r3_2', q: 1, r: -3, ring: 3, name: '星隕熔岩海峽', badge: '💀 三重極限海域', type: 'battle', topColor: '#374151', midColor: '#1f2937', edgeColor: '#030712', artKey: 'ruinPortal', monsters: ['crimsonDreadKnight', 'obsidianColossus'], desc: '【新世界三重極限區】流星墜落形成的焦黑海峽，匯集了新世界最強悍的魔物軍團。' },
+      { id: 'c2_r3_3', q: 2, r: -3, ring: 3, name: '傳說海王秘寶礁', badge: '🎁 65% 寶箱 · 三重極限', type: 'battle', topColor: '#0f766e', midColor: '#115e59', edgeColor: '#042f2e', artKey: 'coralTreasure', monsters: ['twinHeadSharkEx', 'crimsonDreadKnight'], desc: '【新世界三重極限區】傳說海王埋藏億萬財寶的珊瑚秘礁（65% 超高寶箱率！）。' },
+      { id: 'c2_r3_4', q: 3, r: -3, ring: 3, name: '海王星三叉戟聖壇', badge: '新世界 · 終極祝福', type: 'shrine', topColor: '#1d4ed8', midColor: '#1e3a8a', edgeColor: '#172554', artKey: 'emeraldAltar', desc: '海王星神聖祭壇！祈禱可完全回復並獲得攻擊力 +6 祝福，決戰前必訪！' },
+      { id: 'c2_r3_5', q: 3, r: -2, ring: 3, name: '深海人魚皇宮', badge: '💀 三重極限海域', type: 'battle', topColor: '#0369a1', midColor: '#075985', edgeColor: '#0c4a6e', artKey: 'mermaidLagoon', monsters: ['triEyeOctopus', 'twinHeadSharkEx'], desc: '【新世界三重極限區】外海人魚族守護的神秘海域，深海巨獸在此巡遊。' },
+      { id: 'c2_r3_6', q: 3, r: -1, ring: 3, name: '三眼巨章深淵', badge: '💀 三重極限海域', type: 'battle', topColor: '#0f766e', midColor: '#134e4a', edgeColor: '#042f2e', artKey: 'octopusClamReef', monsters: ['triEyeOctopus', 'lavaKraken'], desc: '【新世界三重極限區】巨型三眼海章魚盤據的深海珊瑚林。' },
+      { id: 'c2_r3_7', q: 3, r: 0, ring: 3, name: '雙頭魔鯊外海', badge: '💀 三重極限海域', type: 'battle', topColor: '#1e3a8a', midColor: '#172554', edgeColor: '#090d16', artKey: 'twinHeadSharkBay', monsters: ['twinHeadSharkEx', 'crimsonDreadKnight'], desc: '【新世界三重極限區】巨浪滔天的外洋海域，雙頭狂鯊在此阻擋一切船隻。' },
+      { id: 'c2_r3_8', q: 2, r: 1, ring: 3, name: '灼熱太陽鯨海', badge: '💀 三重極限海域', type: 'battle', topColor: '#1d4ed8', midColor: '#1e40af', edgeColor: '#172554', artKey: 'sunSharkSea', monsters: ['twinHeadSharkEx', 'obsidianColossus'], desc: '【新世界三重極限區】烈日炙烤的遠洋盡頭，巨獸潛伏於深藍海面下。' },
+      { id: 'c2_r3_9', q: 1, r: 2, ring: 3, name: '黃金法老金字塔', badge: '💀 三重極限荒原', type: 'battle', topColor: '#b45309', midColor: '#92400e', edgeColor: '#451a03', artKey: 'mummyTomb', monsters: ['cursedPharaoh', 'crimsonDreadKnight'], desc: '【新世界三重極限區】埋藏著法老王無盡黃金的古老墓殿。' },
+      { id: 'c2_r3_10', q: 0, r: 3, ring: 3, name: '太古暴龍墓場', badge: '💀 三重極限荒原', type: 'battle', topColor: '#92400e', midColor: '#78350f', edgeColor: '#451a03', artKey: 'dinoCoast', monsters: ['ancientRexLord', 'cursedPharaoh'], desc: '【新世界三重極限區】世界最南端的暴龍化石海岸，太古巨獸在此守護秘寶。' },
+      { id: 'c2_r3_11', q: -1, r: 3, ring: 3, name: '白骨沙暴絕境', badge: '💀 三重極限荒原', type: 'battle', topColor: '#a16207', midColor: '#854d0e', edgeColor: '#422006', artKey: 'desertSkull', monsters: ['cursedPharaoh', 'ancientRexLord'], desc: '【新世界三重極限區】狂風呼嘯的白骨沙漠，不死軍團日夜巡邏。' },
+      { id: 'c2_r3_12', q: -2, r: 3, ring: 3, name: '劇毒巨蛙沼澤', badge: '💀 三重極限沼澤', type: 'battle', topColor: '#4d7c0f', midColor: '#3f6212', edgeColor: '#1a2e05', artKey: 'swamp', monsters: ['ancientRexLord', 'obsidianColossus'], desc: '【新世界三重極限區】瘴氣瀰漫的古老泥沼。' },
+      { id: 'c2_r3_13', q: -3, r: 3, ring: 3, name: '末日火山章魚王座', badge: '🔥 三重極限頭目', type: 'boss', topColor: '#b91c1c', midColor: '#991b1b', edgeColor: '#450a0a', artKey: 'volcanoOctopus', monsters: ['lavaKraken'], desc: '【新世界三重頭目】西南海角噴發著黑煙的火山王座！擊敗「煉獄火山海怪王」可奪取巨額賞金！' },
+      { id: 'c2_r3_14', q: -3, r: 2, ring: 3, name: '地心熔岩裂谷', badge: '💀 三重極限地穴', type: 'battle', topColor: '#44403c', midColor: '#292524', edgeColor: '#0c0a09', artKey: 'lavaCave', monsters: ['obsidianColossus', 'crimsonDreadKnight'], desc: '【新世界三重極限區】地心岩漿奔騰的熾熱裂谷。' },
+      { id: 'c2_r3_15', q: -3, r: 1, ring: 3, name: '血潮雙顎海溝', badge: '💀 三重極限海域', type: 'battle', topColor: '#9f1239', midColor: '#881337', edgeColor: '#4c0519', artKey: 'redSeaJaw', monsters: ['crimsonDreadKnight', 'twinHeadSharkEx'], desc: '【新世界三重極限區】深不可測的血潮海溝。' },
+      { id: 'c2_r3_16', q: -3, r: 0, ring: 3, name: '極寒冰河石橋', badge: '❄️ 新世界 · 冰屬性極限', type: 'snow', topColor: '#0284c7', midColor: '#0369a1', edgeColor: '#082f49', artKey: 'riverBridge', monsters: ['glacialTitan', 'blizzardOwl'], desc: '【新世界冰域】橫跨冰河的古老石橋，極凍泰坦在此把守（弱火 1.5x）。' },
+      { id: 'c2_r3_17', q: -2, r: -1, ring: 3, name: '萬年冰晶神泉', badge: '❄️ 新世界 · 冰屬性極限', type: 'snow', topColor: '#38bdf8', midColor: '#0284c7', edgeColor: '#0c4a6e', artKey: 'glacierFountain', monsters: ['glacialTitan', 'blizzardOwl'], desc: '【新世界冰域】閃耀著紫水晶與綠寶石的萬年寒泉（弱火 1.5x）。' },
+      { id: 'c2_r3_18', q: -1, r: -2, ring: 3, name: '暴風雪松林', badge: '❄️ 新世界 · 冰屬性極限', type: 'snow', topColor: '#e0f2fe', midColor: '#bae6fd', edgeColor: '#0369a1', artKey: 'snowPine', monsters: ['glacialTitan', 'crimsonDreadKnight'], desc: '【新世界冰域】通往深淵海神殿的最後一道暴風雪防線！' }
     ];
 
     /* =========================================================================
-       3. 怪物資料庫（內圈初級魔物 + 外圈高血量厚甲強敵）
+       4. 怪物資料庫（第一章內外圈魔物 + 第二章新世界高強度魔物與 2500 HP 海神霸王）
        ========================================================================= */
     const MONSTERS = {
-      /* --- 內圈魔物（適合 LV1 ~ LV3） --- */
+      /* --- 第一章內圈魔物 --- */
       snake: {
         name: '森林小蛇怪', hp: 50, atk: 12, def: 4, exp: 15, gold: 26,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="65" r="36" fill="#166534"/><path d="M35 82 Q60 40 85 82 Q70 95 45 85 Z" fill="#84cc16" stroke="#14532d" stroke-width="3"/><circle cx="62" cy="48" r="18" fill="#a3e635" stroke="#14532d" stroke-width="3"/><circle cx="55" cy="44" r="4" fill="#fff"/><circle cx="55" cy="44" r="2" fill="#000"/><circle cx="70" cy="44" r="4" fill="#fff"/><circle cx="70" cy="44" r="2" fill="#000"/><path d="M62 56 L62 66 L58 70 M62 66 L66 70" stroke="#ef4444" stroke-width="2.5" fill="none"/></svg>`
@@ -1349,7 +1475,7 @@
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="60" cy="66" rx="32" ry="36" fill="#e2e8f0" stroke="#0284c7" stroke-width="3"/><polygon points="36,36 46,24 52,38" fill="#94a3b8"/><polygon points="84,36 74,24 68,38" fill="#94a3b8"/><circle cx="48" cy="52" r="10" fill="#38bdf8"/><circle cx="48" cy="52" r="4" fill="#000"/><circle cx="72" cy="52" r="10" fill="#38bdf8"/><circle cx="72" cy="52" r="4" fill="#000"/><polygon points="55,62 65,62 60,72" fill="#f59e0b"/><path d="M24 62 Q16 78 30 84 M96 62 Q104 78 90 84" stroke="#0284c7" stroke-width="4" fill="none"/></svg>`
       },
 
-      /* --- 外圈（第二圈）高血量、高防禦強化強敵（需 LV4~5 + 商店武器防具才能 2~3 回合擊倒） --- */
+      /* --- 第一章外圈強化強敵 --- */
       frostGolem: {
         name: '極寒雪魔將軍', isOuter: true, element: 'ice', skillName: '絕對零度衝擊', hp: 235, atk: 40, def: 22, exp: 78, gold: 135,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,16 92,40 86,96 34,96 28,40" fill="#0284c7" stroke="#e0f2fe" stroke-width="3"/><polygon points="40,24 48,10 56,24" fill="#7dd3fc"/><polygon points="64,24 72,10 80,24" fill="#7dd3fc"/><rect x="40" y="48" width="14" height="8" rx="2" fill="#fef08a"/><rect x="66" y="48" width="14" height="8" rx="2" fill="#fef08a"/><path d="M44 74 L52 68 L60 74 L68 68 L76 74" stroke="#e0f2fe" stroke-width="3" fill="none"/></svg>`
@@ -1383,40 +1509,100 @@
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="42,40 60,12 78,40" fill="#57534e"/><polygon points="54,18 60,6 66,18" fill="#f97316"/><circle cx="60" cy="56" r="26" fill="#dc2626" stroke="#450a0a" stroke-width="3"/><circle cx="50" cy="50" r="6" fill="#fef08a"/><circle cx="50" cy="50" r="3" fill="#000"/><circle cx="70" cy="50" r="6" fill="#fef08a"/><circle cx="70" cy="50" r="3" fill="#000"/><ellipse cx="60" cy="66" rx="10" ry="8" fill="#450a0a"/><path d="M36 74 Q22 88 28 98 M48 78 Q42 96 48 104 M60 80 L60 106 M72 78 Q78 96 72 104 M84 74 Q98 88 92 98" stroke="#dc2626" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`
       },
       skeletonLord: {
-        name: '血色骷髏魔王', isBoss: true, isFinal: true, hp: 999, maxHp: 999, atk: 58, def: 68, exp: 999, gold: 999,
+        name: '血色骷髏魔王', isBoss: true, isChapter1Boss: true, hp: 999, maxHp: 999, atk: 58, def: 68, exp: 999, gold: 999,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="46" fill="rgba(220,38,38,0.2)"/><path d="M30 42 Q20 18 42 26 Q38 36 44 42 Z" fill="#fef08a" stroke="#7f1d1d" stroke-width="2.5"/><path d="M90 42 Q100 18 78 26 Q82 36 76 42 Z" fill="#fef08a" stroke="#7f1d1d" stroke-width="2.5"/><path d="M36 56 C36 32 84 32 84 56 C84 70 74 76 74 88 L46 88 C46 76 36 70 36 56 Z" fill="#f5f5f4" stroke="#7f1d1d" stroke-width="3.5"/><circle cx="48" cy="56" r="8" fill="#1c1917"/><circle cx="48" cy="56" r="3.5" fill="#ef4444"/><circle cx="72" cy="56" r="8" fill="#1c1917"/><circle cx="72" cy="56" r="3.5" fill="#ef4444"/><polygon points="60,62 56,70 64,70" fill="#1c1917"/><path d="M50 78 L50 88 M56 78 L56 88 M64 78 L64 88 M70 78 L70 88" stroke="#1c1917" stroke-width="3"/></svg>`
+      },
+
+      /* --- 第二章（新世界）強化魔物群 --- */
+      triEyeOctopus: {
+        name: '深海三眼巨章', isOuter: true, hp: 380, atk: 54, def: 42, exp: 145, gold: 260,
+        art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="48" r="28" fill="#ea580c" stroke="#450a0a" stroke-width="3"/><circle cx="48" cy="50" r="6" fill="#fff"/><circle cx="48" cy="50" r="2.8" fill="#000"/><circle cx="60" cy="38" r="6" fill="#fff"/><circle cx="60" cy="38" r="2.8" fill="#000"/><circle cx="72" cy="50" r="6" fill="#fff"/><circle cx="72" cy="50" r="2.8" fill="#000"/><path d="M34 72 Q22 90 30 100 M48 76 Q44 96 50 104 M60 76 L60 106 M72 76 Q76 96 70 104 M86 72 Q98 90 90 100" stroke="#ea580c" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`
+      },
+      twinHeadSharkEx: {
+        name: '双顎暴走狂鯊皇', isOuter: true, hp: 440, atk: 60, def: 48, exp: 175, gold: 310,
+        art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M16 64 L44 42 L98 30 L84 54 L102 78 L46 80 Z" fill="#0d9488" stroke="#042f2e" stroke-width="3.5"/><polygon points="48,42 58,18 68,38" fill="#2dd4bf" stroke="#042f2e" stroke-width="2.5"/><circle cx="78" cy="42" r="5" fill="#fef08a"/><circle cx="78" cy="42" r="2.2" fill="#000"/><circle cx="80" cy="68" r="5" fill="#fef08a"/><circle cx="80" cy="68" r="2.2" fill="#000"/><path d="M72 52 L96 46 M74 74 L98 76" stroke="#fff" stroke-width="3.5" stroke-dasharray="3,2"/></svg>`
+      },
+      blizzardOwl: {
+        name: '極冰魔導貓頭鷹', isOuter: true, element: 'ice', skillName: '暴風雪審判', hp: 410, atk: 58, def: 44, exp: 165, gold: 290,
+        art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="60" cy="64" rx="34" ry="38" fill="#bae6fd" stroke="#0369a1" stroke-width="3.5"/><polygon points="34,34 46,18 54,36" fill="#38bdf8"/><polygon points="86,34 74,18 66,36" fill="#38bdf8"/><circle cx="48" cy="50" r="10" fill="#fef08a"/><circle cx="48" cy="50" r="4" fill="#000"/><circle cx="72" cy="50" r="10" fill="#fef08a"/><circle cx="72" cy="50" r="4" fill="#000"/><polygon points="55,60 65,60 60,72" fill="#f97316"/></svg>`
+      },
+      glacialTitan: {
+        name: '萬年永凍泰坦', isOuter: true, element: 'ice', skillName: '冰河世紀崩落', hp: 520, atk: 66, def: 58, exp: 215, gold: 380,
+        art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,12 96,38 88,100 32,100 24,38" fill="#0369a1" stroke="#bae6fd" stroke-width="3.5"/><polygon points="36,22 46,6 56,22" fill="#e0f2fe"/><polygon points="64,22 74,6 84,22" fill="#e0f2fe"/><rect x="38" y="46" width="16" height="9" rx="2" fill="#facc15"/><rect x="66" y="46" width="16" height="9" rx="2" fill="#facc15"/><path d="M42 76 L52 68 L60 76 L68 68 L78 76" stroke="#e0f2fe" stroke-width="3.5" fill="none"/></svg>`
+      },
+      ancientRexLord: {
+        name: '太古暴龍骸骨皇', isOuter: true, hp: 490, atk: 64, def: 54, exp: 205, gold: 360,
+        art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="62" cy="56" rx="36" ry="28" fill="#fde68a" stroke="#78350f" stroke-width="4"/><circle cx="74" cy="48" r="9" fill="#451a03"/><circle cx="74" cy="48" r="3.5" fill="#ef4444"/><path d="M28 68 L78 76" stroke="#991b1b" stroke-width="6"/><polygon points="34,68 41,80 48,70 55,82 62,72" fill="#fff"/></svg>`
+      },
+      cursedPharaoh: {
+        name: '黃金法老木乃伊皇', isOuter: true, hp: 470, atk: 62, def: 52, exp: 195, gold: 345,
+        art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="34,26 86,26 94,54 26,54" fill="#eab308" stroke="#713f12" stroke-width="3"/><rect x="38" y="24" width="44" height="78" rx="18" fill="#e7e5e4" stroke="#57534e" stroke-width="3"/><path d="M38 44 L82 50 M38 60 L82 54 M38 76 L82 82" stroke="#78716c" stroke-width="4"/><circle cx="50" cy="40" r="4.5" fill="#ef4444"/><circle cx="70" cy="40" r="4.5" fill="#ef4444"/></svg>`
+      },
+      obsidianColossus: {
+        name: '黑曜熔金巨神兵', isOuter: true, hp: 560, atk: 68, def: 64, exp: 235, gold: 415,
+        art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,12 98,42 90,102 30,102 22,42" fill="#1c1917" stroke="#f59e0b" stroke-width="4"/><rect x="38" y="44" width="16" height="9" fill="#ef4444"/><rect x="66" y="44" width="16" height="9" fill="#ef4444"/><path d="M38 76 L60 66 L82 76" stroke="#facc15" stroke-width="4" fill="none"/></svg>`
+      },
+      crimsonDreadKnight: {
+        name: '血紅深淵死靈騎士', isOuter: true, hp: 590, atk: 72, def: 62, exp: 255, gold: 450,
+        art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M34 32 L46 14 L52 32 Z M86 32 L74 14 L68 32 Z" fill="#fef08a"/><rect x="36" y="30" width="48" height="68" rx="14" fill="#7f1d1d" stroke="#fca5a5" stroke-width="3"/><rect x="44" y="48" width="32" height="10" rx="4" fill="#090d16"/><circle cx="52" cy="53" r="3" fill="#facc15"/><circle cx="68" cy="53" r="3" fill="#facc15"/><line x1="94" y1="20" x2="94" y2="100" stroke="#e2e8f0" stroke-width="6"/></svg>`
+      },
+      lavaKraken: {
+        name: '煉獄火山海怪王', isBoss: true, isOuter: true, hp: 680, atk: 74, def: 60, exp: 340, gold: 620,
+        art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="38,40 60,10 82,40" fill="#44403c"/><polygon points="52,18 60,4 68,18" fill="#f97316"/><circle cx="60" cy="56" r="28" fill="#b91c1c" stroke="#fef08a" stroke-width="3"/><circle cx="49" cy="50" r="6" fill="#fef08a"/><circle cx="49" cy="50" r="3" fill="#000"/><circle cx="71" cy="50" r="6" fill="#fef08a"/><circle cx="71" cy="50" r="3" fill="#000"/><path d="M34 74 Q20 90 28 100 M48 78 Q42 98 48 106 M60 80 L60 108 M72 78 Q78 98 72 106 M86 74 Q100 90 92 100" stroke="#dc2626" stroke-width="7.5" stroke-linecap="round" fill="none"/></svg>`
+      },
+      abyssSeaGod: {
+        name: '深淵海神・克蘇魯霸王', isBoss: true, isFinal: true, hp: 2500, maxHp: 2500, atk: 88, def: 96, exp: 2500, gold: 2500,
+        art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="50" fill="rgba(168,85,247,0.22)"/><path d="M26 36 Q14 12 38 22 L46 38 Z M94 36 Q106 12 82 22 L74 38 Z" fill="#facc15" stroke="#581c87" stroke-width="2.5"/><circle cx="60" cy="50" r="26" fill="#6b21a8" stroke="#38bdf8" stroke-width="3.5"/><circle cx="49" cy="46" r="5.5" fill="#fef08a"/><circle cx="49" cy="46" r="2.5" fill="#ef4444"/><circle cx="71" cy="46" r="5.5" fill="#fef08a"/><circle cx="71" cy="46" r="2.5" fill="#ef4444"/><circle cx="60" cy="34" r="4.5" fill="#ef4444"/><path d="M38 70 Q24 90 32 104 M50 74 Q44 96 50 108 M60 76 L60 110 M70 74 Q76 96 70 108 M82 70 Q96 90 88 104" stroke="#9333ea" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`
       }
     };
 
+    /* =========================================================================
+       5. 擴充版王城商店（共 15 件裝備與道具，滿足升級與第二章高強度冒險！）
+       ========================================================================= */
     const SHOP_ITEMS = [
+      // 藥水補給 (4種)
       { id: 'herb', name: '藥草', type: 'item', price: 25, desc: '回復 45 點 HP' },
-      { id: 'hiHerb', name: '高級藥草', type: 'item', price: 75, desc: '回復 95 點 HP（外圈強敵與魔王戰必備！）' },
+      { id: 'hiHerb', name: '高級藥草', type: 'item', price: 75, desc: '回復 95 點 HP' },
       { id: 'water', name: '魔力水', type: 'item', price: 45, desc: '回復 20 點 MP' },
-      { id: 'w1', name: '海賊彎刀', type: 'weapon', atk: 8, price: 160, desc: '攻擊力 +8（海賊入門良刃）' },
-      { id: 'w2', name: '鋼鐵巨劍', type: 'weapon', atk: 16, price: 420, desc: '攻擊力 +16（攻略外圈強敵推薦！）' },
-      { id: 'w3', name: '傳說海王劍', type: 'weapon', atk: 28, price: 980, desc: '攻擊力 +28（討伐 999 HP 大魔王神器！）' },
+      { id: 'megaElixir', name: '海王神聖秘藥', type: 'item', price: 240, minCh: 2, desc: '【新世界】回復 220 HP ＋ 45 MP！' },
+
+      // 武器神兵 (6種)
+      { id: 'w1', name: '海賊彎刀', type: 'weapon', atk: 8, price: 160, desc: '攻擊力 +8' },
+      { id: 'w2', name: '鋼鐵巨劍', type: 'weapon', atk: 16, price: 420, desc: '攻擊力 +16' },
+      { id: 'w3', name: '傳說海王劍', type: 'weapon', atk: 28, price: 980, desc: '攻擊力 +28（第一章決戰神兵）' },
+      { id: 'w4', name: '星辰破浪巨刃', type: 'weapon', atk: 44, price: 1850, minCh: 2, desc: '【新世界】攻擊力 +44（劈開深海巨獸！）' },
+      { id: 'w5', name: '海神三叉神戟', type: 'weapon', atk: 62, price: 3200, minCh: 2, desc: '【新世界】攻擊力 +62（海王星神殿遺物）' },
+      { id: 'w6', name: '霸王色創世帝劍', type: 'weapon', atk: 85, price: 5400, minCh: 2, desc: '【新世界】攻擊力 +85（討伐 2500 HP 海神霸王！）' },
+
+      // 防具鎧甲 (5種)
       { id: 'a0', name: '冒險皮甲', type: 'armor', def: 6, price: 140, desc: '防禦力 +6' },
-      { id: 'a1', name: '鎖子戰甲', type: 'armor', def: 13, price: 380, desc: '防禦力 +13（大幅減輕外圈強敵傷害）' },
-      { id: 'a2', name: '霸王龍鱗鎧', type: 'armor', def: 22, price: 880, desc: '防禦力 +22（減輕魔王暗黑烈焰傷害）' }
+      { id: 'a1', name: '鎖子戰甲', type: 'armor', def: 13, price: 380, desc: '防禦力 +13' },
+      { id: 'a2', name: '霸王龍鱗鎧', type: 'armor', def: 22, price: 880, desc: '防禦力 +22（第一章決戰防具）' },
+      { id: 'a3', name: '深海泰坦聖鎧', type: 'armor', def: 35, price: 1750, minCh: 2, desc: '【新世界】防禦力 +35（大幅減輕新世界強敵傷害）' },
+      { id: 'a4', name: '星辰海神神盾鎧', type: 'armor', def: 52, price: 3400, minCh: 2, desc: '【新世界】防禦力 +52（抵禦深淵海神怒濤！）' }
     ];
 
     /* =========================================================================
-       4. 遊戲核心狀態
+       6. 遊戲核心狀態與雙章節管理
        ========================================================================= */
     let state = {};
+    let shopFilter = 'all';
 
     function initState() {
       state = {
+        chapter: 1,
         q: 0, r: 0,
         lv: 1, hp: 48, maxHp: 48, mp: 20, maxMp: 20,
         baseAtk: 13, baseDef: 6,
         weaponAtk: 0, armorDef: 0,
         ownedGear: new Set(),
         gold: 80, exp: 0, nextExp: 20,
-        herbs: 3, hiHerbs: 1, water: 2,
+        herbs: 3, hiHerbs: 1, water: 2, elixirs: 0,
         blessed: false,
-        visited: new Set(['castle']),
-        conquered: new Set(['castle']),
+        visitedCh1: new Set(['castle']),
+        conqueredCh1: new Set(['castle']),
+        visitedCh2: new Set(['c2_port']),
+        conqueredCh2: new Set(['c2_port']),
         chestsFound: 0,
         kills: 0,
         inBattle: false,
@@ -1424,15 +1610,59 @@
       };
     }
 
+    function getCurrentTiles() {
+      return state.chapter === 1 ? CHAPTER_1_TILES : CHAPTER_2_TILES;
+    }
+    function getVisitedSet() {
+      return state.chapter === 1 ? state.visitedCh1 : state.visitedCh2;
+    }
+    function getConqueredSet() {
+      return state.chapter === 1 ? state.conqueredCh1 : state.conqueredCh2;
+    }
+
     const getAtk = () => state.baseAtk + state.weaponAtk + (state.blessed ? 6 : 0);
     const getDef = () => state.baseDef + state.armorDef;
 
+    function openHelpModal() {
+      ensureBgmRunning();
+      Sound.click();
+      state.modalOpen = true;
+      document.getElementById('help-modal').classList.add('open');
+    }
+
+    function closeHelpModal() {
+      ensureBgmRunning();
+      Sound.click();
+      state.modalOpen = false;
+      document.getElementById('help-modal').classList.remove('open');
+    }
+
+    function enterChapter2() {
+      Sound.newChapter();
+      document.getElementById('chapter2-modal').classList.remove('open');
+      state.modalOpen = false;
+      state.chapter = 2;
+      state.q = 0;
+      state.r = 0;
+      state.hp = state.maxHp;
+      state.mp = state.maxMp;
+      document.body.classList.add('chapter-2');
+      renderMap();
+      setTimeout(() => centerOnHero(false), 60);
+    }
+
     /* =========================================================================
-       5. 超大高畫質六角黏土浮雕地圖渲染與滑動拖曳控制
+       7. 超大高畫質六角黏土浮雕地圖渲染與滑動拖曳控制
        ========================================================================= */
     const HEX_SIZE = 86;
-    const SVG_MIN_X = -560;
-    const SVG_MIN_Y = -510;
+
+    function getMapMetrics() {
+      if (state.chapter === 1) {
+        return { minX: -560, minY: -510, w: 1120, h: 1020 };
+      }
+      // 第二章 37 格（半徑 3 圈）需要更大的畫布與充足留白
+      return { minX: -720, minY: -660, w: 1440, h: 1320 };
+    }
 
     function hexToPixel(q, r) {
       return {
@@ -1456,15 +1686,16 @@
     }
 
     function getTile(q, r) {
-      return MAP_TILES.find(t => t.q === q && t.r === r);
+      return getCurrentTiles().find(t => t.q === q && t.r === r);
     }
 
     function centerOnHero(smooth = true) {
       const vp = document.getElementById('map-viewport');
       if (!vp) return;
+      const m = getMapMetrics();
       const { x, y } = hexToPixel(state.q, state.r);
-      const px = x - SVG_MIN_X;
-      const py = y - SVG_MIN_Y;
+      const px = x - m.minX;
+      const py = y - m.minY;
       const targetLeft = Math.max(0, px - vp.clientWidth / 2);
       const targetTop = Math.max(0, py - vp.clientHeight / 2);
       if (smooth && vp.scrollTo) {
@@ -1511,52 +1742,66 @@
 
     function renderMap() {
       const svg = document.getElementById('hex-map');
-      const sorted = [...MAP_TILES].sort((a, b) => hexToPixel(a.q, a.r).y - hexToPixel(b.q, b.r).y);
+      const m = getMapMetrics();
+      svg.setAttribute('viewBox', `${m.minX} ${m.minY} ${m.w} ${m.h}`);
+      svg.style.width = `${m.w}px`;
+      svg.style.height = `${m.h}px`;
+
+      const tiles = getCurrentTiles();
+      const visitedSet = getVisitedSet();
+      const conqueredSet = getConqueredSet();
+      const sorted = [...tiles].sort((a, b) => hexToPixel(a.q, a.r).y - hexToPixel(b.q, b.r).y);
       let html = '';
 
       for (const t of sorted) {
         const { x, y } = hexToPixel(t.q, t.r);
         const isCurrent = t.q === state.q && t.r === state.r;
         const reachable = isAdjacent(state.q, state.r, t.q, t.r);
-        const isVisited = state.visited.has(t.id);
-        const isConquered = state.conquered.has(t.id);
+        const isVisited = visitedSet.has(t.id);
+        const isConquered = conqueredSet.has(t.id);
 
         const fogClass = (!isVisited && !reachable && !isCurrent) ? 'fogged' : '';
         const cls = `hex-tile ${isCurrent ? 'current-tile' : ''} ${reachable ? 'reachable' : ''} ${fogClass}`;
         const strokeColor = isCurrent ? '#38bdf8' : (reachable ? '#facc15' : (t.type === 'snow' ? '#e0f2fe' : '#1e293b'));
         const strokeW = isCurrent || reachable ? 4.5 : 2.5;
+        const artFn = TILE_ART[t.artKey] || TILE_ART.forest;
+
+        let ringTag = '';
+        if (t.bossHpLabel) {
+          ringTag = `
+            <rect x="${x - 36}" y="${y - 54}" width="72" height="18" rx="9" fill="#7f1d1d" stroke="#fef08a" stroke-width="1.5" style="pointer-events:none;"/>
+            <text x="${x}" y="${y - 42}" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a" style="pointer-events:none;">${t.bossHpLabel}</text>`;
+        } else if (state.chapter === 1 && t.ring === 2) {
+          ringTag = `
+            <rect x="${x - 24}" y="${y - 52}" width="48" height="16" rx="8" fill="rgba(88,28,135,0.88)" stroke="#e9d5ff" stroke-width="1.2" style="pointer-events:none;"/>
+            <text x="${x}" y="${y - 41}" text-anchor="middle" font-size="10" font-weight="900" fill="#f3e8ff" style="pointer-events:none;">外圈強敵</text>`;
+        } else if (state.chapter === 2 && t.ring >= 2) {
+          const tagFill = t.ring === 3 ? 'rgba(159,18,57,0.9)' : 'rgba(88,28,135,0.88)';
+          const tagTxt = t.ring === 3 ? '三重極限' : '二重強敵';
+          ringTag = `
+            <rect x="${x - 24}" y="${y - 52}" width="48" height="16" rx="8" fill="${tagFill}" stroke="#fde68a" stroke-width="1.2" style="pointer-events:none;"/>
+            <text x="${x}" y="${y - 41}" text-anchor="middle" font-size="10" font-weight="900" fill="#fef08a" style="pointer-events:none;">${tagTxt}</text>`;
+        }
 
         html += `
           <g class="${cls}" onclick="onHexClick(${t.q}, ${t.r})">
-            <!-- 黏土底盤陰影與厚實底座 -->
             <polygon points="${hexPoints(x, y + 17, HEX_SIZE - 1)}" fill="rgba(0,0,0,0.48)" />
             <polygon points="${hexPoints(x, y + 13, HEX_SIZE - 2)}" fill="${t.edgeColor}" />
             <polygon points="${hexPoints(x, y + 6, HEX_SIZE - 2)}" fill="${t.midColor}" />
-            <!-- 黏土表面主體 -->
             <polygon points="${hexPoints(x, y, HEX_SIZE - 2)}" fill="${t.topColor}" stroke="${strokeColor}" stroke-width="${strokeW}" class="${reachable ? 'reachable-ring' : ''}" />
-            <!-- 立體內倒角高光框 -->
             <polygon points="${hexPoints(x, y, HEX_SIZE - 8)}" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2.2" />
             <polygon points="${hexPoints(x, y + 1.5, HEX_SIZE - 11)}" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="1.5" />
 
-            <!-- 手工黏土浮雕地景插畫 -->
             <g style="pointer-events:none;">
-              ${t.renderArt(x, y - 4)}
+              ${artFn(x, y - 4)}
             </g>
 
-            <!-- 地塊名稱銘牌 -->
-            <rect x="${x - 46}" y="${y + 34}" width="92" height="19" rx="9.5" fill="rgba(7,7,12,0.82)" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" style="pointer-events:none;"/>
-            <text x="${x}" y="${y + 47}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff" style="pointer-events:none;">${t.name}</text>
+            <rect x="${x - 48}" y="${y + 34}" width="96" height="19" rx="9.5" fill="rgba(7,7,12,0.84)" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" style="pointer-events:none;"/>
+            <text x="${x}" y="${y + 47}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" style="pointer-events:none;">${t.name}</text>
 
             ${isConquered && t.type !== 'town' ? `<text x="${x + 38}" y="${y - 38}" font-size="18" style="pointer-events:none;">⭐</text>` : ''}
             ${t.type === 'snow' ? `<text x="${x - 42}" y="${y - 36}" font-size="16" style="pointer-events:none;">❄️</text>` : ''}
-            ${t.ring === 2 && t.id !== 'labyrinth' ? `
-              <rect x="${x - 24}" y="${y - 52}" width="48" height="16" rx="8" fill="rgba(88,28,135,0.88)" stroke="#e9d5ff" stroke-width="1.2" style="pointer-events:none;"/>
-              <text x="${x}" y="${y - 41}" text-anchor="middle" font-size="10" font-weight="900" fill="#f3e8ff" style="pointer-events:none;">外圈強敵</text>
-            ` : ''}
-            ${t.id === 'labyrinth' ? `
-              <rect x="${x - 32}" y="${y - 54}" width="64" height="18" rx="9" fill="#7f1d1d" stroke="#fef08a" stroke-width="1.5" style="pointer-events:none;"/>
-              <text x="${x}" y="${y - 42}" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a" style="pointer-events:none;">999 HP</text>
-            ` : ''}
+            ${ringTag}
           </g>`;
       }
 
@@ -1574,8 +1819,36 @@
 
     function updateHUD() {
       const tile = getTile(state.q, state.r);
-      document.getElementById('hud-location').textContent = `吉吉大陸 · ${tile.name}`;
-      document.getElementById('hud-progress').textContent = `${state.conquered.size}/${MAP_TILES.length}`;
+      const tiles = getCurrentTiles();
+      const conqueredSet = getConqueredSet();
+
+      const chBadge = document.getElementById('chapter-badge');
+      const mapPill = document.getElementById('map-pill-title');
+      const legend = document.getElementById('map-legend');
+
+      if (state.chapter === 1) {
+        chBadge.textContent = '第一章 · 🗺️ 吉吉大陸';
+        chBadge.className = 'continent-tag';
+        mapPill.textContent = '🧭 第一章：吉吉大陸（19格）';
+        document.getElementById('hud-location').textContent = `吉吉大陸 · ${tile.name}`;
+        legend.innerHTML = `
+          <span>🟢 內圈（LV1~3 練功區）</span>
+          <span>🔥 外圈（LV4~5 裝備強化強敵）</span>
+          <span>❄️ 雪地（冰怪弱火 1.5x）</span>
+          <span>💀 北方迷宮（999 HP 大魔王）</span>`;
+      } else {
+        chBadge.textContent = '第二章 · 🌊 幻海星辰新世界';
+        chBadge.className = 'continent-tag ch2';
+        mapPill.textContent = '🧭 第二章：幻海星辰新世界（37格）';
+        document.getElementById('hud-location').textContent = `幻海星辰新世界 · ${tile.name}`;
+        legend.innerHTML = `
+          <span>🔵 一重海域（新世界入門）</span>
+          <span>🟣 二重強敵 / 🔴 三重極限</span>
+          <span>❄️ 冰域（弱火 1.5x）</span>
+          <span>👑 北方神殿（2500 HP 海神霸王）</span>`;
+      }
+
+      document.getElementById('hud-progress').textContent = `${conqueredSet.size}/${tiles.length}`;
       document.getElementById('hud-chests').textContent = state.chestsFound;
       document.getElementById('hud-lv').textContent = state.lv;
       document.getElementById('hud-hp').textContent = `${state.hp}/${state.maxHp}`;
@@ -1588,7 +1861,7 @@
       badgeEl.textContent = tile.badge;
       badgeEl.className = tile.type === 'snow'
         ? 'badge badge-sky'
-        : (tile.type === 'boss' ? 'badge badge-rose' : (tile.ring === 2 ? 'badge badge-purple' : 'badge badge-amber'));
+        : (tile.type === 'boss' ? 'badge badge-rose' : (tile.ring >= 2 ? 'badge badge-purple' : (state.chapter === 2 ? 'badge badge-cyan' : 'badge badge-amber')));
 
       document.getElementById('tile-title').textContent = `🧭 ${tile.name}`;
       document.getElementById('tile-desc').textContent = tile.desc;
@@ -1604,7 +1877,11 @@
         actions.innerHTML = `
           <button onclick="useShrine()" class="dq-btn" style="padding: 8px 14px; font-size: 13px; border-color: #38bdf8; color: #bae6fd;">✨ 接受秘境祝福</button>`;
       } else {
-        const label = tile.id === 'labyrinth' ? '💀 挑戰 999 HP 大魔王！' : (tile.type === 'boss' ? '🔥 挑戰火山章魚王！' : '⚔️ 再次探索戰鬥');
+        let label = '⚔️ 再次探索戰鬥';
+        if (tile.id === 'labyrinth') label = '💀 挑戰 999 HP 大魔王！';
+        else if (tile.id === 'c2_r3_1') label = '👑 決戰 2500 HP 深淵海神！';
+        else if (tile.type === 'boss') label = '🔥 挑戰區域霸主！';
+
         actions.innerHTML = `
           <button onclick="triggerTileEncounter('${tile.id}')" class="dq-btn" style="padding: 8px 14px; font-size: 13px; border-color: #fb7185; color: #fecdd3;">${label}</button>`;
       }
@@ -1624,14 +1901,14 @@
       state.q = q;
       state.r = r;
       const tile = getTile(q, r);
-      state.visited.add(tile.id);
+      getVisitedSet().add(tile.id);
       renderMap();
       centerOnHero(true);
 
       if (tile.type === 'battle' || tile.type === 'snow' || tile.type === 'boss') {
         setTimeout(() => triggerTileEncounter(tile.id), 260);
       } else if (tile.type === 'shrine') {
-        state.conquered.add(tile.id);
+        getConqueredSet().add(tile.id);
         renderMap();
         if (Math.random() < 0.45) {
           setTimeout(() => openRandomChest(tile.name), 320);
@@ -1640,7 +1917,7 @@
     }
 
     function triggerTileEncounter(tileId) {
-      const tile = MAP_TILES.find(t => t.id === tileId);
+      const tile = getCurrentTiles().find(t => t.id === tileId);
       if (!tile || !tile.monsters) return;
       const monsterKey = tile.monsters[Math.floor(Math.random() * tile.monsters.length)];
       startBattle(monsterKey, tile.id);
@@ -1671,7 +1948,8 @@
       state.hp = state.maxHp;
       state.mp = state.maxMp;
       updateHUD();
-      document.getElementById('tile-desc').textContent = '✨ 在黃金王城宿屋睡了一頓好覺！HP 與 MP 已完全回復！';
+      const cityName = state.chapter === 1 ? '黃金王城' : '星辰海賊王港';
+      document.getElementById('tile-desc').textContent = `✨ 在${cityName}宿屋睡了一頓好覺！HP 與 MP 已完全回復！`;
     }
 
     function useShrine() {
@@ -1680,9 +1958,9 @@
       state.hp = state.maxHp;
       state.mp = state.maxMp;
       state.blessed = true;
-      state.conquered.add(getTile(state.q, state.r).id);
+      getConqueredSet().add(getTile(state.q, state.r).id);
       renderMap();
-      document.getElementById('tile-desc').textContent = '💎 獲得吉吉大陸秘境祝福！體力魔力全滿，攻擊力額外 +6！';
+      document.getElementById('tile-desc').textContent = '💎 獲得秘境神劍祝福！體力魔力全滿，攻擊力額外 +6！';
     }
 
     function openRandomChest(areaName) {
@@ -1690,36 +1968,51 @@
       state.chestsFound++;
       Sound.chest();
 
+      const chMult = state.chapter === 2 ? 2.2 : 1;
       const roll = Math.random();
       const lootLines = [];
 
       if (roll < 0.28) {
-        const g = 50 + Math.floor(Math.random() * 50) + state.lv * 12;
+        const g = Math.floor((50 + Math.floor(Math.random() * 50) + state.lv * 14) * chMult);
         state.gold += g;
         lootLines.push(`🪙 海賊金幣：+${g} G`);
-        if (Math.random() < 0.55) { state.herbs++; lootLines.push('🌿 藥草：+1'); }
+        if (Math.random() < 0.55) {
+          if (state.chapter === 2) { state.elixirs++; lootLines.push('🍷 海王神聖秘藥：+1'); }
+          else { state.herbs++; lootLines.push('🌿 藥草：+1'); }
+        }
       } else if (roll < 0.56) {
-        state.herbs += 2;
-        const g = 30 + state.lv * 10;
+        const g = Math.floor((35 + state.lv * 12) * chMult);
         state.gold += g;
-        lootLines.push('🌿 藥草：+2');
+        if (state.chapter === 2) {
+          state.hiHerbs += 2;
+          lootLines.push('🧪 高級藥草：+2');
+        } else {
+          state.herbs += 2;
+          lootLines.push('🌿 藥草：+2');
+        }
         lootLines.push(`💰 金幣：+${g} G`);
       } else if (roll < 0.80) {
         state.water += 2;
-        const g = 35 + state.lv * 10;
+        const g = Math.floor((40 + state.lv * 12) * chMult);
         state.gold += g;
         lootLines.push('💧 魔力水：+2');
         lootLines.push(`💰 金幣：+${g} G`);
       } else {
-        const g = 100 + state.lv * 18;
+        const g = Math.floor((110 + state.lv * 20) * chMult);
         state.gold += g;
-        state.hiHerbs += 1;
-        state.water += 1;
-        lootLines.push(`💎 稀有「寶石碎片」：換得 +${g} G！`);
-        lootLines.push('🧪 高級藥草 +1、💧 魔力水 +1');
+        if (state.chapter === 2) {
+          state.elixirs += 1;
+          lootLines.push(`💎 傳說「星辰寶石」：換得 +${g} G！`);
+          lootLines.push('🍷 海王神聖秘藥：+1');
+        } else {
+          state.hiHerbs += 1;
+          state.water += 1;
+          lootLines.push(`💎 稀有「寶石碎片」：換得 +${g} G！`);
+          lootLines.push('🧪 高級藥草 +1、💧 魔力水 +1');
+        }
       }
 
-      document.getElementById('chest-subtitle').textContent = `在吉吉大陸「${areaName}」探索時發現了閃亮寶箱！`;
+      document.getElementById('chest-subtitle').textContent = `在「${areaName}」探索時發現了閃亮的海賊寶箱！`;
       document.getElementById('chest-loot').innerHTML = lootLines.map(l => `<div>${l}</div>`).join('');
       document.getElementById('chest-modal').classList.add('open');
       updateHUD();
@@ -1735,6 +2028,9 @@
       ensureBgmRunning();
       Sound.click();
       state.modalOpen = true;
+      document.getElementById('shop-title').textContent = state.chapter === 1
+        ? '🏰 黃金王城 · 海賊裝備與道具店'
+        : '⚓ 星辰海賊王港 · 新世界神兵秘藥店';
       document.getElementById('shop-modal').classList.add('open');
       renderShop();
     }
@@ -1745,10 +2041,26 @@
       document.getElementById('shop-modal').classList.remove('open');
     }
 
+    function setShopFilter(filter) {
+      Sound.click();
+      shopFilter = filter;
+      ['all', 'weapon', 'armor', 'item'].forEach(k => {
+        const el = document.getElementById(`tab-${k}`);
+        if (el) el.className = k === filter ? 'shop-tab active' : 'shop-tab';
+      });
+      renderShop();
+    }
+
     function renderShop() {
       document.getElementById('shop-gold').textContent = state.gold;
       const list = document.getElementById('shop-list');
-      list.innerHTML = SHOP_ITEMS.map(item => {
+      const available = SHOP_ITEMS.filter(item => {
+        if (item.minCh && state.chapter < item.minCh) return false;
+        if (shopFilter !== 'all' && item.type !== shopFilter) return false;
+        return true;
+      });
+
+      list.innerHTML = available.map(item => {
         const owned = item.type !== 'item' && state.ownedGear.has(item.id);
         const canBuy = !owned && state.gold >= item.price;
         return `
@@ -1771,6 +2083,7 @@
       if (item.id === 'herb') state.herbs++;
       else if (item.id === 'hiHerb') state.hiHerbs++;
       else if (item.id === 'water') state.water++;
+      else if (item.id === 'megaElixir') state.elixirs++;
       else if (item.type === 'weapon') {
         state.ownedGear.add(item.id);
         if (item.atk > state.weaponAtk) state.weaponAtk = item.atk;
@@ -1784,7 +2097,7 @@
     }
 
     /* =========================================================================
-       6. 回合制戰鬥系統
+       8. 回合制戰鬥系統
        ========================================================================= */
     let battle = null;
     let typingTimer = null;
@@ -1832,6 +2145,7 @@
         gold: m.gold,
         isOuter: !!m.isOuter,
         isBoss: !!m.isBoss,
+        isChapter1Boss: !!m.isChapter1Boss,
         isFinal: !!m.isFinal,
         bossCharged: false,
         defending: false,
@@ -1845,14 +2159,17 @@
       const bossBadge = document.getElementById('b-boss-badge');
       const hpBar = document.getElementById('b-monster-hpbar');
 
-      if (battle.isOuter && !battle.isFinal) tierBadge.classList.remove('hidden');
+      const isEpicBoss = battle.isChapter1Boss || battle.isFinal;
+
+      if (battle.isOuter && !isEpicBoss) tierBadge.classList.remove('hidden');
       else tierBadge.classList.add('hidden');
 
       if (battle.element === 'ice') attrBadge.classList.remove('hidden');
       else attrBadge.classList.add('hidden');
 
-      if (battle.isFinal) {
+      if (isEpicBoss) {
         bossBadge.classList.remove('hidden');
+        bossBadge.textContent = battle.isFinal ? '👑 終極海神霸王' : '👑 第一章大魔王';
         hpBar.classList.add('epic-boss-bar');
       } else {
         bossBadge.classList.add('hidden');
@@ -1869,18 +2186,21 @@
 
       document.getElementById('battle-modal').classList.add('open');
 
-      const tileObj = MAP_TILES.find(t => t.id === tileId);
-      const isOuterBattle = battle.isOuter || (tileObj && tileObj.ring === 2);
+      const tileObj = getCurrentTiles().find(t => t.id === tileId);
+      const isOuterBattle = battle.isOuter || (tileObj && tileObj.ring >= 2);
 
-      if (battle.isFinal) {
+      if (isEpicBoss) {
         setBgmMode('boss');
         Sound.bossEncounter();
-        typeLog(`【史詩決戰】${m.name}（HP 999）降臨了！\n「渺小的海賊，就在暗黑烈焰中化為灰燼吧！」`, () => { battle.busy = false; });
+        const quote = battle.isFinal
+          ? `【最終決戰】${m.name}（HP 2500）從深淵甦醒了！\n「妄圖征服新世界的海賊，就葬身在無盡怒濤之中吧！」`
+          : `【第一章決戰】${m.name}（HP 999）降臨了！\n「渺小的海賊，就在暗黑烈焰中化為灰燼吧！」`;
+        typeLog(quote, () => { battle.busy = false; });
       } else {
         setBgmMode(isOuterBattle ? 'battleOuter' : 'battleInner');
         Sound.encounter();
         const attrIntro = battle.element === 'ice' ? '（❄️ 冰屬性：弱點是火焰咒文！）' : '';
-        const outerIntro = isOuterBattle ? '\n⚠️ 外圈強化強敵！請善用技能、防禦與高級藥草！' : '';
+        const outerIntro = isOuterBattle ? '\n⚠️ 強敵來襲！請善用技能、防禦與補給藥水！' : '';
         typeLog(`${m.name} 出現了！${attrIntro}${outerIntro}`, () => { battle.busy = false; });
       }
     }
@@ -1955,6 +2275,9 @@
           <button onclick="useItem('water')" ${state.water <= 0 ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
             <span>💧 魔力水 (+20 MP)</span><span>剩 ${state.water}</span>
           </button>
+          <button onclick="useItem('elixir')" ${state.elixirs <= 0 ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between; border-color:#f472b6; color:#fbcfe8;">
+            <span>🍷 海王神聖秘藥 (+220HP/+45MP)</span><span>剩 ${state.elixirs}</span>
+          </button>
           <button onclick="closeSubMenu()" class="dq-btn" style="padding:5px; font-size:12px; color:#94a3b8;">↩ 返回</button>`;
       }
     }
@@ -1980,7 +2303,7 @@
 
       if (action === 'attack') {
         const isCrit = Math.random() < 0.22;
-        const base = Math.max(5, getAtk() - Math.floor(battle.def * 0.45) + Math.floor(Math.random() * 6 - 2));
+        const base = Math.max(6, getAtk() - Math.floor(battle.def * 0.45) + Math.floor(Math.random() * 6 - 2));
         const dmg = isCrit ? Math.floor(base * 1.8) : base;
         battle.hp = Math.max(0, battle.hp - dmg);
         isCrit ? Sound.crit() : Sound.attack();
@@ -1993,7 +2316,7 @@
         typeLog(msg, () => checkBattleEnd());
       } else if (action === 'defend') {
         battle.defending = true;
-        const mpGain = 5;
+        const mpGain = 6;
         state.mp = Math.min(state.maxMp, state.mp + mpGain);
         Sound.defend();
         popDamage(`防禦! +${mpGain} MP`, '#38bdf8');
@@ -2017,7 +2340,7 @@
 
       if (spell === 'heal') {
         state.mp -= 4;
-        const heal = 34 + state.lv * 8;
+        const heal = 38 + state.lv * 10;
         state.hp = Math.min(state.maxHp, state.hp + heal);
         Sound.heal();
         popDamage(`+${heal} HP`, '#4ade80');
@@ -2025,7 +2348,7 @@
         typeLog(`海賊王詠唱了「回復咒文」！\n回復了 ${heal} 點 HP！`, () => setTimeout(enemyTurn, 500));
       } else if (spell === 'fire') {
         state.mp -= 4;
-        let dmg = 22 + state.lv * 6 + Math.floor(Math.random() * 6);
+        let dmg = 24 + state.lv * 7 + Math.floor(Math.random() * 6);
         const isWeak = battle.element === 'ice';
         if (isWeak) dmg = Math.floor(dmg * 1.5);
         battle.hp = Math.max(0, battle.hp - dmg);
@@ -2044,7 +2367,7 @@
         typeLog(`海賊王使出絕技「爆裂斬」！\n對 ${battle.name} 造成 ${dmg} 點猛烈傷害！`, () => checkBattleEnd());
       } else if (spell === 'thunder') {
         state.mp -= 9;
-        const dmg = Math.max(25, 58 + state.lv * 10 - Math.floor(battle.def * 0.35) + Math.floor(Math.random() * 12));
+        const dmg = Math.max(28, 60 + state.lv * 11 - Math.floor(battle.def * 0.35) + Math.floor(Math.random() * 12));
         battle.hp = Math.max(0, battle.hp - dmg);
         Sound.thunder();
         hitMonsterVisual(`雷擊 ${dmg}!`, '#38bdf8');
@@ -2052,7 +2375,7 @@
         typeLog(`海賊王召喚了「雷擊咒文」！\n天降落雷造成 ${dmg} 點巨大傷害！`, () => checkBattleEnd());
       } else if (spell === 'pirateUlt') {
         state.mp -= 12;
-        const dmg = Math.max(30, Math.floor(getAtk() * 2.15) - Math.floor(battle.def * 0.85) + state.lv * 8 + Math.floor(Math.random() * 12));
+        const dmg = Math.max(32, Math.floor(getAtk() * 2.15) - Math.floor(battle.def * 0.85) + state.lv * 8 + Math.floor(Math.random() * 12));
         battle.hp = Math.max(0, battle.hp - dmg);
         Sound.ultimate();
         hitMonsterVisual(`極限海賊斬 ${dmg}!`, '#fbbf24');
@@ -2081,13 +2404,21 @@
         popDamage('+95 HP', '#34d399');
         updateBattleUI();
         typeLog('海賊王使用了「高級藥草」！\n生命力大幅回復了 95 點 HP！', () => setTimeout(enemyTurn, 500));
-      } else {
+      } else if (item === 'water') {
         state.water--;
         state.mp = Math.min(state.maxMp, state.mp + 20);
         Sound.heal();
         popDamage('+20 MP', '#38bdf8');
         updateBattleUI();
         typeLog('海賊王喝下了「魔力水」！\n回復了 20 點 MP！', () => setTimeout(enemyTurn, 500));
+      } else if (item === 'elixir') {
+        state.elixirs--;
+        state.hp = Math.min(state.maxHp, state.hp + 220);
+        state.mp = Math.min(state.maxMp, state.mp + 45);
+        Sound.heal();
+        popDamage('+220 HP / +45 MP', '#f472b6');
+        updateBattleUI();
+        typeLog('海賊王飲用了「海王神聖秘藥」！\n生命力與魔力瞬間爆發回復！', () => setTimeout(enemyTurn, 500));
       }
     }
 
@@ -2097,17 +2428,17 @@
         state.kills++;
         state.exp += battle.exp;
         state.gold += battle.gold;
-        state.conquered.add(battle.tileId);
+        getConqueredSet().add(battle.tileId);
 
         let levelMsg = '';
         while (state.exp >= state.nextExp) {
           state.exp -= state.nextExp;
           state.lv++;
-          state.nextExp = Math.floor(state.nextExp * 1.42);
-          state.maxHp += 15;
-          state.maxMp += 7;
-          state.baseAtk += 4;
-          state.baseDef += 2;
+          state.nextExp = Math.floor(state.nextExp * 1.4);
+          state.maxHp += 18;
+          state.maxMp += 8;
+          state.baseAtk += 5;
+          state.baseDef += 3;
           state.hp = state.maxHp;
           state.mp = state.maxMp;
           Sound.levelUp();
@@ -2121,7 +2452,12 @@
         updateBattleUI();
         typeLog(`打倒了 ${battle.name}！\n獲得 ${battle.exp} EXP 與 ${battle.gold} G！${levelMsg}`, () => {
           setTimeout(() => {
-            if (battle.isFinal) {
+            if (battle.isChapter1Boss) {
+              endBattleClean(false);
+              state.modalOpen = true;
+              Sound.newChapter();
+              document.getElementById('chapter2-modal').classList.add('open');
+            } else if (battle.isFinal) {
               endBattleClean(false);
               showEndModal(true);
             } else {
@@ -2136,13 +2472,17 @@
 
     function enemyTurn() {
       const box = document.getElementById('battle-container');
+      const isEpicBoss = battle.isChapter1Boss || battle.isFinal;
 
-      if (battle.isFinal) {
+      if (isEpicBoss) {
         if (!battle.bossCharged && Math.random() < 0.28) {
           battle.bossCharged = true;
           Sound.bossCharge();
           updateBattleUI();
-          typeLog(`${battle.name} 正在集中深淵魔力「蓄力」！\n⚠️ 下一回合將釋放毀滅性攻擊，快考慮防禦或回復！`, () => {
+          const chargeTxt = battle.isFinal
+            ? `${battle.name} 正在凝聚深海星辰怒濤「蓄力」！\n⚠️ 下一回合將釋放「深淵海嘯滅世炮」，快防禦或回復！`
+            : `${battle.name} 正在集中深淵魔力「蓄力」！\n⚠️ 下一回合將釋放毀滅性攻擊，快考慮防禦或回復！`;
+          typeLog(chargeTxt, () => {
             battle.defending = false;
             battle.busy = false;
             updateBattleUI();
@@ -2150,17 +2490,17 @@
           return;
         }
 
-        const isDarkFlame = battle.bossCharged || Math.random() < 0.45;
-        let raw = Math.max(6, battle.atk - Math.floor(getDef() * 0.55) + Math.floor(Math.random() * 6 - 2));
-        if (isDarkFlame) raw = Math.floor(raw * 1.3);
+        const isSpecial = battle.bossCharged || Math.random() < 0.45;
+        let raw = Math.max(8, battle.atk - Math.floor(getDef() * 0.52) + Math.floor(Math.random() * 8 - 2));
+        if (isSpecial) raw = Math.floor(raw * 1.32);
         if (battle.bossCharged) raw = Math.floor(raw * 1.55);
-        if (battle.defending) raw = Math.max(2, Math.floor(raw * 0.5));
+        if (battle.defending) raw = Math.max(3, Math.floor(raw * 0.5));
 
         const wasCharged = battle.bossCharged;
         battle.bossCharged = false;
         state.hp = Math.max(0, state.hp - raw);
 
-        isDarkFlame ? Sound.darkFlame() : Sound.hurt();
+        isSpecial ? Sound.darkFlame() : Sound.hurt();
         box.classList.remove('screen-shake');
         void box.offsetWidth;
         box.classList.add('screen-shake');
@@ -2169,11 +2509,20 @@
         battle.defending = false;
         updateBattleUI();
 
-        const skillLabel = wasCharged
-          ? `${battle.name} 釋放蓄力已久的「暗黑烈焰」！！🔥💀\n海賊王承受了 ${raw} 點劇烈傷害！${guardNote}`
-          : (isDarkFlame
-              ? `${battle.name} 噴吐出「暗黑烈焰」！🔥\n海賊王受到了 ${raw} 點傷害！${guardNote}`
-              : `${battle.name} 揮出「骷髏重擊」！💀\n海賊王受到了 ${raw} 點傷害！${guardNote}`);
+        let skillLabel = '';
+        if (battle.isFinal) {
+          skillLabel = wasCharged
+            ? `${battle.name} 釋放蓄力已久的「深淵海嘯滅世炮」！！🌊⚡\n海賊王承受了 ${raw} 點毀滅傷害！${guardNote}`
+            : (isSpecial
+                ? `${battle.name} 喚起「克蘇魯暗潮觸手」！🐙\n海賊王受到了 ${raw} 點傷害！${guardNote}`
+                : `${battle.name} 揮出「海神三叉重擊」！🔱\n海賊王受到了 ${raw} 點傷害！${guardNote}`);
+        } else {
+          skillLabel = wasCharged
+            ? `${battle.name} 釋放蓄力已久的「暗黑烈焰」！！🔥💀\n海賊王承受了 ${raw} 點劇烈傷害！${guardNote}`
+            : (isSpecial
+                ? `${battle.name} 噴吐出「暗黑烈焰」！🔥\n海賊王受到了 ${raw} 點傷害！${guardNote}`
+                : `${battle.name} 揮出「骷髏重擊」！💀\n海賊王受到了 ${raw} 點傷害！${guardNote}`);
+        }
 
         typeLog(skillLabel, () => {
           if (state.hp <= 0) {
@@ -2189,7 +2538,7 @@
       }
 
       const useIceSkill = battle.element === 'ice' && Math.random() < 0.45;
-      let raw = Math.max(3, battle.atk - Math.floor(getDef() * 0.52) + Math.floor(Math.random() * 5 - 2));
+      let raw = Math.max(4, battle.atk - Math.floor(getDef() * 0.5) + Math.floor(Math.random() * 6 - 2));
       if (useIceSkill) raw = Math.floor(raw * 1.25);
       if (battle.defending) raw = Math.max(1, Math.floor(raw * 0.5));
 
@@ -2228,7 +2577,8 @@
       renderMap();
 
       if (checkChest && currentTile && currentTile.type !== 'town') {
-        const chestChance = currentTile.id === 'coralTreasure' ? 0.60 : 0.45;
+        const highChestIds = ['coralTreasure', 'c2_r1_6', 'c2_r2_3', 'c2_r3_3'];
+        const chestChance = highChestIds.includes(currentTile.id) ? 0.62 : 0.46;
         if (Math.random() < chestChance) {
           setTimeout(() => openRandomChest(currentTile.name), 260);
         }
@@ -2239,15 +2589,18 @@
       state.modalOpen = true;
       setBgmMode('field');
       document.getElementById('end-icon').textContent = victory ? '👑' : '💀';
-      document.getElementById('end-title').textContent = victory ? '恭喜通關！成為吉吉大陸海賊王！' : '海賊王力盡倒下了...';
+      document.getElementById('end-title').textContent = victory
+        ? '全章節完全制霸！真正的海賊王誕生！'
+        : '海賊王力盡倒下了...';
       document.getElementById('end-desc').textContent = victory
-        ? '你成功征服了吉吉大陸的血色骷髏迷宮，擊敗了擁有 999 HP 的血色骷髏魔王，成為傳說中的海賊王！'
-        : '別氣餒！先在第一圈（內圈）練功開寶箱存錢，到黃金王城買齊鋼鐵巨劍／傳說海王劍、鎖子戰甲與高級藥草，再挑戰外圈強敵與大魔王吧！';
+        ? '你不僅征服了吉吉大陸的 999 HP 血色骷髏魔王，更橫渡新世界擊敗了 2500 HP 的「深淵海神・克蘇魯霸王」，成為名震雙大陸的傳說海賊王！'
+        : '別氣餒！先在當前大陸練功開寶箱存錢，回王城商店購買更高階的神兵利器、鎧甲與秘藥，再來挑戰強敵與大魔王吧！';
       document.getElementById('end-stats').innerHTML = `
-        <div>🏅 最終等級：<strong style="color:#fcd34d;">LV.${state.lv}</strong></div>
+        <div>🏅 最終等級：<strong style="color:#fcd34d;">LV.${state.lv}</strong>（攻擊 ${getAtk()} / 防禦 ${getDef()}）</div>
         <div>⚔️ 擊敗魔物：<strong style="color:#fda4af;">${state.kills} 隻</strong></div>
         <div>🎁 開啟寶箱：<strong style="color:#fef08a;">${state.chestsFound} 個</strong></div>
-        <div>🗺️ 吉吉大陸征服：<strong style="color:#7dd3fc;">${state.conquered.size} / ${MAP_TILES.length} 格</strong></div>`;
+        <div>🗺️ 第一章吉吉大陸：<strong style="color:#fbbf24;">${state.conqueredCh1.size} / 19 格</strong></div>
+        <div>🌊 第二章幻海星辰：<strong style="color:#38bdf8;">${state.conqueredCh2.size} / 37 格</strong></div>`;
       document.getElementById('end-modal').classList.add('open');
     }
 
@@ -2255,6 +2608,7 @@
       Sound.click();
       state.modalOpen = false;
       setBgmMode('field');
+      document.body.classList.remove('chapter-2');
       document.getElementById('end-modal').classList.remove('open');
       initState();
       renderMap();
@@ -2265,6 +2619,7 @@
       initState();
       setupMapDrag();
       renderMap();
+      state.modalOpen = true; // 開始畫面顯示遊玩教學視窗
       setTimeout(() => centerOnHero(false), 60);
     });
   </script>
