@@ -449,6 +449,40 @@
       align-items: center;
       justify-content: center;
     }
+    .boss-arena-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .minion-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #475569;
+      border-radius: 10px;
+      padding: 6px 8px;
+      width: 112px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .minion-card.selected-target,
+    #b-boss-target.selected-target {
+      border-color: #facc15 !important;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
+    }
+    .minion-card.dead {
+      opacity: 0.35;
+      filter: grayscale(1);
+      pointer-events: none;
+    }
+    .boss-target-box {
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
 
     /* 中置海賊王 HP / MP 狀態欄 */
     .hero-battle-bar {
@@ -810,22 +844,52 @@
           <span id="b-charge-badge" class="hidden" style="font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: #ea580c; color: #fef9c3;">🔥 蓄力爆發中！</span>
         </div>
 
-        <div class="monster-hp-row">
-          <div id="b-hpbar-wrap" class="hp-bar-bg">
-            <div id="b-monster-hpbar" class="hp-bar-fill" style="width: 100%;"></div>
-          </div>
-          <span id="b-monster-hptext" style="font-size: 13px; font-weight: 900; color: #fda4af; white-space: nowrap;" class="pixel-num">HP: 999 / 999</span>
+        <div id="b-target-hint" class="hidden" style="font-size: 11px; color: #fde047; margin-bottom: 4px; font-weight: 700;">
+          🎯 點擊角色可切換攻擊目標（當前鎖定：<span id="b-target-label">深淵海神</span>）
         </div>
 
-        <div id="b-monster-art" class="monster-art monster-idle"></div>
+        <div class="boss-arena-row">
+          <!-- 左側召喚守衛 -->
+          <div id="b-minion-0" onclick="selectBattleTarget(0)" class="minion-card hidden">
+            <div style="font-size: 11px; font-weight: 900; color: #7dd3fc; margin-bottom: 2px;" id="m0-name">深淵觸手守衛</div>
+            <div style="width: 100%; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-bottom: 2px;">
+              <div id="m0-hpbar" style="height: 100%; background: #38bdf8; width: 100%; transition: width 0.25s;"></div>
+            </div>
+            <div id="m0-hptext" style="font-size: 10px; color: #bae6fd; font-weight: 700;" class="pixel-num">850/850</div>
+            <div id="m0-art" style="width: 58px; height: 58px; margin: 2px auto 0;"></div>
+          </div>
+
+          <!-- 主目標（魔王 / 怪物本體） -->
+          <div id="b-boss-target" onclick="selectBattleTarget(-1)" class="boss-target-box" style="display: flex; flex-direction: column; align-items: center;">
+            <div class="monster-hp-row">
+              <div id="b-hpbar-wrap" class="hp-bar-bg">
+                <div id="b-monster-hpbar" class="hp-bar-fill" style="width: 100%;"></div>
+              </div>
+              <span id="b-monster-hptext" style="font-size: 13px; font-weight: 900; color: #fda4af; white-space: nowrap;" class="pixel-num">HP: 999 / 999</span>
+            </div>
+            <div id="b-monster-art" class="monster-art monster-idle"></div>
+          </div>
+
+          <!-- 右側召喚守衛 -->
+          <div id="b-minion-1" onclick="selectBattleTarget(1)" class="minion-card hidden">
+            <div style="font-size: 11px; font-weight: 900; color: #c084fc; margin-bottom: 2px;" id="m1-name">星淵魔導守衛</div>
+            <div style="width: 100%; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-bottom: 2px;">
+              <div id="m1-hpbar" style="height: 100%; background: #a855f7; width: 100%; transition: width 0.25s;"></div>
+            </div>
+            <div id="m1-hptext" style="font-size: 10px; color: #e9d5ff; font-weight: 700;" class="pixel-num">880/880</div>
+            <div id="m1-art" style="width: 58px; height: 58px; margin: 2px auto 0;"></div>
+          </div>
+        </div>
+
         <div id="b-fx-layer" style="position: absolute; inset: 0; pointer-events: none;"></div>
       </div>
 
       <!-- 2. 戰鬥中央：海賊王 HP / MP 狀態欄（位於怪物與指令之間） -->
       <div class="dq-window hero-battle-bar">
-        <div style="font-weight: 900; color: #fcd34d; display: flex; align-items: center; gap: 8px; font-size: 14px;">
+        <div style="font-weight: 900; color: #fcd34d; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px;">
           <span>🏴‍☠️ 海賊王 LV.<span id="b-lv" class="pixel-num">1</span></span>
           <span id="b-guard-tag" class="hidden" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #0284c7; color: #fff;">🛡️ 防禦中</span>
+          <span id="b-weak-tag" class="hidden" style="font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #9333ea; border: 1px solid #f0abfc; color: #fae8ff;">💫 虛弱：攻擊減半(<span id="b-weak-turns">2</span>回合)</span>
         </div>
         <div class="hero-bars-grid">
           <div>
@@ -1515,39 +1579,39 @@
 
       /* --- 第二章（新世界）強化魔物群 --- */
       triEyeOctopus: {
-        name: '深海三眼巨章', isOuter: true, hp: 380, atk: 54, def: 42, exp: 145, gold: 260,
+        name: '深海三眼巨章', isOuter: true, hp: 450, atk: 54, def: 42, exp: 145, gold: 260,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="48" r="28" fill="#ea580c" stroke="#450a0a" stroke-width="3"/><circle cx="48" cy="50" r="6" fill="#fff"/><circle cx="48" cy="50" r="2.8" fill="#000"/><circle cx="60" cy="38" r="6" fill="#fff"/><circle cx="60" cy="38" r="2.8" fill="#000"/><circle cx="72" cy="50" r="6" fill="#fff"/><circle cx="72" cy="50" r="2.8" fill="#000"/><path d="M34 72 Q22 90 30 100 M48 76 Q44 96 50 104 M60 76 L60 106 M72 76 Q76 96 70 104 M86 72 Q98 90 90 100" stroke="#ea580c" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`
       },
       twinHeadSharkEx: {
-        name: '双顎暴走狂鯊皇', isOuter: true, hp: 440, atk: 60, def: 48, exp: 175, gold: 310,
+        name: '双顎暴走狂鯊皇', isOuter: true, hp: 520, atk: 60, def: 48, exp: 175, gold: 310,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M16 64 L44 42 L98 30 L84 54 L102 78 L46 80 Z" fill="#0d9488" stroke="#042f2e" stroke-width="3.5"/><polygon points="48,42 58,18 68,38" fill="#2dd4bf" stroke="#042f2e" stroke-width="2.5"/><circle cx="78" cy="42" r="5" fill="#fef08a"/><circle cx="78" cy="42" r="2.2" fill="#000"/><circle cx="80" cy="68" r="5" fill="#fef08a"/><circle cx="80" cy="68" r="2.2" fill="#000"/><path d="M72 52 L96 46 M74 74 L98 76" stroke="#fff" stroke-width="3.5" stroke-dasharray="3,2"/></svg>`
       },
       blizzardOwl: {
-        name: '極冰魔導貓頭鷹', isOuter: true, element: 'ice', skillName: '暴風雪審判', hp: 410, atk: 58, def: 44, exp: 165, gold: 290,
+        name: '極冰魔導貓頭鷹', isOuter: true, element: 'ice', skillName: '暴風雪審判', hp: 485, atk: 58, def: 44, exp: 165, gold: 290,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="60" cy="64" rx="34" ry="38" fill="#bae6fd" stroke="#0369a1" stroke-width="3.5"/><polygon points="34,34 46,18 54,36" fill="#38bdf8"/><polygon points="86,34 74,18 66,36" fill="#38bdf8"/><circle cx="48" cy="50" r="10" fill="#fef08a"/><circle cx="48" cy="50" r="4" fill="#000"/><circle cx="72" cy="50" r="10" fill="#fef08a"/><circle cx="72" cy="50" r="4" fill="#000"/><polygon points="55,60 65,60 60,72" fill="#f97316"/></svg>`
       },
       glacialTitan: {
-        name: '萬年永凍泰坦', isOuter: true, element: 'ice', skillName: '冰河世紀崩落', hp: 520, atk: 66, def: 58, exp: 215, gold: 380,
+        name: '萬年永凍泰坦', isOuter: true, element: 'ice', skillName: '冰河世紀崩落', hp: 610, atk: 66, def: 58, exp: 215, gold: 380,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,12 96,38 88,100 32,100 24,38" fill="#0369a1" stroke="#bae6fd" stroke-width="3.5"/><polygon points="36,22 46,6 56,22" fill="#e0f2fe"/><polygon points="64,22 74,6 84,22" fill="#e0f2fe"/><rect x="38" y="46" width="16" height="9" rx="2" fill="#facc15"/><rect x="66" y="46" width="16" height="9" rx="2" fill="#facc15"/><path d="M42 76 L52 68 L60 76 L68 68 L78 76" stroke="#e0f2fe" stroke-width="3.5" fill="none"/></svg>`
       },
       ancientRexLord: {
-        name: '太古暴龍骸骨皇', isOuter: true, hp: 490, atk: 64, def: 54, exp: 205, gold: 360,
+        name: '太古暴龍骸骨皇', isOuter: true, hp: 575, atk: 64, def: 54, exp: 205, gold: 360,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="62" cy="56" rx="36" ry="28" fill="#fde68a" stroke="#78350f" stroke-width="4"/><circle cx="74" cy="48" r="9" fill="#451a03"/><circle cx="74" cy="48" r="3.5" fill="#ef4444"/><path d="M28 68 L78 76" stroke="#991b1b" stroke-width="6"/><polygon points="34,68 41,80 48,70 55,82 62,72" fill="#fff"/></svg>`
       },
       cursedPharaoh: {
-        name: '黃金法老木乃伊皇', isOuter: true, hp: 470, atk: 62, def: 52, exp: 195, gold: 345,
+        name: '黃金法老木乃伊皇', isOuter: true, hp: 550, atk: 62, def: 52, exp: 195, gold: 345,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="34,26 86,26 94,54 26,54" fill="#eab308" stroke="#713f12" stroke-width="3"/><rect x="38" y="24" width="44" height="78" rx="18" fill="#e7e5e4" stroke="#57534e" stroke-width="3"/><path d="M38 44 L82 50 M38 60 L82 54 M38 76 L82 82" stroke="#78716c" stroke-width="4"/><circle cx="50" cy="40" r="4.5" fill="#ef4444"/><circle cx="70" cy="40" r="4.5" fill="#ef4444"/></svg>`
       },
       obsidianColossus: {
-        name: '黑曜熔金巨神兵', isOuter: true, hp: 560, atk: 68, def: 64, exp: 235, gold: 415,
+        name: '黑曜熔金巨神兵', isOuter: true, hp: 655, atk: 68, def: 64, exp: 235, gold: 415,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,12 98,42 90,102 30,102 22,42" fill="#1c1917" stroke="#f59e0b" stroke-width="4"/><rect x="38" y="44" width="16" height="9" fill="#ef4444"/><rect x="66" y="44" width="16" height="9" fill="#ef4444"/><path d="M38 76 L60 66 L82 76" stroke="#facc15" stroke-width="4" fill="none"/></svg>`
       },
       crimsonDreadKnight: {
-        name: '血紅深淵死靈騎士', isOuter: true, hp: 590, atk: 72, def: 62, exp: 255, gold: 450,
+        name: '血紅深淵死靈騎士', isOuter: true, hp: 690, atk: 72, def: 62, exp: 255, gold: 450,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M34 32 L46 14 L52 32 Z M86 32 L74 14 L68 32 Z" fill="#fef08a"/><rect x="36" y="30" width="48" height="68" rx="14" fill="#7f1d1d" stroke="#fca5a5" stroke-width="3"/><rect x="44" y="48" width="32" height="10" rx="4" fill="#090d16"/><circle cx="52" cy="53" r="3" fill="#facc15"/><circle cx="68" cy="53" r="3" fill="#facc15"/><line x1="94" y1="20" x2="94" y2="100" stroke="#e2e8f0" stroke-width="6"/></svg>`
       },
       lavaKraken: {
-        name: '煉獄火山海怪王', isBoss: true, isOuter: true, hp: 680, atk: 74, def: 60, exp: 340, gold: 620,
+        name: '煉獄火山海怪王', isBoss: true, isOuter: true, hp: 790, atk: 74, def: 60, exp: 340, gold: 620,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="38,40 60,10 82,40" fill="#44403c"/><polygon points="52,18 60,4 68,18" fill="#f97316"/><circle cx="60" cy="56" r="28" fill="#b91c1c" stroke="#fef08a" stroke-width="3"/><circle cx="49" cy="50" r="6" fill="#fef08a"/><circle cx="49" cy="50" r="3" fill="#000"/><circle cx="71" cy="50" r="6" fill="#fef08a"/><circle cx="71" cy="50" r="3" fill="#000"/><path d="M34 74 Q20 90 28 100 M48 78 Q42 98 48 106 M60 80 L60 108 M72 78 Q78 98 72 106 M86 74 Q100 90 92 100" stroke="#dc2626" stroke-width="7.5" stroke-linecap="round" fill="none"/></svg>`
       },
       abyssSeaGod: {
@@ -2127,6 +2191,32 @@
       setTimeout(() => div.remove(), 920);
     }
 
+    const MINION_ARTS = [
+      `<svg viewBox="0 0 80 80" width="100%" height="100%"><circle cx="40" cy="34" r="20" fill="#0284c7" stroke="#bae6fd" stroke-width="2.5"/><circle cx="33" cy="31" r="4" fill="#fef08a"/><circle cx="33" cy="31" r="1.8" fill="#000"/><circle cx="47" cy="31" r="4" fill="#fef08a"/><circle cx="47" cy="31" r="1.8" fill="#000"/><path d="M24 50 Q16 64 22 72 M40 52 L40 74 M56 50 Q64 64 58 72" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`,
+      `<svg viewBox="0 0 80 80" width="100%" height="100%"><polygon points="40,10 64,28 58,68 22,68 16,28" fill="#6b21a8" stroke="#f0abfc" stroke-width="2.5"/><circle cx="32" cy="36" r="4" fill="#fef08a"/><circle cx="48" cy="36" r="4" fill="#fef08a"/><polygon points="36,46 44,46 40,54" fill="#ef4444"/></svg>`
+    ];
+
+    function selectBattleTarget(idx) {
+      if (!battle || battle.busy) return;
+      if (idx >= 0 && (!battle.minions[idx] || battle.minions[idx].hp <= 0)) return;
+      Sound.click();
+      battle.targetIdx = idx;
+      updateBattleUI();
+    }
+
+    function getEffectiveHeroAtk() {
+      const rawAtk = getAtk();
+      return (battle && battle.weakenTurns > 0) ? Math.max(4, Math.floor(rawAtk * 0.5)) : rawAtk;
+    }
+
+    function getActiveTargetObj() {
+      if (battle.targetIdx >= 0 && battle.minions[battle.targetIdx] && battle.minions[battle.targetIdx].hp > 0) {
+        return battle.minions[battle.targetIdx];
+      }
+      battle.targetIdx = -1;
+      return battle;
+    }
+
     function startBattle(monsterKey, tileId) {
       const m = MONSTERS[monsterKey];
       state.inBattle = true;
@@ -2148,6 +2238,10 @@
         isChapter1Boss: !!m.isChapter1Boss,
         isFinal: !!m.isFinal,
         bossCharged: false,
+        summoned: false,
+        minions: [],
+        targetIdx: -1,
+        weakenTurns: 0,
         defending: false,
         busy: true
       };
@@ -2221,6 +2315,14 @@
       if (battle.defending) guardTag.classList.remove('hidden');
       else guardTag.classList.add('hidden');
 
+      const weakTag = document.getElementById('b-weak-tag');
+      if (battle.weakenTurns > 0) {
+        weakTag.classList.remove('hidden');
+        document.getElementById('b-weak-turns').textContent = battle.weakenTurns;
+      } else {
+        weakTag.classList.add('hidden');
+      }
+
       const chargeBadge = document.getElementById('b-charge-badge');
       const artEl = document.getElementById('b-monster-art');
       if (battle.bossCharged) {
@@ -2234,6 +2336,39 @@
       const pct = Math.max(0, (battle.hp / battle.maxHp) * 100);
       document.getElementById('b-monster-hpbar').style.width = `${pct}%`;
       document.getElementById('b-monster-hptext').textContent = `HP: ${battle.hp} / ${battle.maxHp}`;
+
+      // 渲染召喚守衛與目標鎖定框
+      const hasAliveMinions = battle.minions && battle.minions.some(m => m.hp > 0);
+      const targetHint = document.getElementById('b-target-hint');
+      const bossTargetEl = document.getElementById('b-boss-target');
+
+      if (hasAliveMinions) {
+        targetHint.classList.remove('hidden');
+        const activeObj = getActiveTargetObj();
+        document.getElementById('b-target-label').textContent = activeObj.name;
+        bossTargetEl.classList.toggle('selected-target', battle.targetIdx === -1);
+      } else {
+        targetHint.classList.add('hidden');
+        battle.targetIdx = -1;
+        bossTargetEl.classList.remove('selected-target');
+      }
+
+      for (let i = 0; i < 2; i++) {
+        const card = document.getElementById(`b-minion-${i}`);
+        const mn = battle.minions ? battle.minions[i] : null;
+        if (mn) {
+          card.classList.remove('hidden');
+          card.classList.toggle('dead', mn.hp <= 0);
+          card.classList.toggle('selected-target', battle.targetIdx === i && mn.hp > 0);
+          document.getElementById(`m${i}-name`).textContent = mn.name;
+          document.getElementById(`m${i}-hpbar`).style.width = `${Math.max(0, (mn.hp / mn.maxHp) * 100)}%`;
+          document.getElementById(`m${i}-hptext`).textContent = mn.hp > 0 ? `${mn.hp}/${mn.maxHp}` : '已擊倒';
+          const mArt = document.getElementById(`m${i}-art`);
+          if (!mArt.innerHTML) mArt.innerHTML = MINION_ARTS[i];
+        } else {
+          card.classList.add('hidden');
+        }
+      }
     }
 
     function openSubMenu(type) {
@@ -2287,12 +2422,26 @@
       document.getElementById('b-main-menu').classList.remove('hidden');
     }
 
-    function hitMonsterVisual(label, color = '#fde047') {
-      const art = document.getElementById('b-monster-art');
-      art.classList.remove('hit-shake');
-      void art.offsetWidth;
-      art.classList.add('hit-shake');
+    function hitTargetVisual(label, color = '#fde047') {
+      const targetEl = battle.targetIdx >= 0
+        ? document.getElementById(`m${battle.targetIdx}-art`)
+        : document.getElementById('b-monster-art');
+      if (targetEl) {
+        targetEl.classList.remove('hit-shake');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('hit-shake');
+      }
       popDamage(label, color);
+    }
+
+    function afterPlayerAttack(targetObj, msg) {
+      let extra = '';
+      if (targetObj !== battle && targetObj.hp <= 0) {
+        extra = `\n💥 擊倒了守衛「${targetObj.name}」！`;
+        battle.targetIdx = -1;
+      }
+      updateBattleUI();
+      typeLog(msg + extra, () => checkBattleEnd());
     }
 
     function battleAction(action) {
@@ -2301,19 +2450,22 @@
       battle.defending = false;
       closeSubMenu();
 
+      const targetObj = getActiveTargetObj();
+      const effAtk = getEffectiveHeroAtk();
+
       if (action === 'attack') {
         const isCrit = Math.random() < 0.22;
-        const base = Math.max(6, getAtk() - Math.floor(battle.def * 0.45) + Math.floor(Math.random() * 6 - 2));
+        const base = Math.max(6, effAtk - Math.floor(targetObj.def * 0.45) + Math.floor(Math.random() * 6 - 2));
         const dmg = isCrit ? Math.floor(base * 1.8) : base;
-        battle.hp = Math.max(0, battle.hp - dmg);
+        targetObj.hp = Math.max(0, targetObj.hp - dmg);
         isCrit ? Sound.crit() : Sound.attack();
-        hitMonsterVisual(isCrit ? `會心 ${dmg}!` : `-${dmg}`, isCrit ? '#fb923c' : '#fde047');
-        updateBattleUI();
+        hitTargetVisual(isCrit ? `會心 ${dmg}!` : `-${dmg}`, isCrit ? '#fb923c' : '#fde047');
 
+        const weakNote = battle.weakenTurns > 0 ? '（虛弱攻擊減半）' : '';
         const msg = isCrit
-          ? `海賊王的斬擊！\n會心一擊！！對 ${battle.name} 造成 ${dmg} 點傷害！`
-          : `海賊王的攻擊！\n對 ${battle.name} 造成 ${dmg} 點傷害！`;
-        typeLog(msg, () => checkBattleEnd());
+          ? `海賊王的斬擊！${weakNote}\n會心一擊！！對 ${targetObj.name} 造成 ${dmg} 點傷害！`
+          : `海賊王的攻擊！${weakNote}\n對 ${targetObj.name} 造成 ${dmg} 點傷害！`;
+        afterPlayerAttack(targetObj, msg);
       } else if (action === 'defend') {
         battle.defending = true;
         const mpGain = 6;
@@ -2338,6 +2490,11 @@
       battle.defending = false;
       closeSubMenu();
 
+      const targetObj = getActiveTargetObj();
+      const effAtk = getEffectiveHeroAtk();
+      const weakMod = battle.weakenTurns > 0 ? 0.5 : 1;
+      const weakNote = battle.weakenTurns > 0 ? '（虛弱減半）' : '';
+
       if (spell === 'heal') {
         state.mp -= 4;
         const heal = 38 + state.lv * 10;
@@ -2348,39 +2505,35 @@
         typeLog(`海賊王詠唱了「回復咒文」！\n回復了 ${heal} 點 HP！`, () => setTimeout(enemyTurn, 500));
       } else if (spell === 'fire') {
         state.mp -= 4;
-        let dmg = 24 + state.lv * 7 + Math.floor(Math.random() * 6);
-        const isWeak = battle.element === 'ice';
+        let dmg = Math.floor((24 + state.lv * 7 + Math.floor(Math.random() * 6)) * weakMod);
+        const isWeak = targetObj.element === 'ice';
         if (isWeak) dmg = Math.floor(dmg * 1.5);
-        battle.hp = Math.max(0, battle.hp - dmg);
+        targetObj.hp = Math.max(0, targetObj.hp - dmg);
         Sound.fire();
-        hitMonsterVisual(isWeak ? `弱點 ${dmg}!` : `-${dmg}`, isWeak ? '#f97316' : '#fb923c');
-        updateBattleUI();
+        hitTargetVisual(isWeak ? `弱點 ${dmg}!` : `-${dmg}`, isWeak ? '#f97316' : '#fb923c');
         const weakText = isWeak ? '\n效果拔群！冰屬性弱點 1.5 倍傷害！' : '';
-        typeLog(`海賊王施放了「火焰咒文」！${weakText}\n對 ${battle.name} 造成 ${dmg} 點傷害！`, () => checkBattleEnd());
+        afterPlayerAttack(targetObj, `海賊王施放了「火焰咒文」！${weakNote}${weakText}\n對 ${targetObj.name} 造成 ${dmg} 點傷害！`);
       } else if (spell === 'slash') {
         state.mp -= 6;
-        const dmg = Math.max(12, Math.floor(getAtk() * 1.55) - Math.floor(battle.def * 0.65) + state.lv * 3);
-        battle.hp = Math.max(0, battle.hp - dmg);
+        const dmg = Math.max(10, Math.floor(effAtk * 1.55) - Math.floor(targetObj.def * 0.65) + Math.floor(state.lv * 3 * weakMod));
+        targetObj.hp = Math.max(0, targetObj.hp - dmg);
         Sound.crit();
-        hitMonsterVisual(`爆裂 ${dmg}!`, '#facc15');
-        updateBattleUI();
-        typeLog(`海賊王使出絕技「爆裂斬」！\n對 ${battle.name} 造成 ${dmg} 點猛烈傷害！`, () => checkBattleEnd());
+        hitTargetVisual(`爆裂 ${dmg}!`, '#facc15');
+        afterPlayerAttack(targetObj, `海賊王使出絕技「爆裂斬」！${weakNote}\n對 ${targetObj.name} 造成 ${dmg} 點猛烈傷害！`);
       } else if (spell === 'thunder') {
         state.mp -= 9;
-        const dmg = Math.max(28, 60 + state.lv * 11 - Math.floor(battle.def * 0.35) + Math.floor(Math.random() * 12));
-        battle.hp = Math.max(0, battle.hp - dmg);
+        const dmg = Math.max(20, Math.floor((60 + state.lv * 11 - Math.floor(targetObj.def * 0.35) + Math.floor(Math.random() * 12)) * weakMod));
+        targetObj.hp = Math.max(0, targetObj.hp - dmg);
         Sound.thunder();
-        hitMonsterVisual(`雷擊 ${dmg}!`, '#38bdf8');
-        updateBattleUI();
-        typeLog(`海賊王召喚了「雷擊咒文」！\n天降落雷造成 ${dmg} 點巨大傷害！`, () => checkBattleEnd());
+        hitTargetVisual(`雷擊 ${dmg}!`, '#38bdf8');
+        afterPlayerAttack(targetObj, `海賊王召喚了「雷擊咒文」！${weakNote}\n天降落雷造成 ${dmg} 點巨大傷害！`);
       } else if (spell === 'pirateUlt') {
         state.mp -= 12;
-        const dmg = Math.max(32, Math.floor(getAtk() * 2.15) - Math.floor(battle.def * 0.85) + state.lv * 8 + Math.floor(Math.random() * 12));
-        battle.hp = Math.max(0, battle.hp - dmg);
+        const dmg = Math.max(24, Math.floor(effAtk * 2.15) - Math.floor(targetObj.def * 0.85) + Math.floor((state.lv * 8 + Math.floor(Math.random() * 12)) * weakMod));
+        targetObj.hp = Math.max(0, targetObj.hp - dmg);
         Sound.ultimate();
-        hitMonsterVisual(`極限海賊斬 ${dmg}!`, '#fbbf24');
-        updateBattleUI();
-        typeLog(`海賊王爆發霸氣使出「極限海賊斬」！！\n驚天動地的一擊造成 ${dmg} 點超高傷害！`, () => checkBattleEnd());
+        hitTargetVisual(`極限海賊斬 ${dmg}!`, '#fbbf24');
+        afterPlayerAttack(targetObj, `海賊王爆發霸氣使出「極限海賊斬」！！${weakNote}\n驚天動地的一擊造成 ${dmg} 點超高傷害！`);
       }
     }
 
@@ -2474,13 +2627,36 @@
       const box = document.getElementById('battle-container');
       const isEpicBoss = battle.isChapter1Boss || battle.isFinal;
 
+      if (battle.weakenTurns > 0) {
+        battle.weakenTurns--;
+      }
+
       if (isEpicBoss) {
-        if (!battle.bossCharged && Math.random() < 0.28) {
+        // 第二章最終大魔王：召喚兩名 HP 800~900 的深淵守衛助陣！
+        if (battle.isFinal && !battle.summoned && battle.hp <= 2200) {
+          battle.summoned = true;
+          const hp0 = 800 + Math.floor(Math.random() * 101); // 800 ~ 900
+          const hp1 = 800 + Math.floor(Math.random() * 101); // 800 ~ 900
+          battle.minions = [
+            { name: '深淵觸手守衛', hp: hp0, maxHp: hp0, atk: 64, def: 42 },
+            { name: '星淵魔導守衛', hp: hp1, maxHp: hp1, atk: 68, def: 46 }
+          ];
+          battle.targetIdx = 0; // 自動先鎖定守衛方便點擊切換
+          Sound.bossCharge();
+          battle.defending = false;
+          updateBattleUI();
+          typeLog(`🌀 ${battle.name} 發動「深淵召喚」！！\n召喚了兩名守衛（HP ${hp0} 與 HP ${hp1}）加入圍攻！（點擊守衛或魔王可切換目標）`, () => {
+            battle.busy = false;
+          });
+          return;
+        }
+
+        if (!battle.bossCharged && Math.random() < 0.30) {
           battle.bossCharged = true;
           Sound.bossCharge();
           updateBattleUI();
           const chargeTxt = battle.isFinal
-            ? `${battle.name} 正在凝聚深海星辰怒濤「蓄力」！\n⚠️ 下一回合將釋放「深淵海嘯滅世炮」，快防禦或回復！`
+            ? `${battle.name} 正在凝聚深海星辰怒濤「蓄力」！\n⚠️ 下回合將釋放「深淵海嘯滅世炮」並附帶攻擊減半虛弱！`
             : `${battle.name} 正在集中深淵魔力「蓄力」！\n⚠️ 下一回合將釋放毀滅性攻擊，快考慮防禦或回復！`;
           typeLog(chargeTxt, () => {
             battle.defending = false;
@@ -2498,7 +2674,26 @@
 
         const wasCharged = battle.bossCharged;
         battle.bossCharged = false;
-        state.hp = Math.max(0, state.hp - raw);
+
+        // 第二章魔王蓄力攻擊命中後，賦予海賊王 1~2 回合「虛弱（攻擊力減半）」狀態
+        let weakAppliedMsg = '';
+        if (battle.isFinal && wasCharged) {
+          const turns = 1 + Math.floor(Math.random() * 2); // 1 ~ 2 回合
+          battle.weakenTurns = turns;
+          weakAppliedMsg = `\n💫 受到深淵威壓震懾，海賊王陷入 ${turns} 回合「攻擊力減半」虛弱狀態！`;
+        }
+
+        // 若場上有存活的召喚守衛，守衛也會跟著魔王一起發動協同攻擊！
+        let minionTotalDmg = 0;
+        const aliveMinions = battle.minions ? battle.minions.filter(m => m.hp > 0) : [];
+        for (const mn of aliveMinions) {
+          let mDmg = Math.max(5, mn.atk - Math.floor(getDef() * 0.58) + Math.floor(Math.random() * 5 - 2));
+          if (battle.defending) mDmg = Math.max(2, Math.floor(mDmg * 0.5));
+          minionTotalDmg += mDmg;
+        }
+
+        const totalDmg = raw + minionTotalDmg;
+        state.hp = Math.max(0, state.hp - totalDmg);
 
         isSpecial ? Sound.darkFlame() : Sound.hurt();
         box.classList.remove('screen-shake');
@@ -2509,13 +2704,17 @@
         battle.defending = false;
         updateBattleUI();
 
+        const minionNote = minionTotalDmg > 0
+          ? `\n🐙 兩名深淵守衛協同追擊，額外造成 ${minionTotalDmg} 點傷害！`
+          : '';
+
         let skillLabel = '';
         if (battle.isFinal) {
           skillLabel = wasCharged
-            ? `${battle.name} 釋放蓄力已久的「深淵海嘯滅世炮」！！🌊⚡\n海賊王承受了 ${raw} 點毀滅傷害！${guardNote}`
+            ? `${battle.name} 釋放蓄力已久的「深淵海嘯滅世炮」！！🌊⚡\n海賊王承受了 ${raw} 點毀滅傷害！${guardNote}${minionNote}${weakAppliedMsg}`
             : (isSpecial
-                ? `${battle.name} 喚起「克蘇魯暗潮觸手」！🐙\n海賊王受到了 ${raw} 點傷害！${guardNote}`
-                : `${battle.name} 揮出「海神三叉重擊」！🔱\n海賊王受到了 ${raw} 點傷害！${guardNote}`);
+                ? `${battle.name} 喚起「克蘇魯暗潮觸手」！🐙\n海賊王受到了 ${raw} 點傷害！${guardNote}${minionNote}`
+                : `${battle.name} 揮出「海神三叉重擊」！🔱\n海賊王受到了 ${raw} 點傷害！${guardNote}${minionNote}`);
         } else {
           skillLabel = wasCharged
             ? `${battle.name} 釋放蓄力已久的「暗黑烈焰」！！🔥💀\n海賊王承受了 ${raw} 點劇烈傷害！${guardNote}`
