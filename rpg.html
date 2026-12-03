@@ -909,7 +909,7 @@
       <div style="font-size: 38px; margin-bottom: 4px;">🤝🏴‍☠️✨</div>
       <h2 style="margin: 0 0 6px 0; font-size: 21px; font-weight: 900; color: #fcd34d;">星辰海賊王港 · 招募航海夥伴！</h2>
       <p style="margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55;">
-        新世界的海域每次將出現 <b>1～3 隻強敵</b>！選擇一位夥伴並肩作戰（攻擊力約為海賊王的 1/3，隨時可回王城切換）：
+        新世界的海域每次將出現 <b>1～3 隻強敵</b>！選擇一位夥伴自動並肩作戰（攻擊力為海賊王的 <b>70%</b>，會依戰況自動施放技能輔助！）：
       </p>
 
       <div class="partner-choice-grid" id="partner-choice-list"></div>
@@ -1779,13 +1779,13 @@
         name: '鋼鐵戰士・索隆',
         role: '戰士',
         icon: '⚔️',
-        hpRatio: 0.78,
-        defRatio: 0.72,
-        maxMp: 14, // 戰士 MP 較少
-        desc: '高血量高防禦的前衛劍豪，能用重斬破甲並施展「鐵壁守護」為海賊王與自己大幅減傷！',
+        hpRatio: 0.82,
+        mpRatio: 0.85,
+        defRatio: 0.78,
+        desc: '高血量高防禦的前衛劍豪！當海賊王血量偏低或遇強敵時會自動開啟「鐵壁守護」護駕，平時則以猛烈重斬痛擊敵人！',
         skills: [
-          { id: 'heavySlash', name: '⚔️ 猛烈重斬', mp: 5, desc: '造成 1.65 倍夥伴攻擊力物理重擊' },
-          { id: 'ironGuard', name: '🛡️ 鐵壁守護', mp: 6, desc: '全隊本回合減傷 45% 並吸引敵火' }
+          { id: 'heavySlash', name: '⚔️ 猛烈重斬', mp: 6, desc: '造成 1.65 倍夥伴攻擊力物理重擊' },
+          { id: 'ironGuard', name: '🛡️ 鐵壁守護', mp: 7, desc: '全隊本回合減傷 45% 並吸引敵火' }
         ]
       },
       mage: {
@@ -1793,10 +1793,10 @@
         name: '星辰法師・娜美',
         role: '法師',
         icon: '🔮',
-        hpRatio: 0.56,
-        defRatio: 0.48,
-        maxMp: 52, // 法師 MP 充沛
-        desc: '魔力充沛的元素導師，能施放全體轟炸的「星隕烈焰」（弱火 1.5x）與全隊「聖光治癒術」！',
+        hpRatio: 0.62,
+        mpRatio: 1.35,
+        defRatio: 0.55,
+        desc: '魔力充沛的元素導師！當隊友受傷時會自動施展「聖光治癒術」補血，敵人較多或冰屬性時則轟出全體「星隕烈焰」！',
         skills: [
           { id: 'starFire', name: '☄️ 星隕烈焰', mp: 8, desc: '轟擊全體敵人（冰屬性 1.5 倍！）' },
           { id: 'partyHeal', name: '💖 聖光治癒術', mp: 10, desc: '同時回復海賊王與夥伴大量 HP' }
@@ -1807,13 +1807,13 @@
         name: '暗影刺客・羅賓',
         role: '刺客',
         icon: '🗡️',
-        hpRatio: 0.62,
-        defRatio: 0.55,
-        maxMp: 16, // 刺客 MP 較少
-        desc: '身手矯健的暗殺者，擅長高暴擊「影襲連刺」與削弱全體敵人攻擊力的「劇毒煙霧」！',
+        hpRatio: 0.68,
+        mpRatio: 0.90,
+        defRatio: 0.62,
+        desc: '身手矯健的暗殺者！面對多數強敵或蓄力魔王時會自動施放「劇毒煙霧」降攻，其餘時刻以高暴擊「影襲連刺」收割敵軍！',
         skills: [
-          { id: 'shadowStrike', name: '⚡ 影襲連刺', mp: 6, desc: '無視部分防禦且 70% 暴擊的致命連刺' },
-          { id: 'poisonMist', name: '☠️ 劇毒煙霧', mp: 6, desc: '使全體敵人本回合攻擊力下降 35%' }
+          { id: 'shadowStrike', name: '⚡ 影襲連刺', mp: 6, desc: '無視部分防禦且 72% 暴擊的致命連刺' },
+          { id: 'poisonMist', name: '☠️ 劇毒煙霧', mp: 7, desc: '使全體敵人本回合攻擊力下降 35%' }
         ]
       }
     };
@@ -1857,26 +1857,29 @@
     const getAtk = () => state.baseAtk + state.weaponAtk + (state.blessed ? 6 : 0);
     const getDef = () => state.baseDef + state.armorDef;
 
-    // 夥伴攻擊力約為海賊王的三分之一
+    // 夥伴攻擊力為海賊王的七成（70%）
     function getPartnerAtk() {
       if (!state.partner) return 0;
-      return Math.max(8, Math.round(getAtk() / 3));
+      return Math.max(10, Math.round(getAtk() * 0.7));
     }
 
     function syncPartnerStats(fullHeal = false) {
       if (!state.partner) return;
       const defn = PARTNER_DEFS[state.partner.id];
-      const newMaxHp = Math.max(40, Math.round(state.maxHp * defn.hpRatio));
-      const newDef = Math.max(4, Math.round(getDef() * defn.defRatio));
+      const newMaxHp = Math.max(45, Math.round(state.maxHp * defn.hpRatio));
+      const newMaxMp = Math.max(24, Math.round(state.maxMp * defn.mpRatio));
+      const newDef = Math.max(5, Math.round(getDef() * defn.defRatio));
       const hpDiff = Math.max(0, newMaxHp - state.partner.maxHp);
+      const mpDiff = Math.max(0, newMaxMp - state.partner.maxMp);
       state.partner.maxHp = newMaxHp;
-      state.partner.maxMp = defn.maxMp;
+      state.partner.maxMp = newMaxMp;
       state.partner.def = newDef;
       if (fullHeal) {
         state.partner.hp = newMaxHp;
-        state.partner.mp = defn.maxMp;
+        state.partner.mp = newMaxMp;
       } else {
         state.partner.hp = Math.min(newMaxHp, state.partner.hp + hpDiff);
+        state.partner.mp = Math.min(newMaxMp, state.partner.mp + mpDiff);
       }
     }
 
@@ -1896,10 +1899,11 @@
 
     function renderPartnerChoices() {
       const container = document.getElementById('partner-choice-list');
-      const estAtk = Math.max(8, Math.round(getAtk() / 3));
+      const estAtk = Math.max(10, Math.round(getAtk() * 0.7));
       container.innerHTML = Object.values(PARTNER_DEFS).map(p => {
         const isSelected = state.partner && state.partner.id === p.id;
-        const estHp = Math.round(state.maxHp * p.hpRatio);
+        const estHp = Math.max(45, Math.round(state.maxHp * p.hpRatio));
+        const estMp = Math.max(24, Math.round(state.maxMp * p.mpRatio));
         return `
           <div onclick="recruitPartner('${p.id}')" class="partner-card ${isSelected ? 'active-partner' : ''}">
             <div>
@@ -1908,7 +1912,7 @@
                 <span style="font-size:11px; padding:2px 6px; border-radius:4px; background:#1e293b; color:#7dd3fc;">${p.role}</span>
               </div>
               <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;" class="pixel-num">
-                HP ${estHp} · MP ${p.maxMp} · 攻 ${estAtk}
+                HP ${estHp} · MP ${estMp} · 攻 ${estAtk}
               </div>
               <p style="margin:0 0 8px 0; font-size:12px; color:#e2e8f0; line-height:1.45;">${p.desc}</p>
               <div style="background:#07070c; border:1px solid #334155; border-radius:6px; padding:6px 8px; font-size:11.5px; color:#cbd5e1; line-height:1.5;">
@@ -1926,8 +1930,9 @@
       const defn = PARTNER_DEFS[partnerId];
       if (!defn) return;
       Sound.heal();
-      const maxHp = Math.max(40, Math.round(state.maxHp * defn.hpRatio));
-      const def = Math.max(4, Math.round(getDef() * defn.defRatio));
+      const maxHp = Math.max(45, Math.round(state.maxHp * defn.hpRatio));
+      const maxMp = Math.max(24, Math.round(state.maxMp * defn.mpRatio));
+      const def = Math.max(5, Math.round(getDef() * defn.defRatio));
       state.partner = {
         id: defn.id,
         name: defn.name,
@@ -1935,14 +1940,14 @@
         icon: defn.icon,
         hp: maxHp,
         maxHp: maxHp,
-        mp: defn.maxMp,
-        maxMp: defn.maxMp,
+        mp: maxMp,
+        maxMp: maxMp,
         def: def,
         skills: defn.skills
       };
       closePartnerModal();
       updateHUD();
-      document.getElementById('tile-desc').textContent = `🎉 「${defn.name}」正式加入海賊王的航海隊伍！（攻擊力 ${getPartnerAtk()}、MP ${defn.maxMp}）`;
+      document.getElementById('tile-desc').textContent = `🎉 「${defn.name}」正式加入海賊王的航海隊伍！（攻擊力 ${getPartnerAtk()}、MP ${maxMp}，每回合將自動依戰況輔助作戰！）`;
     }
 
     function openHelpModal() {
@@ -2854,14 +2859,11 @@
         handleBattleVictory();
         return;
       }
-      // 確保鎖定目標仍存活
       getActiveTargetObj();
       updateBattleUI();
 
       if (battle.turnActor === 'hero' && state.partner && state.partner.hp > 0) {
-        typeLog(document.getElementById('b-log').textContent + `\n👉 輪到夥伴「${state.partner.name}」行動！`, () => {
-          showPartnerCommandMenu();
-        });
+        setTimeout(runPartnerAutoTurn, 520);
       } else {
         setTimeout(enemyTurn, 520);
       }
@@ -3012,25 +3014,82 @@
     }
 
     /* =========================================================================
-       9. 夥伴回合行動（戰士 / 法師 / 刺客各自獨特技能）
+       9. 夥伴自動戰鬥 AI（依戰況智能判斷：危機守護 / 補血 / 降攻 / 弱點轟炸 / 強襲）
        ========================================================================= */
-    function partnerAction(type) {
-      if (battle.busy || battle.turnActor !== 'partner' || !state.partner) return;
-      battle.busy = true;
-      document.getElementById('b-partner-menu').classList.remove('open');
+    function choosePartnerAutoMove() {
+      const p = state.partner;
+      const alive = getAllAliveEnemies();
+      const targetObj = getActiveTargetObj();
+      const heroHpRatio = state.hp / state.maxHp;
+      const partnerHpRatio = p.hp / p.maxHp;
+      const dangerBoss = battle.bossCharged || battle.isBoss || alive.length >= 2;
 
+      if (p.id === 'warrior') {
+        // 戰士 AI：海賊王血量低於 55% 或面對蓄力魔王/多敵圍攻時，優先開「鐵壁守護」護駕
+        if (p.mp >= 7 && battle.partnerShieldTurns <= 0 && (heroHpRatio < 0.55 || battle.bossCharged || (alive.length >= 2 && Math.random() < 0.55))) {
+          return 'skill1'; // 鐵壁守護
+        }
+        // 魔力充足時施放「猛烈重斬」破甲輸出
+        if (p.mp >= 6 && (targetObj.hp > getPartnerAtk() * 1.1 || Math.random() < 0.65)) {
+          return 'skill0'; // 猛烈重斬
+        }
+        return 'attack';
+      }
+
+      if (p.id === 'mage') {
+        // 法師 AI：海賊王或夥伴任一人血量低於 62% 時，優先施展「聖光治癒術」全隊回復！
+        if (p.mp >= 10 && (heroHpRatio < 0.62 || partnerHpRatio < 0.52)) {
+          return 'skill1'; // 聖光治癒術
+        }
+        // 敵人有 2 隻以上、或目標是冰屬性（1.5倍弱點）、或魔力充足時轟出全體「星隕烈焰」
+        const hasIceEnemy = alive.some(e => e.element === 'ice');
+        if (p.mp >= 8 && (alive.length >= 2 || hasIceEnemy || Math.random() < 0.7)) {
+          return 'skill0'; // 星隕烈焰
+        }
+        return 'attack';
+      }
+
+      if (p.id === 'assassin') {
+        // 刺客 AI：魔王蓄力、面對強敵群或海賊王偏危急時，先放「劇毒煙霧」削弱敵方全體攻擊力 35%
+        if (p.mp >= 7 && battle.enemyAtkDebuffTurns <= 0 && (battle.bossCharged || alive.length >= 2 || heroHpRatio < 0.5)) {
+          return 'skill1'; // 劇毒煙霧
+        }
+        // 其餘時刻發動高暴擊「影襲連刺」精準斬殺
+        if (p.mp >= 6 && Math.random() < 0.75) {
+          return 'skill0'; // 影襲連刺
+        }
+        return 'attack';
+      }
+
+      return 'attack';
+    }
+
+    function runPartnerAutoTurn() {
+      if (!state.partner || state.partner.hp <= 0) {
+        setTimeout(enemyTurn, 420);
+        return;
+      }
+      battle.turnActor = 'partner';
+      battle.busy = true;
+      updateBattleUI();
+
+      const moveType = choosePartnerAutoMove();
+      executePartnerMove(moveType);
+    }
+
+    function executePartnerMove(type) {
       const p = state.partner;
       const pAtk = getPartnerAtk();
       const targetObj = getActiveTargetObj();
 
       if (type === 'attack') {
-        const dmg = Math.max(5, pAtk - Math.floor(targetObj.def * 0.35) + Math.floor(Math.random() * 5 - 1));
+        const dmg = Math.max(8, pAtk - Math.floor(targetObj.def * 0.35) + Math.floor(Math.random() * 6 - 1));
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
         Sound.attack();
         hitSpecificTargetVisual(targetObj, `${p.role} -${dmg}`, '#7dd3fc');
         const ko = targetObj.hp <= 0 ? `\n💥 擊倒了「${targetObj.name}」！` : '';
         updateBattleUI();
-        typeLog(`${p.icon} ${p.name} 揮出斬擊！\n對 ${targetObj.name} 造成 ${dmg} 點傷害！${ko}`, () => {
+        typeLog(`【自動輔助】${p.icon} ${p.name} 揮出斬擊！\n對 ${targetObj.name} 造成 ${dmg} 點傷害！${ko}`, () => {
           if (getAllAliveEnemies().length === 0) handleBattleVictory();
           else setTimeout(enemyTurn, 520);
         });
@@ -3038,22 +3097,17 @@
       }
 
       const skill = type === 'skill0' ? p.skills[0] : p.skills[1];
-      if (!skill || p.mp < skill.mp) {
-        battle.busy = false;
-        showPartnerCommandMenu();
-        return;
-      }
       p.mp -= skill.mp;
 
       // 戰士技能
       if (skill.id === 'heavySlash') {
-        const dmg = Math.max(10, Math.floor(pAtk * 1.75) - Math.floor(targetObj.def * 0.3) + 8);
+        const dmg = Math.max(14, Math.floor(pAtk * 1.65) - Math.floor(targetObj.def * 0.3) + 8);
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
         Sound.crit();
         hitSpecificTargetVisual(targetObj, `重斬 ${dmg}!`, '#fbbf24');
         const ko = targetObj.hp <= 0 ? `\n💥 擊倒了「${targetObj.name}」！` : '';
         updateBattleUI();
-        typeLog(`${p.icon} ${p.name} 使出「猛烈重斬」！\n對 ${targetObj.name} 造成 ${dmg} 點重擊傷害！${ko}`, () => {
+        typeLog(`【自動輔助】${p.icon} ${p.name} 使出「猛烈重斬」！\n對 ${targetObj.name} 造成 ${dmg} 點重擊傷害！${ko}`, () => {
           if (getAllAliveEnemies().length === 0) handleBattleVictory();
           else setTimeout(enemyTurn, 520);
         });
@@ -3062,7 +3116,7 @@
         Sound.defend();
         popDamage('🛡️ 全隊鐵壁減傷!', '#38bdf8');
         updateBattleUI();
-        typeLog(`${p.icon} ${p.name} 展開「鐵壁守護」！\n本回合全隊受到傷害大幅減輕 45%，並吸引敵人火力！`, () => {
+        typeLog(`【自動輔助】${p.icon} ${p.name} 察覺危機展開「鐵壁守護」！\n本回合全隊受到傷害減輕 45%，並吸引敵人火力！`, () => {
           setTimeout(enemyTurn, 520);
         });
       }
@@ -3071,7 +3125,7 @@
         const alive = getAllAliveEnemies();
         let totalDealt = 0;
         for (const en of alive) {
-          let dmg = Math.max(12, Math.floor(pAtk * 1.45) + 18 - Math.floor(en.def * 0.25));
+          let dmg = Math.max(14, Math.floor(pAtk * 1.35) + 16 - Math.floor(en.def * 0.25));
           if (en.element === 'ice') dmg = Math.floor(dmg * 1.5);
           en.hp = Math.max(0, en.hp - dmg);
           totalDealt += dmg;
@@ -3079,33 +3133,33 @@
         }
         Sound.fire();
         updateBattleUI();
-        typeLog(`${p.icon} ${p.name} 詠唱「星隕烈焰」！！☄️\n流星火雨轟炸全體敵人，總計造成 ${totalDealt} 點傷害！`, () => {
+        typeLog(`【自動輔助】${p.icon} ${p.name} 詠唱「星隕烈焰」！！☄️\n流星火雨轟炸全體敵人，總計造成 ${totalDealt} 點傷害！`, () => {
           if (getAllAliveEnemies().length === 0) handleBattleVictory();
           else setTimeout(enemyTurn, 560);
         });
       } else if (skill.id === 'partyHeal') {
-        const heroHeal = 75 + state.lv * 12;
-        const partHeal = 55 + state.lv * 8;
+        const heroHeal = 85 + state.lv * 14;
+        const partHeal = 65 + state.lv * 10;
         state.hp = Math.min(state.maxHp, state.hp + heroHeal);
         p.hp = Math.min(p.maxHp, p.hp + partHeal);
         Sound.heal();
         popDamage(`全隊回復 +${heroHeal} HP`, '#4ade80');
         updateBattleUI();
-        typeLog(`${p.icon} ${p.name} 施展「聖光治癒術」！💖\n海賊王回復 ${heroHeal} HP，夥伴回復 ${partHeal} HP！`, () => {
+        typeLog(`【自動輔助】${p.icon} ${p.name} 施展「聖光治癒術」！💖\n海賊王回復 ${heroHeal} HP，夥伴回復 ${partHeal} HP！`, () => {
           setTimeout(enemyTurn, 520);
         });
       }
       // 刺客技能
       else if (skill.id === 'shadowStrike') {
         const isCrit = Math.random() < 0.72;
-        const base = Math.max(10, Math.floor(pAtk * 1.5) - Math.floor(targetObj.def * 0.15) + 6);
+        const base = Math.max(14, Math.floor(pAtk * 1.45) - Math.floor(targetObj.def * 0.15) + 6);
         const dmg = isCrit ? Math.floor(base * 1.75) : base;
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
         Sound.crit();
         hitSpecificTargetVisual(targetObj, isCrit ? `暗殺暴擊 ${dmg}!` : `影襲 ${dmg}`, '#e879f9');
         const ko = targetObj.hp <= 0 ? `\n💥 擊倒了「${targetObj.name}」！` : '';
         updateBattleUI();
-        typeLog(`${p.icon} ${p.name} 閃現使出「影襲連刺」！\n${isCrit ? '命中要害暴擊！' : ''}對 ${targetObj.name} 造成 ${dmg} 點傷害！${ko}`, () => {
+        typeLog(`【自動輔助】${p.icon} ${p.name} 閃現使出「影襲連刺」！\n${isCrit ? '命中要害暴擊！' : ''}對 ${targetObj.name} 造成 ${dmg} 點傷害！${ko}`, () => {
           if (getAllAliveEnemies().length === 0) handleBattleVictory();
           else setTimeout(enemyTurn, 520);
         });
@@ -3114,7 +3168,7 @@
         Sound.ice();
         popDamage('☠️ 敵軍攻擊下降!', '#c084fc');
         updateBattleUI();
-        typeLog(`${p.icon} ${p.name} 撒出「劇毒煙霧」！☠️\n全體敵人視線受阻，本回合攻擊力下降 35%！`, () => {
+        typeLog(`【自動輔助】${p.icon} ${p.name} 撒出「劇毒煙霧」！☠️\n全體敵人視線受阻，本回合攻擊力下降 35%！`, () => {
           setTimeout(enemyTurn, 520);
         });
       }
