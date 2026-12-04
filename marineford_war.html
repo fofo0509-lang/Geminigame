@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>頂上戰爭 2.0：馬林梵多救兄大作戰</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #060913;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+      overflow: hidden;
+    }
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #0b162c;
+    }
+    /* 頂部懸浮導覽與血量 HUD */
+    .top-bar {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .top-bar > * {
+      pointer-events: auto;
+    }
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid #fbbf24;
+      color: #fef08a;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+    }
+    .btn-pill:active {
+      transform: scale(0.95);
+    }
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    /* Boss 大血條 */
+    .boss-hud {
+      position: absolute;
+      top: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, 88vw);
+      z-index: 18;
+      background: rgba(15, 10, 18, 0.88);
+      border: 2px solid #ef4444;
+      border-radius: 12px;
+      padding: 7px 12px;
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.45);
+      display: none;
+    }
+    .boss-hud.show {
+      display: block;
+    }
+    .boss-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 5px;
+    }
+    .boss-bar-outer {
+      position: relative;
+      width: 100%;
+      height: 14px;
+      background: #1f2937;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #fca5a5;
+    }
+    .boss-bar-inner {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #dc2626, #f97316, #facc15);
+      transition: width 0.12s linear;
+    }
+    .boss-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    /* 覆蓋層：開始畫面 / 結算畫面 */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: radial-gradient(circle at 50% 40%, rgba(127, 29, 29, 0.75), rgba(6, 9, 19, 0.96));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .panel {
+      max-width: 540px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.92);
+      border: 3px solid #f59e0b;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+    .panel h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 2px 10px rgba(234, 179, 8, 0.5);
+    }
+    .panel p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+      text-align: left;
+      font-size: 12px;
+    }
+    .char-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .start-btn {
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 17px;
+      font-weight: 900;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(239, 68, 68, 0.55);
+    }
+    .start-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 觸控虛擬搖桿與技能鍵 */
+    .touch-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      z-index: 22;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 52px);
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .t-btn {
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      border-radius: 14px;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    .t-btn:active, .t-btn.pressed {
+      background: rgba(251, 191, 36, 0.45);
+      border-color: #fde047;
+    }
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      max-width: 260px;
+      pointer-events: auto;
+    }
+    .s-btn {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid #fbbf24;
+      background: rgba(15, 23, 42, 0.84);
+      color: #fef08a;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 72px;
+      touch-action: manipulation;
+    }
+    .s-btn span.cd {
+      font-size: 10px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .s-btn.atk {
+      border-color: #f87171;
+      background: rgba(153, 27, 27, 0.85);
+      color: #fff;
+      min-width: 82px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="top-bar">
+      <div class="nav-group">
+        <a href="./index.html" class="btn-pill">🏠 大廳</a>
+        <button id="btn-sound" class="btn-pill" onclick="toggleAudio()">🔊 音效</button>
+      </div>
+      <div class="hud-stats">
+        <span id="hud-wave" style="color:#fde047;">WAVE 1/4</span>
+        <span id="hud-hp" style="color:#4ade80;">❤️ 1000/1000</span>
+        <span id="hud-score" style="color:#38bdf8;">⭐ 0</span>
+      </div>
+    </div>
+
+    <div id="boss-hud" class="boss-hud">
+      <div class="boss-header">
+        <span id="boss-name" style="color:#fca5a5;">👑 海軍大將</span>
+        <span id="boss-phase" style="color:#fde047; font-size:11px;">第一階段</span>
+        <span id="boss-hp-txt" style="color:#fff;">8400 / 8400</span>
+      </div>
+      <div class="boss-bar-outer">
+        <div id="boss-bar-inner" class="boss-bar-inner"></div>
+        <div class="boss-tick" style="left: 30%;"></div>
+        <div class="boss-tick" style="left: 50%;"></div>
+      </div>
+    </div>
+
+    <canvas id="game"></canvas>
+
+    <div class="touch-controls">
+      <div class="dpad">
+        <div></div>
+        <button class="t-btn" data-key="up">▲</button>
+        <div></div>
+        <button class="t-btn" data-key="left">◀</button>
+        <button class="t-btn" data-key="down">▼</button>
+        <button class="t-btn" data-key="right">▶</button>
+      </div>
+      <div class="skills">
+        <button class="s-btn" onclick="useSkill('wb')">🌊 白鬍子海嘯<span id="cd-wb" class="cd">就緒</span></button>
+        <button class="s-btn" onclick="useSkill('marco')">🔥 不死鳥護盾<span id="cd-marco" class="cd">就緒</span></button>
+        <button class="s-btn" onclick="useSkill('haki')">⚡ 霸王色震懾<span id="cd-haki" class="cd">就緒</span></button>
+        <button class="s-btn atk" onclick="playerAttack()">👊 橡膠戰斧<span class="cd">連擊</span></button>
+      </div>
+    </div>
+
+    <!-- 開始畫面 -->
+    <div id="start-overlay" class="overlay">
+      <div class="panel">
+        <h1>🏴‍☠️ 頂上戰爭 2.0：馬林梵多救兄</h1>
+        <p>路飛與白鬍子海賊團全面進攻海軍本部！突破鷹眼與三大將防線救出艾斯，迎戰 <strong>8,400 HP（三倍血量強化）狂暴大魔王赤犬</strong>！</p>
+        <div class="char-grid">
+          <div class="char-card"><strong>👊 路飛（主角）</strong><br/>橡膠機關槍連擊＋霸王色霸氣</div>
+          <div class="char-card"><strong>🌊 白鬍子援軍</strong><br/>震震果實海嘯橫掃全場海兵</div>
+          <div class="char-card"><strong>🔥 不死鳥馬爾科</strong><br/>蒼炎再生護盾回復 HP 並無敵</div>
+          <div class="char-card"><strong>🌋 三倍血量赤犬</strong><br/>8,400 HP · 50%/30% 狂暴覺醒</div>
+        </div>
+        <button class="start-btn" onclick="startGame()">⚔️ 立即登陸馬林梵多！</button>
+      </div>
+    </div>
+
+    <!-- 結算畫面 -->
+    <div id="end-overlay" class="overlay hidden">
+      <div class="panel">
+        <h1 id="end-title">🔥 成功救出艾斯！</h1>
+        <p id="end-desc">白鬍子時代的咆哮震撼大海，你成功擊敗 8,400 HP 狂暴赤犬，帶著艾斯衝出馬林梵多！</p>
+        <p id="end-stats" style="color:#fde047; font-weight:900;"></p>
+        <button class="start-btn" onclick="startGame()">🔄 再次挑戰頂上戰爭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // 簡易音效
+    let audioOn = true;
+    let actx = null;
+    function beep(freq, dur = 0.08, type = 'square', vol = 0.08) {
+      if (!audioOn) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') actx.resume();
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+        o.connect(g);
+        g.connect(actx.destination);
+        o.start();
+        o.stop(actx.currentTime + dur);
+      } catch (e) {}
+    }
+    function toggleAudio() {
+      audioOn = !audioOn;
+      document.getElementById('btn-sound').textContent = audioOn ? '🔊 音效' : '🔇 靜音';
+    }
+
+    // 關卡與強化 Boss 設定（赤犬為原本 2800 的 3 倍 = 8400 HP）
+    const WAVES = [
+      {
+        title: 'WAVE 1/4 · 灣岸突破戰',
+        boss: { name: '🦅 王下七武海 · 鷹眼米霍克', hp: 3100, maxHp: 3100, atk: 38, color: '#a855f7', icon: '🗡️', speed: 2.3 }
+      },
+      {
+        title: 'WAVE 2/4 · 冰河時代阻擊',
+        boss: { name: '❄️ 海軍大將 · 青雉庫贊', hp: 3500, maxHp: 3500, atk: 44, color: '#38bdf8', icon: '🧊', speed: 2.4 }
+      },
+      {
+        title: 'WAVE 3/4 · 處刑台前光速防線',
+        boss: { name: '✨ 海軍大將 · 黃猿波魯薩利諾', hp: 3800, maxHp: 3800, atk: 48, color: '#facc15', icon: '⚡', speed: 3.1 }
+      },
+      {
+        title: 'WAVE 4/4 · 最終決戰！救出艾斯',
+        boss: { name: '🌋 海軍大將 · 狂暴赤犬（3倍血量強化）', hp: 8400, maxHp: 8400, atk: 62, color: '#ef4444', icon: '🔥', speed: 2.6, isFinal: true }
+      }
+    ];
+
+    let running = false;
+    let waveIdx = 0;
+    let score = 0;
+    let player = null;
+    let boss = null;
+    let minions = [];
+    let projectiles = [];
+    let particles = [];
+    let floatTexts = [];
+    let waveBannerTimer = 0;
+    let aceRescued = false;
+
+    const keys = { up: false, down: false, left: false, right: false };
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = true;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = true;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (e.key === ' ' || e.key === 'j' || e.key === 'J') playerAttack();
+      if (e.key === '1' || e.key === 'k' || e.key === 'K') useSkill('wb');
+      if (e.key === '2' || e.key === 'l' || e.key === 'L') useSkill('marco');
+      if (e.key === '3' || e.key === 'u' || e.key === 'U') useSkill('haki');
+    });
+    window.addEventListener('keyup', e => {
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    document.querySelectorAll('.t-btn[data-key]').forEach(btn => {
+      const k = btn.dataset.key;
+      const press = e => { e.preventDefault(); keys[k] = true; btn.classList.add('pressed'); };
+      const release = e => { e.preventDefault(); keys[k] = false; btn.classList.remove('pressed'); };
+      btn.addEventListener('touchstart', press, { passive: false });
+      btn.addEventListener('touchend', release, { passive: false });
+      btn.addEventListener('mousedown', press);
+      btn.addEventListener('mouseup', release);
+      btn.addEventListener('mouseleave', release);
+    });
+
+    function addFloatText(x, y, text, color = '#fde047') {
+      floatTexts.push({ x, y, text, color, life: 45 });
+    }
+
+    function spawnParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 2 + Math.random() * 5;
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          r: 3 + Math.random() * 4,
+          color,
+          life: 24 + Math.random() * 14
+        });
+      }
+    }
+
+    function startGame() {
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('end-overlay').classList.add('hidden');
+      waveIdx = 0;
+      score = 0;
+      aceRescued = false;
+      player = {
+        x: 130,
+        y: canvas.height * 0.56,
+        hp: 1000,
+        maxHp: 1000,
+        speed: 5.2,
+        facing: 1,
+        atkCd: 0,
+        shieldTimer: 0,
+        cdWb: 0,
+        cdMarco: 0,
+        cdHaki: 0
+      };
+      loadWave(0);
+      running = true;
+    }
+
+    function loadWave(idx) {
+      waveIdx = idx;
+      const w = WAVES[idx];
+      minions = [];
+      projectiles = [];
+      waveBannerTimer = 110;
+      for (let i = 0; i < 5 + idx * 2; i++) {
+        minions.push({
+          x: canvas.width * 0.55 + Math.random() * (canvas.width * 0.38),
+          y: 120 + Math.random() * (canvas.height - 230),
+          hp: 140 + idx * 45,
+          maxHp: 140 + idx * 45,
+          speed: 1.5 + Math.random() * 0.8,
+          stun: 0
+        });
+      }
+      const b = w.boss;
+      boss = {
+        ...b,
+        x: canvas.width - 150,
+        y: canvas.height * 0.54,
+        atkTimer: 70,
+        stun: 0,
+        phase: 1
+      };
+      document.getElementById('boss-hud').classList.add('show');
+      updateHUD();
+    }
+
+    function playerAttack() {
+      if (!running || !player || player.atkCd > 0) return;
+      player.atkCd = 12;
+      beep(240, 0.07, 'sawtooth', 0.09);
+
+      const reach = 125;
+      const hitX = player.x + player.facing * 55;
+      spawnParticles(hitX, player.y, '#fbbf24', 8);
+
+      // 攻擊海軍小兵
+      for (let i = minions.length - 1; i >= 0; i--) {
+        const m = minions[i];
+        if (Math.hypot(m.x - hitX, m.y - player.y) < reach) {
+          const dmg = 85 + Math.floor(Math.random() * 35);
+          m.hp -= dmg;
+          addFloatText(m.x, m.y - 24, `-${dmg}`, '#fde047');
+          if (m.hp <= 0) {
+            spawnParticles(m.x, m.y, '#38bdf8', 12);
+            minions.splice(i, 1);
+            score += 120;
+          }
+        }
+      }
+
+      // 攻擊魔王
+      if (boss && Math.hypot(boss.x - hitX, boss.y - player.y) < reach + 25) {
+        const crit = Math.random() < 0.25;
+        const dmg = crit ? 195 : 125;
+        damageBoss(dmg, crit ? `霸氣重擊 -${dmg}!` : `-${dmg}`);
+      }
+    }
+
+    function useSkill(type) {
+      if (!running || !player) return;
+      if (type === 'wb' && player.cdWb <= 0) {
+        player.cdWb = 360;
+        beep(110, 0.28, 'sawtooth', 0.14);
+        addFloatText(player.x, player.y - 50, '🌊 白鬍子：海震全場！', '#38bdf8');
+        for (let i = minions.length - 1; i >= 0; i--) {
+          minions[i].hp -= 260;
+          spawnParticles(minions[i].x, minions[i].y, '#38bdf8', 10);
+          if (minions[i].hp <= 0) { minions.splice(i, 1); score += 120; }
+        }
+        if (boss) damageBoss(420, '海嘯衝擊 -420!');
+      } else if (type === 'marco' && player.cdMarco <= 0) {
+        player.cdMarco = 420;
+        player.shieldTimer = 240;
+        player.hp = Math.min(player.maxHp, player.hp + 260);
+        beep(660, 0.22, 'sine', 0.12);
+        addFloatText(player.x, player.y - 50, '🔥 馬爾科蒼炎護盾 +260 HP', '#4ade80');
+      } else if (type === 'haki' && player.cdHaki <= 0) {
+        player.cdHaki = 380;
+        beep(480, 0.24, 'square', 0.12);
+        addFloatText(player.x, player.y - 50, '⚡ 霸王色霸氣震懾！', '#f472b6');
+        minions.forEach(m => { m.stun = 180; m.hp -= 120; });
+        minions = minions.filter(m => m.hp > 0);
+        if (boss) {
+          boss.stun = 110;
+          damageBoss(280, '霸氣震暈 -280!');
+        }
+      }
+    }
+
+    function damageBoss(dmg, label) {
+      if (!boss) return;
+      boss.hp = Math.max(0, boss.hp - dmg);
+      score += dmg;
+      spawnParticles(boss.x, boss.y, boss.color, 14);
+      addFloatText(boss.x, boss.y - 44, label, '#fb923c');
+
+      const ratio = boss.hp / boss.maxHp;
+      if (ratio <= 0.3 && boss.phase < 3) {
+        boss.phase = 3;
+        boss.atk = Math.floor(boss.atk * 1.25);
+        addFloatText(boss.x, boss.y - 70, '💢 30% 血量：最終覺醒暴走！', '#ef4444');
+      } else if (ratio <= 0.5 && boss.phase < 2) {
+        boss.phase = 2;
+        boss.speed *= 1.2;
+        addFloatText(boss.x, boss.y - 70, '🔥 50% 血量：狂暴形態啟動！', '#f97316');
+      }
+
+      if (boss.hp <= 0) {
+        spawnParticles(boss.x, boss.y, '#fde047', 35);
+        beep(780, 0.3, 'triangle', 0.14);
+        if (waveIdx + 1 < WAVES.length) {
+          player.hp = Math.min(player.maxHp, player.hp + 300);
+          loadWave(waveIdx + 1);
+        } else {
+          aceRescued = true;
+          finishGame(true);
+        }
+      }
+    }
+
+    function finishGame(win) {
+      running = false;
+      document.getElementById('boss-hud').classList.remove('show');
+      document.getElementById('end-title').textContent = win ? '🔥 頂上戰爭勝利！成功救出艾斯！' : '💀 路飛力盡倒下了...';
+      document.getElementById('end-desc').textContent = win
+        ? '你成功擊破了 8,400 HP 的狂暴赤犬，白鬍子海賊團全體掩護你們兄弟安全突圍！'
+        : '海軍三大將的火力太猛烈了！善用不死鳥護盾與白鬍子海嘯再次挑戰吧！';
+      document.getElementById('end-stats').textContent = `最終戰績分數：${score} 分 ｜ 突破波次：${waveIdx + 1} / 4`;
+      document.getElementById('end-overlay').classList.remove('hidden');
+    }
+
+    function updateHUD() {
+      if (!player) return;
+      document.getElementById('hud-wave').textContent = `WAVE ${waveIdx + 1}/4`;
+      document.getElementById('hud-hp').textContent = `❤️ ${Math.max(0, Math.floor(player.hp))}/${player.maxHp}`;
+      document.getElementById('hud-score').textContent = `⭐ ${score}`;
+
+      document.getElementById('cd-wb').textContent = player.cdWb > 0 ? `${Math.ceil(player.cdWb / 60)}s` : '就緒';
+      document.getElementById('cd-marco').textContent = player.cdMarco > 0 ? `${Math.ceil(player.cdMarco / 60)}s` : '就緒';
+      document.getElementById('cd-haki').textContent = player.cdHaki > 0 ? `${Math.ceil(player.cdHaki / 60)}s` : '就緒';
+
+      if (boss) {
+        document.getElementById('boss-name').textContent = boss.name;
+        document.getElementById('boss-hp-txt').textContent = `${boss.hp} / ${boss.maxHp}`;
+        document.getElementById('boss-bar-inner').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+        const pTxt = boss.phase === 3 ? '💢 30% 最終覺醒' : (boss.phase === 2 ? '🔥 50% 狂暴階段' : '第一階段');
+        document.getElementById('boss-phase').textContent = pTxt;
+      }
+    }
+
+    function update() {
+      if (!running || !player) return;
+
+      if (player.atkCd > 0) player.atkCd--;
+      if (player.shieldTimer > 0) player.shieldTimer--;
+      if (player.cdWb > 0) player.cdWb--;
+      if (player.cdMarco > 0) player.cdMarco--;
+      if (player.cdHaki > 0) player.cdHaki--;
+      if (waveBannerTimer > 0) waveBannerTimer--;
+
+      let dx = 0, dy = 0;
+      if (keys.left) { dx -= 1; player.facing = -1; }
+      if (keys.right) { dx += 1; player.facing = 1; }
+      if (keys.up) dy -= 1;
+      if (keys.down) dy += 1;
+      if (dx !== 0 && dy !== 0) { dx *= 0.707; dy *= 0.707; }
+
+      player.x = Math.max(40, Math.min(canvas.width - 40, player.x + dx * player.speed));
+      player.y = Math.max(115, Math.min(canvas.height - 105, player.y + dy * player.speed));
+
+      // 小兵移動與近戰
+      for (const m of minions) {
+        if (m.stun > 0) { m.stun--; continue; }
+        const ang = Math.atan2(player.y - m.y, player.x - m.x);
+        m.x += Math.cos(ang) * m.speed;
+        m.y += Math.sin(ang) * m.speed;
+        if (Math.hypot(player.x - m.x, player.y - m.y) < 34 && player.shieldTimer <= 0) {
+          player.hp -= 0.45;
+        }
+      }
+
+      // Boss AI
+      if (boss) {
+        if (boss.stun > 0) {
+          boss.stun--;
+        } else {
+          const ang = Math.atan2(player.y - boss.y, player.x - boss.x);
+          const dist = Math.hypot(player.x - boss.x, player.y - boss.y);
+          if (dist > 110) {
+            boss.x += Math.cos(ang) * boss.speed;
+            boss.y += Math.sin(ang) * boss.speed;
+          }
+          boss.atkTimer--;
+          if (boss.atkTimer <= 0) {
+            boss.atkTimer = boss.phase === 3 ? 48 : (boss.phase === 2 ? 62 : 78);
+            const shots = boss.phase === 3 ? 3 : 1;
+            for (let s = 0; s < shots; s++) {
+              const spread = (s - (shots - 1) / 2) * 0.24;
+              projectiles.push({
+                x: boss.x,
+                y: boss.y,
+                vx: Math.cos(ang + spread) * (6.2 + boss.phase),
+                vy: Math.sin(ang + spread) * (6.2 + boss.phase),
+                dmg: boss.atk,
+                color: boss.color
+              });
+            }
+          }
+        }
+      }
+
+      // 魔王投射物
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (Math.hypot(p.x - player.x, p.y - player.y) < 28) {
+          if (player.shieldTimer <= 0) {
+            player.hp -= p.dmg;
+            beep(130, 0.1, 'sawtooth', 0.1);
+            addFloatText(player.x, player.y - 30, `-${p.dmg}`, '#ef4444');
+          } else {
+            addFloatText(player.x, player.y - 30, '🛡️ 蒼炎格擋!', '#4ade80');
+          }
+          spawnParticles(p.x, p.y, p.color, 10);
+          projectiles.splice(i, 1);
+          continue;
+        }
+        if (p.x < -40 || p.x > canvas.width + 40 || p.y < -40 || p.y > canvas.height + 40) {
+          projectiles.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.y -= 0.9;
+        ft.life--;
+        if (ft.life <= 0) floatTexts.splice(i, 1);
+      }
+
+      if (player.hp <= 0) {
+        finishGame(false);
+        return;
+      }
+      updateHUD();
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // 馬林梵多海戰背景
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(0.45, '#1e3a5f');
+      grad.addColorStop(1, '#334155');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 遠景處刑台與艾斯
+      const platX = w - 95;
+      const platY = 145;
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(platX - 35, platY, 70, 55);
+      ctx.font = '26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(aceRescued ? '🔥自由!' : '⛓️艾斯', platX, platY - 8);
+
+      // 海浪裝飾線
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.lineWidth = 3;
+      for (let row = 0; row < 4; row++) {
+        ctx.beginPath();
+        const y0 = 130 + row * ((h - 220) / 3);
+        for (let x = 0; x <= w; x += 40) {
+          const wy = y0 + Math.sin(x * 0.02 + Date.now() * 0.004 + row) * 6;
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.stroke();
+      }
+
+      // 繪製小兵
+      for (const m of minions) {
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '20px sans-serif';
+        ctx.fillText(m.stun > 0 ? '💫' : '⚓', m.x, m.y + 7);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(m.x - 16, m.y - 26, 32 * (m.hp / m.maxHp), 4);
+      }
+
+      // 繪製魔王
+      if (boss) {
+        ctx.save();
+        if (boss.phase >= 2) {
+          ctx.shadowColor = boss.color;
+          ctx.shadowBlur = 24;
+        }
+        ctx.fillStyle = boss.color;
+        ctx.beginPath();
+        ctx.arc(boss.x, boss.y, boss.isFinal ? 36 : 30, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fef08a';
+        ctx.stroke();
+        ctx.font = boss.isFinal ? '34px sans-serif' : '28px sans-serif';
+        ctx.fillText(boss.stun > 0 ? '💫' : boss.icon, boss.x, boss.y + 11);
+        ctx.restore();
+      }
+
+      // 繪製主角路飛
+      if (player) {
+        ctx.save();
+        if (player.shieldTimer > 0) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(player.x, player.y, 32, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fde047';
+        ctx.stroke();
+        ctx.font = '24px sans-serif';
+        ctx.fillText('👒', player.x, player.y + 8);
+        ctx.restore();
+      }
+
+      // 投射物
+      for (const p of projectiles) {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 粒子
+      for (const pt of particles) {
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 浮動傷害數字
+      ctx.font = '900 18px sans-serif';
+      for (const ft of floatTexts) {
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+
+      // 波次橫幅
+      if (waveBannerTimer > 0) {
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(0, h * 0.42 - 28, w, 56);
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 22px sans-serif';
+        ctx.fillText(WAVES[waveIdx].title, w / 2, h * 0.42 + 8);
+      }
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
