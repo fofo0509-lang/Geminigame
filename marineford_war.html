@@ -1,2079 +1,1264 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>頂上戰爭2.0：馬林梵多救兄大作戰</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
-        
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>頂上戰爭 2.0：馬林梵多救兄</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #060913;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
 
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #0b132b;
-            font-family: 'Noto Sans TC', sans-serif;
-            touch-action: none;
-        }
+    /* 頂部 HUD 狀態列（完全還原截圖中的配置） */
+    .top-hud {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .top-hud > * {
+      pointer-events: auto;
+    }
 
-        #gameCanvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
+    /* 左上角：蒙其·D·路飛 角色血量與霸氣卡 */
+    .hero-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      min-width: 215px;
+    }
+    .hero-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      border: 1.5px solid #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .hero-info {
+      flex: 1;
+    }
+    .hero-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 4px;
+    }
+    .hero-hp-num {
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .bar-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      transition: width 0.15s ease;
+    }
+    .haki-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 800;
+    }
+    .bar-haki-bg {
+      flex: 1;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-haki-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #a855f7, #facc15);
+      transition: width 0.15s ease;
+    }
 
-        /* 頂部固定通知與劇情橫幅（嚴格遵守不遮擋中央戰場原則） */
-        #topNotificationBar {
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-        }
+    /* 中上方：章節與 Boss 進度卡 */
+    .stage-pill {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 7px 14px;
+      min-width: 210px;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+    }
+    .stage-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #f8fafc;
+      margin-bottom: 5px;
+    }
+    .act-badge {
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .stage-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stage-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #f97316, #facc15);
+      transition: width 0.15s ease;
+    }
+    .boss-hp-sub {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fca5a5;
+      display: none;
+    }
+    .boss-hp-sub.show {
+      display: block;
+    }
 
-        .skill-btn {
-            transition: transform 0.08s ease, filter 0.15s ease;
-            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.5), 0 8px 15px rgba(0, 0, 0, 0.4);
-        }
-        .skill-btn:active:not(:disabled) {
-            transform: translateY(4px) scale(0.95);
-            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
-        }
-        .skill-btn:disabled {
-            filter: grayscale(0.85) brightness(0.6);
-            cursor: not-allowed;
-        }
+    /* 右上角：音效與 大廳 / 重來 按鈕 */
+    .top-right-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
 
-        /* 虛擬搖桿樣式 */
-        #joystickZone {
-            touch-action: none;
-        }
+    /* 左下角：圓形類比搖桿 */
+    .joystick-zone {
+      position: absolute;
+      bottom: 24px;
+      left: 26px;
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(30, 41, 59, 0.55) 0%, rgba(15, 23, 42, 0.82) 100%);
+      border: 2px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(0, 0, 0, 0.6);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    .joystick-knob {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fb923c, #ea580c);
+      border: 2.5px solid #fde047;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transform: translate(0px, 0px);
+    }
 
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 12px rgba(251, 191, 36, 0.7); }
-            50% { box-shadow: 0 0 24px rgba(239, 68, 68, 0.95); }
-        }
-        .ultimate-ready {
-            animation: pulseGlow 1.2s infinite;
-        }
-    </style>
+    /* 底部中央：三張夥伴援軍技能卡 */
+    .ally-dock {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      padding: 6px 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+    .ally-card {
+      position: relative;
+      width: 66px;
+      height: 62px;
+      border-radius: 10px;
+      border: 2px solid #38bdf8;
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.85), rgba(15, 23, 42, 0.95));
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .ally-card.marco {
+      border-color: #2dd4bf;
+      background: linear-gradient(180deg, rgba(13, 148, 136, 0.85), rgba(15, 23, 42, 0.95));
+    }
+    .ally-card.jinbe {
+      border-color: #818cf8;
+      background: linear-gradient(180deg, rgba(79, 70, 229, 0.85), rgba(15, 23, 42, 0.95));
+    }
+    .ally-card:active {
+      transform: scale(0.94);
+    }
+    .ally-icon {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+    .ally-name {
+      font-size: 10px;
+      font-weight: 900;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .ally-key {
+      font-size: 9px;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+    .cd-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 9, 19, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .cd-mask.active {
+      display: flex;
+    }
+
+    /* 右下角：三角圓形動作鍵組（橡膠拳 / JET機關槍 / 霸王色） */
+    .action-cluster {
+      position: absolute;
+      bottom: 20px;
+      right: 22px;
+      width: 158px;
+      height: 146px;
+      z-index: 25;
+      pointer-events: none;
+    }
+    .act-btn {
+      pointer-events: auto;
+      position: absolute;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .act-btn:active {
+      transform: scale(0.92);
+    }
+    /* 主攻擊：橡膠拳（右下最大顆） */
+    .btn-punch {
+      right: 0;
+      bottom: 0;
+      width: 78px;
+      height: 78px;
+      background: radial-gradient(circle at 35% 30%, #ef4444, #991b1b);
+      border: 3px solid #fde047;
+    }
+    /* JET 機關槍（左下中顆） */
+    .btn-gatling {
+      left: 0;
+      bottom: 4px;
+      width: 60px;
+      height: 60px;
+      background: radial-gradient(circle at 35% 30%, #f97316, #9a3412);
+      border: 2.5px solid #fed7aa;
+    }
+    /* 霸王色（上方紫金顆） */
+    .btn-haki {
+      right: 16px;
+      top: 0;
+      width: 56px;
+      height: 56px;
+      background: radial-gradient(circle at 35% 30%, #9333ea, #4c1d95);
+      border: 2.5px solid #fde047;
+    }
+
+    /* 開始與結算彈窗 */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(circle at 50% 45%, rgba(127, 29, 29, 0.68), rgba(6, 9, 19, 0.94));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .modal-box {
+      max-width: 500px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2.5px solid #f59e0b;
+      border-radius: 18px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+    .modal-box h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .modal-box p {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #ef4444, #f97316);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(239, 68, 68, 0.5);
+    }
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
 </head>
-<body class="relative w-screen h-screen overflow-hidden bg-slate-950 text-white">
-
-    <!-- 主遊戲畫布 -->
-    <canvas id="gameCanvas"></canvas>
-
-    <!-- 頂部 HUD 狀態列 -->
-    <header id="hudTop" class="fixed top-0 left-0 right-0 z-20 pointer-events-none px-3 py-2 sm:px-5 sm:py-3 flex flex-col gap-1.5">
-        <div class="flex items-start justify-between w-full gap-2">
-            <!-- 左上角：路飛狀態與血量/霸氣條 -->
-            <div class="flex items-center gap-2.5 bg-slate-900/80 backdrop-blur-md border border-amber-500/40 rounded-2xl p-2 pr-4 shadow-lg pointer-events-auto">
-                <!-- 草帽頭像 SVG -->
-                <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-red-600 to-amber-600 flex items-center justify-center border-2 border-amber-300 shrink-0 shadow-inner">
-                    <svg viewBox="0 0 64 64" class="w-9 h-9">
-                        <ellipse cx="32" cy="36" rx="28" ry="9" fill="#facc15" stroke="#78350f" stroke-width="2.5"/>
-                        <path d="M16 35 C16 18, 48 18, 48 35 Z" fill="#fde047" stroke="#78350f" stroke-width="2.5"/>
-                        <path d="M16 31 Q32 34 48 31 L48 35 Q32 38 16 35 Z" fill="#dc2626"/>
-                    </svg>
-                    <span id="gearBadge" class="hidden absolute -bottom-1.5 -right-1.5 bg-pink-600 text-[10px] font-black px-1.5 py-0.5 rounded-full border border-white">二檔</span>
-                </div>
-                <div class="flex flex-col min-w-[130px] sm:min-w-[180px]">
-                    <div class="flex justify-between items-baseline">
-                        <span class="font-black text-xs sm:text-sm text-amber-300 tracking-wide">蒙其·D·路飛</span>
-                        <span id="hpText" class="text-[11px] font-bold text-slate-200">1000 / 1000</span>
-                    </div>
-                    <!-- 血量條 -->
-                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700 mt-1">
-                        <div id="hpBar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-150" style="width: 100%;"></div>
-                    </div>
-                    <!-- 霸王色能量條 -->
-                    <div class="flex items-center gap-1.5 mt-1">
-                        <span class="text-[10px] font-bold text-purple-300 shrink-0">霸氣</span>
-                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-                            <div id="hakiBar" class="h-full bg-gradient-to-r from-purple-600 via-fuchsia-500 to-amber-400 transition-all duration-150" style="width: 40%;"></div>
-                        </div>
-                    </div>
-                </div>
+<body>
+  <div id="app">
+    <!-- 頂部 HUD -->
+    <div class="top-hud">
+      <!-- 左上角：蒙其·D·路飛 -->
+      <div class="hero-card">
+        <div class="hero-avatar">👒</div>
+        <div class="hero-info">
+          <div class="hero-name-row">
+            <span>蒙其 · D · 路飛</span>
+            <span id="hud-hp-txt" class="hero-hp-num">1000 / 1000</span>
+          </div>
+          <div class="bar-bg">
+            <div id="hud-hp-bar" class="bar-hp-fill"></div>
+          </div>
+          <div class="haki-row">
+            <span>霸氣</span>
+            <div class="bar-haki-bg">
+              <div id="hud-haki-bar" class="bar-haki-fill"></div>
             </div>
-
-            <!-- 中央上方：關卡進度與連擊數 -->
-            <div class="hidden md:flex flex-col items-center bg-slate-900/75 backdrop-blur-md border border-slate-700/70 rounded-2xl px-4 py-1.5 shadow-lg">
-                <div class="flex items-center gap-2">
-                    <span id="actBadge" class="px-2 py-0.5 text-xs font-black rounded-md bg-red-600 text-white">第一幕</span>
-                    <span id="actTitle" class="text-sm font-bold text-amber-200">海嘯與灣內突入</span>
-                </div>
-                <div class="w-56 h-2 bg-slate-800 rounded-full overflow-hidden mt-1.5 border border-slate-700">
-                    <div id="stageProgressBar" class="h-full bg-gradient-to-r from-amber-500 to-red-500 transition-all duration-200" style="width: 0%;"></div>
-                </div>
-            </div>
-
-            <!-- 右上角：功能按鈕（音量、返回大廳/重來） -->
-            <div class="flex items-center gap-2 pointer-events-auto">
-                <div id="comboBox" class="hidden bg-gradient-to-r from-amber-600/90 to-red-600/90 border border-amber-300/60 px-3 py-1 rounded-xl text-right shadow-md">
-                    <div id="comboCount" class="text-base sm:text-lg font-black leading-none text-white">0 HIT</div>
-                    <div class="text-[10px] font-bold text-amber-200">熱血連擊</div>
-                </div>
-
-                <button id="muteBtn" title="切換音效/配樂" class="w-10 h-10 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-slate-600 flex items-center justify-center text-amber-300 shadow-lg active:scale-95 transition">
-                    <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-                    </svg>
-                    <svg id="soundOffIcon" class="w-5 h-5 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
-                    </svg>
-                </button>
-
-                <button id="lobbyBtn" class="px-3 py-2 h-10 rounded-xl bg-slate-900/85 hover:bg-red-900/80 border border-slate-600 hover:border-red-400 text-xs sm:text-sm font-bold text-slate-100 shadow-lg active:scale-95 transition flex items-center gap-1.5">
-                    <span>大廳 / 重來</span>
-                </button>
-            </div>
+          </div>
         </div>
+      </div>
 
-        <!-- 手機版進度條精簡列 -->
-        <div class="flex md:hidden items-center justify-between bg-slate-900/75 backdrop-blur-sm border border-slate-700/60 rounded-xl px-3 py-1 text-xs">
-            <div class="flex items-center gap-1.5">
-                <span id="actBadgeMobile" class="px-1.5 py-0.5 text-[10px] font-black rounded bg-red-600 text-white">第一幕</span>
-                <span id="actTitleMobile" class="font-bold text-amber-200 truncate max-w-[140px]">海嘯與灣內突入</span>
-            </div>
-            <div class="w-28 h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
-                <div id="stageProgressBarMobile" class="h-full bg-gradient-to-r from-amber-500 to-red-500" style="width: 0%;"></div>
-            </div>
+      <!-- 中上方：第一幕 ~ 第四幕 與魔王血條 -->
+      <div class="stage-pill">
+        <div class="stage-title-row">
+          <span id="act-badge" class="act-badge">第一幕</span>
+          <span id="act-title">海嘯與灣內突入</span>
         </div>
-
-        <!-- Boss 血量條（僅在 Boss 出現時顯示於上方，絕不遮擋中央戰場） -->
-        <div id="bossHud" class="hidden mx-auto w-full max-w-xl bg-slate-950/90 backdrop-blur-md border-2 border-red-500/80 rounded-2xl px-4 py-2 shadow-2xl">
-            <div class="flex justify-between items-center mb-1">
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 bg-red-600 text-[10px] font-black rounded uppercase tracking-wider animate-pulse">BOSS</span>
-                    <span id="bossName" class="font-black text-sm sm:text-base text-red-200">海軍大將·赤犬</span>
-                </div>
-                <span id="bossHpText" class="text-xs font-bold text-red-300">3000 / 3000</span>
-            </div>
-            <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-red-900">
-                <div id="bossHpBar" class="h-full bg-gradient-to-r from-red-700 via-orange-500 to-amber-400 transition-all duration-150" style="width: 100%;"></div>
-            </div>
+        <div class="stage-bar-bg">
+          <div id="stage-bar-fill" class="stage-bar-fill"></div>
         </div>
+        <div id="boss-hp-sub" class="boss-hp-sub">魔王 HP: 8400 / 8400</div>
+      </div>
 
-        <!-- 頂部固定劇情對話 / 系統提示 / 警告橫幅 -->
-        <div id="topNotificationBar" class="mx-auto w-full max-w-2xl transform -translate-y-24 opacity-0 pointer-events-none">
-            <div id="notifCard" class="flex items-center gap-3 bg-slate-900/95 backdrop-blur-md border-2 border-amber-400/80 rounded-2xl px-4 py-2.5 shadow-2xl">
-                <div id="notifAvatar" class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-xl shrink-0 font-black">
-                    🏴‍☠️
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div id="notifSpeaker" class="text-xs font-black text-amber-400 tracking-wider">白鬍子 · 艾德華·紐蓋特</div>
-                    <div id="notifMessage" class="text-xs sm:text-sm font-bold text-white leading-snug truncate">「小的們，開路了！把艾斯救出來！！」</div>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- 底部操作控制區（觸控虛擬搖桿 + 夥伴援軍列 + 技能按鍵） -->
-    <div id="controlsLayer" class="fixed inset-x-0 bottom-0 z-20 pointer-events-none p-3 sm:p-5 flex items-end justify-between">
-        
-        <!-- 左下角：虛擬搖桿區（行動裝置與滑鼠拖曳皆可使用） -->
-        <div id="joystickZone" class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-slate-900/45 backdrop-blur-sm border-2 border-white/20 flex items-center justify-center pointer-events-auto shadow-xl">
-            <div class="w-20 h-20 rounded-full border border-white/10"></div>
-            <div id="joystickKnob" class="absolute w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-red-600 border-2 border-white shadow-lg flex items-center justify-center text-white font-black text-xs">
-                移動
-            </div>
-        </div>
-
-        <!-- 中下方：白鬍子海賊團夥伴援軍策略列 -->
-        <div class="flex items-center gap-2 sm:gap-3 bg-slate-900/75 backdrop-blur-md border border-slate-700/80 p-2 rounded-2xl pointer-events-auto shadow-xl mb-1">
-            <!-- 援軍1：白鬍子大海嘯 -->
-            <button id="allyWbBtn" class="skill-btn relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-b from-sky-500 to-blue-800 border-2 border-sky-300 flex flex-col items-center justify-center overflow-hidden">
-                <span class="text-lg sm:text-xl">🌊</span>
-                <span class="text-[10px] sm:text-xs font-black text-white leading-tight">白鬍海嘯</span>
-                <span class="hidden sm:block text-[9px] text-sky-200">[1 / L]</span>
-                <div id="cdWbOverlay" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-sm font-black text-sky-300 hidden">12s</div>
-            </button>
-
-            <!-- 援軍2：馬爾科不死鳥青炎 -->
-            <button id="allyMarcoBtn" class="skill-btn relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-b from-cyan-500 to-teal-800 border-2 border-cyan-300 flex flex-col items-center justify-center overflow-hidden">
-                <span class="text-lg sm:text-xl">🔥</span>
-                <span class="text-[10px] sm:text-xs font-black text-white leading-tight">不死鳥盾</span>
-                <span class="hidden sm:block text-[9px] text-cyan-200">[2]</span>
-                <div id="cdMarcoOverlay" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-sm font-black text-cyan-300 hidden">10s</div>
-            </button>
-
-            <!-- 援軍3：甚平海水正拳 -->
-            <button id="allyJinbeBtn" class="skill-btn relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-b from-indigo-500 to-slate-800 border-2 border-indigo-300 flex flex-col items-center justify-center overflow-hidden">
-                <span class="text-lg sm:text-xl">🦈</span>
-                <span class="text-[10px] sm:text-xs font-black text-white leading-tight">甚平正拳</span>
-                <span class="hidden sm:block text-[9px] text-indigo-200">[3]</span>
-                <div id="cdJinbeOverlay" class="absolute inset-0 bg-slate-950/80 flex items-center justify-center text-sm font-black text-indigo-300 hidden">9s</div>
-            </button>
-        </div>
-
-        <!-- 右下角：路飛核心戰鬥技能按鍵 -->
-        <div class="relative w-40 h-36 sm:w-48 sm:h-40 pointer-events-auto">
-            <!-- 霸王色霸氣大絕招（上方） -->
-            <button id="btnUltimate" class="skill-btn absolute top-0 right-12 sm:right-16 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-purple-600 via-fuchsia-600 to-amber-500 border-2 border-amber-200 flex flex-col items-center justify-center">
-                <span class="text-base sm:text-lg">⚡</span>
-                <span class="text-[10px] sm:text-xs font-black text-white leading-none">霸王色</span>
-                <span class="hidden sm:block text-[9px] text-amber-200">[C]</span>
-            </button>
-
-            <!-- 橡膠機關槍 / 二檔 JET 連打（左側） -->
-            <button id="btnSkill" class="skill-btn absolute bottom-3 left-0 w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-gradient-to-br from-orange-500 to-red-700 border-2 border-amber-300 flex flex-col items-center justify-center">
-                <span class="text-lg sm:text-xl">💥</span>
-                <span class="text-[10px] sm:text-xs font-black text-white leading-none">JET機關槍</span>
-                <span class="hidden sm:block text-[9px] text-orange-200">[K / X]</span>
-                <div id="cdSkillOverlay" class="absolute inset-0 rounded-full bg-slate-950/75 flex items-center justify-center text-xs font-black text-amber-300 hidden">3s</div>
-            </button>
-
-            <!-- 橡膠火箭炮普攻（右下最大顆） -->
-            <button id="btnAttack" class="skill-btn absolute bottom-1 right-0 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-red-500 via-red-600 to-rose-900 border-4 border-amber-300 flex flex-col items-center justify-center">
-                <span class="text-2xl sm:text-3xl">👊</span>
-                <span class="text-xs sm:text-sm font-black text-white leading-none mt-0.5">橡膠拳</span>
-                <span class="hidden sm:block text-[10px] text-amber-200">[J / Z]</span>
-            </button>
-        </div>
+      <!-- 右上角：音效 + 大廳 / 重來 -->
+      <div class="top-right-btns">
+        <button id="btn-sound" class="icon-btn" onclick="toggleAudio()">🔊</button>
+        <button class="icon-btn" onclick="openMenuModal()">大廳 / 重來</button>
+      </div>
     </div>
 
-    <!-- 遊戲開始 / 暫停 / 結局覆蓋面板 -->
-    <div id="modalOverlay" class="fixed inset-0 z-30 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="w-full max-w-xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-500/60 rounded-3xl p-6 sm:p-8 shadow-2xl text-center relative overflow-hidden">
-            <!-- 裝飾光暈 -->
-            <div class="absolute -top-24 -left-24 w-48 h-48 bg-red-600/20 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
+    <!-- 遊戲主畫布 -->
+    <canvas id="canvas"></canvas>
 
-            <div id="modalBadge" class="inline-block px-3 py-1 rounded-full bg-red-600/90 text-amber-200 text-xs font-black tracking-widest mb-3 border border-amber-400/50">
-                MARINEFORD WAR 2.0
-            </div>
-            
-            <h1 id="modalTitle" class="text-2xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-red-500 mb-3 tracking-tight">
-                頂上戰爭2.0：馬林梵多救兄大作戰
-            </h1>
-
-            <p id="modalDesc" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
-                莫比迪克號破浪突入海軍本部！操作<span class="text-amber-300 font-bold">草帽路飛</span>突破和平主義者、三大將青雉、黃猿與赤犬的絕望包圍網，攜手白鬍子海賊團夥伴衝上處刑台救出<span class="text-orange-400 font-bold">火拳艾斯</span>！
-            </p>
-
-            <!-- 操作說明卡片 -->
-            <div id="controlsGuide" class="grid grid-cols-2 gap-2.5 text-left bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 mb-6 text-xs sm:text-sm">
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-1 rounded bg-slate-800 text-amber-300 font-bold">WASD / 方向鍵</span>
-                    <span class="text-slate-300">全向移動閃避</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-1 rounded bg-slate-800 text-red-400 font-bold">J / Z 鍵</span>
-                    <span class="text-slate-300">橡膠伸長連拳</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-1 rounded bg-slate-800 text-orange-400 font-bold">K / X 鍵</span>
-                    <span class="text-slate-300">二檔 JET 機關槍</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-1 rounded bg-slate-800 text-purple-400 font-bold">C / L / 1~3</span>
-                    <span class="text-slate-300">霸王色 & 夥伴援軍</span>
-                </div>
-            </div>
-
-            <!-- 結局統計數據（預設隱藏） -->
-            <div id="resultStats" class="hidden grid-cols-3 gap-3 bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4 mb-6">
-                <div>
-                    <div class="text-xs text-slate-400">擊破海軍數</div>
-                    <div id="statKills" class="text-xl sm:text-2xl font-black text-amber-300">0</div>
-                </div>
-                <div>
-                    <div class="text-xs text-slate-400">最高連擊數</div>
-                    <div id="statMaxCombo" class="text-xl sm:text-2xl font-black text-orange-400">0</div>
-                </div>
-                <div>
-                    <div class="text-xs text-slate-400">戰役評價</div>
-                    <div id="statRank" class="text-xl sm:text-2xl font-black text-red-400">S</div>
-                </div>
-            </div>
-
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button id="startGameBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-orange-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-black text-base sm:text-lg shadow-xl shadow-red-900/40 active:scale-95 transition cursor-pointer">
-                    ⚔️ 突入馬林梵多！
-                </button>
-                <a href="index.html" id="backPortalLink" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm sm:text-base transition">
-                    🏠 返回遊戲大廳
-                </a>
-            </div>
-        </div>
+    <!-- 左下角：圓形類比移動搖桿 -->
+    <div id="joystick" class="joystick-zone">
+      <div id="joystick-knob" class="joystick-knob">移動</div>
     </div>
 
-    <script>
-        /**
-         * ============================================================================
-         * 頂上戰爭2.0：馬林梵多救兄大作戰 - 核心引擎與 Web Audio API 音效系統
-         * ============================================================================
-         */
+    <!-- 底部中央：三張夥伴援軍技能卡 -->
+    <div class="ally-dock">
+      <button class="ally-card" onclick="triggerAlly('wb')">
+        <span class="ally-icon">🌊</span>
+        <span class="ally-name">白鬍子海嘯</span>
+        <span class="ally-key">[1 / L]</span>
+        <div id="cd-wb" class="cd-mask">6s</div>
+      </button>
+      <button class="ally-card marco" onclick="triggerAlly('marco')">
+        <span class="ally-icon">🔥</span>
+        <span class="ally-name">不死鳥盾</span>
+        <span class="ally-key">[2]</span>
+        <div id="cd-marco" class="cd-mask">7s</div>
+      </button>
+      <button class="ally-card jinbe" onclick="triggerAlly('jinbe')">
+        <span class="ally-icon">🦈</span>
+        <span class="ally-name">甚平正拳</span>
+        <span class="ally-key">[3]</span>
+        <div id="cd-jinbe" class="cd-mask">5s</div>
+      </button>
+    </div>
 
-        // --- 1. Web Audio API 動態合成音效與熱血配樂系統 ---
-        class SoundSystem {
-            constructor() {
-                this.ctx = null;
-                this.isMuted = false;
-                this.bgmTimer = null;
-                this.bgmStep = 0;
-                this.isBossMusic = false;
-            }
+    <!-- 右下角：動作按鈕組 -->
+    <div class="action-cluster">
+      <button class="act-btn btn-haki" onclick="triggerHaki()">
+        <span style="font-size:15px;">⚡</span>
+        <span style="font-size:10px;">霸王色</span>
+        <span style="font-size:8px; color:#fde047;">[C]</span>
+        <div id="cd-haki" class="cd-mask">6s</div>
+      </button>
+      <button class="act-btn btn-gatling" onclick="triggerGatling()">
+        <span style="font-size:14px;">💥</span>
+        <span style="font-size:9px;">JET機關槍</span>
+        <span style="font-size:8px; color:#fed7aa;">[K / X]</span>
+        <div id="cd-gatling" class="cd-mask">3s</div>
+      </button>
+      <button class="act-btn btn-punch" onclick="triggerPunch()">
+        <span style="font-size:20px;">👊</span>
+        <span style="font-size:11px;">橡膠拳</span>
+        <span style="font-size:9px; color:#fef08a;">[J / Z]</span>
+      </button>
+    </div>
 
-            init() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    this.ctx = new AudioCtx();
-                }
-                if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            }
+    <!-- 開始 / 選單視窗 -->
+    <div id="start-overlay" class="overlay">
+      <div class="modal-box">
+        <h1>🏴‍☠️ 頂上戰爭 2.0：馬林梵多救兄</h1>
+        <p>
+          左下角滑動<strong>「移動」圓形搖桿</strong>自由走位，點擊下方<strong>白鬍子海嘯 / 不死鳥盾 / 甚平正拳</strong>與右下角<strong>橡膠拳 / JET機關槍 / 霸王色</strong>，突破三大將救出艾斯，決戰 <strong>8,400 HP（三倍血量強化）狂暴赤犬</strong>！
+        </p>
+        <div style="display:flex; gap:10px;">
+          <a href="./index.html" class="icon-btn" style="flex:1; height:44px; font-size:14px; border-color:#fbbf24; color:#fde047;">🏠 返回遊戲大廳</a>
+          <button class="primary-btn" style="flex:2;" onclick="startGame()">⚔️ 開始頂上戰爭</button>
+        </div>
+      </div>
+    </div>
 
-            toggleMute() {
-                this.isMuted = !this.isMuted;
-                document.getElementById('soundOnIcon').classList.toggle('hidden', this.isMuted);
-                document.getElementById('soundOffIcon').classList.toggle('hidden', !this.isMuted);
-                if (this.isMuted) {
-                    this.stopBGM();
-                } else if (game && game.state === 'PLAYING') {
-                    this.startBGM(this.isBossMusic);
-                }
-            }
+    <!-- 結算視窗 -->
+    <div id="end-overlay" class="overlay hidden">
+      <div class="modal-box">
+        <h1 id="end-title">🔥 成功救出艾斯！</h1>
+        <p id="end-desc">你擊敗了 8,400 HP 狂暴赤犬，成功救下艾斯衝出馬林梵多！</p>
+        <div style="display:flex; gap:10px;">
+          <a href="./index.html" class="icon-btn" style="flex:1; height:44px; font-size:14px; border-color:#fbbf24; color:#fde047;">🏠 返回大廳</a>
+          <button class="primary-btn" style="flex:2;" onclick="startGame()">🔄 再玩一次</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-            // 播放基礎振盪器音效
-            playTone(freq, type, duration, vol = 0.2, slideTo = null) {
-                if (this.isMuted || !this.ctx) return;
-                try {
-                    const now = this.ctx.currentTime;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = type;
-                    osc.frequency.setValueAtTime(freq, now);
-                    if (slideTo) {
-                        osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
-                    }
-                    gain.gain.setValueAtTime(vol, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + duration);
-                } catch (e) {}
-            }
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
 
-            // 雜訊爆發音效（爆炸、海嘯、重擊）
-            playNoise(duration, vol = 0.25, filterFreq = 800) {
-                if (this.isMuted || !this.ctx) return;
-                try {
-                    const now = this.ctx.currentTime;
-                    const bufferSize = this.ctx.sampleRate * duration;
-                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                    const data = buffer.getChannelData(0);
-                    for (let i = 0; i < bufferSize; i++) {
-                        data[i] = Math.random() * 2 - 1;
-                    }
-                    const noise = this.ctx.createBufferSource();
-                    noise.buffer = buffer;
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
 
-                    const filter = this.ctx.createBiquadFilter();
-                    filter.type = 'lowpass';
-                    filter.frequency.setValueAtTime(filterFreq, now);
-                    filter.frequency.exponentialRampToValueAtTime(80, now + duration);
+    // 簡易音效
+    let soundOn = true;
+    let actx = null;
+    function beep(freq, dur = 0.08, type = 'square', vol = 0.08) {
+      if (!soundOn) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') actx.resume();
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+        o.connect(g);
+        g.connect(actx.destination);
+        o.start();
+        o.stop(actx.currentTime + dur);
+      } catch (e) {}
+    }
+    function toggleAudio() {
+      soundOn = !soundOn;
+      document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+    }
 
-                    const gain = this.ctx.createGain();
-                    gain.gain.setValueAtTime(vol, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    // 關卡設定（已依要求將最終魔王赤犬血量設為 3 倍 = 8400 HP，其餘大將與鷹眼大幅強化）
+    const ACTS = [
+      {
+        badge: '第一幕',
+        title: '海嘯與灣內突入',
+        boss: { name: '鷹眼米霍克', hp: 3100, maxHp: 3100, atk: 34, color: '#a855f7', hat: '#1e1b4b', coat: '#7f1d1d', speed: 2.1 }
+      },
+      {
+        badge: '第二幕',
+        title: '冰河時代 · 青雉阻擊',
+        boss: { name: '海軍大將 · 青雉', hp: 3500, maxHp: 3500, atk: 40, color: '#38bdf8', hat: '#ffffff', coat: '#1d4ed8', speed: 2.2 }
+      },
+      {
+        badge: '第三幕',
+        title: '處刑台前 · 黃猿光速防線',
+        boss: { name: '海軍大將 · 黃猿', hp: 3900, maxHp: 3900, atk: 45, color: '#facc15', hat: '#ffffff', coat: '#ca8a04', speed: 2.9 }
+      },
+      {
+        badge: '最終幕',
+        title: '處刑台決戰 · 狂暴赤犬',
+        boss: { name: '海軍大將 · 赤犬（3倍血量）', hp: 8400, maxHp: 8400, atk: 58, color: '#ef4444', hat: '#ffffff', coat: '#991b1b', speed: 2.4, isFinal: true }
+      }
+    ];
 
-                    noise.connect(filter);
-                    filter.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    noise.start(now);
-                } catch (e) {}
-            }
+    let running = false;
+    let actIdx = 0;
+    let luffy = null;
+    let boss = null;
+    let enemies = [];
+    let punches = [];
+    let shots = [];
+    let effects = [];
+    let floaters = [];
+    let tsunamiX = -999;
 
-            playPunch() {
-                this.playTone(260, 'triangle', 0.12, 0.22, 70);
-                this.playNoise(0.08, 0.14, 1400);
-            }
+    // 類比搖桿狀態
+    const joy = { active: false, vx: 0, vy: 0, id: null };
+    const joyZone = document.getElementById('joystick');
+    const joyKnob = document.getElementById('joystick-knob');
 
-            playJetGatling() {
-                this.playTone(420, 'sawtooth', 0.09, 0.18, 120);
-                this.playNoise(0.07, 0.15, 2200);
-            }
+    function updateJoystick(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = 36;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joy.vx = dx / maxR;
+      joy.vy = dy / maxR;
+    }
+    function resetJoystick() {
+      joy.active = false;
+      joy.vx = 0;
+      joy.vy = 0;
+      joy.id = null;
+      joyKnob.style.transform = 'translate(0px, 0px)';
+    }
 
-            playQuake() {
-                // 白鬍子震震果實低頻空間破裂轟鳴
-                this.playTone(95, 'sawtooth', 0.85, 0.35, 28);
-                this.playTone(55, 'sine', 0.95, 0.4, 22);
-                this.playNoise(0.8, 0.32, 600);
-            }
+    joyZone.addEventListener('touchstart', e => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      joy.active = true;
+      joy.id = t.identifier;
+      updateJoystick(t.clientX, t.clientY);
+    }, { passive: false });
+    joyZone.addEventListener('touchmove', e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joy.id) updateJoystick(t.clientX, t.clientY);
+      }
+    }, { passive: false });
+    joyZone.addEventListener('touchend', e => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joy.id) resetJoystick();
+      }
+    });
+    joyZone.addEventListener('mousedown', e => {
+      joy.active = true;
+      updateJoystick(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', e => {
+      if (joy.active && joy.id === null) updateJoystick(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', () => {
+      if (joy.active && joy.id === null) resetJoystick();
+    });
 
-            playHaki() {
-                // 霸王色霸氣高頻震懾波
-                this.playTone(880, 'sine', 0.6, 0.25, 110);
-                this.playTone(140, 'square', 0.7, 0.28, 35);
-                this.playNoise(0.55, 0.28, 1800);
-            }
+    // 鍵盤支援
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.key.toLowerCase()] = true;
+      if (e.key === 'j' || e.key === 'z' || e.key === ' ') triggerPunch();
+      if (e.key === 'k' || e.key === 'x') triggerGatling();
+      if (e.key === 'c') triggerHaki();
+      if (e.key === '1' || e.key === 'l') triggerAlly('wb');
+      if (e.key === '2') triggerAlly('marco');
+      if (e.key === '3') triggerAlly('jinbe');
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
-            playHeal() {
-                this.playTone(523.25, 'sine', 0.12, 0.2);
-                setTimeout(() => this.playTone(659.25, 'sine', 0.12, 0.2), 80);
-                setTimeout(() => this.playTone(783.99, 'sine', 0.22, 0.22), 160);
-            }
+    function openMenuModal() {
+      running = false;
+      document.getElementById('start-overlay').classList.remove('hidden');
+    }
 
-            playMagma() {
-                this.playTone(130, 'sawtooth', 0.45, 0.28, 35);
-                this.playNoise(0.45, 0.26, 750);
-            }
+    function startGame() {
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('end-overlay').classList.add('hidden');
+      actIdx = 0;
+      luffy = {
+        x: Math.min(180, canvas.width * 0.18),
+        y: canvas.height * 0.56,
+        hp: 1000,
+        maxHp: 1000,
+        haki: 100,
+        facing: 1,
+        shield: 0,
+        cdPunch: 0,
+        cdGatling: 0,
+        cdHaki: 0,
+        cdWb: 0,
+        cdMarco: 0,
+        cdJinbe: 0
+      };
+      loadAct(0);
+      running = true;
+    }
 
-            // 動態熱血進軍與 Boss 戰合成背景音樂
-            startBGM(bossMode = false) {
-                this.isBossMusic = bossMode;
-                this.stopBGM();
-                if (this.isMuted) return;
+    function loadAct(idx) {
+      actIdx = idx;
+      const act = ACTS[idx];
+      document.getElementById('act-badge').textContent = act.badge;
+      document.getElementById('act-title').textContent = act.title;
+      enemies = [];
+      shots = [];
+      punches = [];
 
-                // 激昂冒險進行曲音階 (D 小調史詩感)
-                const marchNotes = [146.83, 146.83, 174.61, 220.00, 196.00, 174.61, 146.83, 130.81];
-                const bossNotes  = [110.00, 116.54, 110.00, 146.83, 130.81, 116.54, 110.00, 82.41];
-                const tempo = bossMode ? 175 : 215;
+      const floorTop = canvas.height * 0.48;
+      const floorBot = canvas.height * 0.84;
 
-                this.bgmTimer = setInterval(() => {
-                    if (this.isMuted || !game || game.state !== 'PLAYING') return;
-                    const seq = this.isBossMusic ? bossNotes : marchNotes;
-                    const freq = seq[this.bgmStep % seq.length];
-                    this.playTone(freq, this.isBossMusic ? 'sawtooth' : 'triangle', 0.16, 0.065);
-                    if (this.bgmStep % 2 === 0) {
-                        this.playTone(freq * 0.5, 'sine', 0.18, 0.09);
-                    }
-                    if (this.bgmStep % 4 === 2) {
-                        this.playNoise(0.06, 0.04, 1500);
-                    }
-                    this.bgmStep++;
-                }, tempo);
-            }
+      for (let i = 0; i < 4 + idx; i++) {
+        enemies.push({
+          x: canvas.width * (0.55 + Math.random() * 0.36),
+          y: floorTop + Math.random() * (floorBot - floorTop),
+          hp: 150 + idx * 45,
+          maxHp: 150 + idx * 45,
+          speed: 1.4 + Math.random() * 0.6,
+          stun: 0,
+          isOfficer: i % 2 === 0
+        });
+      }
 
-            stopBGM() {
-                if (this.bgmTimer) {
-                    clearInterval(this.bgmTimer);
-                    this.bgmTimer = null;
-                }
-            }
+      boss = {
+        ...act.boss,
+        x: canvas.width * 0.80,
+        y: (floorTop + floorBot) * 0.5,
+        atkCd: 75,
+        stun: 0,
+        phase: 1
+      };
+      document.getElementById('boss-hp-sub').classList.add('show');
+      updateHUD();
+    }
+
+    function addFloater(x, y, txt, color = '#fde047') {
+      floaters.push({ x, y, txt, color, life: 44 });
+    }
+
+    function triggerPunch() {
+      if (!running || !luffy || luffy.cdPunch > 0) return;
+      luffy.cdPunch = 12;
+      beep(240, 0.07, 'sawtooth', 0.08);
+      punches.push({
+        x: luffy.x + luffy.facing * 26,
+        y: luffy.y - 8,
+        vx: luffy.facing * 15,
+        r: 13,
+        dmg: 135,
+        life: 16,
+        color: '#fde047'
+      });
+    }
+
+    function triggerGatling() {
+      if (!running || !luffy || luffy.cdGatling > 0) return;
+      luffy.cdGatling = 180;
+      beep(340, 0.18, 'square', 0.1);
+      for (let i = 0; i < 7; i++) {
+        punches.push({
+          x: luffy.x + luffy.facing * (20 + i * 12),
+          y: luffy.y - 24 + (i % 3) * 16,
+          vx: luffy.facing * (16 + (i % 2) * 3),
+          r: 11,
+          dmg: 68,
+          life: 20,
+          color: '#fb923c'
+        });
+      }
+      addFloater(luffy.x, luffy.y - 45, '💥 橡膠JET機關槍！', '#fb923c');
+    }
+
+    function triggerHaki() {
+      if (!running || !luffy || luffy.cdHaki > 0) return;
+      luffy.cdHaki = 360;
+      luffy.haki = 20;
+      beep(520, 0.25, 'sawtooth', 0.12);
+      effects.push({ x: luffy.x, y: luffy.y, r: 20, maxR: 260, color: '#a855f7', life: 24 });
+      addFloater(luffy.x, luffy.y - 50, '⚡ 霸王色霸氣震懾！', '#e879f9');
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        enemies[i].stun = 180;
+        enemies[i].hp -= 140;
+        if (enemies[i].hp <= 0) enemies.splice(i, 1);
+      }
+      if (boss) {
+        boss.stun = 110;
+        damageBoss(300, '霸氣震暈 -300!');
+      }
+    }
+
+    function triggerAlly(type) {
+      if (!running || !luffy) return;
+      if (type === 'wb' && luffy.cdWb <= 0) {
+        luffy.cdWb = 360;
+        tsunamiX = 40;
+        beep(115, 0.3, 'sawtooth', 0.14);
+        addFloater(luffy.x, luffy.y - 50, '🌊 白鬍子：震震海嘯！', '#38bdf8');
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          enemies[i].hp -= 280;
+          if (enemies[i].hp <= 0) enemies.splice(i, 1);
         }
+        if (boss) damageBoss(440, '海嘯衝擊 -440!');
+      } else if (type === 'marco' && luffy.cdMarco <= 0) {
+        luffy.cdMarco = 420;
+        luffy.shield = 260;
+        luffy.hp = Math.min(luffy.maxHp, luffy.hp + 280);
+        beep(680, 0.22, 'sine', 0.12);
+        addFloater(luffy.x, luffy.y - 50, '🔥 不死鳥蒼炎護盾 +280 HP', '#2dd4bf');
+      } else if (type === 'jinbe' && luffy.cdJinbe <= 0) {
+        luffy.cdJinbe = 300;
+        beep(210, 0.2, 'triangle', 0.12);
+        punches.push({
+          x: luffy.x + luffy.facing * 30,
+          y: luffy.y - 8,
+          vx: luffy.facing * 14,
+          r: 26,
+          dmg: 340,
+          life: 28,
+          color: '#38bdf8',
+          pierce: true
+        });
+        addFloater(luffy.x, luffy.y - 50, '🦈 魚人空手道 · 甚平正拳！', '#818cf8');
+      }
+    }
 
-        const sound = new SoundSystem();
+    function damageBoss(dmg, label) {
+      if (!boss) return;
+      boss.hp = Math.max(0, boss.hp - dmg);
+      addFloater(boss.x, boss.y - 48, label, '#fb923c');
 
-        // --- 2. 頂部通知與劇情對話佇列系統（嚴格固定在螢幕最上方） ---
-        class TopNotifier {
-            constructor() {
-                this.bar = document.getElementById('topNotificationBar');
-                this.card = document.getElementById('notifCard');
-                this.avatar = document.getElementById('notifAvatar');
-                this.speaker = document.getElementById('notifSpeaker');
-                this.message = document.getElementById('notifMessage');
-                this.hideTimeout = null;
-            }
+      const ratio = boss.hp / boss.maxHp;
+      if (ratio <= 0.3 && boss.phase < 3) {
+        boss.phase = 3;
+        boss.atk = Math.floor(boss.atk * 1.25);
+        addFloater(boss.x, boss.y - 72, '💢 30% 血量：最終覺醒暴走！', '#ef4444');
+      } else if (ratio <= 0.5 && boss.phase < 2) {
+        boss.phase = 2;
+        boss.speed *= 1.2;
+        addFloater(boss.x, boss.y - 72, '🔥 50% 血量：狂暴形態啟動！', '#f97316');
+      }
 
-            show(speaker, text, icon = '🏴‍☠️', theme = 'gold', duration = 3200) {
-                this.speaker.textContent = speaker;
-                this.message.textContent = text;
-                this.avatar.textContent = icon;
-
-                // 依據陣營切換頂部橫幅邊框顏色
-                this.card.className = 'flex items-center gap-3 bg-slate-900/95 backdrop-blur-md border-2 rounded-2xl px-4 py-2.5 shadow-2xl ';
-                if (theme === 'danger') {
-                    this.card.className += 'border-red-500';
-                    this.speaker.className = 'text-xs font-black text-red-400 tracking-wider';
-                } else if (theme === 'ice') {
-                    this.card.className += 'border-cyan-400';
-                    this.speaker.className = 'text-xs font-black text-cyan-300 tracking-wider';
-                } else {
-                    this.card.className += 'border-amber-400';
-                    this.speaker.className = 'text-xs font-black text-amber-400 tracking-wider';
-                }
-
-                this.bar.classList.remove('-translate-y-24', 'opacity-0');
-                this.bar.classList.add('translate-y-0', 'opacity-100');
-
-                if (this.hideTimeout) clearTimeout(this.hideTimeout);
-                this.hideTimeout = setTimeout(() => {
-                    this.bar.classList.remove('translate-y-0', 'opacity-100');
-                    this.bar.classList.add('-translate-y-24', 'opacity-0');
-                }, duration);
-            }
+      if (boss.hp <= 0) {
+        beep(760, 0.3, 'triangle', 0.14);
+        if (actIdx + 1 < ACTS.length) {
+          luffy.hp = Math.min(luffy.maxHp, luffy.hp + 320);
+          loadAct(actIdx + 1);
+        } else {
+          running = false;
+          document.getElementById('end-title').textContent = '🔥 頂上戰爭勝利！救出艾斯！';
+          document.getElementById('end-desc').textContent = '你成功擊破了 8,400 HP 的狂暴赤犬，白鬍子海賊團全體掩護你們兄弟安全突圍！';
+          document.getElementById('end-overlay').classList.remove('hidden');
         }
+      }
+    }
 
-        const notifier = new TopNotifier();
+    function setCdMask(id, frames) {
+      const el = document.getElementById(id);
+      if (frames > 0) {
+        el.classList.add('active');
+        el.textContent = `${Math.ceil(frames / 60)}s`;
+      } else {
+        el.classList.remove('active');
+      }
+    }
 
-        // --- 3. 遊戲實體與視覺特效類別 ---
-        class Particle {
-            constructor(x, y, vx, vy, color, size, life, gravity = 0) {
-                this.x = x;
-                this.y = y;
-                this.vx = vx;
-                this.vy = vy;
-                this.color = color;
-                this.size = size;
-                this.life = life;
-                this.maxLife = life;
-                this.gravity = gravity;
-            }
-            update(dt) {
-                this.x += this.vx * dt;
-                this.y += this.vy * dt;
-                this.vy += this.gravity * dt;
-                this.life -= dt;
-            }
-            draw(ctx) {
-                const alpha = Math.max(0, this.life / this.maxLife);
-                ctx.save();
-                ctx.globalAlpha = alpha;
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size * (0.5 + 0.5 * alpha), 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            }
+    function updateHUD() {
+      if (!luffy) return;
+      document.getElementById('hud-hp-txt').textContent = `${Math.max(0, Math.floor(luffy.hp))} / ${luffy.maxHp}`;
+      document.getElementById('hud-hp-bar').style.width = `${Math.max(0, (luffy.hp / luffy.maxHp) * 100)}%`;
+      document.getElementById('hud-haki-bar').style.width = `${luffy.haki}%`;
+
+      setCdMask('cd-wb', luffy.cdWb);
+      setCdMask('cd-marco', luffy.cdMarco);
+      setCdMask('cd-jinbe', luffy.cdJinbe);
+      setCdMask('cd-haki', luffy.cdHaki);
+      setCdMask('cd-gatling', luffy.cdGatling);
+
+      if (boss) {
+        document.getElementById('stage-bar-fill').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+        const sub = document.getElementById('boss-hp-sub');
+        sub.textContent = `${boss.name} HP: ${boss.hp} / ${boss.maxHp}`;
+      }
+    }
+
+    function update() {
+      if (!running || !luffy) return;
+
+      if (luffy.cdPunch > 0) luffy.cdPunch--;
+      if (luffy.cdGatling > 0) luffy.cdGatling--;
+      if (luffy.cdHaki > 0) luffy.cdHaki--;
+      if (luffy.cdWb > 0) luffy.cdWb--;
+      if (luffy.cdMarco > 0) luffy.cdMarco--;
+      if (luffy.cdJinbe > 0) luffy.cdJinbe--;
+      if (luffy.shield > 0) luffy.shield--;
+      luffy.haki = Math.min(100, luffy.haki + 0.15);
+
+      let mx = joy.vx;
+      let my = joy.vy;
+      if (keys['arrowleft'] || keys['a']) mx = -1;
+      if (keys['arrowright'] || keys['d']) mx = 1;
+      if (keys['arrowup'] || keys['w']) my = -1;
+      if (keys['arrowdown'] || keys['s']) my = 1;
+
+      if (mx < -0.1) luffy.facing = -1;
+      if (mx > 0.1) luffy.facing = 1;
+
+      const floorTop = canvas.height * 0.48;
+      const floorBot = canvas.height * 0.85;
+      luffy.x = Math.max(45, Math.min(canvas.width - 45, luffy.x + mx * 5.2));
+      luffy.y = Math.max(floorTop, Math.min(floorBot, luffy.y + my * 4.4));
+
+      if (tsunamiX > -500) {
+        tsunamiX += 16;
+        if (tsunamiX > canvas.width + 120) tsunamiX = -999;
+      }
+
+      // 橡膠拳投射物碰撞
+      for (let i = punches.length - 1; i >= 0; i--) {
+        const p = punches[i];
+        p.x += p.vx;
+        p.life--;
+        let hit = false;
+
+        for (let j = enemies.length - 1; j >= 0; j--) {
+          const e = enemies[j];
+          if (Math.hypot(e.x - p.x, e.y - p.y) < p.r + 22) {
+            e.hp -= p.dmg;
+            addFloater(e.x, e.y - 30, `-${p.dmg}`, '#fde047');
+            if (e.hp <= 0) enemies.splice(j, 1);
+            hit = true;
+            if (!p.pierce) break;
+          }
         }
-
-        class FloatingText {
-            constructor(x, y, text, color = '#fde047', scale = 1) {
-                this.x = x;
-                this.y = y;
-                this.text = text;
-                this.color = color;
-                this.scale = scale;
-                this.life = 0.85;
-                this.maxLife = 0.85;
-            }
-            update(dt) {
-                this.y -= 55 * dt;
-                this.life -= dt;
-            }
-            draw(ctx) {
-                const alpha = Math.max(0, this.life / this.maxLife);
-                ctx.save();
-                ctx.globalAlpha = alpha;
-                ctx.font = `900 ${Math.round(16 * this.scale)}px "Noto Sans TC", sans-serif`;
-                ctx.textAlign = 'center';
-                ctx.lineWidth = 3;
-                ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-                ctx.strokeText(this.text, this.x, this.y);
-                ctx.fillStyle = this.color;
-                ctx.fillText(this.text, this.x, this.y);
-                ctx.restore();
-            }
+        if ((!hit || p.pierce) && boss && Math.hypot(boss.x - p.x, boss.y - p.y) < p.r + 28) {
+          damageBoss(p.dmg, `-${p.dmg}`);
+          hit = true;
         }
+        if ((hit && !p.pierce) || p.life <= 0) punches.splice(i, 1);
+      }
 
-        class Projectile {
-            constructor(x, y, vx, vy, radius, damage, owner, type) {
-                this.x = x;
-                this.y = y;
-                this.vx = vx;
-                this.vy = vy;
-                this.radius = radius;
-                this.damage = damage;
-                this.owner = owner; // 'player' | 'enemy'
-                this.type = type;   // 'fist' | 'jet' | 'firefist' | 'jinbe' | 'laser' | 'slash' | 'ice' | 'magma' | 'cannon'
-                this.life = 2.4;
-                this.pierce = (type === 'jinbe' || type === 'firefist');
-                this.hitIds = new Set();
-            }
-            update(dt) {
-                this.x += this.vx * dt;
-                this.y += this.vy * dt;
-                this.life -= dt;
-            }
-            draw(ctx) {
-                ctx.save();
-                ctx.translate(this.x, this.y);
-                const angle = Math.atan2(this.vy, this.vx);
-                ctx.rotate(angle);
-
-                if (this.type === 'fist' || this.type === 'jet') {
-                    // 橡膠伸長手臂與拳頭
-                    const stretch = this.type === 'jet' ? 55 : 42;
-                    ctx.strokeStyle = this.type === 'jet' ? '#f43f5e' : '#f5b085';
-                    ctx.lineWidth = this.type === 'jet' ? 9 : 7;
-                    ctx.beginPath();
-                    ctx.moveTo(-stretch, 0);
-                    ctx.lineTo(0, 0);
-                    ctx.stroke();
-
-                    // 拳頭
-                    ctx.fillStyle = this.type === 'jet' ? '#fb7185' : '#f5b085';
-                    ctx.strokeStyle = '#78350f';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.arc(4, 0, this.radius, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                } else if (this.type === 'firefist') {
-                    // 艾斯 + 路飛雙人火拳衝擊波
-                    const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, this.radius);
-                    grad.addColorStop(0, '#fef08a');
-                    grad.addColorStop(0.5, '#f97316');
-                    grad.addColorStop(1, 'rgba(220,38,38,0)');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.arc(0, 0, this.radius * 1.4, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (this.type === 'jinbe') {
-                    // 甚平海水正拳水龍波
-                    ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, this.radius * 1.4, this.radius * 0.9, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = '#e0f2fe';
-                    ctx.lineWidth = 3;
-                    ctx.stroke();
-                } else if (this.type === 'laser') {
-                    // 黃猿八尺瓊勾玉光彈
-                    ctx.fillStyle = '#fef08a';
-                    ctx.shadowColor = '#facc15';
-                    ctx.shadowBlur = 12;
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, 22, 6, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (this.type === 'slash') {
-                    // 鷹眼世界最強斬擊綠色月牙波
-                    ctx.strokeStyle = '#4ade80';
-                    ctx.shadowColor = '#22c55e';
-                    ctx.shadowBlur = 15;
-                    ctx.lineWidth = 6;
-                    ctx.beginPath();
-                    ctx.arc(-10, 0, this.radius, -Math.PI * 0.45, Math.PI * 0.45);
-                    ctx.stroke();
-                } else if (this.type === 'ice') {
-                    // 青雉冰塊兩棘矛
-                    ctx.fillStyle = '#67e8f9';
-                    ctx.beginPath();
-                    ctx.moveTo(18, 0);
-                    ctx.lineTo(-14, -7);
-                    ctx.lineTo(-8, 0);
-                    ctx.lineTo(-14, 7);
-                    ctx.closePath();
-                    ctx.fill();
-                } else if (this.type === 'magma') {
-                    // 赤犬大噴火岩漿拳
-                    ctx.fillStyle = '#dc2626';
-                    ctx.shadowColor = '#f97316';
-                    ctx.shadowBlur = 16;
-                    ctx.beginPath();
-                    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#fde047';
-                    ctx.beginPath();
-                    ctx.arc(-4, -3, this.radius * 0.45, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    // 海軍砲彈
-                    ctx.fillStyle = '#1e293b';
-                    ctx.beginPath();
-                    ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
+      // 海軍小兵移動
+      for (const e of enemies) {
+        if (e.stun > 0) { e.stun--; continue; }
+        const ang = Math.atan2(luffy.y - e.y, luffy.x - e.x);
+        e.x += Math.cos(ang) * e.speed;
+        e.y += Math.sin(ang) * e.speed;
+        if (Math.hypot(luffy.x - e.x, luffy.y - e.y) < 30 && luffy.shield <= 0) {
+          luffy.hp -= 0.4;
         }
+      }
 
-        class PickupItem {
-            constructor(x, y, type) {
-                this.x = x;
-                this.y = y;
-                this.type = type; // 'meat' | 'haki'
-                this.bob = Math.random() * Math.PI * 2;
-                this.life = 14;
+      // 魔王 AI
+      if (boss) {
+        if (boss.stun > 0) {
+          boss.stun--;
+        } else {
+          const ang = Math.atan2(luffy.y - boss.y, luffy.x - boss.x);
+          const dist = Math.hypot(luffy.x - boss.x, luffy.y - boss.y);
+          if (dist > 140) {
+            boss.x += Math.cos(ang) * boss.speed;
+            boss.y += Math.sin(ang) * boss.speed;
+          }
+          boss.atkCd--;
+          if (boss.atkCd <= 0) {
+            boss.atkCd = boss.phase === 3 ? 52 : (boss.phase === 2 ? 68 : 85);
+            const count = boss.phase === 3 ? 3 : 1;
+            for (let s = 0; s < count; s++) {
+              const spread = (s - (count - 1) / 2) * 0.22;
+              shots.push({
+                x: boss.x,
+                y: boss.y - 10,
+                vx: Math.cos(ang + spread) * (6 + boss.phase),
+                vy: Math.sin(ang + spread) * (6 + boss.phase),
+                dmg: boss.atk,
+                color: boss.color
+              });
             }
-            update(dt) {
-                this.bob += dt * 5;
-                this.life -= dt;
-            }
-            draw(ctx) {
-                const offsetY = Math.sin(this.bob) * 5;
-                ctx.save();
-                ctx.translate(this.x, this.y + offsetY);
-                if (this.type === 'meat') {
-                    // 帶骨大肉塊
-                    ctx.fillStyle = '#f8fafc';
-                    ctx.fillRect(-18, -3, 36, 6);
-                    ctx.beginPath();
-                    ctx.arc(-18, -3, 4, 0, Math.PI * 2);
-                    ctx.arc(-18, 3, 4, 0, Math.PI * 2);
-                    ctx.arc(18, -3, 4, 0, Math.PI * 2);
-                    ctx.arc(18, 3, 4, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.fillStyle = '#b45309';
-                    ctx.strokeStyle = '#78350f';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.ellipse(0, 0, 13, 9, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                } else {
-                    // 霸氣能量果實
-                    ctx.fillStyle = '#a855f7';
-                    ctx.shadowColor = '#d946ef';
-                    ctx.shadowBlur = 10;
-                    ctx.beginPath();
-                    ctx.arc(0, 0, 11, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
+          }
         }
+      }
 
-        // --- 4. 敵人與三大將/七武海 Boss 類別 ---
-        class Enemy {
-            constructor(id, x, y, type) {
-                this.id = id;
-                this.x = x;
-                this.y = y;
-                this.type = type; // 'marine' | 'pacifista' | 'zombie' | 'aokiji' | 'kizaru' | 'mihawk' | 'akainu'
-                this.isBoss = ['aokiji', 'kizaru', 'mihawk', 'akainu'].includes(type);
-                this.hitFlash = 0;
-                this.attackTimer = 1.2 + Math.random();
-                this.animTime = Math.random() * 10;
-
-                const configs = {
-                    marine:    { name: '海軍少校', hp: 95,   speed: 85,  radius: 20, score: 100 },
-                    zombie:    { name: '莫利亞殭屍兵', hp: 125, speed: 95, radius: 21, score: 130 },
-                    pacifista: { name: '和平主義者 PX', hp: 340, speed: 52, radius: 30, score: 350 },
-                    aokiji:    { name: '海軍大將·青雉', hp: 1600, speed: 68, radius: 34, score: 1500 },
-                    kizaru:    { name: '海軍大將·黃猿', hp: 1850, speed: 88, radius: 34, score: 1800 },
-                    mihawk:    { name: '王下七武海·鷹眼', hp: 1750, speed: 82, radius: 32, score: 1700 },
-                    akainu:    { name: '海軍大將·赤犬', hp: 2800, speed: 75, radius: 38, score: 3500 }
-                };
-
-                const cfg = configs[type];
-                this.name = cfg.name;
-                this.hp = cfg.hp;
-                this.maxHp = cfg.hp;
-                this.speed = cfg.speed;
-                this.radius = cfg.radius;
-                this.score = cfg.score;
-            }
-
-            update(dt, player, game) {
-                this.animTime += dt * 6;
-                if (this.hitFlash > 0) this.hitFlash -= dt;
-                this.attackTimer -= dt;
-
-                const dx = player.x - this.x;
-                const dy = player.y - this.y;
-                const dist = Math.hypot(dx, dy) || 1;
-
-                // 移動 AI：Boss 保持中距離壓迫，小兵貼身圍攻
-                const preferredDist = this.isBoss ? 240 : (this.type === 'pacifista' ? 210 : 48);
-                if (dist > preferredDist) {
-                    this.x += (dx / dist) * this.speed * dt;
-                    this.y += (dy / dist) * this.speed * dt;
-                } else if (this.isBoss && dist < preferredDist - 40) {
-                    this.x -= (dx / dist) * (this.speed * 0.6) * dt;
-                    this.y += Math.sin(this.animTime * 0.5) * 40 * dt;
-                } else {
-                    // 縱向微調走位
-                    this.y += (dy / dist) * (this.speed * 0.55) * dt;
-                }
-
-                // 限制在戰場地面範圍內
-                this.y = Math.max(game.groundTop + 15, Math.min(game.groundBottom - 15, this.y));
-                this.x = Math.max(40, Math.min(game.width - 35, this.x));
-
-                // 攻擊行為
-                if (this.attackTimer <= 0) {
-                    this.performAttack(player, game, dx, dy, dist);
-                }
-            }
-
-            performAttack(player, game, dx, dy, dist) {
-                if (this.type === 'marine' || this.type === 'zombie') {
-                    this.attackTimer = 1.6;
-                    if (dist < 75) {
-                        game.damagePlayer(this.type === 'zombie' ? 55 : 42);
-                        game.spawnParticles(player.x, player.y, '#ef4444', 6);
-                    }
-                } else if (this.type === 'pacifista') {
-                    this.attackTimer = 2.4;
-                    const speed = 340;
-                    game.projectiles.push(new Projectile(
-                        this.x - 20, this.y - 12,
-                        (dx / dist) * speed, (dy / dist) * speed,
-                        10, 75, 'enemy', 'laser'
-                    ));
-                } else if (this.type === 'aokiji') {
-                    this.attackTimer = 2.1;
-                    // 青雉冰塊兩棘矛扇形三連發
-                    const baseAngle = Math.atan2(dy, dx);
-                    for (let i = -1; i <= 1; i++) {
-                        const a = baseAngle + i * 0.22;
-                        game.projectiles.push(new Projectile(
-                            this.x - 20, this.y - 10,
-                            Math.cos(a) * 360, Math.sin(a) * 360,
-                            11, 85, 'enemy', 'ice'
-                        ));
-                    }
-                    game.isFrozenGround = true;
-                } else if (this.type === 'kizaru') {
-                    this.attackTimer = 1.9;
-                    // 黃猿八尺瓊勾玉光彈連射
-                    for (let i = 0; i < 4; i++) {
-                        setTimeout(() => {
-                            if (this.hp <= 0 || game.state !== 'PLAYING') return;
-                            const a = Math.atan2(player.y - this.y, player.x - this.x) + (Math.random() - 0.5) * 0.25;
-                            game.projectiles.push(new Projectile(
-                                this.x - 15, this.y - 18,
-                                Math.cos(a) * 440, Math.sin(a) * 440,
-                                10, 70, 'enemy', 'laser'
-                            ));
-                        }, i * 130);
-                    }
-                } else if (this.type === 'mihawk') {
-                    this.attackTimer = 2.2;
-                    // 鷹眼世界最強綠色斬擊波
-                    const a = Math.atan2(dy, dx);
-                    game.projectiles.push(new Projectile(
-                        this.x - 25, this.y - 10,
-                        Math.cos(a) * 420, Math.sin(a) * 420,
-                        28, 105, 'enemy', 'slash'
-                    ));
-                } else if (this.type === 'akainu') {
-                    this.attackTimer = 2.3;
-                    // 赤犬：大噴火岩漿拳 + 流星火山預警紅圈
-                    const a = Math.atan2(dy, dx);
-                    game.projectiles.push(new Projectile(
-                        this.x - 25, this.y - 12,
-                        Math.cos(a) * 390, Math.sin(a) * 390,
-                        18, 115, 'enemy', 'magma'
-                    ));
-                    sound.playMagma();
-
-                    // 召喚 3 顆流星火山預警紅圈
-                    for (let i = 0; i < 3; i++) {
-                        const tx = Math.max(80, Math.min(game.width - 100, player.x + (Math.random() - 0.5) * 260));
-                        const ty = Math.max(game.groundTop + 20, Math.min(game.groundBottom - 20, player.y + (Math.random() - 0.5) * 140));
-                        game.meteorZones.push({ x: tx, y: ty, radius: 52, timer: 1.25 });
-                    }
-                }
-            }
-
-            draw(ctx) {
-                ctx.save();
-                ctx.translate(this.x, this.y);
-                const bounce = Math.abs(Math.sin(this.animTime)) * 4;
-
-                // 腳底陰影
-                ctx.fillStyle = 'rgba(0,0,0,0.35)';
-                ctx.beginPath();
-                ctx.ellipse(0, this.radius * 0.85, this.radius * 0.85, 7, 0, 0, Math.PI * 2);
-                ctx.fill();
-
-                if (this.hitFlash > 0) {
-                    ctx.filter = 'brightness(2.2)';
-                }
-
-                if (this.type === 'marine') {
-                    // 海軍士兵 Q 版繪製
-                    ctx.fillStyle = '#f8fafc';
-                    ctx.fillRect(-11, -18 - bounce, 22, 26);
-                    ctx.fillStyle = '#2563eb'; // 海軍藍圍巾
-                    ctx.fillRect(-11, -16 - bounce, 22, 6);
-                    // 頭部與海鷗帽
-                    ctx.fillStyle = '#fed7aa';
-                    ctx.beginPath();
-                    ctx.arc(0, -25 - bounce, 10, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(-12, -35 - bounce, 24, 6);
-                } else if (this.type === 'zombie') {
-                    // 恐怖三桅帆船殭屍士兵
-                    ctx.fillStyle = '#64748b';
-                    ctx.fillRect(-12, -19 - bounce, 24, 27);
-                    ctx.fillStyle = '#86efac';
-                    ctx.beginPath();
-                    ctx.arc(0, -26 - bounce, 11, 0, Math.PI * 2);
-                    ctx.fill();
-                    // 縫合線
-                    ctx.strokeStyle = '#1e293b';
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.moveTo(-6, -29 - bounce);
-                    ctx.lineTo(6, -24 - bounce);
-                    ctx.stroke();
-                } else if (this.type === 'pacifista') {
-                    // 和平主義者熊型機器人
-                    ctx.fillStyle = '#991b1b';
-                    ctx.beginPath();
-                    ctx.roundRect(-22, -36 - bounce, 44, 48, 12);
-                    ctx.fill();
-                    ctx.fillStyle = '#fed7aa';
-                    ctx.beginPath();
-                    ctx.arc(0, -42 - bounce, 14, 0, Math.PI * 2);
-                    ctx.fill();
-                    // 熊耳朵與發光嘴部
-                    ctx.fillStyle = '#1e293b';
-                    ctx.beginPath();
-                    ctx.arc(-11, -53 - bounce, 5, 0, Math.PI * 2);
-                    ctx.arc(11, -53 - bounce, 5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#facc15';
-                    ctx.beginPath();
-                    ctx.arc(-4, -39 - bounce, 4, 0, Math.PI * 2);
-                    ctx.fill();
-                } else if (this.isBoss) {
-                    // 三大將 / 鷹眼精緻 Q 版繪製
-                    const capeColor = this.type === 'akainu' ? '#dc2626' :
-                                      this.type === 'aokiji' ? '#0284c7' :
-                                      this.type === 'kizaru' ? '#eab308' : '#16a34a';
-                    // 正義大衣披風
-                    ctx.fillStyle = '#f8fafc';
-                    ctx.beginPath();
-                    ctx.moveTo(-22, -34 - bounce);
-                    ctx.lineTo(24, -34 - bounce);
-                    ctx.lineTo(30, 14 - bounce);
-                    ctx.lineTo(-26, 14 - bounce);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    // 內搭西裝
-                    ctx.fillStyle = capeColor;
-                    ctx.fillRect(-14, -30 - bounce, 28, 36);
-
-                    // 頭部
-                    ctx.fillStyle = '#fed7aa';
-                    ctx.beginPath();
-                    ctx.arc(0, -42 - bounce, 14, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    // 特色配件
-                    if (this.type === 'akainu') {
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(-15, -54 - bounce, 30, 7); // 海軍帽
-                        // 岩漿右拳光效
-                        ctx.fillStyle = '#f97316';
-                        ctx.beginPath();
-                        ctx.arc(-20, -14 - bounce, 12, 0, Math.PI * 2);
-                        ctx.fill();
-                    } else if (this.type === 'aokiji') {
-                        ctx.fillStyle = '#22d3ee'; // 眼罩
-                        ctx.fillRect(-13, -52 - bounce, 26, 6);
-                    } else if (this.type === 'kizaru') {
-                        ctx.fillStyle = '#facc15'; // 太陽眼鏡
-                        ctx.fillRect(-12, -44 - bounce, 20, 5);
-                    } else if (this.type === 'mihawk') {
-                        // 黑刀夜與羽毛帽
-                        ctx.fillStyle = '#1e293b';
-                        ctx.beginPath();
-                        ctx.ellipse(0, -53 - bounce, 22, 5, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.strokeStyle = '#0f172a';
-                        ctx.lineWidth = 5;
-                        ctx.beginPath();
-                        ctx.moveTo(-18, 10 - bounce);
-                        ctx.lineTo(24, -55 - bounce);
-                        ctx.stroke();
-                    }
-                }
-
-                // 頭頂小血條（非 Boss 受傷時顯示）
-                if (!this.isBoss && this.hp < this.maxHp) {
-                    const w = 34;
-                    ctx.fillStyle = 'rgba(15,23,42,0.85)';
-                    ctx.fillRect(-w / 2, -this.radius * 2.1, w, 5);
-                    ctx.fillStyle = '#ef4444';
-                    ctx.fillRect(-w / 2, -this.radius * 2.1, w * (this.hp / this.maxHp), 5);
-                }
-
-                ctx.restore();
-            }
+      // 魔王攻擊彈
+      for (let i = shots.length - 1; i >= 0; i--) {
+        const s = shots[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        if (Math.hypot(s.x - luffy.x, s.y - luffy.y) < 26) {
+          if (luffy.shield <= 0) {
+            luffy.hp -= s.dmg;
+            beep(130, 0.1, 'sawtooth', 0.1);
+            addFloater(luffy.x, luffy.y - 36, `-${s.dmg}`, '#ef4444');
+          } else {
+            addFloater(luffy.x, luffy.y - 36, '🛡️ 蒼炎格擋!', '#2dd4bf');
+          }
+          shots.splice(i, 1);
+          continue;
         }
-
-        // --- 5. 主遊戲控制器 ---
-        class MarinefordGame {
-            constructor() {
-                this.canvas = document.getElementById('gameCanvas');
-                this.ctx = this.canvas.getContext('2d');
-                this.width = window.innerWidth;
-                this.height = window.innerHeight;
-
-                this.state = 'MENU'; // 'MENU' | 'PLAYING' | 'VICTORY' | 'DEFEAT'
-                this.lastTime = 0;
-
-                // 戰場地面 Y 軸活動範圍
-                this.groundTop = this.height * 0.52;
-                this.groundBottom = this.height * 0.84;
-
-                // 玩家狀態（草帽路飛）
-                this.player = {
-                    x: 150,
-                    y: this.height * 0.68,
-                    vx: 0,
-                    vy: 0,
-                    speed: 255,
-                    hp: 1000,
-                    maxHp: 1000,
-                    haki: 45,
-                    maxHaki: 100,
-                    invuln: 0,
-                    shieldTimer: 0, // 馬爾科不死鳥青炎護盾
-                    gear2Timer: 0,  // 二檔蒸汽加速狀態
-                    animTime: 0,
-                    facing: 1
-                };
-
-                // 關卡與劇情系統
-                this.act = 1; // 1:海嘯突入, 2:三大將阻擊, 3:處刑台與赤犬決戰
-                this.stageProgress = 0; // 0 ~ 100
-                this.aceRescued = false;
-                this.isFrozenGround = false;
-
-                // 統計與連擊
-                this.kills = 0;
-                this.combo = 0;
-                this.maxCombo = 0;
-                this.comboTimer = 0;
-
-                // 技能與援軍冷卻
-                this.cooldowns = {
-                    attack: 0,
-                    skill: 0,
-                    wb: 0,
-                    marco: 0,
-                    jinbe: 0
-                };
-
-                // 動態物件池
-                this.enemies = [];
-                this.projectiles = [];
-                this.particles = [];
-                this.floatingTexts = [];
-                this.pickups = [];
-                this.meteorZones = [];
-
-                // 全屏視覺震動與大招特效
-                this.shakeTimer = 0;
-                this.shakeIntensity = 0;
-                this.tsunamiWaveX = -999; // 白鬍子海嘯波位置
-                this.hakiWaveRadius = 0;  // 霸王色霸氣擴散波
-
-                this.enemyIdCounter = 1;
-                this.spawnTimer = 1.0;
-                this.bossSpawnedFlags = { aokiji: false, kizaru: false, mihawk: false, akainu: false };
-
-                // 輸入控制狀態
-                this.keys = {};
-                this.joystick = { active: false, dx: 0, dy: 0 };
-
-                this.bindEvents();
-                this.resize();
-            }
-
-            resize() {
-                this.width = window.innerWidth;
-                this.height = window.innerHeight;
-                this.canvas.width = this.width;
-                this.canvas.height = this.height;
-                this.groundTop = this.height * 0.50;
-                this.groundBottom = this.height * 0.82;
-                if (this.player) {
-                    this.player.y = Math.max(this.groundTop + 15, Math.min(this.groundBottom - 15, this.player.y));
-                }
-            }
-
-            bindEvents() {
-                window.addEventListener('resize', () => this.resize());
-
-                // 鍵盤操作
-                window.addEventListener('keydown', (e) => {
-                    const k = e.key.toLowerCase();
-                    this.keys[k] = true;
-                    if (this.state !== 'PLAYING') return;
-
-                    if (k === 'j' || k === 'z') this.playerAttack();
-                    if (k === 'k' || k === 'x') this.playerJetGatling();
-                    if (k === 'c') this.playerHakiUltimate();
-                    if (k === '1' || k === 'l') this.callWhitebeardTsunami();
-                    if (k === '2') this.callMarcoShield();
-                    if (k === '3') this.callJinbeWave();
-                });
-
-                window.addEventListener('keyup', (e) => {
-                    this.keys[e.key.toLowerCase()] = false;
-                });
-
-                // 觸控與滑鼠虛擬搖桿
-                const joyZone = document.getElementById('joystickZone');
-                const joyKnob = document.getElementById('joystickKnob');
-                const maxDist = 42;
-
-                const updateJoystick = (clientX, clientY) => {
-                    const rect = joyZone.getBoundingClientRect();
-                    const cx = rect.left + rect.width / 2;
-                    const cy = rect.top + rect.height / 2;
-                    let dx = clientX - cx;
-                    let dy = clientY - cy;
-                    const dist = Math.hypot(dx, dy);
-                    if (dist > maxDist) {
-                        dx = (dx / dist) * maxDist;
-                        dy = (dy / dist) * maxDist;
-                    }
-                    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-                    this.joystick.dx = dx / maxDist;
-                    this.joystick.dy = dy / maxDist;
-                };
-
-                const resetJoystick = () => {
-                    this.joystick.active = false;
-                    this.joystick.dx = 0;
-                    this.joystick.dy = 0;
-                    joyKnob.style.transform = `translate(0px, 0px)`;
-                };
-
-                joyZone.addEventListener('touchstart', (e) => {
-                    e.preventDefault();
-                    this.joystick.active = true;
-                    updateJoystick(e.touches[0].clientX, e.touches[0].clientY);
-                }, { passive: false });
-
-                joyZone.addEventListener('touchmove', (e) => {
-                    e.preventDefault();
-                    if (this.joystick.active) {
-                        updateJoystick(e.touches[0].clientX, e.touches[0].clientY);
-                    }
-                }, { passive: false });
-
-                joyZone.addEventListener('touchend', resetJoystick);
-                joyZone.addEventListener('touchcancel', resetJoystick);
-
-                // 滑鼠支援搖桿測試
-                joyZone.addEventListener('mousedown', (e) => {
-                    this.joystick.active = true;
-                    updateJoystick(e.clientX, e.clientY);
-                });
-                window.addEventListener('mousemove', (e) => {
-                    if (this.joystick.active) updateJoystick(e.clientX, e.clientY);
-                });
-                window.addEventListener('mouseup', () => {
-                    if (this.joystick.active) resetJoystick();
-                });
-
-                // 技能與援軍按鈕綁定
-                const bindBtn = (id, fn) => {
-                    const el = document.getElementById(id);
-                    el.addEventListener('touchstart', (e) => { e.preventDefault(); fn(); }, { passive: false });
-                    el.addEventListener('click', (e) => { e.preventDefault(); fn(); });
-                };
-
-                bindBtn('btnAttack', () => this.playerAttack());
-                bindBtn('btnSkill', () => this.playerJetGatling());
-                bindBtn('btnUltimate', () => this.playerHakiUltimate());
-                bindBtn('allyWbBtn', () => this.callWhitebeardTsunami());
-                bindBtn('allyMarcoBtn', () => this.callMarcoShield());
-                bindBtn('allyJinbeBtn', () => this.callJinbeWave());
-
-                // 介面按鈕
-                document.getElementById('muteBtn').addEventListener('click', () => sound.toggleMute());
-                document.getElementById('startGameBtn').addEventListener('click', () => this.startNewGame());
-                document.getElementById('lobbyBtn').addEventListener('click', () => this.openLobbyModal());
-            }
-
-            startNewGame() {
-                sound.init();
-                document.getElementById('modalOverlay').classList.add('hidden');
-                document.getElementById('resultStats').classList.add('hidden');
-                document.getElementById('controlsGuide').classList.remove('hidden');
-
-                // 重置所有狀態
-                this.state = 'PLAYING';
-                this.act = 1;
-                this.stageProgress = 0;
-                this.aceRescued = false;
-                this.isFrozenGround = false;
-
-                this.player.x = Math.min(160, this.width * 0.2);
-                this.player.y = (this.groundTop + this.groundBottom) / 2;
-                this.player.hp = 1000;
-                this.player.maxHp = 1000;
-                this.player.haki = 55;
-                this.player.invuln = 0;
-                this.player.shieldTimer = 0;
-                this.player.gear2Timer = 0;
-
-                this.kills = 0;
-                this.combo = 0;
-                this.maxCombo = 0;
-                this.comboTimer = 0;
-
-                this.cooldowns = { attack: 0, skill: 0, wb: 0, marco: 0, jinbe: 0 };
-                this.enemies = [];
-                this.projectiles = [];
-                this.particles = [];
-                this.floatingTexts = [];
-                this.pickups = [];
-                this.meteorZones = [];
-                this.bossSpawnedFlags = { aokiji: false, kizaru: false, mihawk: false, akainu: false };
-
-                this.updateActUI();
-                this.updateHUD();
-                sound.startBGM(false);
-
-                // 開場白鬍子震震果實海嘯演出！
-                setTimeout(() => {
-                    if (this.state === 'PLAYING') {
-                        this.triggerWhitebeardTsunamiEffect(true);
-                    }
-                }, 350);
-            }
-
-            openLobbyModal() {
-                sound.stopBGM();
-                this.state = 'MENU';
-                document.getElementById('modalBadge').textContent = 'PAUSE / LOBBY';
-                document.getElementById('modalTitle').textContent = '頂上戰爭2.0：戰役整頓中';
-                document.getElementById('modalDesc').textContent = '你可以選擇重新發起馬林梵多突擊，或返回多遊戲入口大廳。';
-                document.getElementById('startGameBtn').textContent = '🔄 重新開始戰役';
-                document.getElementById('backPortalLink').classList.remove('hidden');
-                document.getElementById('modalOverlay').classList.remove('hidden');
-            }
-
-            // --- 玩家技能與夥伴援軍系統 ---
-            playerAttack() {
-                if (this.state !== 'PLAYING' || this.cooldowns.attack > 0) return;
-                this.cooldowns.attack = this.player.gear2Timer > 0 ? 0.14 : 0.22;
-                sound.playPunch();
-
-                const isJet = this.player.gear2Timer > 0;
-                const dmg = (isJet ? 72 : 52) + (this.aceRescued ? 25 : 0);
-
-                // 橡膠伸長拳
-                this.projectiles.push(new Projectile(
-                    this.player.x + 25, this.player.y - 12,
-                    isJet ? 780 : 620, (Math.random() - 0.5) * 35,
-                    isJet ? 15 : 13, dmg, 'player', isJet ? 'jet' : 'fist'
-                ));
-
-                // 救出艾斯後，每次普攻額外附帶火拳連攜！
-                if (this.aceRescued) {
-                    this.projectiles.push(new Projectile(
-                        this.player.x + 30, this.player.y - 26,
-                        680, 0, 18, 45, 'player', 'firefist'
-                    ));
-                }
-            }
-
-            playerJetGatling() {
-                if (this.state !== 'PLAYING' || this.cooldowns.skill > 0) return;
-                this.cooldowns.skill = 3.2;
-                this.player.gear2Timer = 4.5; // 啟動二檔蒸汽狀態
-                sound.playJetGatling();
-                this.triggerShake(0.25, 5);
-
-                notifier.show('蒙其·D·路飛', '「二檔！橡膠橡膠——JET 機關槍！！」', '💨', 'gold', 2000);
-
-                // 連續發射 7 發高速 JET 拳雨
-                for (let i = 0; i < 7; i++) {
-                    setTimeout(() => {
-                        if (this.state !== 'PLAYING') return;
-                        sound.playJetGatling();
-                        this.projectiles.push(new Projectile(
-                            this.player.x + 28,
-                            this.player.y - 15 + (Math.random() - 0.5) * 44,
-                            840,
-                            (Math.random() - 0.5) * 80,
-                            15,
-                            68,
-                            'player',
-                            'jet'
-                        ));
-                    }, i * 65);
-                }
-            }
-
-            playerHakiUltimate() {
-                if (this.state !== 'PLAYING') return;
-                if (this.player.haki < 100) {
-                    notifier.show('系統提示', '霸王色霸氣能量尚未集滿（擊敗敵人或拾取果實可充能）！', '⚡', 'ice', 1800);
-                    return;
-                }
-
-                this.player.haki = 0;
-                this.player.invuln = 1.5;
-                this.hakiWaveRadius = 20;
-                sound.playHaki();
-                this.triggerShake(0.65, 14);
-
-                notifier.show('霸王色霸氣覺醒！', '「給我住手——！！！」無數海軍士兵當場震懾倒地！', '⚡', 'danger', 3200);
-
-                // 清除敵方彈幕並對全畫面敵人造成毀滅打擊
-                this.projectiles = this.projectiles.filter(p => p.owner === 'player');
-                this.enemies.forEach(enemy => {
-                    const dmg = enemy.isBoss ? 520 : 9999;
-                    this.damageEnemy(enemy, dmg, true);
-                });
-            }
-
-            // 援軍 1：白鬍子海嘯
-            callWhitebeardTsunami() {
-                if (this.state !== 'PLAYING' || this.cooldowns.wb > 0) return;
-                this.cooldowns.wb = 13.0;
-                this.triggerWhitebeardTsunamiEffect(false);
-            }
-
-            triggerWhitebeardTsunamiEffect(isIntro) {
-                sound.playQuake();
-                this.triggerShake(0.85, 16);
-                this.tsunamiWaveX = 0;
-
-                if (isIntro) {
-                    notifier.show('白鬍子 · 艾德華·紐蓋特', '「庫啦啦啦！莫比迪克號突入！給我把路開出來！」', '🌊', 'ice', 3800);
-                } else {
-                    notifier.show('白鬍子 · 震震果實發動', '「海震——！！大海嘯吞噬馬林梵多防線！」', '🌊', 'ice', 3000);
-                }
-
-                // 清除敵方彈幕與冰凍地面
-                this.projectiles = this.projectiles.filter(p => p.owner === 'player');
-                this.isFrozenGround = false;
-
-                this.enemies.forEach(enemy => {
-                    const dmg = enemy.isBoss ? 360 : 850;
-                    this.damageEnemy(enemy, dmg, true);
-                });
-            }
-
-            // 援軍 2：馬爾科不死鳥青炎護盾
-            callMarcoShield() {
-                if (this.state !== 'PLAYING' || this.cooldowns.marco > 0) return;
-                this.cooldowns.marco = 11.0;
-                this.player.shieldTimer = 6.0;
-                this.player.hp = Math.min(this.player.maxHp, this.player.hp + 260);
-                sound.playHeal();
-
-                notifier.show('一番隊隊長 · 不死鳥馬爾科', '「別小看白鬍子海賊團啊yoi！青炎護盾守護你，衝吧路飛！」', '🔥', 'ice', 3000);
-                this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 45, '+260 青炎再生', '#22d3ee', 1.2));
-                this.spawnParticles(this.player.x, this.player.y, '#06b6d4', 28);
-            }
-
-            // 援軍 3：甚平海水正拳
-            callJinbeWave() {
-                if (this.state !== 'PLAYING' || this.cooldowns.jinbe > 0) return;
-                this.cooldowns.jinbe = 9.5;
-                sound.playQuake();
-                this.triggerShake(0.35, 8);
-
-                notifier.show('海俠 · 甚平', '「魚人空手道奧義——武賴貫！！路飛老弟，往前衝！」', '🦈', 'ice', 2800);
-
-                // 發射三道貫穿全場的巨型水龍波
-                for (let i = -1; i <= 1; i++) {
-                    this.projectiles.push(new Projectile(
-                        this.player.x + 20,
-                        this.player.y + i * 48,
-                        560,
-                        0,
-                        32,
-                        340,
-                        'player',
-                        'jinbe'
-                    ));
-                }
-            }
-
-            // --- 劇情與關卡進度控制 ---
-            advanceStage(amount) {
-                if (this.state !== 'PLAYING') return;
-                // 若場上有 Boss 存活，進度暫停在當前門檻直到擊敗 Boss
-                const activeBoss = this.enemies.find(e => e.isBoss);
-                if (activeBoss) return;
-
-                this.stageProgress = Math.min(100, this.stageProgress + amount);
-
-                // 劇情事件節點觸發
-                if (this.act === 1) {
-                    if (this.stageProgress >= 55 && !this.bossSpawnedFlags.aokiji) {
-                        this.bossSpawnedFlags.aokiji = true;
-                        this.spawnBoss('aokiji');
-                        notifier.show('海軍大將 · 青雉庫贊', '「冰河時代——！這裡可不是你們小鬼能隨便撒野的地方。」', '❄️', 'ice', 3600);
-                    } else if (this.stageProgress >= 100) {
-                        this.act = 2;
-                        this.stageProgress = 0;
-                        this.updateActUI();
-                        notifier.show('第二幕：三大將與七武海阻擊', '突破冰凍海灣！黃猿與鷹眼米霍克擋在廣場中央！', '⚔️', 'gold', 3500);
-                    }
-                } else if (this.act === 2) {
-                    if (this.stageProgress >= 38 && !this.bossSpawnedFlags.mihawk) {
-                        this.bossSpawnedFlags.mihawk = true;
-                        this.spawnBoss('mihawk');
-                        notifier.show('王下七武海 · 鷹眼米霍克', '「讓我見識一下，命運會站在這個草帽小子這邊，還是葬送於我的黑刀之下！」', '🗡️', 'danger', 3600);
-                    } else if (this.stageProgress >= 75 && !this.bossSpawnedFlags.kizaru) {
-                        this.bossSpawnedFlags.kizaru = true;
-                        this.spawnBoss('kizaru');
-                        notifier.show('海軍大將 · 黃猿波爾薩利諾', '「好可怕呢～速度即是重量，你有被光速踢過嗎？」', '✨', 'gold', 3600);
-                    } else if (this.stageProgress >= 100) {
-                        this.act = 3;
-                        this.stageProgress = 0;
-                        this.updateActUI();
-                        notifier.show('第三幕：突破處刑台與赤犬最終決戰', '小奧茲Jr.用身軀開闢血路！衝上處刑台解救艾斯！', '🔥', 'danger', 3800);
-                    }
-                } else if (this.act === 3) {
-                    if (this.stageProgress >= 45 && !this.aceRescued) {
-                        this.aceRescued = true;
-                        this.player.hp = Math.min(this.player.maxHp, this.player.hp + 450);
-                        this.player.haki = 100;
-                        sound.playHeal();
-                        this.triggerShake(0.45, 10);
-                        notifier.show('火拳 · 波特卡斯·D·艾斯 獲救！', '「路飛！我們兄弟並肩作戰！火拳——！！」（攻擊力大幅強化！）', '🔥', 'gold', 4200);
-                        this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 55, '艾斯參戰！雙人火拳解放！', '#fb923c', 1.3));
-                    } else if (this.stageProgress >= 65 && !this.bossSpawnedFlags.akainu) {
-                        this.bossSpawnedFlags.akainu = true;
-                        this.spawnBoss('akainu');
-                        sound.startBGM(true);
-                        notifier.show('最終決戰 · 海軍大將赤犬', '「龍的兒子與海賊王的血脈，一個都別想活著離開馬林梵多！流星火山！！」', '🌋', 'danger', 4500);
-                    } else if (this.stageProgress >= 100 && this.bossSpawnedFlags.akainu) {
-                        this.triggerVictory();
-                    }
-                }
-            }
-
-            spawnBoss(type) {
-                const boss = new Enemy(this.enemyIdCounter++, this.width - 110, (this.groundTop + this.groundBottom) / 2, type);
-                this.enemies.push(boss);
-                this.triggerShake(0.4, 9);
-            }
-
-            spawnWaveEnemy() {
-                if (this.enemies.length >= 9) return;
-                const y = this.groundTop + 20 + Math.random() * (this.groundBottom - this.groundTop - 40);
-                let type = 'marine';
-                const r = Math.random();
-                if (this.act === 1) {
-                    type = r < 0.22 ? 'pacifista' : 'marine';
-                } else if (this.act === 2) {
-                    type = r < 0.30 ? 'pacifista' : (r < 0.6 ? 'zombie' : 'marine');
-                } else {
-                    type = r < 0.35 ? 'pacifista' : (r < 0.72 ? 'zombie' : 'marine');
-                }
-                this.enemies.push(new Enemy(this.enemyIdCounter++, this.width + 30, y, type));
-            }
-
-            // --- 傷害與碰撞處理 ---
-            damageEnemy(enemy, amount, isSpecial = false) {
-                if (enemy.hp <= 0) return;
-                enemy.hp -= amount;
-                enemy.hitFlash = 0.12;
-                if (!isSpecial) enemy.x += 8; // 擊退感
-
-                // 連擊與霸氣充能
-                this.combo++;
-                this.comboTimer = 2.6;
-                if (this.combo > this.maxCombo) this.maxCombo = this.combo;
-                this.player.haki = Math.min(this.player.maxHaki, this.player.haki + (isSpecial ? 1.5 : 3.2));
-
-                this.floatingTexts.push(new FloatingText(
-                    enemy.x + (Math.random() - 0.5) * 20,
-                    enemy.y - enemy.radius - 10,
-                    `-${Math.round(amount)}`,
-                    isSpecial ? '#38bdf8' : '#fde047',
-                    isSpecial ? 1.15 : 0.95
-                ));
-                this.spawnParticles(enemy.x, enemy.y - 10, isSpecial ? '#38bdf8' : '#f97316', 6);
-
-                if (enemy.hp <= 0) {
-                    this.kills++;
-                    this.advanceStage(enemy.isBoss ? 36 : (enemy.type === 'pacifista' ? 9 : 4.5));
-
-                    // 機率掉落帶骨大肉塊或霸氣果實
-                    if (Math.random() < (enemy.isBoss ? 1.0 : 0.24)) {
-                        this.pickups.push(new PickupItem(enemy.x, enemy.y, Math.random() < 0.7 ? 'meat' : 'haki'));
-                    }
-
-                    if (enemy.isBoss) {
-                        sound.playQuake();
-                        this.triggerShake(0.6, 13);
-                        notifier.show('強敵擊破！', `${enemy.name} 已被擊退！全軍繼續向處刑台推進！`, '🏆', 'gold', 3000);
-                        if (enemy.type === 'akainu') {
-                            this.stageProgress = 100;
-                            this.triggerVictory();
-                        }
-                    }
-                }
-            }
-
-            damagePlayer(amount) {
-                if (this.player.invuln > 0) return;
-
-                // 馬爾科不死鳥青炎護盾減傷 80% 並反彈回復
-                if (this.player.shieldTimer > 0) {
-                    amount = Math.round(amount * 0.2);
-                    this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 40, '青炎減傷!', '#22d3ee', 0.9));
-                }
-
-                this.player.hp = Math.max(0, this.player.hp - amount);
-                this.player.invuln = 0.45;
-                this.triggerShake(0.22, 6);
-                this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 35, `-${amount}`, '#ef4444', 1.1));
-
-                if (this.player.hp <= 0) {
-                    this.triggerDefeat();
-                }
-            }
-
-            spawnParticles(x, y, color, count = 10) {
-                for (let i = 0; i < count; i++) {
-                    const a = Math.random() * Math.PI * 2;
-                    const sp = 60 + Math.random() * 190;
-                    this.particles.push(new Particle(
-                        x, y,
-                        Math.cos(a) * sp,
-                        Math.sin(a) * sp,
-                        color,
-                        3 + Math.random() * 4,
-                        0.35 + Math.random() * 0.3
-                    ));
-                }
-            }
-
-            triggerShake(duration, intensity) {
-                this.shakeTimer = Math.max(this.shakeTimer, duration);
-                this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
-            }
-
-            triggerVictory() {
-                if (this.state === 'VICTORY') return;
-                this.state = 'VICTORY';
-                sound.stopBGM();
-                sound.playHeal();
-
-                // 顯示高燃白鬍子名言結局面板
-                document.getElementById('modalBadge').textContent = 'VICTORY · 頂上戰爭傳奇';
-                document.getElementById('modalTitle').textContent = '「時代名為——白鬍子！！」';
-                document.getElementById('modalDesc').innerHTML =
-                    '你成功突破海軍三大將封鎖，登上處刑台解救了<span class="text-orange-400 font-bold">火拳艾斯</span>！白鬍子屹立不倒地殿後咆哮：<span class="text-amber-300 font-bold">「ONE PIECE 是真實存在的！！」</span>新時代的大海賊序幕就此拉開！';
-
-                this.showEndStats('SSS (海賊王級)');
-            }
-
-            triggerDefeat() {
-                if (this.state === 'DEFEAT') return;
-                this.state = 'DEFEAT';
-                sound.stopBGM();
-
-                document.getElementById('modalBadge').textContent = 'DEFEAT · 戰役受挫';
-                document.getElementById('modalTitle').textContent = '力竭倒在馬林梵多廣場…';
-                document.getElementById('modalDesc').textContent =
-                    '海軍本部與三大將的火力過於猛烈！善用馬爾科的不死鳥青炎護盾與白鬍子海嘯清場，再次衝向處刑台吧！';
-
-                this.showEndStats('B (再接再厲)');
-            }
-
-            showEndStats(rank) {
-                document.getElementById('controlsGuide').classList.add('hidden');
-                const statsEl = document.getElementById('resultStats');
-                statsEl.classList.remove('hidden');
-                statsEl.classList.add('grid');
-
-                document.getElementById('statKills').textContent = this.kills;
-                document.getElementById('statMaxCombo').textContent = `${this.maxCombo} HIT`;
-                document.getElementById('statRank').textContent = rank;
-
-                document.getElementById('startGameBtn').textContent = '🔥 再次挑戰頂上戰爭';
-                document.getElementById('backPortalLink').classList.remove('hidden');
-                document.getElementById('modalOverlay').classList.remove('hidden');
-            }
-
-            // --- 主迴圈更新 ---
-            update(dt) {
-                if (this.state !== 'PLAYING') return;
-
-                // 冷卻時間遞減
-                for (let k in this.cooldowns) {
-                    if (this.cooldowns[k] > 0) this.cooldowns[k] = Math.max(0, this.cooldowns[k] - dt);
-                }
-
-                if (this.player.invuln > 0) this.player.invuln -= dt;
-                if (this.player.shieldTimer > 0) this.player.shieldTimer -= dt;
-                if (this.player.gear2Timer > 0) {
-                    this.player.gear2Timer -= dt;
-                    if (Math.random() < 0.45) {
-                        this.particles.push(new Particle(
-                            this.player.x + (Math.random() - 0.5) * 24,
-                            this.player.y - 20,
-                            (Math.random() - 0.5) * 30,
-                            -60 - Math.random() * 40,
-                            'rgba(255,255,255,0.65)',
-                            5,
-                            0.45
-                        ));
-                    }
-                }
-
-                if (this.comboTimer > 0) {
-                    this.comboTimer -= dt;
-                    if (this.comboTimer <= 0) this.combo = 0;
-                }
-
-                if (this.shakeTimer > 0) this.shakeTimer -= dt;
-                if (this.tsunamiWaveX >= 0) {
-                    this.tsunamiWaveX += 920 * dt;
-                    if (this.tsunamiWaveX > this.width + 200) this.tsunamiWaveX = -999;
-                }
-                if (this.hakiWaveRadius > 0) {
-                    this.hakiWaveRadius += 1250 * dt;
-                    if (this.hakiWaveRadius > Math.max(this.width, this.height) * 1.2) this.hakiWaveRadius = 0;
-                }
-
-                // 玩家移動計算（鍵盤 + 虛擬搖桿）
-                let moveX = this.joystick.dx;
-                let moveY = this.joystick.dy;
-                if (this.keys['a'] || this.keys['arrowleft']) moveX -= 1;
-                if (this.keys['d'] || this.keys['arrowright']) moveX += 1;
-                if (this.keys['w'] || this.keys['arrowup']) moveY -= 1;
-                if (this.keys['s'] || this.keys['arrowdown']) moveY += 1;
-
-                const mag = Math.hypot(moveX, moveY);
-                if (mag > 1) {
-                    moveX /= mag;
-                    moveY /= mag;
-                }
-
-                const currentSpeed = this.player.speed * (this.player.gear2Timer > 0 ? 1.32 : 1.0);
-                this.player.x += moveX * currentSpeed * dt;
-                this.player.y += moveY * currentSpeed * dt;
-
-                if (mag > 0.05) {
-                    this.player.animTime += dt * 12;
-                }
-
-                // 限制玩家活動邊界
-                this.player.x = Math.max(38, Math.min(this.width - 42, this.player.x));
-                this.player.y = Math.max(this.groundTop + 12, Math.min(this.groundBottom - 12, this.player.y));
-
-                // 敵人生成計時器
-                this.spawnTimer -= dt;
-                if (this.spawnTimer <= 0) {
-                    this.spawnWaveEnemy();
-                    this.spawnTimer = this.act === 1 ? 1.55 : (this.act === 2 ? 1.35 : 1.2);
-                }
-
-                // 更新敵人
-                this.enemies.forEach(e => e.update(dt, this.player, this));
-                this.enemies = this.enemies.filter(e => e.hp > 0);
-
-                // 更新投射物與碰撞
-                this.projectiles.forEach(p => {
-                    p.update(dt);
-                    if (p.owner === 'player') {
-                        for (let e of this.enemies) {
-                            if (p.hitIds.has(e.id)) continue;
-                            if (Math.hypot(p.x - e.x, p.y - (e.y - 12)) < p.radius + e.radius) {
-                                p.hitIds.add(e.id);
-                                this.damageEnemy(e, p.damage, p.type === 'jinbe' || p.type === 'firefist');
-                                if (!p.pierce) {
-                                    p.life = 0;
-                                    break;
-                                }
-                            }
-                        }
-                    } else {
-                        // 敵方彈幕命中玩家
-                        if (Math.hypot(p.x - this.player.x, p.y - (this.player.y - 14)) < p.radius + 18) {
-                            this.damagePlayer(p.damage);
-                            p.life = 0;
-                        }
-                    }
-                });
-                this.projectiles = this.projectiles.filter(p => p.life > 0 && p.x > -80 && p.x < this.width + 80);
-
-                // 更新赤犬流星火山預警紅圈
-                this.meteorZones.forEach(m => {
-                    m.timer -= dt;
-                    if (m.timer <= 0) {
-                        sound.playMagma();
-                        this.triggerShake(0.28, 7);
-                        this.spawnParticles(m.x, m.y, '#ef4444', 22);
-                        this.spawnParticles(m.x, m.y, '#facc15', 12);
-                        if (Math.hypot(this.player.x - m.x, this.player.y - m.y) < m.radius + 14) {
-                            this.damagePlayer(95);
-                        }
-                    }
-                });
-                this.meteorZones = this.meteorZones.filter(m => m.timer > 0);
-
-                // 更新掉落道具拾取
-                this.pickups.forEach(item => {
-                    item.update(dt);
-                    if (Math.hypot(this.player.x - item.x, this.player.y - item.y) < 38) {
-                        item.life = 0;
-                        sound.playHeal();
-                        if (item.type === 'meat') {
-                            this.player.hp = Math.min(this.player.maxHp, this.player.hp + 220);
-                            this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 40, '+220 肉塊回血!', '#4ade80', 1.15));
-                        } else {
-                            this.player.haki = Math.min(this.player.maxHaki, this.player.haki + 35);
-                            this.floatingTexts.push(new FloatingText(this.player.x, this.player.y - 40, '+35 霸氣充能!', '#e879f9', 1.15));
-                        }
-                    }
-                });
-                this.pickups = this.pickups.filter(i => i.life > 0);
-
-                // 更新粒子與浮動傷害數字
-                this.particles.forEach(pt => pt.update(dt));
-                this.particles = this.particles.filter(pt => pt.life > 0);
-
-                this.floatingTexts.forEach(ft => ft.update(dt));
-                this.floatingTexts = this.floatingTexts.filter(ft => ft.life > 0);
-
-                this.updateHUD();
-            }
-
-            updateActUI() {
-                const titles = {
-                    1: ['第一幕', '海嘯與灣內突入'],
-                    2: ['第二幕', '三大將與七武海阻擊'],
-                    3: ['第三幕', '突破處刑台與赤犬決戰']
-                };
-                const [badge, title] = titles[this.act];
-                document.getElementById('actBadge').textContent = badge;
-                document.getElementById('actTitle').textContent = title;
-                document.getElementById('actBadgeMobile').textContent = badge;
-                document.getElementById('actTitleMobile').textContent = title;
-            }
-
-            updateHUD() {
-                const hpPct = Math.max(0, (this.player.hp / this.player.maxHp) * 100);
-                document.getElementById('hpBar').style.width = `${hpPct}%`;
-                document.getElementById('hpText').textContent = `${Math.ceil(this.player.hp)} / ${this.player.maxHp}`;
-
-                const hakiPct = Math.min(100, (this.player.haki / this.player.maxHaki) * 100);
-                document.getElementById('hakiBar').style.width = `${hakiPct}%`;
-
-                const ultBtn = document.getElementById('btnUltimate');
-                if (this.player.haki >= 100) {
-                    ultBtn.classList.add('ultimate-ready');
-                } else {
-                    ultBtn.classList.remove('ultimate-ready');
-                }
-
-                document.getElementById('gearBadge').classList.toggle('hidden', this.player.gear2Timer <= 0);
-
-                // 關卡進度條
-                document.getElementById('stageProgressBar').style.width = `${this.stageProgress}%`;
-                document.getElementById('stageProgressBarMobile').style.width = `${this.stageProgress}%`;
-
-                // 連擊顯示
-                const comboBox = document.getElementById('comboBox');
-                if (this.combo >= 2) {
-                    comboBox.classList.remove('hidden');
-                    document.getElementById('comboCount').textContent = `${this.combo} HIT`;
-                } else {
-                    comboBox.classList.add('hidden');
-                }
-
-                // Boss 血條同步
-                const boss = this.enemies.find(e => e.isBoss);
-                const bossHud = document.getElementById('bossHud');
-                if (boss) {
-                    bossHud.classList.remove('hidden');
-                    document.getElementById('bossName').textContent = boss.name;
-                    document.getElementById('bossHpText').textContent = `${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}`;
-                    document.getElementById('bossHpBar').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
-                } else {
-                    bossHud.classList.add('hidden');
-                }
-
-                // 技能冷卻遮罩更新
-                const syncCd = (btnId, overlayId, val) => {
-                    const btn = document.getElementById(btnId);
-                    const ov = document.getElementById(overlayId);
-                    if (val > 0) {
-                        btn.disabled = true;
-                        ov.classList.remove('hidden');
-                        ov.textContent = `${val.toFixed(1)}s`;
-                    } else {
-                        btn.disabled = false;
-                        ov.classList.add('hidden');
-                    }
-                };
-                syncCd('btnSkill', 'cdSkillOverlay', this.cooldowns.skill);
-                syncCd('allyWbBtn', 'cdWbOverlay', this.cooldowns.wb);
-                syncCd('allyMarcoBtn', 'cdMarcoOverlay', this.cooldowns.marco);
-                syncCd('allyJinbeBtn', 'cdJinbeOverlay', this.cooldowns.jinbe);
-            }
-
-            // --- 精緻 Canvas 2D 向量場景與 Q 版角色渲染 ---
-            draw() {
-                const ctx = this.ctx;
-                ctx.save();
-
-                // 螢幕震動偏移
-                if (this.shakeTimer > 0) {
-                    const sx = (Math.random() - 0.5) * this.shakeIntensity * 2;
-                    const sy = (Math.random() - 0.5) * this.shakeIntensity * 2;
-                    ctx.translate(sx, sy);
-                }
-
-                // 1. 天空漸層背景（隨關卡從白晝戰火轉為黃昏赤紅決戰）
-                const skyGrad = ctx.createLinearGradient(0, 0, 0, this.groundTop);
-                if (this.act === 1) {
-                    skyGrad.addColorStop(0, '#0f172a');
-                    skyGrad.addColorStop(0.55, '#1e3a8a');
-                    skyGrad.addColorStop(1, '#38bdf8');
-                } else if (this.act === 2) {
-                    skyGrad.addColorStop(0, '#1e1b4b');
-                    skyGrad.addColorStop(0.6, '#4338ca');
-                    skyGrad.addColorStop(1, '#f59e0b');
-                } else {
-                    skyGrad.addColorStop(0, '#450a0a');
-                    skyGrad.addColorStop(0.55, '#991b1b');
-                    skyGrad.addColorStop(1, '#f97316');
-                }
-                ctx.fillStyle = skyGrad;
-                ctx.fillRect(0, 0, this.width, this.groundTop);
-
-                // 2. 遠景：馬林梵多海軍本部要塞與處刑台
-                this.drawMarinefordBackground(ctx);
-
-                // 3. 戰場廣場地面（青雉冰凍時呈現冰晶海灣地面）
-                const groundGrad = ctx.createLinearGradient(0, this.groundTop, 0, this.height);
-                if (this.isFrozenGround) {
-                    groundGrad.addColorStop(0, '#67e8f9');
-                    groundGrad.addColorStop(0.5, '#0891b2');
-                    groundGrad.addColorStop(1, '#164e63');
-                } else {
-                    groundGrad.addColorStop(0, '#cbd5e1');
-                    groundGrad.addColorStop(0.6, '#94a3b8');
-                    groundGrad.addColorStop(1, '#475569');
-                }
-                ctx.fillStyle = groundGrad;
-                ctx.fillRect(0, this.groundTop, this.width, this.height - this.groundTop);
-
-                // 廣場石磚透視線
-                ctx.strokeStyle = this.isFrozenGround ? 'rgba(255,255,255,0.35)' : 'rgba(30,41,59,0.22)';
-                ctx.lineWidth = 2;
-                for (let row = 1; row <= 4; row++) {
-                    const y = this.groundTop + ((this.groundBottom - this.groundTop) / 4) * row;
-                    ctx.beginPath();
-                    ctx.moveTo(0, y);
-                    ctx.lineTo(this.width, y);
-                    ctx.stroke();
-                }
-
-                // 4. 赤犬流星火山地面預警紅圈
-                this.meteorZones.forEach(m => {
-                    const pulse = 1 - m.timer / 1.25;
-                    ctx.save();
-                    ctx.strokeStyle = '#ef4444';
-                    ctx.lineWidth = 3;
-                    ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
-                    ctx.beginPath();
-                    ctx.ellipse(m.x, m.y, m.radius, m.radius * 0.45, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-
-                    // 內圈縮放指示
-                    ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
-                    ctx.beginPath();
-                    ctx.ellipse(m.x, m.y, m.radius * pulse, m.radius * 0.45 * pulse, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                });
-
-                // 5. 道具、角色、敵人依 Y 軸深度排序繪製（呈現 2.5D 立體站位感）
-                this.pickups.forEach(item => item.draw(ctx));
-
-                const renderList = [
-                    { y: this.player.y, draw: () => this.drawPlayer(ctx) },
-                    ...this.enemies.map(e => ({ y: e.y, draw: () => e.draw(ctx) }))
-                ];
-                renderList.sort((a, b) => a.y - b.y);
-                renderList.forEach(obj => obj.draw());
-
-                // 6. 投射物與粒子特效
-                this.projectiles.forEach(p => p.draw(ctx));
-                this.particles.forEach(pt => pt.draw(ctx));
-                this.floatingTexts.forEach(ft => ft.draw(ctx));
-
-                // 7. 白鬍子海嘯巨浪與霸王色衝擊波全屏特效
-                if (this.tsunamiWaveX >= 0) {
-                    const waveGrad = ctx.createLinearGradient(this.tsunamiWaveX - 180, 0, this.tsunamiWaveX + 40, 0);
-                    waveGrad.addColorStop(0, 'rgba(14, 165, 233, 0)');
-                    waveGrad.addColorStop(0.7, 'rgba(56, 189, 248, 0.78)');
-                    waveGrad.addColorStop(1, 'rgba(224, 242, 254, 0.95)');
-                    ctx.fillStyle = waveGrad;
-                    ctx.fillRect(this.tsunamiWaveX - 180, this.groundTop - 130, 220, this.height - this.groundTop + 130);
-                }
-
-                if (this.hakiWaveRadius > 0) {
-                    ctx.save();
-                    ctx.strokeStyle = 'rgba(192, 132, 252, 0.85)';
-                    ctx.lineWidth = 14;
-                    ctx.beginPath();
-                    ctx.arc(this.player.x, this.player.y - 15, this.hakiWaveRadius, 0, Math.PI * 2);
-                    ctx.stroke();
-
-                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.9)';
-                    ctx.lineWidth = 5;
-                    ctx.beginPath();
-                    ctx.arc(this.player.x, this.player.y - 15, this.hakiWaveRadius * 0.85, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.restore();
-                }
-
-                ctx.restore();
-            }
-
-            drawMarinefordBackground(ctx) {
-                const baseY = this.groundTop;
-
-                // 左側背景：莫比迪克號船頭剪影與白鬍子旗幟
-                ctx.save();
-                ctx.fillStyle = '#475569';
-                ctx.beginPath();
-                ctx.moveTo(0, baseY - 25);
-                ctx.lineTo(130, baseY - 25);
-                ctx.lineTo(175, baseY - 65);
-                ctx.lineTo(0, baseY - 65);
-                ctx.closePath();
-                ctx.fill();
-                // 白色鯨魚船首
-                ctx.fillStyle = '#f8fafc';
-                ctx.beginPath();
-                ctx.ellipse(155, baseY - 58, 34, 18, -0.25, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-
-                // 右側背景：海軍本部要塞與高聳處刑台
-                ctx.save();
-                const fortX = this.width - 210;
-                ctx.fillStyle = '#f1f5f9';
-                ctx.fillRect(fortX, baseY - 125, 190, 125);
-                ctx.fillStyle = '#1e3a8a';
-                ctx.fillRect(fortX - 10, baseY - 135, 210, 14);
-                ctx.fillRect(fortX + 25, baseY - 175, 140, 40);
-
-                // 處刑台高塔
-                const scaffoldX = this.width - 95;
-                ctx.fillStyle = '#78350f';
-                ctx.fillRect(scaffoldX - 24, baseY - 195, 48, 70);
-                ctx.fillStyle = '#b45309';
-                ctx.fillRect(scaffoldX - 32, baseY - 202, 64, 10);
-
-                // 若艾斯尚未被救出，在處刑台上繪製等待救援的艾斯！
-                if (!this.aceRescued) {
-                    ctx.fillStyle = '#fed7aa';
-                    ctx.beginPath();
-                    ctx.arc(scaffoldX, baseY - 216, 9, 0, Math.PI * 2);
-                    ctx.fill();
-                    // 橘色牛仔帽
-                    ctx.fillStyle = '#f97316';
-                    ctx.beginPath();
-                    ctx.ellipse(scaffoldX, baseY - 224, 15, 4, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
-
-            drawPlayer(ctx) {
-                const p = this.player;
-                ctx.save();
-                ctx.translate(p.x, p.y);
-
-                // 無敵閃爍效果
-                if (p.invuln > 0 && Math.floor(p.invuln * 20) % 2 === 0) {
-                    ctx.globalAlpha = 0.5;
-                }
-
-                const bounce = Math.abs(Math.sin(p.animTime)) * 5;
-
-                // 腳底陰影
-                ctx.fillStyle = 'rgba(0,0,0,0.4)';
-                ctx.beginPath();
-                ctx.ellipse(0, 16, 18, 7, 0, 0, Math.PI * 2);
-                ctx.fill();
-
-                // 藍色牛仔短褲
-                ctx.fillStyle = '#1d4ed8';
-                ctx.fillRect(-10, -4 - bounce, 20, 13);
-
-                // 紅色無袖背心（二檔時皮膚泛紅）
-                ctx.fillStyle = p.gear2Timer > 0 ? '#fda4af' : '#fed7aa';
-                ctx.fillRect(-11, -22 - bounce, 22, 18);
-                ctx.fillStyle = '#dc2626';
-                ctx.fillRect(-12, -22 - bounce, 7, 18);
-                ctx.fillRect(5, -22 - bounce, 7, 18);
-
-                // 頭部
-                ctx.fillStyle = p.gear2Timer > 0 ? '#fda4af' : '#fed7aa';
-                ctx.beginPath();
-                ctx.arc(0, -31 - bounce, 12, 0, Math.PI * 2);
-                ctx.fill();
-
-                // 經典草帽與紅緞帶
-                ctx.fillStyle = '#facc15';
-                ctx.strokeStyle = '#78350f';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.ellipse(-2, -39 - bounce, 20, 6, -0.1, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(-2, -40 - bounce, 11, Math.PI, 0);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#dc2626';
-                ctx.fillRect(-13, -42 - bounce, 22, 3);
-
-                // 馬爾科不死鳥青炎護盾外罩
-                if (p.shieldTimer > 0) {
-                    ctx.strokeStyle = '#22d3ee';
-                    ctx.fillStyle = 'rgba(34, 211, 238, 0.18)';
-                    ctx.lineWidth = 3;
-                    ctx.beginPath();
-                    ctx.arc(0, -18, 34 + Math.sin(Date.now() * 0.01) * 3, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.stroke();
-                }
-
-                // 若艾斯已救出，在路飛身旁繪製並肩作戰的 Q 版艾斯幻影！
-                if (this.aceRescued) {
-                    ctx.save();
-                    ctx.translate(-26, -8 - bounce * 0.8);
-                    ctx.fillStyle = '#fed7aa';
-                    ctx.fillRect(-8, -18, 16, 16);
-                    ctx.beginPath();
-                    ctx.arc(0, -26, 10, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#f97316';
-                    ctx.beginPath();
-                    ctx.ellipse(0, -34, 16, 4.5, 0, 0, Math.PI * 2);
-                    ctx.fill();
-                    // 右手燃燒火焰
-                    ctx.fillStyle = '#fb923c';
-                    ctx.beginPath();
-                    ctx.arc(12, -12, 8 + Math.random() * 3, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.restore();
-                }
-
-                ctx.restore();
-            }
+        if (s.x < -50 || s.x > canvas.width + 50) shots.splice(i, 1);
+      }
+
+      for (let i = effects.length - 1; i >= 0; i--) {
+        effects[i].r += 11;
+        effects[i].life--;
+        if (effects[i].life <= 0) effects.splice(i, 1);
+      }
+      for (let i = floaters.length - 1; i >= 0; i--) {
+        floaters[i].y -= 0.9;
+        floaters[i].life--;
+        if (floaters[i].life <= 0) floaters.splice(i, 1);
+      }
+
+      if (luffy.hp <= 0) {
+        running = false;
+        document.getElementById('end-title').textContent = '💀 路飛力盡倒下了...';
+        document.getElementById('end-desc').textContent = '三大將的攻勢太猛烈了！善用左下角搖桿走位並搭配不死鳥盾與白鬍子海嘯再試一次！';
+        document.getElementById('end-overlay').classList.remove('hidden');
+      }
+
+      updateHUD();
+    }
+
+    // 繪製積木風人物角色（還原截圖裡的可愛積木風格）
+    function drawChibiChar(x, y, opts) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // 腳底陰影
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 22, 16, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 身體
+      ctx.fillStyle = opts.bodyColor;
+      ctx.beginPath();
+      ctx.roundRect(-11, -8, 22, 22, 5);
+      ctx.fill();
+
+      // 披風（大將 / 軍官）
+      if (opts.coatColor) {
+        ctx.fillStyle = opts.coatColor;
+        ctx.beginPath();
+        ctx.roundRect(-15, -10, 30, 26, 7);
+        ctx.fill();
+        ctx.fillStyle = opts.bodyColor;
+        ctx.beginPath();
+        ctx.roundRect(-8, -8, 16, 20, 4);
+        ctx.fill();
+      }
+
+      // 腿部
+      ctx.fillStyle = opts.pantsColor || '#1e3a8a';
+      ctx.fillRect(-8, 13, 6, 8);
+      ctx.fillRect(2, 13, 6, 8);
+
+      // 頭部
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(0, -18, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 眼睛
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-3.5, -18, 1.8, 0, Math.PI * 2);
+      ctx.arc(3.5, -18, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 帽子（路飛草帽或海軍軍帽）
+      if (opts.strawHat) {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.ellipse(0, -24, 17, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, -25, 10, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-10, -26, 20, 3);
+      } else if (opts.marineCap) {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(-11, -30, 22, 7, 3);
+        ctx.fill();
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(-11, -24, 22, 2.5);
+      }
+
+      ctx.restore();
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const horizonY = h * 0.45;
+
+      // 1. 藍天漸層背景（完全還原截圖色調）
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0, '#071330');
+      skyGrad.addColorStop(0.55, '#1d4ed8');
+      skyGrad.addColorStop(1, '#60a5fa');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, horizonY);
+
+      // 2. 左側軍艦砲管剪影
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, horizonY - 46, 115, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(135, horizonY - 36, 24, 13, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. 右側馬林梵多處刑台建築
+      const bldgX = w * 0.78;
+      const bldgW = Math.min(180, w * 0.22);
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(bldgX, horizonY - 125, bldgW, 38);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(bldgX - 10, horizonY - 87, bldgW + 20, 87);
+      // 處刑台講台與守衛
+      const pedX = bldgX + bldgW * 0.5;
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(pedX - 12, horizonY - 155, 24, 30);
+      ctx.fillRect(pedX - 18, horizonY - 161, 36, 7);
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(pedX, horizonY - 168, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(pedX - 9, horizonY - 176, 18, 5);
+
+      // 4. 淺灰石板廣場地面與透視線
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, horizonY, w, h - horizonY);
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      for (let i = 1; i <= 5; i++) {
+        const ly = horizonY + i * ((h - horizonY) / 5.5);
+        ctx.beginPath();
+        ctx.moveTo(0, ly);
+        ctx.lineTo(w, ly);
+        ctx.stroke();
+      }
+
+      // 地面金幣光點裝飾
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.36, horizonY + 85, 16, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.47, horizonY + 85, 16, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5. 繪製海軍小兵
+      for (const e of enemies) {
+        drawChibiChar(e.x, e.y, {
+          bodyColor: e.isOfficer ? '#991b1b' : '#ffffff',
+          coatColor: e.isOfficer ? '#7f1d1d' : null,
+          pantsColor: '#1d4ed8',
+          marineCap: true
+        });
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(e.x - 16, e.y - 36, 32 * (e.hp / e.maxHp), 4);
+      }
+
+      // 6. 繪製魔王（鷹眼 / 三大將）
+      if (boss) {
+        if (boss.phase >= 2) {
+          ctx.save();
+          ctx.strokeStyle = boss.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(boss.x, boss.y - 4, 34, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
         }
+        drawChibiChar(boss.x, boss.y, {
+          bodyColor: '#ffffff',
+          coatColor: boss.coat,
+          pantsColor: '#1e293b',
+          marineCap: !boss.name.includes('鷹眼')
+        });
+      }
 
-        // --- 6. 啟動遊戲主循環 ---
-        let game = null;
-        window.onload = function () {
-            game = new MarinefordGame();
-            function gameLoop(timestamp) {
-                const dt = Math.min(0.05, (timestamp - game.lastTime) / 1000 || 0.016);
-                game.lastTime = timestamp;
-                game.update(dt);
-                game.draw();
-                requestAnimationFrame(gameLoop);
-            }
-            requestAnimationFrame(gameLoop);
-        };
-    </script>
+      // 7. 繪製主角蒙其·D·路飛
+      if (luffy) {
+        if (luffy.shield > 0) {
+          ctx.strokeStyle = '#2dd4bf';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(luffy.x, luffy.y - 4, 30, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        drawChibiChar(luffy.x, luffy.y, {
+          bodyColor: '#dc2626',
+          pantsColor: '#2563eb',
+          strawHat: true
+        });
+      }
+
+      // 8. 橡膠拳氣功波
+      for (const p of punches) {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 9. 魔王彈幕
+      for (const s of shots) {
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 10. 霸王色衝擊波 & 白鬍子海嘯
+      for (const ef of effects) {
+        ctx.strokeStyle = ef.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, ef.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (tsunamiX > -500) {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.fillRect(tsunamiX - 40, horizonY - 30, 80, h - horizonY + 30);
+      }
+
+      // 11. 浮動傷害數字
+      ctx.font = '900 17px sans-serif';
+      ctx.textAlign = 'center';
+      for (const fl of floaters) {
+        ctx.fillStyle = fl.color;
+        ctx.fillText(fl.txt, fl.x, fl.y);
+      }
+    }
+
+    function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
 </body>
 </html>
