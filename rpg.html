@@ -2,62 +2,80 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>海賊王冒險 — 雙章節六角大陸回合制 RPG</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>海賊王冒險 Deluxe — 雙章節史詩六角 RPG</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Silkscreen:wght@400;700&display=swap');
-
     :root {
-      --dq-bg: #07070c;
-      --dq-border: #ffffff;
+      --panel-bg: linear-gradient(180deg, rgba(16, 22, 38, 0.96) 0%, rgba(8, 11, 20, 0.98) 100%);
+      --gold: #fbbf24;
+      --gold-light: #fef08a;
+      --gold-dim: #92400e;
+      --cyan: #38bdf8;
+      --rose: #fb7185;
+      --emerald: #34d399;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior: none;
     }
 
     body {
-      font-family: 'Noto Sans TC', sans-serif;
-      background: radial-gradient(circle at 50% 35%, #3d281a 0%, #170f0a 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: radial-gradient(circle at 50% 25%, #2b1d14 0%, #120c08 55%, #070504 100%);
       color: #f8fafc;
       margin: 0;
-      padding: 8px 10px;
+      padding: 8px 10px 12px;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       overflow-x: hidden;
-      transition: background 0.6s ease;
+      transition: background 0.8s ease;
     }
 
     body.chapter-2 {
-      background: radial-gradient(circle at 50% 35%, #122b45 0%, #060d1a 100%);
+      background: radial-gradient(circle at 50% 25%, #0f2942 0%, #071526 55%, #030812 100%);
     }
 
     .container {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
     }
 
-    /* 經典勇者鬥惡龍黑底雙層白框視窗 */
-    .dq-window {
-      background-color: var(--dq-bg);
-      border: 3px solid var(--dq-border);
-      border-radius: 10px;
+    /* 精緻燙金暗黑奇幻 RPG 視窗 */
+    .rpg-window {
+      background: var(--panel-bg);
+      border: 2px solid #d97706;
+      border-radius: 12px;
       box-shadow:
-        inset 0 0 0 2px #000,
-        inset 0 0 0 4px rgba(255, 255, 255, 0.22),
-        0 0 0 2px #000,
-        0 10px 28px rgba(0, 0, 0, 0.8);
+        inset 0 1px 0 rgba(254, 240, 138, 0.35),
+        inset 0 0 0 2px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 3px rgba(251, 191, 36, 0.25),
+        0 12px 32px rgba(0, 0, 0, 0.82);
       color: #ffffff;
+      position: relative;
+    }
+    body.chapter-2 .rpg-window {
+      border-color: #0284c7;
+      box-shadow:
+        inset 0 1px 0 rgba(186, 230, 253, 0.35),
+        inset 0 0 0 2px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 3px rgba(56, 189, 248, 0.25),
+        0 12px 32px rgba(0, 0, 0, 0.85);
     }
 
-    .dq-btn {
-      background: #10121a;
-      border: 2px solid #94a3b8;
+    .rpg-btn {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 1.5px solid #64748b;
       border-radius: 8px;
       color: #f8fafc;
       font-family: inherit;
@@ -67,25 +85,47 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      transition: all 0.12s ease;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       cursor: pointer;
+      touch-action: manipulation;
     }
-    .dq-btn:hover:not(:disabled),
-    .dq-btn:active:not(:disabled) {
-      background: #1e293b;
-      border-color: #ffffff;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+    .rpg-btn:hover:not(:disabled) {
+      border-color: #fde68a;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.3);
       transform: translateY(-1px);
     }
-    .dq-btn:disabled {
+    .rpg-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    .rpg-btn:disabled {
       opacity: 0.38;
       cursor: not-allowed;
+    }
+    .rpg-btn-gold {
+      background: linear-gradient(180deg, #78350f 0%, #451a03 100%);
+      border-color: #fbbf24;
+      color: #fef08a;
+    }
+    .rpg-btn-cyan {
+      background: linear-gradient(180deg, #075985 0%, #082f49 100%);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+    }
+    .rpg-btn-emerald {
+      background: linear-gradient(180deg, #065f46 0%, #022c22 100%);
+      border-color: #34d399;
+      color: #d1fae5;
+    }
+    .rpg-btn-rose {
+      background: linear-gradient(180deg, #881337 0%, #4c0519 100%);
+      border-color: #fb7185;
+      color: #ffe4e6;
     }
 
     /* 頂部 HUD 佈局 */
     .hud-header {
-      padding: 10px 12px;
-      margin-bottom: 6px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
     }
     .hud-top {
       display: flex;
@@ -99,6 +139,19 @@
       align-items: center;
       gap: 10px;
     }
+    .crest-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #f59e0b 0%, #78350f 100%);
+      border: 2px solid #fef08a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+      flex-shrink: 0;
+    }
     .hud-title-row {
       display: flex;
       align-items: center;
@@ -110,13 +163,15 @@
       font-size: 18px;
       font-weight: 900;
       letter-spacing: 1px;
-      color: #fcd34d;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .continent-tag {
       font-size: 11px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.22);
+      background: rgba(245, 158, 11, 0.2);
       border: 1px solid rgba(251, 191, 36, 0.65);
       color: #fde68a;
       font-weight: 700;
@@ -131,28 +186,39 @@
       color: #7dd3fc;
       font-weight: 700;
       margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .hud-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
-    .progress-box {
+    .hud-controls .rpg-btn {
+      padding: 4px 9px;
       font-size: 12px;
-      background: #0f172a;
-      border: 1px solid #475569;
-      border-radius: 6px;
-      padding: 4px 8px;
     }
+    .quest-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f43f5e;
+      box-shadow: 0 0 6px #f43f5e;
+      margin-left: 2px;
+    }
+
+    /* 數值與進度條列 */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-top: 8px;
       padding-top: 8px;
-      border-top: 1px solid #334155;
-      font-size: 13px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 12.5px;
     }
     @media (min-width: 640px) {
       .stats-grid {
@@ -160,31 +226,61 @@
       }
     }
     .stat-cell {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid #334155;
-      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(71, 85, 105, 0.7);
+      border-radius: 7px;
       padding: 4px 8px;
     }
+    .tiny-bar {
+      width: 100%;
+      height: 4px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .tiny-bar-fill {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
 
-    /* 中央大地圖區塊（放大可滑動拖曳探索） */
+    .partner-hud-bar {
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(14, 116, 144, 0.22) 0%, rgba(15, 23, 42, 0.7) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    /* 中央精美六角航海圖板 */
     .map-wrapper {
       width: 100%;
       border-radius: 16px;
-      border: 4px solid rgba(146, 64, 14, 0.95);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85);
+      border: 3px solid #b45309;
+      box-shadow:
+        0 0 0 2px #000,
+        0 20px 50px rgba(0, 0, 0, 0.88),
+        inset 0 0 60px rgba(0, 0, 0, 0.65);
       overflow: hidden;
       position: relative;
-      background: radial-gradient(circle at 50% 45%, #1d4e6b 0%, #091526 100%);
+      background: radial-gradient(circle at 50% 45%, #194a6e 0%, #0a1f36 60%, #050d1a 100%);
     }
     body.chapter-2 .map-wrapper {
-      border-color: rgba(14, 116, 144, 0.95);
-      background: radial-gradient(circle at 50% 45%, #133b5c 0%, #050b16 100%);
+      border-color: #0284c7;
+      background: radial-gradient(circle at 50% 45%, #0e3d59 0%, #07192e 60%, #030914 100%);
     }
+
     .map-banner-left {
       position: absolute;
       top: 10px;
       left: 10px;
-      z-index: 10;
+      z-index: 12;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -193,59 +289,69 @@
     .map-pill {
       font-size: 12px;
       font-weight: 900;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(7, 10, 18, 0.86);
       padding: 4px 12px;
       border-radius: 999px;
       border: 1px solid rgba(251, 191, 36, 0.75);
-      color: #fcd34d;
+      color: #fde68a;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
     .map-tip {
       font-size: 11px;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(7, 10, 18, 0.76);
       padding: 4px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(100, 116, 139, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.45);
       color: #e2e8f0;
     }
-    @media (max-width: 639px) {
+    @media (max-width: 680px) {
       .map-tip { display: none; }
     }
     .map-banner-right {
       position: absolute;
       top: 10px;
       right: 10px;
-      z-index: 10;
+      z-index: 12;
       font-size: 12px;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(7, 10, 18, 0.85);
       padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid rgba(250, 204, 21, 0.6);
       color: #fef08a;
       pointer-events: none;
     }
-    .center-hero-btn {
+
+    /* 地圖右下角專業控制列（縮放 + 置中 + 一鍵回城） */
+    .map-floating-tools {
       position: absolute;
       bottom: 38px;
       right: 10px;
-      z-index: 12;
-      padding: 6px 12px;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .map-tool-btn {
+      padding: 5px 10px;
       font-size: 12px;
-      background: rgba(7, 7, 12, 0.88);
-      border: 2px solid #38bdf8;
-      color: #bae6fd;
+      background: rgba(7, 10, 18, 0.9);
+      border: 1.5px solid #38bdf8;
+      color: #e0f2fe;
       border-radius: 999px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.65);
     }
 
-    /* 可滑動/拖曳的超大高畫質地圖視窗 */
     .map-scroll-viewport {
       width: 100%;
       height: 55vh;
       min-height: 350px;
-      max-height: 590px;
+      max-height: 600px;
       overflow: auto;
       cursor: grab;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
       position: relative;
       display: block;
     }
@@ -260,18 +366,19 @@
       background: rgba(15, 23, 42, 0.6);
     }
     .map-scroll-viewport::-webkit-scrollbar-thumb {
-      background: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.5);
       border-radius: 999px;
     }
     #hex-map {
       flex-shrink: 0;
       display: block;
       margin: auto;
+      transition: width 0.2s ease, height 0.2s ease;
     }
 
     .map-legend {
-      background: rgba(0, 0, 0, 0.78);
-      border-top: 1px solid rgba(51, 65, 85, 0.85);
+      background: rgba(5, 8, 15, 0.88);
+      border-top: 1px solid rgba(71, 85, 105, 0.7);
       padding: 6px 12px;
       display: flex;
       flex-wrap: wrap;
@@ -282,10 +389,10 @@
       color: #cbd5e1;
     }
 
-    /* 底部區域面板 */
+    /* 底部區域資訊面板 */
     .footer-panel {
-      padding: 10px 12px;
-      margin-top: 6px;
+      padding: 10px 14px;
+      margin-top: 8px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -304,7 +411,7 @@
       flex-wrap: wrap;
     }
     .badge {
-      font-size: 12px;
+      font-size: 11.5px;
       padding: 2px 8px;
       border-radius: 4px;
       font-weight: 700;
@@ -319,18 +426,18 @@
       margin: 0;
       font-size: 16px;
       font-weight: 900;
-      color: #fcd34d;
+      color: #fde68a;
     }
     .tile-desc {
       margin: 4px 0 0 0;
       font-size: 13px;
       color: #e2e8f0;
-      line-height: 1.45;
+      line-height: 1.48;
     }
     .tile-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
@@ -338,7 +445,9 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(3, 6, 14, 0.86);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       z-index: 40;
       display: none;
       align-items: center;
@@ -353,10 +462,9 @@
       z-index: 50;
     }
 
-    /* 教學說明卡片與章節故事卡片 */
     .guide-card {
       width: 100%;
-      max-width: 600px;
+      max-width: 640px;
       padding: 20px 22px;
       max-height: 92vh;
       overflow-y: auto;
@@ -374,7 +482,7 @@
       }
     }
     .guide-cell {
-      background: #0f172a;
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid #334155;
       border-radius: 8px;
       padding: 10px 12px;
@@ -389,111 +497,7 @@
       margin-bottom: 3px;
     }
 
-    /* 戰鬥視窗排版 */
-    .battle-box {
-      width: 100%;
-      max-width: 672px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .battle-stage {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 14px 16px;
-      min-height: 220px;
-      overflow: hidden;
-      background: radial-gradient(circle at center, #1b1d36 0%, #050508 82%);
-    }
-    .monster-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .monster-hp-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-      width: 100%;
-      max-width: 420px;
-      justify-content: center;
-    }
-    .hp-bar-bg {
-      width: 200px;
-      height: 14px;
-      background: #1e293b;
-      border-radius: 999px;
-      border: 1px solid #64748b;
-      overflow: hidden;
-    }
-    .hp-bar-fill {
-      height: 100%;
-      background: #f43f5e;
-      transition: width 0.3s ease;
-    }
-    .epic-boss-bar {
-      background: linear-gradient(90deg, #991b1b 0%, #ef4444 45%, #f59e0b 100%) !important;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);
-    }
-    .monster-art {
-      width: 136px;
-      height: 136px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .boss-arena-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-    }
-    .minion-card {
-      background: rgba(15, 23, 42, 0.9);
-      border: 2px solid #475569;
-      border-radius: 10px;
-      padding: 6px 8px;
-      width: 112px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .minion-card.selected-target,
-    #b-boss-target.selected-target {
-      border-color: #facc15 !important;
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
-    }
-    .minion-card.dead {
-      opacity: 0.35;
-      filter: grayscale(1);
-      pointer-events: none;
-    }
-    .boss-target-box {
-      border: 2px solid transparent;
-      border-radius: 12px;
-      padding: 4px 8px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .partner-hud-bar {
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px dashed #334155;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
-    }
+    /* 夥伴與圖鑑網格 */
     .partner-choice-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -521,8 +525,112 @@
     .partner-card.active-partner {
       border-color: #fbbf24;
       background: #1e293b;
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
     }
+
+    /* 戰鬥視窗排版與動畫特效 */
+    .battle-box {
+      width: 100%;
+      max-width: 700px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .battle-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 16px;
+      min-height: 225px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #1d2645 0%, #090d1a 65%, #04050a 100%);
+    }
+    .monster-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .monster-hp-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      width: 100%;
+      max-width: 420px;
+      justify-content: center;
+    }
+    .hp-bar-bg {
+      width: 200px;
+      height: 14px;
+      background: #1e293b;
+      border-radius: 999px;
+      border: 1px solid #64748b;
+      overflow: hidden;
+      position: relative;
+    }
+    .hp-bar-trail {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.72);
+      transition: width 0.65s ease-out;
+    }
+    .hp-bar-fill {
+      position: relative;
+      height: 100%;
+      background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
+      transition: width 0.22s ease;
+    }
+    .epic-boss-bar {
+      background: linear-gradient(90deg, #991b1b 0%, #ef4444 45%, #f59e0b 100%) !important;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.85);
+    }
+    .monster-art {
+      width: 138px;
+      height: 138px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .boss-arena-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .minion-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #475569;
+      border-radius: 10px;
+      padding: 6px 8px;
+      width: 114px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .minion-card.selected-target,
+    #b-boss-target.selected-target {
+      border-color: #facc15 !important;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.7);
+    }
+    .minion-card.dead {
+      opacity: 0.35;
+      filter: grayscale(1);
+      pointer-events: none;
+    }
+    .boss-target-box {
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
     .party-battle-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -538,10 +646,9 @@
     }
     .active-turn-box {
       border-color: #facc15 !important;
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.4);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
     }
 
-    /* 中置海賊王 HP / MP 狀態欄 */
     .hero-battle-bar {
       padding: 10px 14px;
       display: flex;
@@ -572,7 +679,6 @@
       margin-top: 3px;
     }
 
-    /* 底部指令與訊息區 */
     .battle-bottom {
       display: grid;
       grid-template-columns: 1fr;
@@ -600,19 +706,21 @@
       display: none !important;
     }
 
-    /* 商店列表 */
+    /* 商店 / 鐵匠 / 任務 / 圖鑑列表 */
     .shop-box {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       padding: 16px;
     }
     .shop-tabs {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
     .shop-tab {
       flex: 1;
+      min-width: 72px;
       padding: 6px;
       font-size: 12.5px;
       border-radius: 6px;
@@ -631,7 +739,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 52vh;
+      max-height: 54vh;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -639,23 +747,50 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #0f172a;
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid #334155;
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       gap: 8px;
     }
 
-    /* 六角黏土浮雕互動動畫 */
+    .bestiary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 58vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    @media (min-width: 560px) {
+      .bestiary-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .bestiary-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-size: 11.5px;
+    }
+    .bestiary-card.unknown {
+      opacity: 0.45;
+      filter: grayscale(1);
+    }
+
+    /* 六角黏土浮雕互動與平滑航行動畫 */
     .hex-tile {
       cursor: pointer;
       transition: filter 0.18s ease;
     }
     .hex-tile.fogged {
-      filter: brightness(0.75) saturate(0.88);
+      filter: brightness(0.72) saturate(0.85);
     }
-    .hex-tile.reachable:hover {
-      filter: brightness(1.16);
+    .hex-tile.reachable:hover,
+    .hex-tile.visited-travel:hover {
+      filter: brightness(1.18);
     }
 
     @keyframes reachablePulse {
@@ -666,12 +801,22 @@
       animation: reachablePulse 1.35s ease-in-out infinite;
     }
 
-    @keyframes heroBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-7px); }
+    @keyframes shipBob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
     }
-    .hero-token {
-      animation: heroBounce 1.35s ease-in-out infinite;
+    .hero-ship-inner {
+      animation: shipBob 1.5s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes oceanShimmer {
+      0%, 100% { opacity: 0.16; }
+      50% { opacity: 0.34; }
+    }
+    .ocean-wave {
+      animation: oceanShimmer 4s ease-in-out infinite;
       pointer-events: none;
     }
 
@@ -712,6 +857,22 @@
       animation: screenShake 0.3s ease-in-out;
     }
 
+    @keyframes slashFxAnim {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(-20deg); }
+      30% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.35) rotate(12deg); }
+    }
+    .slash-fx {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: 170px;
+      height: 170px;
+      pointer-events: none;
+      z-index: 28;
+      animation: slashFxAnim 0.42s ease-out forwards;
+    }
+
     @keyframes floatDamage {
       0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
       30% { opacity: 1; transform: translate(-50%, -22px) scale(1.25); }
@@ -731,52 +892,98 @@
     }
 
     .pixel-num {
-      font-family: 'Silkscreen', 'Noto Sans TC', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      z-index: 70;
+      background: linear-gradient(90deg, #78350f, #b45309, #78350f);
+      border: 2px solid #fef08a;
+      color: #fef9c3;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.75);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
 
+  <!-- 全域成就 / 存檔提示橫幅 -->
+  <div id="toast-banner" class="toast-banner">✨ 遊戲進度已自動存檔！</div>
+
   <!-- 頂部狀態列 HUD -->
-  <header class="container dq-window hud-header">
+  <header class="container rpg-window hud-header">
     <div class="hud-top">
       <div class="hud-brand">
-        <span style="font-size: 26px;">🏴‍☠️</span>
+        <div class="crest-badge">🏴‍☠️</div>
         <div>
           <div class="hud-title-row">
-            <h1 class="hud-title">海賊王冒險</h1>
+            <h1 class="hud-title">海賊王冒險 Deluxe</h1>
             <span id="chapter-badge" class="continent-tag">第一章 · 🗺️ 吉吉大陸</span>
           </div>
-          <div id="hud-location" class="hud-loc">吉吉大陸 · 黃金王城</div>
+          <div class="hud-loc">
+            <span id="hud-location">吉吉大陸 · 黃金王城</span>
+            <span style="color:#64748b;">|</span>
+            <span style="color:#fcd34d; font-size:11px;">探索 <strong id="hud-progress" class="pixel-num">1/19</strong></span>
+          </div>
         </div>
       </div>
 
       <div class="hud-controls">
-        <a href="./index.html" class="dq-btn" style="padding: 4px 10px; font-size: 12px; border-color: #fbbf24; color: #fde68a;" title="回到遊戲大廳">
-          <span>🏠</span><span>大廳</span>
-        </a>
-        <button onclick="openHelpModal()" class="dq-btn" style="padding: 4px 10px; font-size: 12px; border-color: #34d399; color: #a7f3d0;" title="查看遊玩說明">
-          <span>📖</span><span>說明</span>
+        <a href="./index.html" class="rpg-btn rpg-btn-gold" title="回到遊戲大廳">🏠 大廳</a>
+        <button onclick="openQuestModal()" class="rpg-btn" style="border-color:#f59e0b; color:#fde68a;" title="懸賞任務">
+          📜 任務<span id="quest-alert-dot" class="quest-dot hidden"></span>
         </button>
-        <div class="progress-box">
-          探索：<span id="hud-progress" style="color: #fcd34d; font-weight: 700;" class="pixel-num">1/19</span>
-        </div>
-        <button id="btn-bgm" onclick="toggleBgm()" class="dq-btn" style="padding: 4px 10px; font-size: 12px; border-color: #38bdf8; color: #bae6fd;" title="切換勇者冒險配樂">
-          <span id="bgm-icon">🎵</span><span id="bgm-label">配樂:開</span>
+        <button onclick="openBestiaryModal()" class="rpg-btn" style="border-color:#a855f7; color:#e9d5ff;" title="魔物圖鑑">
+          📖 圖鑑
         </button>
-        <button id="btn-sound" onclick="toggleSound()" class="dq-btn" style="padding: 4px 10px; font-size: 12px;" title="切換 8-bit 音效">
-          <span id="sound-icon">🔊</span><span>音效</span>
+        <button onclick="openHelpModal()" class="rpg-btn" style="border-color:#34d399; color:#a7f3d0;" title="遊玩指南">
+          ❓ 指南
+        </button>
+        <button id="btn-bgm" onclick="toggleBgm()" class="rpg-btn" style="border-color:#38bdf8; color:#bae6fd;" title="切換配樂">
+          <span id="bgm-icon">🎵</span><span id="bgm-label">配樂</span>
+        </button>
+        <button id="btn-sound" onclick="toggleSound()" class="rpg-btn" title="切換音效">
+          <span id="sound-icon">🔊</span>
         </button>
       </div>
     </div>
 
     <div class="stats-grid">
-      <div class="stat-cell"><span style="color:#94a3b8;">LV</span> <span id="hud-lv" style="font-weight:700; color:#fcd34d;" class="pixel-num">1</span></div>
-      <div class="stat-cell"><span style="color:#fb7185;">HP</span> <span id="hud-hp" style="font-weight:700;" class="pixel-num">48/48</span></div>
-      <div class="stat-cell"><span style="color:#38bdf8;">MP</span> <span id="hud-mp" style="font-weight:700;" class="pixel-num">20/20</span></div>
-      <div class="stat-cell"><span style="color:#facc15;">G</span> <span id="hud-gold" style="font-weight:700;" class="pixel-num">80</span></div>
-      <div class="stat-cell"><span style="color:#34d399;">EXP</span> <span id="hud-exp" style="font-weight:700;" class="pixel-num">0/20</span></div>
-      <div class="stat-cell"><span style="color:#94a3b8;">攻/防</span> <span id="hud-atkdef" style="font-weight:700; color:#fdba74;" class="pixel-num">13/6</span></div>
+      <div class="stat-cell">
+        <div style="display:flex; justify-content:space-between;"><span style="color:#94a3b8;">LV</span><strong id="hud-lv" style="color:#fcd34d;" class="pixel-num">1</strong></div>
+        <div class="tiny-bar"><div id="hud-exp-bar" class="tiny-bar-fill" style="background:#34d399; width:0%;"></div></div>
+      </div>
+      <div class="stat-cell">
+        <div style="display:flex; justify-content:space-between;"><span style="color:#fb7185;">HP</span><strong id="hud-hp" class="pixel-num">48/48</strong></div>
+        <div class="tiny-bar"><div id="hud-hp-bar" class="tiny-bar-fill" style="background:#10b981; width:100%;"></div></div>
+      </div>
+      <div class="stat-cell">
+        <div style="display:flex; justify-content:space-between;"><span style="color:#38bdf8;">MP</span><strong id="hud-mp" class="pixel-num">20/20</strong></div>
+        <div class="tiny-bar"><div id="hud-mp-bar" class="tiny-bar-fill" style="background:#38bdf8; width:100%;"></div></div>
+      </div>
+      <div class="stat-cell" style="display:flex; align-items:center; justify-content:space-between;">
+        <span style="color:#facc15;">💰 G</span><strong id="hud-gold" style="color:#fef08a;" class="pixel-num">80</strong>
+      </div>
+      <div class="stat-cell" style="display:flex; align-items:center; justify-content:space-between;">
+        <span style="color:#34d399;">EXP</span><strong id="hud-exp" class="pixel-num">0/20</strong>
+      </div>
+      <div class="stat-cell" style="display:flex; align-items:center; justify-content:space-between;">
+        <span style="color:#94a3b8;">攻/防</span><strong id="hud-atkdef" style="color:#fdba74;" class="pixel-num">13/6</strong>
+      </div>
     </div>
 
     <!-- 第二章夥伴狀態列 -->
@@ -784,7 +991,7 @@
       <div style="display:flex; align-items:center; gap:6px; font-weight:900; color:#7dd3fc;">
         <span id="hud-p-icon">⚔️</span>
         <span id="hud-p-name">鋼鐵戰士</span>
-        <span style="font-size:11px; padding:1px 6px; border-radius:4px; background:rgba(56,189,248,0.2); border:1px solid #38bdf8; color:#bae6fd;">夥伴</span>
+        <span style="font-size:10.5px; padding:1px 6px; border-radius:4px; background:rgba(56,189,248,0.2); border:1px solid #38bdf8; color:#bae6fd;">自動輔助夥伴</span>
       </div>
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <span><span style="color:#fb7185;">HP</span> <strong id="hud-p-hp" class="pixel-num">0/0</strong></span>
@@ -794,89 +1001,91 @@
     </div>
   </header>
 
-  <!-- 中央：六角黏土浮雕大地圖（第一章 19 格吉吉大陸 / 第二章 37 格幻海星辰新世界） -->
+  <!-- 中央：精美六角浮雕星圖大海圖（支援多格自動尋路平滑航行、縮放、快速返航） -->
   <main class="container" style="margin: 2px 0;">
     <div class="map-wrapper">
       <div class="map-banner-left">
         <span id="map-pill-title" class="map-pill">🧭 第一章：吉吉大陸（19格）</span>
-        <span class="map-tip">手指滑動/拖曳瀏覽 · 點擊發光六角格航行</span>
+        <span class="map-tip">點擊相鄰格或已探索區域可自動尋路平滑航行</span>
       </div>
       <div class="map-banner-right">
-        🎁 已開寶箱：<span id="hud-chests" style="font-weight:700;" class="pixel-num">0</span>
+        🎁 寶箱：<span id="hud-chests" style="font-weight:700;" class="pixel-num">0</span>
       </div>
 
-      <button onclick="centerOnHero(true)" class="dq-btn center-hero-btn" title="將地圖鏡頭置中到海賊王">
-        🎯 置中海賊王
-      </button>
+      <!-- 專業地圖工具列 -->
+      <div class="map-floating-tools">
+        <button onclick="zoomMap(-0.15)" class="rpg-btn map-tool-btn" title="縮小地圖">➖</button>
+        <button onclick="zoomMap(0)" class="rpg-btn map-tool-btn pixel-num" id="zoom-label" title="重設縮放">100%</button>
+        <button onclick="zoomMap(0.15)" class="rpg-btn map-tool-btn" title="放大地圖">➕</button>
+        <button onclick="fastTravelHome()" class="rpg-btn map-tool-btn" style="border-color:#fbbf24; color:#fde68a;" title="一鍵快速航行回王城補給">⛵ 回王城</button>
+        <button onclick="centerOnHero(true)" class="rpg-btn map-tool-btn" title="鏡頭置中海賊王">🎯 置中</button>
+      </div>
 
       <div id="map-viewport" class="map-scroll-viewport">
         <svg id="hex-map" viewBox="-560 -510 1120 1020" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
 
-      <div id="map-legend" class="map-legend">
-        <span>🟢 內圈（LV1~3 練功區）</span>
-        <span>🔥 外圈（LV4~5 裝備強化強敵）</span>
-        <span>❄️ 雪地（冰怪弱火 1.5x）</span>
-        <span>💀 北方迷宮（999 HP 大魔王）</span>
-      </div>
+      <div id="map-legend" class="map-legend"></div>
     </div>
   </main>
 
   <!-- 底部區域資訊與操作面板 -->
-  <footer class="container dq-window footer-panel">
+  <footer class="container rpg-window footer-panel">
     <div style="flex: 1; min-width: 0;">
       <div class="tile-header">
         <span id="tile-badge" class="badge badge-amber">安全王都</span>
         <h2 id="tile-title" class="tile-title">🏰 黃金王城</h2>
       </div>
-      <p id="tile-desc" class="tile-desc">
-        歡迎來到吉吉大陸！內圈適合 LV1～3 練功，外圈盤踞著高血量強化強敵，擊敗北方 999 HP 大魔王後將揚帆前往更遼闊的「第二章新世界」！
-      </p>
+      <p id="tile-desc" class="tile-desc">歡迎來到吉吉大陸！</p>
     </div>
     <div id="tile-actions" class="tile-actions"></div>
   </footer>
 
   <!-- =========================================================================
-       彈窗 1：遊戲開始遊玩教學提示（開局自動彈出，也可隨時按頂部「📖 說明」開啟）
+       彈窗 1：精美開局啟動 / 遊玩指南（支援偵測自動存檔繼續冒險！）
        ========================================================================= -->
   <div id="help-modal" class="modal-backdrop top-z open">
-    <div class="dq-window guide-card" style="text-align: center;">
-      <div style="font-size: 38px; margin-bottom: 4px;">🏴‍☠️🧭⚔️</div>
-      <h2 style="margin: 0 0 6px 0; font-size: 21px; font-weight: 900; color: #fcd34d;">海賊王冒險 · 航海遊玩指南</h2>
+    <div class="rpg-window guide-card" style="text-align: center;">
+      <div style="font-size: 40px; margin-bottom: 4px;">🏴‍☠️🧭⚔️</div>
+      <h2 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 900; color: #fde68a;">海賊王冒險 Deluxe · 航海指南</h2>
       <p style="margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55;">
-        你將扮演傳說中的「海賊王」，在手工黏土浮雕六角大陸上展開兩大章節的史詩冒險！
+        全面升級的史詩雙章節回合制 RPG：平滑海路自動尋路、懸賞任務、裝備鍛造、隨機奇遇與魔物圖鑑！
       </p>
 
       <div class="guide-grid">
         <div class="guide-cell">
-          <strong>🗺️ 1. 滑動地圖與移動方式</strong>
-          手指滑動或滑鼠拖曳可瀏覽整張六角大陸；點擊海賊王周圍<b>發光相鄰六角格</b>即可航行（支援鍵盤 WASD / 方向鍵）。
+          <strong>⛵ 1. 全新星圖海路與自動尋路</strong>
+          點擊相鄰發光六角格可探索新領域；點擊<b>已探索過的遠方格子</b>，海賊船會自動規劃航線平滑航行！右下角還可縮放與「⛵ 一鍵回王城」。
         </div>
         <div class="guide-cell">
-          <strong>⚔️ 2. 回合制戰鬥與屬性弱點</strong>
-          遇敵可選擇<b>攻擊、咒文、道具、防禦</b>。雪地冰屬性魔物弱火（火焰咒文 <b>1.5 倍傷害</b>）；BOSS 蓄力時記得按「🛡️ 防禦」減傷回 MP！
+          <strong>⚒️ 2. 裝備鍛造、懸賞與奇遇</strong>
+          在王城除了買神裝，還能到<b>鐵匠鋪強化武器/防具至 +5</b>；完成<b>📜 懸賞任務</b>領巨額賞金，探索中還會觸發神祕海上奇遇事件！
         </div>
         <div class="guide-cell">
-          <strong>🏰 3. 王城宿屋與進階神裝商店</strong>
-          在中央安全王城可<b>免費宿屋回血回魔</b>，並用打怪與開寶箱（最高 60% 發現率）賺的金幣購買強力武器、防具與大瓶藥水。
+          <strong>⚔️ 3. 屬性弱點與自動輔助夥伴</strong>
+          雪地冰怪弱火（1.5x）；第二章可在王城招募<b>戰士 / 法師 / 刺客</b>夥伴（攻擊力 70%），每回合自動依戰況補血、減傷或轟炸！
         </div>
         <div class="guide-cell">
-          <strong>🌊 4. 雙章節史詩主線目標</strong>
-          <b>第一章（19格）</b>：擊敗北方 999 HP「血色骷髏魔王」後，將揚帆遠航進入<b>第二章（37格超大新世界）</b>，迎戰更強魔物與終極海神霸王！
+          <strong>💾 4. 雙章節主線與自動存檔</strong>
+          擊敗第一章 999 HP「血色骷髏魔王」後，將揚帆進入<b>37 格幻海星辰新世界</b>挑戰 2500 HP 深淵海神！進度隨時自動保存。
         </div>
       </div>
 
-      <button onclick="closeHelpModal()" class="dq-btn" style="width: 100%; padding: 11px; font-size: 16px; border-color: #fbbf24; color: #fde68a; background: #1e1b18;">
-        ⚓ 揚帆起航！開始冒險
+      <div id="continue-save-wrap" class="hidden" style="margin-bottom: 8px;">
+        <button onclick="loadSavedAndClose()" class="rpg-btn rpg-btn-emerald" style="width: 100%; padding: 11px; font-size: 15px;">
+          📂 繼續上次冒險（<span id="save-summary-text">LV.1 · 第一章</span>）
+        </button>
+      </div>
+
+      <button onclick="closeHelpModal()" class="rpg-btn rpg-btn-gold" style="width: 100%; padding: 11px; font-size: 16px;">
+        ⚓ 揚帆起航！進入吉吉大陸
       </button>
     </div>
   </div>
 
-  <!-- =========================================================================
-       彈窗 2：第一章破關 → 進入第二章節故事過場視窗
-       ========================================================================= -->
+  <!-- 彈窗 2：第一章破關 → 第二章故事過場 -->
   <div id="chapter2-modal" class="modal-backdrop top-z">
-    <div class="dq-window guide-card" style="text-align: center; border-color: #38bdf8;">
+    <div class="rpg-window guide-card" style="text-align: center; border-color: #38bdf8;">
       <div style="font-size: 44px; margin-bottom: 6px;">⛵🌊✨</div>
       <div style="display:inline-block; padding: 3px 12px; border-radius: 999px; background: rgba(14,165,233,0.25); border: 1px solid #38bdf8; color: #bae6fd; font-size: 12px; font-weight: 900; margin-bottom: 8px;">
         第一章完全制霸 · 新章節開啟！
@@ -888,44 +1097,76 @@
           擊敗擁有 999 HP 的「血色骷髏魔王」後，海賊王在迷宮深處發現了一張散發湛藍星輝的古老海圖——原來吉吉大陸之外，還存在著傳說中的海域<strong style="color:#7dd3fc;">「幻海星辰新世界」</strong>！
         </p>
         <p style="margin: 0 0 8px 0;">
-          海賊王立刻升起黑骷髏帆船，乘著巨浪穿越迷霧海峽，抵達了比吉吉大陸更遼闊（<strong style="color:#fde68a;">足足 37 格六角領域</strong>）的新大陸！這裡有三眼章魚與巨蛤守護的珊瑚秘境、復活暴龍化石荒原、雙頭狂鯊海溝，以及盤踞在最深處的終極霸主<strong style="color:#fda4af;">「深淵海神・克蘇魯霸王（2500 HP）」</strong>！
+          海賊王升起黑骷髏帆船穿越迷霧海峽，抵達了足足 <strong style="color:#fde68a;">37 格六角領域</strong> 的遼闊新大陸！這裡每格將遭遇 1～3 隻強敵，並盤踞著能召喚雙守衛的終極霸主<strong style="color:#fda4af;">「深淵海神・克蘇魯霸王（2500 HP）」</strong>！
         </p>
         <p style="margin: 0; color: #6ee7b7; font-weight: 700;">
-          ✨ 你的等級、金幣與裝備全數繼承！新世界的港口商店也已解鎖更頂級的傳說神兵與秘藥！
+          ✨ 你的等級、金幣、鍛造強化與裝備全數繼承！抵達港口後可立即招募一位強力夥伴自動並肩作戰！
         </p>
       </div>
 
-      <button onclick="enterChapter2()" class="dq-btn" style="width: 100%; padding: 12px; font-size: 16px; border-color: #38bdf8; color: #bae68a; background: #0c192c;">
+      <button onclick="enterChapter2()" class="rpg-btn rpg-btn-cyan" style="width: 100%; padding: 12px; font-size: 16px;">
         🚢 登入「幻海星辰新世界」（37 格大地圖）！
       </button>
     </div>
   </div>
 
-  <!-- =========================================================================
-       彈窗 3：第二章王城招募夥伴視窗（戰士 / 法師 / 刺客三選一）
-       ========================================================================= -->
+  <!-- 彈窗 3：第二章王城招募夥伴 -->
   <div id="partner-modal" class="modal-backdrop top-z">
-    <div class="dq-window guide-card" style="max-width: 680px; text-align: center; border-color: #fbbf24;">
+    <div class="rpg-window guide-card" style="max-width: 680px; text-align: center; border-color: #fbbf24;">
       <div style="font-size: 38px; margin-bottom: 4px;">🤝🏴‍☠️✨</div>
       <h2 style="margin: 0 0 6px 0; font-size: 21px; font-weight: 900; color: #fcd34d;">星辰海賊王港 · 招募航海夥伴！</h2>
       <p style="margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.55;">
-        新世界的海域每次將出現 <b>1～3 隻強敵</b>！選擇一位夥伴自動並肩作戰（攻擊力為海賊王的 <b>70%</b>，會依戰況自動施放技能輔助！）：
+        選擇一位夥伴自動並肩作戰（攻擊力為海賊王的 <b>70%</b>，會依戰況智能補血、減傷或施放技能輔助！）：
       </p>
-
       <div class="partner-choice-grid" id="partner-choice-list"></div>
-
-      <button onclick="closePartnerModal()" class="dq-btn" style="width: 100%; padding: 9px; font-size: 14px; color: #cbd5e1;">
-        稍後再決定
-      </button>
+      <button onclick="closePartnerModal()" class="rpg-btn" style="width: 100%; padding: 9px; font-size: 14px;">稍後再決定</button>
     </div>
   </div>
 
-  <!-- 經典勇者鬥惡龍戰鬥視窗 -->
+  <!-- 彈窗 4：懸賞任務板 -->
+  <div id="quest-modal" class="modal-backdrop top-z">
+    <div class="rpg-window shop-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #475569; padding-bottom:8px; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:17px; font-weight:900; color:#fde68a;">📜 海賊王酒館 · 懸賞任務板</h3>
+        <span style="font-size:12px; color:#94a3b8;">完成即可領取豐厚賞金！</span>
+      </div>
+      <div id="quest-list" class="shop-list"></div>
+      <div style="margin-top:12px; text-align:right;">
+        <button onclick="closeQuestModal()" class="rpg-btn" style="padding:6px 20px; font-size:14px;">關閉任務板</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 5：魔物圖鑑 -->
+  <div id="bestiary-modal" class="modal-backdrop top-z">
+    <div class="rpg-window shop-box" style="max-width:620px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #475569; padding-bottom:8px; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:17px; font-weight:900; color:#e9d5ff;">📖 雙大陸魔物圖鑑</h3>
+        <span id="bestiary-count" style="font-size:12px; color:#7dd3fc; font-weight:700;" class="pixel-num">已收錄 0/19</span>
+      </div>
+      <div id="bestiary-grid" class="bestiary-grid"></div>
+      <div style="margin-top:12px; text-align:right;">
+        <button onclick="closeBestiaryModal()" class="rpg-btn" style="padding:6px 20px; font-size:14px;">關閉圖鑑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 6：隨機航海奇遇事件 -->
+  <div id="event-modal" class="modal-backdrop top-z">
+    <div class="rpg-window" style="width:100%; max-width:440px; padding:22px; text-align:center; border-color:#38bdf8;">
+      <div id="ev-icon" style="font-size:48px; margin-bottom:6px;">🍾</div>
+      <h3 id="ev-title" style="margin:0 0 8px 0; font-size:20px; font-weight:900; color:#fde68a;">神秘海上奇遇！</h3>
+      <p id="ev-desc" style="margin:0 0 16px 0; font-size:13.5px; color:#e2e8f0; line-height:1.6;"></p>
+      <div id="ev-choices" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗 7：戰鬥視窗 -->
   <div id="battle-modal" class="modal-backdrop">
     <div id="battle-container" class="battle-box">
 
-      <!-- 1. 戰鬥頂部：怪物舞台 -->
-      <div id="b-stage" class="dq-window battle-stage">
+      <!-- 1. 怪物舞台 -->
+      <div id="b-stage" class="rpg-window battle-stage">
         <div class="monster-title-row">
           <span id="b-monster-name" style="font-size: 18px; font-weight: 900; color: #fde68a;">怪物名稱</span>
           <span id="b-monster-tier" class="hidden" style="font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: rgba(168,85,247,0.35); border: 1px solid #d8b4fe; color: #f3e8ff;">⚔️ 強敵</span>
@@ -939,9 +1180,8 @@
         </div>
 
         <div class="boss-arena-row">
-          <!-- 左側召喚守衛 -->
           <div id="b-minion-0" onclick="selectBattleTarget(0)" class="minion-card hidden">
-            <div style="font-size: 11px; font-weight: 900; color: #7dd3fc; margin-bottom: 2px;" id="m0-name">深淵觸手守衛</div>
+            <div style="font-size: 11px; font-weight: 900; color: #7dd3fc; margin-bottom: 2px;" id="m0-name">守衛</div>
             <div style="width: 100%; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-bottom: 2px;">
               <div id="m0-hpbar" style="height: 100%; background: #38bdf8; width: 100%; transition: width 0.25s;"></div>
             </div>
@@ -949,10 +1189,10 @@
             <div id="m0-art" style="width: 58px; height: 58px; margin: 2px auto 0;"></div>
           </div>
 
-          <!-- 主目標（魔王 / 怪物本體） -->
           <div id="b-boss-target" onclick="selectBattleTarget(-1)" class="boss-target-box" style="display: flex; flex-direction: column; align-items: center;">
             <div class="monster-hp-row">
               <div id="b-hpbar-wrap" class="hp-bar-bg">
+                <div id="b-monster-hptrail" class="hp-bar-trail" style="width: 100%;"></div>
                 <div id="b-monster-hpbar" class="hp-bar-fill" style="width: 100%;"></div>
               </div>
               <span id="b-monster-hptext" style="font-size: 13px; font-weight: 900; color: #fda4af; white-space: nowrap;" class="pixel-num">HP: 999 / 999</span>
@@ -960,9 +1200,8 @@
             <div id="b-monster-art" class="monster-art monster-idle"></div>
           </div>
 
-          <!-- 右側召喚守衛 -->
           <div id="b-minion-1" onclick="selectBattleTarget(1)" class="minion-card hidden">
-            <div style="font-size: 11px; font-weight: 900; color: #c084fc; margin-bottom: 2px;" id="m1-name">星淵魔導守衛</div>
+            <div style="font-size: 11px; font-weight: 900; color: #c084fc; margin-bottom: 2px;" id="m1-name">守衛</div>
             <div style="width: 100%; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-bottom: 2px;">
               <div id="m1-hpbar" style="height: 100%; background: #a855f7; width: 100%; transition: width 0.25s;"></div>
             </div>
@@ -976,7 +1215,7 @@
 
       <!-- 2. 戰鬥中央：海賊王 & 夥伴 HP / MP 狀態欄 -->
       <div id="b-party-grid" class="party-battle-grid">
-        <div id="b-hero-box" class="dq-window hero-battle-bar">
+        <div id="b-hero-box" class="rpg-window hero-battle-bar">
           <div style="font-weight: 900; color: #fcd34d; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px;">
             <span>🏴‍☠️ 海賊王 LV.<span id="b-lv" class="pixel-num">1</span></span>
             <span id="b-guard-tag" class="hidden" style="font-size: 10.5px; padding: 1px 6px; border-radius: 4px; background: #0284c7; color: #fff;">🛡️ 防禦中</span>
@@ -1004,8 +1243,7 @@
           </div>
         </div>
 
-        <!-- 夥伴戰鬥狀態框 -->
-        <div id="b-partner-box" class="dq-window hero-battle-bar hidden">
+        <div id="b-partner-box" class="rpg-window hero-battle-bar hidden">
           <div style="font-weight: 900; color: #7dd3fc; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px;">
             <span id="b-p-icon">⚔️</span>
             <span id="b-p-name">夥伴</span>
@@ -1019,7 +1257,7 @@
                 <strong id="b-p-hp" style="color: #fda4af;" class="pixel-num">0/0</strong>
               </div>
               <div class="mini-bar-bg">
-                <div id="b-p-hpbar" style="height: 100%; background: #10b981; width: 100%; transition: width 0.3s;"></div>
+                <div id="b-p-hpbar" style="height: 100%; background: #38bdf8; width: 100%; transition: width 0.3s;"></div>
               </div>
             </div>
             <div>
@@ -1035,22 +1273,20 @@
         </div>
       </div>
 
-      <!-- 3. 戰鬥底部：DQ 指令選單 + 訊息框 -->
+      <!-- 3. 指令選單 + 訊息框 -->
       <div class="battle-bottom">
-        <div class="dq-window" style="padding: 10px; display: flex; flex-direction: column; justify-content: center;">
+        <div class="rpg-window" style="padding: 10px; display: flex; flex-direction: column; justify-content: center;">
           <div id="b-main-menu" class="main-cmd-grid">
-            <button onclick="battleAction('attack')" class="dq-btn" style="padding: 8px; font-size: 14px;">⚔️ 攻擊</button>
-            <button onclick="openSubMenu('magic')" class="dq-btn" style="padding: 8px; font-size: 14px;">✨ 咒文</button>
-            <button onclick="openSubMenu('item')" class="dq-btn" style="padding: 8px; font-size: 14px;">🧪 道具</button>
-            <button onclick="battleAction('defend')" class="dq-btn" style="padding: 8px; font-size: 14px; border-color: rgba(56,189,248,0.7);">🛡️ 防禦</button>
-            <button id="btn-run" onclick="battleAction('run')" class="dq-btn" style="padding: 6px; font-size: 12px; grid-column: span 2; color: #cbd5e1;">🏃 逃跑</button>
+            <button onclick="battleAction('attack')" class="rpg-btn" style="padding: 8px; font-size: 14px;">⚔️ 攻擊</button>
+            <button onclick="openSubMenu('magic')" class="rpg-btn" style="padding: 8px; font-size: 14px;">✨ 咒文</button>
+            <button onclick="openSubMenu('item')" class="rpg-btn" style="padding: 8px; font-size: 14px;">🧪 道具</button>
+            <button onclick="battleAction('defend')" class="rpg-btn" style="padding: 8px; font-size: 14px; border-color: rgba(56,189,248,0.75);">🛡️ 防禦</button>
+            <button id="btn-run" onclick="battleAction('run')" class="rpg-btn" style="padding: 6px; font-size: 12px; grid-column: span 2; color: #cbd5e1;">🏃 逃跑</button>
           </div>
-          <!-- 夥伴回合專屬指令選單 -->
-          <div id="b-partner-menu" class="sub-cmd-list"></div>
           <div id="b-sub-menu" class="sub-cmd-list"></div>
         </div>
 
-        <div class="dq-window" style="padding: 12px; min-height: 118px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div class="rpg-window" style="padding: 12px; min-height: 118px; display: flex; flex-direction: column; justify-content: space-between;">
           <div id="b-log" style="font-size: 15px; line-height: 1.6; color: #fff; white-space: pre-line;"></div>
         </div>
       </div>
@@ -1058,58 +1294,73 @@
     </div>
   </div>
 
-  <!-- 寶箱發現視窗 -->
+  <!-- 彈窗 8：寶箱視窗 -->
   <div id="chest-modal" class="modal-backdrop top-z">
-    <div class="dq-window" style="width: 100%; max-width: 380px; padding: 20px; text-align: center;">
+    <div class="rpg-window" style="width: 100%; max-width: 380px; padding: 20px; text-align: center;">
       <div style="font-size: 46px; margin-bottom: 8px;">🎁</div>
       <h3 style="margin: 0 0 4px 0; font-size: 20px; font-weight: 900; color: #fcd34d;">發現隱藏寶箱！</h3>
       <p id="chest-subtitle" style="margin: 0 0 12px 0; font-size: 12px; color: #7dd3fc;">在探索時找到了閃亮的海賊寶箱！</p>
       <div id="chest-loot" style="background: #0f172a; border: 1px solid rgba(245,158,11,0.6); border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 700; color: #fef08a; margin-bottom: 16px; line-height: 1.7;"></div>
-      <button onclick="closeChestModal()" class="dq-btn" style="width: 100%; padding: 8px; font-size: 14px; border-color: #fbbf24; color: #fde68a;">
-        ✨ 收進背包！
-      </button>
+      <button onclick="closeChestModal()" class="rpg-btn rpg-btn-gold" style="width: 100%; padding: 8px; font-size: 14px;">✨ 收進背包！</button>
     </div>
   </div>
 
-  <!-- 王城商店視窗（支援分類頁籤：補給道具 / 武器神兵 / 防具鎧甲） -->
+  <!-- 彈窗 9：王城商店 + 鐵匠鋪鍛造強化 -->
   <div id="shop-modal" class="modal-backdrop">
-    <div class="dq-window shop-box">
+    <div class="rpg-window shop-box">
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #475569; padding-bottom: 8px; margin-bottom: 10px;">
-        <h3 id="shop-title" style="margin: 0; font-size: 16px; font-weight: 900; color: #fcd34d;">🏰 黃金王城 · 海賊裝備與道具店</h3>
+        <h3 id="shop-title" style="margin: 0; font-size: 16px; font-weight: 900; color: #fcd34d;">🏰 黃金王城 · 裝備與鐵匠鋪</h3>
         <span style="font-size: 14px; color: #facc15; font-weight: 700;">持有：<span id="shop-gold" class="pixel-num">0</span> G</span>
       </div>
       <div class="shop-tabs">
-        <button id="tab-all" onclick="setShopFilter('all')" class="shop-tab active">全部商品</button>
+        <button id="tab-all" onclick="setShopFilter('all')" class="shop-tab active">全部</button>
         <button id="tab-weapon" onclick="setShopFilter('weapon')" class="shop-tab">⚔️ 武器</button>
         <button id="tab-armor" onclick="setShopFilter('armor')" class="shop-tab">🛡️ 防具</button>
         <button id="tab-item" onclick="setShopFilter('item')" class="shop-tab">🧪 藥水</button>
+        <button id="tab-forge" onclick="setShopFilter('forge')" class="shop-tab" style="color:#fdba74;">⚒️ 鍛造強化</button>
       </div>
       <div id="shop-list" class="shop-list"></div>
-      <div id="shop-msg" style="font-size: 12px; color: #6ee7b7; margin-top: 10px; min-height: 18px;">買齊強力武器、防具與回復秘藥，準備迎戰強敵與大魔王！</div>
+      <div id="shop-msg" style="font-size: 12px; color: #6ee7b7; margin-top: 10px; min-height: 18px;">購買強力神兵或進入「⚒️ 鍛造強化」提升裝備等級！</div>
       <div style="margin-top: 10px; text-align: right;">
-        <button onclick="closeShop()" class="dq-btn" style="padding: 6px 20px; font-size: 14px;">離開商店</button>
+        <button onclick="closeShop()" class="rpg-btn" style="padding: 6px 20px; font-size: 14px;">離開商店</button>
       </div>
     </div>
   </div>
 
-  <!-- 最終通關 / 戰敗結算視窗 -->
+  <!-- 彈窗 10：通關 / 戰敗結算 -->
   <div id="end-modal" class="modal-backdrop top-z">
-    <div class="dq-window" style="width: 100%; max-width: 450px; padding: 24px; text-align: center;">
+    <div class="rpg-window" style="width: 100%; max-width: 450px; padding: 24px; text-align: center;">
       <div id="end-icon" style="font-size: 48px; margin-bottom: 8px;">👑</div>
       <h2 id="end-title" style="margin: 0 0 8px 0; font-size: 22px; font-weight: 900; color: #fcd34d;">制霸雙大陸的傳說海賊王！</h2>
       <p id="end-desc" style="margin: 0 0 16px 0; font-size: 14px; color: #e2e8f0; line-height: 1.6;"></p>
       <div id="end-stats" style="background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-size: 14px; text-align: left; margin-bottom: 20px; line-height: 1.8;"></div>
-      <button onclick="restartGame()" class="dq-btn" style="width: 100%; padding: 10px; font-size: 15px; border-color: #fbbf24; color: #fde68a;">
-        🔄 從第一章重新展開海賊王冒險
+      <button onclick="restartGame()" class="rpg-btn rpg-btn-gold" style="width: 100%; padding: 10px; font-size: 15px;">
+        🔄 重新展開海賊王冒險
       </button>
     </div>
   </div>
 
   <script>
     /* =========================================================================
-       1. 8-bit 復古音效 + 勇者冒險交響 BGM 引擎（內圈 / 外圈 / 魔王獨立配樂）
+       0. iPad / iOS Safari 防雙擊放大與防雙指縮放保護
        ========================================================================= */
-    let soundEnabled = true;
+    (function lockIOSZoom() {
+      let lastTouchEnd = 0;
+      document.addEventListener('touchend', function(e) {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 320) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+      document.addEventListener('gesturestart', function(e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener('dblclick', function(e) { e.preventDefault(); }, { passive: false });
+    })();
+
+    /* =========================================================================
+       1. 8-bit 復古音效 + 勇者冒險交響 BGM 引擎
+       ========================================================================= */
+let soundEnabled = true;
     let bgmEnabled = true;
     let bgmMode = 'field';
     let bgmTimer = null;
@@ -1349,8 +1600,9 @@
       if (soundEnabled) Sound.click();
     }
 
+    
     /* =========================================================================
-       2. 手工黏土浮雕六角地景繪製器（還原所有參考圖片：章魚巨蛤礁、雙頭鯊、火山章魚、暴龍化石、人魚灣、神劍祭壇等）
+       2. 手工黏土浮雕六角地景繪製器
        ========================================================================= */
     const TILE_ART = {
       castle: (x, y) => `
@@ -1637,8 +1889,9 @@
       { id: 'c2_r3_18', q: -1, r: -2, ring: 3, name: '暴風雪松林', badge: '❄️ 新世界 · 冰屬性極限', type: 'snow', topColor: '#e0f2fe', midColor: '#bae6fd', edgeColor: '#0369a1', artKey: 'snowPine', monsters: ['glacialTitan', 'crimsonDreadKnight'], desc: '【新世界冰域】通往深淵海神殿的最後一道暴風雪防線！' }
     ];
 
+    
     /* =========================================================================
-       4. 怪物資料庫（第一章內外圈魔物 + 第二章新世界高強度魔物與 2500 HP 海神霸王）
+       4. 怪物與商店資料庫
        ========================================================================= */
     const MONSTERS = {
       /* --- 第一章內圈魔物 --- */
@@ -1770,8 +2023,9 @@
       { id: 'a4', name: '星辰海神神盾鎧', type: 'armor', def: 52, price: 3400, minCh: 2, desc: '【新世界】防禦力 +52（抵禦深淵海神怒濤！）' }
     ];
 
+    
     /* =========================================================================
-       6. 遊戲核心狀態、第二章夥伴系統與雙章節管理
+       5.5 夥伴職業定義
        ========================================================================= */
     const PARTNER_DEFS = {
       warrior: {
@@ -1818,8 +2072,28 @@
       }
     };
 
+    
+    /* =========================================================================
+       6. 懸賞任務、奇遇事件、存檔系統與雙章節狀態管理
+       ========================================================================= */
+    const SAVE_KEY = 'pirate_king_deluxe_save_v1';
+
+    const QUEST_DEFS = [
+      { id: 'q_kills_3', title: '初出茅廬的海賊王', desc: '擊敗任意 3 隻魔物', target: 3, getVal: () => state.kills, rewardGold: 120, rewardText: '120 G + 藥草 x2', claim: () => { state.gold += 120; state.herbs += 2; } },
+      { id: 'q_ice_3', title: '冰雪海域破冰者', desc: '擊敗 3 隻雪地冰屬性魔物', target: 3, getVal: () => state.iceKills, rewardGold: 220, rewardText: '220 G + 高級藥草 x1', claim: () => { state.gold += 220; state.hiHerbs += 1; } },
+      { id: 'q_chest_4', title: '傳說尋寶獵人', desc: '累積開啟 4 個海賊寶箱', target: 4, getVal: () => state.chestsFound, rewardGold: 260, rewardText: '260 G + 魔力水 x2', claim: () => { state.gold += 260; state.water += 2; } },
+      { id: 'q_volcano', title: '討伐火山章魚王', desc: '征服吉吉大陸西南「火山章魚巢穴」', target: 1, getVal: () => state.conqueredCh1.has('volcanoOctopus') ? 1 : 0, rewardGold: 420, rewardText: '420 G + 高級藥草 x2', claim: () => { state.gold += 420; state.hiHerbs += 2; } },
+      { id: 'q_ch1_boss', title: '吉吉大陸制霸者', desc: '擊敗 999 HP「血色骷髏魔王」', target: 1, getVal: () => state.chapter >= 2 ? 1 : 0, rewardGold: 800, rewardText: '800 G + 海王神聖秘藥 x1', claim: () => { state.gold += 800; state.elixirs += 1; } },
+      { id: 'q_partner', title: '新世界結盟', desc: '在第二章王港招募一位航海夥伴', target: 1, getVal: () => state.partner ? 1 : 0, rewardGold: 500, rewardText: '500 G + 海王神聖秘藥 x1', claim: () => { state.gold += 500; state.elixirs += 1; } },
+      { id: 'q_ch2_explore', title: '幻海星辰探索家', desc: '征服第二章新世界至少 10 個區域', target: 10, getVal: () => state.conqueredCh2.size, rewardGold: 1500, rewardText: '1500 G + 海王神聖秘藥 x2', claim: () => { state.gold += 1500; state.elixirs += 2; } },
+      { id: 'q_forge_3', title: '神兵鍛造大師', desc: '在鐵匠鋪將武器或防具強化累積達 3 次', target: 3, getVal: () => state.weaponForgeLv + state.armorForgeLv, rewardGold: 650, rewardText: '650 G + 高級藥草 x2', claim: () => { state.gold += 650; state.hiHerbs += 2; } }
+    ];
+
     let state = {};
     let shopFilter = 'all';
+    let mapZoom = 1.0;
+    let isSailing = false;
+    let shipRenderPos = { x: 0, y: 0 };
 
     function initState() {
       state = {
@@ -1828,36 +2102,115 @@
         lv: 1, hp: 48, maxHp: 48, mp: 20, maxMp: 20,
         baseAtk: 13, baseDef: 6,
         weaponAtk: 0, armorDef: 0,
+        weaponForgeLv: 0, armorForgeLv: 0,
         ownedGear: new Set(),
         gold: 80, exp: 0, nextExp: 20,
         herbs: 3, hiHerbs: 1, water: 2, elixirs: 0,
         blessed: false,
-        partner: null, // { id, name, role, icon, hp, maxHp, mp, maxMp, def, skills }
+        partner: null,
         visitedCh1: new Set(['castle']),
         conqueredCh1: new Set(['castle']),
         visitedCh2: new Set(['c2_port']),
         conqueredCh2: new Set(['c2_port']),
+        claimedQuests: new Set(),
+        bestiary: {}, // { monsterKey: killCount }
         chestsFound: 0,
         kills: 0,
+        iceKills: 0,
         inBattle: false,
         modalOpen: false
       };
+      const startPos = hexToPixel(0, 0);
+      shipRenderPos = { x: startPos.x, y: startPos.y };
     }
 
-    function getCurrentTiles() {
-      return state.chapter === 1 ? CHAPTER_1_TILES : CHAPTER_2_TILES;
-    }
-    function getVisitedSet() {
-      return state.chapter === 1 ? state.visitedCh1 : state.visitedCh2;
-    }
-    function getConqueredSet() {
-      return state.chapter === 1 ? state.conqueredCh1 : state.conqueredCh2;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2300);
     }
 
-    const getAtk = () => state.baseAtk + state.weaponAtk + (state.blessed ? 6 : 0);
-    const getDef = () => state.baseDef + state.armorDef;
+    function saveGame(silent = true) {
+      try {
+        const data = {
+          chapter: state.chapter, q: state.q, r: state.r,
+          lv: state.lv, hp: state.hp, maxHp: state.maxHp, mp: state.mp, maxMp: state.maxMp,
+          baseAtk: state.baseAtk, baseDef: state.baseDef,
+          weaponAtk: state.weaponAtk, armorDef: state.armorDef,
+          weaponForgeLv: state.weaponForgeLv, armorForgeLv: state.armorForgeLv,
+          ownedGear: [...state.ownedGear],
+          gold: state.gold, exp: state.exp, nextExp: state.nextExp,
+          herbs: state.herbs, hiHerbs: state.hiHerbs, water: state.water, elixirs: state.elixirs,
+          blessed: state.blessed,
+          partner: state.partner,
+          visitedCh1: [...state.visitedCh1], conqueredCh1: [...state.conqueredCh1],
+          visitedCh2: [...state.visitedCh2], conqueredCh2: [...state.conqueredCh2],
+          claimedQuests: [...state.claimedQuests],
+          bestiary: state.bestiary,
+          chestsFound: state.chestsFound, kills: state.kills, iceKills: state.iceKills
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+        if (!silent) showToast('💾 冒險進度已自動存檔！');
+      } catch (e) {}
+    }
 
-    // 夥伴攻擊力為海賊王的七成（70%）
+    function checkExistingSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) { return null; }
+    }
+
+    function loadSavedAndClose() {
+      ensureBgmRunning();
+      const saved = checkExistingSave();
+      if (!saved) { closeHelpModal(); return; }
+      Sound.heal();
+      state.chapter = saved.chapter || 1;
+      state.q = saved.q || 0; state.r = saved.r || 0;
+      state.lv = saved.lv || 1;
+      state.hp = saved.hp || 48; state.maxHp = saved.maxHp || 48;
+      state.mp = saved.mp || 20; state.maxMp = saved.maxMp || 20;
+      state.baseAtk = saved.baseAtk || 13; state.baseDef = saved.baseDef || 6;
+      state.weaponAtk = saved.weaponAtk || 0; state.armorDef = saved.armorDef || 0;
+      state.weaponForgeLv = saved.weaponForgeLv || 0; state.armorForgeLv = saved.armorForgeLv || 0;
+      state.ownedGear = new Set(saved.ownedGear || []);
+      state.gold = saved.gold ?? 80; state.exp = saved.exp || 0; state.nextExp = saved.nextExp || 20;
+      state.herbs = saved.herbs ?? 3; state.hiHerbs = saved.hiHerbs ?? 1;
+      state.water = saved.water ?? 2; state.elixirs = saved.elixirs ?? 0;
+      state.blessed = !!saved.blessed;
+      state.partner = saved.partner || null;
+      state.visitedCh1 = new Set(saved.visitedCh1 || ['castle']);
+      state.conqueredCh1 = new Set(saved.conqueredCh1 || ['castle']);
+      state.visitedCh2 = new Set(saved.visitedCh2 || ['c2_port']);
+      state.conqueredCh2 = new Set(saved.conqueredCh2 || ['c2_port']);
+      state.claimedQuests = new Set(saved.claimedQuests || []);
+      state.bestiary = saved.bestiary || {};
+      state.chestsFound = saved.chestsFound || 0;
+      state.kills = saved.kills || 0;
+      state.iceKills = saved.iceKills || 0;
+
+      if (state.chapter === 2) document.body.classList.add('chapter-2');
+      else document.body.classList.remove('chapter-2');
+
+      const pos = hexToPixel(state.q, state.r);
+      shipRenderPos = { x: pos.x, y: pos.y };
+      closeHelpModal();
+      renderMap();
+      setTimeout(() => centerOnHero(false), 60);
+      showToast(`📂 已載入存檔：LV.${state.lv}（第${state.chapter}章）`);
+    }
+
+    function getCurrentTiles() { return state.chapter === 1 ? CHAPTER_1_TILES : CHAPTER_2_TILES; }
+    function getVisitedSet() { return state.chapter === 1 ? state.visitedCh1 : state.visitedCh2; }
+    function getConqueredSet() { return state.chapter === 1 ? state.conqueredCh1 : state.conqueredCh2; }
+
+    const getAtk = () => state.baseAtk + state.weaponAtk + (state.weaponForgeLv * 5) + (state.blessed ? 6 : 0);
+    const getDef = () => state.baseDef + state.armorDef + (state.armorForgeLv * 4);
+
     function getPartnerAtk() {
       if (!state.partner) return 0;
       return Math.max(10, Math.round(getAtk() * 0.7));
@@ -1883,106 +2236,179 @@
       }
     }
 
-    function openPartnerModal() {
+    /* =========================================================================
+       7. 懸賞任務板 & 魔物圖鑑 & 隨機航海奇遇事件
+       ========================================================================= */
+    function hasClaimableQuests() {
+      return QUEST_DEFS.some(q => !state.claimedQuests.has(q.id) && q.getVal() >= q.target);
+    }
+
+    function openQuestModal() {
       ensureBgmRunning();
       Sound.click();
       state.modalOpen = true;
-      renderPartnerChoices();
-      document.getElementById('partner-modal').classList.add('open');
+      renderQuests();
+      document.getElementById('quest-modal').classList.add('open');
     }
 
-    function closePartnerModal() {
+    function closeQuestModal() {
       Sound.click();
       state.modalOpen = false;
-      document.getElementById('partner-modal').classList.remove('open');
+      document.getElementById('quest-modal').classList.remove('open');
     }
 
-    function renderPartnerChoices() {
-      const container = document.getElementById('partner-choice-list');
-      const estAtk = Math.max(10, Math.round(getAtk() * 0.7));
-      container.innerHTML = Object.values(PARTNER_DEFS).map(p => {
-        const isSelected = state.partner && state.partner.id === p.id;
-        const estHp = Math.max(45, Math.round(state.maxHp * p.hpRatio));
-        const estMp = Math.max(24, Math.round(state.maxMp * p.mpRatio));
+    function renderQuests() {
+      const list = document.getElementById('quest-list');
+      list.innerHTML = QUEST_DEFS.map(q => {
+        const val = Math.min(q.target, q.getVal());
+        const done = val >= q.target;
+        const claimed = state.claimedQuests.has(q.id);
         return `
-          <div onclick="recruitPartner('${p.id}')" class="partner-card ${isSelected ? 'active-partner' : ''}">
+          <div class="shop-row" style="${done && !claimed ? 'border-color:#fbbf24; background:rgba(120,53,15,0.28);' : ''}">
             <div>
-              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-                <span style="font-size:16px; font-weight:900; color:#fde68a;">${p.icon} ${p.name}</span>
-                <span style="font-size:11px; padding:2px 6px; border-radius:4px; background:#1e293b; color:#7dd3fc;">${p.role}</span>
+              <div style="font-weight:900; font-size:13.5px; color:${claimed ? '#94a3b8' : '#fde68a'};">
+                ${claimed ? '✅' : (done ? '🎁' : '📜')} ${q.title}
+                <span style="font-size:11.5px; color:#7dd3fc;" class="pixel-num">(${val}/${q.target})</span>
               </div>
-              <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;" class="pixel-num">
-                HP ${estHp} · MP ${estMp} · 攻 ${estAtk}
-              </div>
-              <p style="margin:0 0 8px 0; font-size:12px; color:#e2e8f0; line-height:1.45;">${p.desc}</p>
-              <div style="background:#07070c; border:1px solid #334155; border-radius:6px; padding:6px 8px; font-size:11.5px; color:#cbd5e1; line-height:1.5;">
-                ${p.skills.map(s => `<div><strong style="color:#38bdf8;">${s.name}</strong> (MP ${s.mp})：${s.desc}</div>`).join('')}
-              </div>
+              <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">${q.desc} · 獎勵：<strong style="color:#6ee7b7;">${q.rewardText}</strong></div>
             </div>
-            <button class="dq-btn" style="width:100%; margin-top:10px; padding:6px; font-size:12.5px; border-color:${isSelected ? '#34d399' : '#fbbf24'}; color:${isSelected ? '#a7f3d0' : '#fde68a'};">
-              ${isSelected ? '✅ 目前同行夥伴' : '🤝 邀請加入隊伍'}
+            <button onclick="claimQuest('${q.id}')" ${(!done || claimed) ? 'disabled' : ''} class="rpg-btn ${done && !claimed ? 'rpg-btn-gold' : ''}" style="padding:5px 12px; font-size:12px; flex-shrink:0;">
+              ${claimed ? '已領取' : (done ? '領取賞金' : '進行中')}
             </button>
           </div>`;
       }).join('');
     }
 
-    function recruitPartner(partnerId) {
-      const defn = PARTNER_DEFS[partnerId];
-      if (!defn) return;
-      Sound.heal();
-      const maxHp = Math.max(45, Math.round(state.maxHp * defn.hpRatio));
-      const maxMp = Math.max(24, Math.round(state.maxMp * defn.mpRatio));
-      const def = Math.max(5, Math.round(getDef() * defn.defRatio));
-      state.partner = {
-        id: defn.id,
-        name: defn.name,
-        role: defn.role,
-        icon: defn.icon,
-        hp: maxHp,
-        maxHp: maxHp,
-        mp: maxMp,
-        maxMp: maxMp,
-        def: def,
-        skills: defn.skills
-      };
-      closePartnerModal();
+    function claimQuest(qid) {
+      const q = QUEST_DEFS.find(x => x.id === qid);
+      if (!q || state.claimedQuests.has(qid) || q.getVal() < q.target) return;
+      Sound.chest();
+      state.claimedQuests.add(qid);
+      q.claim();
+      renderQuests();
       updateHUD();
-      document.getElementById('tile-desc').textContent = `🎉 「${defn.name}」正式加入海賊王的航海隊伍！（攻擊力 ${getPartnerAtk()}、MP ${maxMp}，每回合將自動依戰況輔助作戰！）`;
+      saveGame(true);
+      showToast(`🎉 懸賞達成！獲得 ${q.rewardText}`);
     }
 
-    function openHelpModal() {
+    function openBestiaryModal() {
       ensureBgmRunning();
       Sound.click();
       state.modalOpen = true;
-      document.getElementById('help-modal').classList.add('open');
+      const keys = Object.keys(MONSTERS);
+      const foundCount = keys.filter(k => (state.bestiary[k] || 0) > 0).length;
+      document.getElementById('bestiary-count').textContent = `已收錄 ${foundCount}/${keys.length}`;
+      const grid = document.getElementById('bestiary-grid');
+      grid.innerHTML = keys.map(k => {
+        const m = MONSTERS[k];
+        const count = state.bestiary[k] || 0;
+        const known = count > 0;
+        return `
+          <div class="bestiary-card ${known ? '' : 'unknown'}">
+            <div style="width:60px; height:60px; margin:0 auto 4px;">${m.art()}</div>
+            <div style="font-weight:900; color:${known ? '#fde68a' : '#64748b'};">${known ? m.name : '？？？'}</div>
+            <div style="color:#94a3b8; font-size:10.5px; margin-top:2px;" class="pixel-num">
+              ${known ? `HP ${m.maxHp || m.hp} · 攻 ${m.atk} · 防 ${m.def}` : '尚未遭遇'}
+            </div>
+            ${known ? `<div style="color:#38bdf8; font-size:10.5px; margin-top:2px;">討伐數：${count} ${m.element === 'ice' ? '· ❄️弱火' : ''}</div>` : ''}
+          </div>`;
+      }).join('');
+      document.getElementById('bestiary-modal').classList.add('open');
     }
 
-    function closeHelpModal() {
-      ensureBgmRunning();
+    function closeBestiaryModal() {
       Sound.click();
       state.modalOpen = false;
-      document.getElementById('help-modal').classList.remove('open');
+      document.getElementById('bestiary-modal').classList.remove('open');
     }
 
-    function enterChapter2() {
-      Sound.newChapter();
-      document.getElementById('chapter2-modal').classList.remove('open');
+    /* 隨機航海奇遇事件系統 */
+    function triggerRandomMaritimeEvent(areaName) {
+      state.modalOpen = true;
+      Sound.chest();
+      const chMult = state.chapter === 2 ? 2.5 : 1;
+      const evRoll = Math.random();
+
+      const iconEl = document.getElementById('ev-icon');
+      const titleEl = document.getElementById('ev-title');
+      const descEl = document.getElementById('ev-desc');
+      const choicesEl = document.getElementById('ev-choices');
+
+      if (evRoll < 0.34) {
+        // 奇遇 1：神秘海上黑市商人
+        const dealPrice = Math.round(90 * chMult);
+        iconEl.textContent = '⛵';
+        titleEl.textContent = '海上黑市商人';
+        descEl.textContent = `在「${areaName}」的迷霧中遇見了神祕商船！「船長，要不要花 ${dealPrice} G 買下我這箱神祕補給包？（含高級藥草與魔力水，物超所值！）」`;
+        choicesEl.innerHTML = `
+          <button onclick="resolveEvent('merchantBuy', ${dealPrice})" ${state.gold < dealPrice ? 'disabled' : ''} class="rpg-btn rpg-btn-gold" style="padding:9px; font-size:13.5px;">💰 支付 ${dealPrice} G 買下補給包</button>
+          <button onclick="closeEventModal()" class="rpg-btn" style="padding:8px; font-size:13px;">👋 揮手道別繼續航行</button>`;
+      } else if (evRoll < 0.67) {
+        // 奇遇 2：漂流瓶古老藏寶圖
+        iconEl.textContent = '🍾';
+        titleEl.textContent = '星光漂流瓶';
+        descEl.textContent = `海賊王從「${areaName}」的海面撈起一只發光的漂流瓶，裡面似乎藏著古代海賊的藏寶線索，但也可能觸發防盜機關！`;
+        choicesEl.innerHTML = `
+          <button onclick="resolveEvent('bottleOpen', ${chMult})" class="rpg-btn rpg-btn-cyan" style="padding:9px; font-size:13.5px;">🗝️ 打開漂流瓶尋找寶藏！</button>
+          <button onclick="closeEventModal()" class="rpg-btn" style="padding:8px; font-size:13px;">🛡️ 保持警戒放回大海</button>`;
+      } else {
+        // 奇遇 3：星辰祝福泉水
+        iconEl.textContent = '✨';
+        titleEl.textContent = '星辰海霧奇蹟';
+        descEl.textContent = `一道金藍交織的星辰光柱灑落在船頭！沐浴在星光下，全隊的疲勞一掃而空！`;
+        choicesEl.innerHTML = `
+          <button onclick="resolveEvent('starBless', ${chMult})" class="rpg-btn rpg-btn-emerald" style="padding:9px; font-size:13.5px;">✨ 接受星辰洗禮（全隊回血回魔！）</button>`;
+      }
+
+      document.getElementById('event-modal').classList.add('open');
+    }
+
+    function resolveEvent(action, param) {
+      if (action === 'merchantBuy') {
+        state.gold -= param;
+        if (state.chapter === 2) {
+          state.elixirs += 1;
+          state.hiHerbs += 2;
+          showToast('🎁 獲得 海王神聖秘藥 x1 + 高級藥草 x2！');
+        } else {
+          state.hiHerbs += 2;
+          state.water += 2;
+          showToast('🎁 獲得 高級藥草 x2 + 魔力水 x2！');
+        }
+        Sound.heal();
+      } else if (action === 'bottleOpen') {
+        if (Math.random() < 0.78) {
+          const bonusGold = Math.round((130 + state.lv * 25) * param);
+          state.gold += bonusGold;
+          state.chestsFound++;
+          Sound.chest();
+          showToast(`🪙 大豐收！循著海圖挖到 ${bonusGold} G！`);
+        } else {
+          const trapDmg = Math.min(state.hp - 1, Math.round(14 * param));
+          state.hp = Math.max(1, state.hp - trapDmg);
+          Sound.hurt();
+          showToast(`💥 觸發小陷阱損失 ${trapDmg} HP，但平安脫險！`);
+        }
+      } else if (action === 'starBless') {
+        state.hp = state.maxHp;
+        state.mp = state.maxMp;
+        if (state.partner) syncPartnerStats(true);
+        Sound.heal();
+        showToast('✨ 全隊 HP 與 MP 已完全回復！');
+      }
+      closeEventModal();
+      updateHUD();
+      saveGame(true);
+    }
+
+    function closeEventModal() {
+      Sound.click();
       state.modalOpen = false;
-      state.chapter = 2;
-      state.q = 0;
-      state.r = 0;
-      state.hp = state.maxHp;
-      state.mp = state.maxMp;
-      document.body.classList.add('chapter-2');
-      renderMap();
-      setTimeout(() => {
-        centerOnHero(false);
-        openPartnerModal(); // 進入第二章王港自動彈出招募夥伴選單！
-      }, 80);
+      document.getElementById('event-modal').classList.remove('open');
     }
 
     /* =========================================================================
-       7. 超大高畫質六角黏土浮雕地圖渲染與滑動拖曳控制
+       8. 升級版地圖系統（星圖航線 + 多格自動尋路 BFS + 平滑航行 + 縮放 + 快速回城）
        ========================================================================= */
     const HEX_SIZE = 86;
 
@@ -2018,13 +2444,29 @@
       return getCurrentTiles().find(t => t.q === q && t.r === r);
     }
 
+    function zoomMap(delta) {
+      ensureBgmRunning();
+      Sound.click();
+      if (delta === 0) mapZoom = 1.0;
+      else mapZoom = Math.max(0.7, Math.min(1.35, +(mapZoom + delta).toFixed(2)));
+      document.getElementById('zoom-label').textContent = `${Math.round(mapZoom * 100)}%`;
+      applyMapZoom();
+      setTimeout(() => centerOnHero(true), 40);
+    }
+
+    function applyMapZoom() {
+      const svg = document.getElementById('hex-map');
+      const m = getMapMetrics();
+      svg.style.width = `${Math.round(m.w * mapZoom)}px`;
+      svg.style.height = `${Math.round(m.h * mapZoom)}px`;
+    }
+
     function centerOnHero(smooth = true) {
       const vp = document.getElementById('map-viewport');
       if (!vp) return;
       const m = getMapMetrics();
-      const { x, y } = hexToPixel(state.q, state.r);
-      const px = x - m.minX;
-      const py = y - m.minY;
+      const px = (shipRenderPos.x - m.minX) * mapZoom;
+      const py = (shipRenderPos.y - m.minY) * mapZoom;
       const targetLeft = Math.max(0, px - vp.clientWidth / 2);
       const targetTop = Math.max(0, py - vp.clientHeight / 2);
       if (smooth && vp.scrollTo) {
@@ -2032,6 +2474,121 @@
       } else {
         vp.scrollLeft = targetLeft;
         vp.scrollTop = targetTop;
+      }
+    }
+
+    function fastTravelHome() {
+      ensureBgmRunning();
+      if (state.inBattle || state.modalOpen || isSailing) return;
+      if (state.q === 0 && state.r === 0) {
+        showToast('🏰 你已經在安全王城了！');
+        centerOnHero(true);
+        return;
+      }
+      Sound.heal();
+      state.q = 0; state.r = 0;
+      const pos = hexToPixel(0, 0);
+      shipRenderPos = { x: pos.x, y: pos.y };
+      renderMap();
+      centerOnHero(true);
+      saveGame(true);
+      showToast('⛵ 已快速返航回到安全王城！');
+    }
+
+    /* BFS 最短航線尋路（可在所有已探索格子間自動連走，最後一步可踏入相鄰未探索格） */
+    function findHexPath(startQ, startR, goalQ, goalR) {
+      const tiles = getCurrentTiles();
+      const visitedSet = getVisitedSet();
+      const key = (q, r) => `${q},${r}`;
+      const queue = [[{ q: startQ, r: startR }]];
+      const seen = new Set([key(startQ, startR)]);
+
+      while (queue.length > 0) {
+        const path = queue.shift();
+        const curr = path[path.length - 1];
+        if (curr.q === goalQ && curr.r === goalR) return path;
+
+        for (const t of tiles) {
+          if (!isAdjacent(curr.q, curr.r, t.q, t.r)) continue;
+          const k = key(t.q, t.r);
+          if (seen.has(k)) continue;
+          const isGoal = (t.q === goalQ && t.r === goalR);
+          // 中途點必須是已探索區域，終點可以是已探索區或相鄰未探索區
+          if (visitedSet.has(t.id) || isGoal) {
+            seen.add(k);
+            queue.push([...path, { q: t.q, r: t.r }]);
+          }
+        }
+      }
+      return null;
+    }
+
+    function animateShipTo(targetX, targetY, durationMs, cb) {
+      const startX = shipRenderPos.x;
+      const startY = shipRenderPos.y;
+      const startTime = performance.now();
+      const tokenEl = document.getElementById('hero-ship-group');
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        shipRenderPos.x = startX + (targetX - startX) * ease;
+        shipRenderPos.y = startY + (targetY - startY) * ease;
+        if (tokenEl) {
+          tokenEl.setAttribute('transform', `translate(${shipRenderPos.x.toFixed(1)}, ${shipRenderPos.y.toFixed(1)})`);
+        }
+        if (t < 1) requestAnimationFrame(step);
+        else cb();
+      }
+      requestAnimationFrame(step);
+    }
+
+    function sailAlongPath(path) {
+      if (!path || path.length < 2) return;
+      isSailing = true;
+      let idx = 1;
+
+      function nextHop() {
+        const node = path[idx];
+        const destPx = hexToPixel(node.q, node.r);
+        Sound.step();
+        animateShipTo(destPx.x, destPx.y, 240, () => {
+          state.q = node.q;
+          state.r = node.r;
+          const tile = getTile(node.q, node.r);
+          getVisitedSet().add(tile.id);
+          idx++;
+          if (idx < path.length) {
+            renderMap();
+            centerOnHero(true);
+            nextHop();
+          } else {
+            isSailing = false;
+            renderMap();
+            centerOnHero(true);
+            saveGame(true);
+            onArriveTile(tile);
+          }
+        });
+      }
+      nextHop();
+    }
+
+    function onArriveTile(tile) {
+      if (tile.type === 'battle' || tile.type === 'snow' || tile.type === 'boss') {
+        // 非頭目區域有 18% 機率先觸發神秘奇遇事件，增添探險驚喜！
+        if (tile.type !== 'boss' && Math.random() < 0.18) {
+          setTimeout(() => triggerRandomMaritimeEvent(tile.name), 240);
+        } else {
+          setTimeout(() => triggerTileEncounter(tile.id), 240);
+        }
+      } else if (tile.type === 'shrine') {
+        getConqueredSet().add(tile.id);
+        renderMap();
+        saveGame(true);
+        if (Math.random() < 0.45) {
+          setTimeout(() => openRandomChest(tile.name), 300);
+        }
       }
     }
 
@@ -2051,19 +2608,13 @@
         scrollStartLeft = vp.scrollLeft;
         scrollStartTop = vp.scrollTop;
       });
-      vp.addEventListener('touchstart', () => {
-        ensureBgmRunning();
-      }, { passive: true });
-      window.addEventListener('mouseup', () => {
-        isDraggingMap = false;
-      });
+      vp.addEventListener('touchstart', () => { ensureBgmRunning(); }, { passive: true });
+      window.addEventListener('mouseup', () => { isDraggingMap = false; });
       vp.addEventListener('mousemove', (e) => {
         if (!isDraggingMap) return;
         const x = e.pageX - vp.offsetLeft;
         const y = e.pageY - vp.offsetTop;
-        if (Math.abs(x - dragStartX) > 5 || Math.abs(y - dragStartY) > 5) {
-          mapDragMoved = true;
-        }
+        if (Math.abs(x - dragStartX) > 5 || Math.abs(y - dragStartY) > 5) mapDragMoved = true;
         vp.scrollLeft = scrollStartLeft - (x - dragStartX);
         vp.scrollTop = scrollStartTop - (y - dragStartY);
       });
@@ -2073,14 +2624,43 @@
       const svg = document.getElementById('hex-map');
       const m = getMapMetrics();
       svg.setAttribute('viewBox', `${m.minX} ${m.minY} ${m.w} ${m.h}`);
-      svg.style.width = `${m.w}px`;
-      svg.style.height = `${m.h}px`;
+      applyMapZoom();
 
       const tiles = getCurrentTiles();
       const visitedSet = getVisitedSet();
       const conqueredSet = getConqueredSet();
       const sorted = [...tiles].sort((a, b) => hexToPixel(a.q, a.r).y - hexToPixel(b.q, b.r).y);
-      let html = '';
+
+      // SVG 海洋波紋、羅盤浮水印與立體浮雕濾鏡
+      let html = `
+        <defs>
+          <radialGradient id="oceanGlow" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="${state.chapter === 1 ? '#38bdf8' : '#06b6d4'}" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="${m.minX}" y="${m.minY}" width="${m.w}" height="${m.h}" fill="url(#oceanGlow)" style="pointer-events:none;"/>
+        <!-- 海洋裝飾羅盤與波紋 -->
+        <g class="ocean-wave" stroke="${state.chapter === 1 ? '#bae6fd' : '#67e8f9'}" fill="none" stroke-width="1.5">
+          <circle cx="0" cy="0" r="${state.chapter === 1 ? 390 : 540}" stroke-dasharray="10,12"/>
+          <circle cx="0" cy="0" r="${state.chapter === 1 ? 260 : 370}" stroke-dasharray="4,10"/>
+          <path d="M${m.minX + 60} ${m.minY + 120} q30 -12 60 0 t60 0" stroke-width="2"/>
+          <path d="M${m.minX + m.w - 200} ${m.minY + m.h - 110} q30 -12 60 0 t60 0" stroke-width="2"/>
+        </g>`;
+
+      // 繪製已探索區域間的金色星圖航線
+      let routeHtml = '<g style="pointer-events:none;">';
+      for (let i = 0; i < tiles.length; i++) {
+        for (let j = i + 1; j < tiles.length; j++) {
+          const a = tiles[i], b = tiles[j];
+          if (isAdjacent(a.q, a.r, b.q, b.r) && visitedSet.has(a.id) && visitedSet.has(b.id)) {
+            const pa = hexToPixel(a.q, a.r), pb = hexToPixel(b.q, b.r);
+            routeHtml += `<line x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}" stroke="rgba(253, 224, 71, 0.35)" stroke-width="3" stroke-dasharray="6,6"/>`;
+          }
+        }
+      }
+      routeHtml += '</g>';
+      html += routeHtml;
 
       for (const t of sorted) {
         const { x, y } = hexToPixel(t.q, t.r);
@@ -2090,7 +2670,7 @@
         const isConquered = conqueredSet.has(t.id);
 
         const fogClass = (!isVisited && !reachable && !isCurrent) ? 'fogged' : '';
-        const cls = `hex-tile ${isCurrent ? 'current-tile' : ''} ${reachable ? 'reachable' : ''} ${fogClass}`;
+        const cls = `hex-tile ${isCurrent ? 'current-tile' : ''} ${reachable ? 'reachable' : ''} ${isVisited ? 'visited-travel' : ''} ${fogClass}`;
         const strokeColor = isCurrent ? '#38bdf8' : (reachable ? '#facc15' : (t.type === 'snow' ? '#e0f2fe' : '#1e293b'));
         const strokeW = isCurrent || reachable ? 4.5 : 2.5;
         const artFn = TILE_ART[t.artKey] || TILE_ART.forest;
@@ -2114,18 +2694,16 @@
 
         html += `
           <g class="${cls}" onclick="onHexClick(${t.q}, ${t.r})">
-            <polygon points="${hexPoints(x, y + 17, HEX_SIZE - 1)}" fill="rgba(0,0,0,0.48)" />
+            <polygon points="${hexPoints(x, y + 18, HEX_SIZE - 1)}" fill="rgba(0,0,0,0.52)" />
             <polygon points="${hexPoints(x, y + 13, HEX_SIZE - 2)}" fill="${t.edgeColor}" />
             <polygon points="${hexPoints(x, y + 6, HEX_SIZE - 2)}" fill="${t.midColor}" />
             <polygon points="${hexPoints(x, y, HEX_SIZE - 2)}" fill="${t.topColor}" stroke="${strokeColor}" stroke-width="${strokeW}" class="${reachable ? 'reachable-ring' : ''}" />
-            <polygon points="${hexPoints(x, y, HEX_SIZE - 8)}" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2.2" />
+            <polygon points="${hexPoints(x, y, HEX_SIZE - 8)}" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.2" />
             <polygon points="${hexPoints(x, y + 1.5, HEX_SIZE - 11)}" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="1.5" />
 
-            <g style="pointer-events:none;">
-              ${artFn(x, y - 4)}
-            </g>
+            <g style="pointer-events:none;">${artFn(x, y - 4)}</g>
 
-            <rect x="${x - 48}" y="${y + 34}" width="96" height="19" rx="9.5" fill="rgba(7,7,12,0.84)" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" style="pointer-events:none;"/>
+            <rect x="${x - 48}" y="${y + 34}" width="96" height="19" rx="9.5" fill="rgba(7,7,12,0.86)" stroke="rgba(251,191,36,0.45)" stroke-width="1.2" style="pointer-events:none;"/>
             <text x="${x}" y="${y + 47}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" style="pointer-events:none;">${t.name}</text>
 
             ${isConquered && t.type !== 'town' ? `<text x="${x + 38}" y="${y - 38}" font-size="18" style="pointer-events:none;">⭐</text>` : ''}
@@ -2134,12 +2712,15 @@
           </g>`;
       }
 
-      const heroPos = hexToPixel(state.q, state.r);
+      // 精緻海賊王海賊船棋子（支援平滑補間移動）
       html += `
-        <g class="hero-token">
-          <ellipse cx="${heroPos.x}" cy="${heroPos.y - 4}" rx="18" ry="7" fill="rgba(0,0,0,0.55)"/>
-          <circle cx="${heroPos.x}" cy="${heroPos.y - 24}" r="22" fill="#b91c1c" stroke="#fef08a" stroke-width="3.5"/>
-          <text x="${heroPos.x}" y="${heroPos.y - 23}" text-anchor="middle" dominant-baseline="central" font-size="24">🏴‍☠️</text>
+        <g id="hero-ship-group" transform="translate(${shipRenderPos.x.toFixed(1)}, ${shipRenderPos.y.toFixed(1)})" style="pointer-events:none;">
+          <g class="hero-ship-inner">
+            <ellipse cx="0" cy="-2" rx="22" ry="8" fill="rgba(56,189,248,0.45)"/>
+            <ellipse cx="0" cy="-3" rx="16" ry="5" fill="rgba(255,255,255,0.5)"/>
+            <circle cx="0" cy="-25" r="23" fill="#991b1b" stroke="#fef08a" stroke-width="3.5"/>
+            <text x="0" y="-24" text-anchor="middle" dominant-baseline="central" font-size="24">🏴‍☠️</text>
+          </g>
         </g>`;
 
       svg.innerHTML = html;
@@ -2162,8 +2743,8 @@
         document.getElementById('hud-location').textContent = `吉吉大陸 · ${tile.name}`;
         legend.innerHTML = `
           <span>🟢 內圈（LV1~3 練功區）</span>
-          <span>🔥 外圈（LV4~5 裝備強化強敵）</span>
-          <span>❄️ 雪地（冰怪弱火 1.5x）</span>
+          <span>🔥 外圈（LV4~5 裝備強敵）</span>
+          <span>❄️ 雪地（弱火 1.5x）</span>
           <span>💀 北方迷宮（999 HP 大魔王）</span>`;
       } else {
         chBadge.textContent = '第二章 · 🌊 幻海星辰新世界';
@@ -2171,10 +2752,10 @@
         mapPill.textContent = '🧭 第二章：幻海星辰新世界（37格）';
         document.getElementById('hud-location').textContent = `幻海星辰新世界 · ${tile.name}`;
         legend.innerHTML = `
-          <span>🤝 王城可選戰士/法師/刺客夥伴</span>
+          <span>🤝 王城招募自動輔助夥伴</span>
           <span>⚔️ 每格隨機 1~3 隻強敵</span>
           <span>❄️ 冰域（弱火 1.5x）</span>
-          <span>👑 北方神殿（2500 HP 海神霸王）</span>`;
+          <span>👑 北方神殿（2500 HP 海神）</span>`;
       }
 
       document.getElementById('hud-progress').textContent = `${conqueredSet.size}/${tiles.length}`;
@@ -2186,7 +2767,12 @@
       document.getElementById('hud-exp').textContent = `${state.exp}/${state.nextExp}`;
       document.getElementById('hud-atkdef').textContent = `${getAtk()}/${getDef()}`;
 
-      // 更新頂部夥伴列
+      document.getElementById('hud-hp-bar').style.width = `${Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100))}%`;
+      document.getElementById('hud-mp-bar').style.width = `${Math.max(0, Math.min(100, (state.mp / state.maxMp) * 100))}%`;
+      document.getElementById('hud-exp-bar').style.width = `${Math.max(0, Math.min(100, (state.exp / state.nextExp) * 100))}%`;
+
+      document.getElementById('quest-alert-dot').classList.toggle('hidden', !hasClaimableQuests());
+
       const pBar = document.getElementById('hud-partner-bar');
       if (state.partner) {
         syncPartnerStats(false);
@@ -2214,15 +2800,15 @@
 
       if (tile.type === 'town') {
         const recruitBtn = state.chapter === 2
-          ? `<button onclick="openPartnerModal()" class="dq-btn" style="padding: 8px 12px; font-size: 13px; border-color: #38bdf8; color: #bae6fd;">🤝 ${state.partner ? '更換夥伴' : '招募夥伴'}</button>`
+          ? `<button onclick="openPartnerModal()" class="rpg-btn rpg-btn-cyan" style="padding: 8px 12px; font-size: 13px;">🤝 ${state.partner ? '更換夥伴' : '招募夥伴'}</button>`
           : '';
         actions.innerHTML = `
           ${recruitBtn}
-          <button onclick="restAtInn()" class="dq-btn" style="padding: 8px 12px; font-size: 13px; border-color: #34d399; color: #a7f3d0;">🛏️ 宿屋休息 (免費)</button>
-          <button onclick="openShop()" class="dq-btn" style="padding: 8px 12px; font-size: 13px; border-color: #fbbf24; color: #fde68a;">🛒 裝備道具店</button>`;
+          <button onclick="restAtInn()" class="rpg-btn rpg-btn-emerald" style="padding: 8px 12px; font-size: 13px;">🛏️ 宿屋休息 (免費)</button>
+          <button onclick="openShop('all')" class="rpg-btn rpg-btn-gold" style="padding: 8px 12px; font-size: 13px;">🛒 商店 / ⚒️ 鍛造</button>`;
       } else if (tile.type === 'shrine') {
         actions.innerHTML = `
-          <button onclick="useShrine()" class="dq-btn" style="padding: 8px 14px; font-size: 13px; border-color: #38bdf8; color: #bae6fd;">✨ 接受秘境祝福</button>`;
+          <button onclick="useShrine()" class="rpg-btn rpg-btn-cyan" style="padding: 8px 14px; font-size: 13px;">✨ 接受秘境祝福</button>`;
       } else {
         let label = '⚔️ 再次探索戰鬥';
         if (tile.id === 'labyrinth') label = '💀 挑戰 999 HP 大魔王！';
@@ -2230,37 +2816,26 @@
         else if (tile.type === 'boss') label = '🔥 挑戰區域霸主！';
 
         actions.innerHTML = `
-          <button onclick="triggerTileEncounter('${tile.id}')" class="dq-btn" style="padding: 8px 14px; font-size: 13px; border-color: #fb7185; color: #fecdd3;">${label}</button>`;
+          <button onclick="triggerTileEncounter('${tile.id}')" class="rpg-btn rpg-btn-rose" style="padding: 8px 14px; font-size: 13px;">${label}</button>`;
       }
     }
 
     function onHexClick(q, r) {
       ensureBgmRunning();
-      if (mapDragMoved) {
-        mapDragMoved = false;
+      if (mapDragMoved) { mapDragMoved = false; return; }
+      if (state.inBattle || state.modalOpen || isSailing) return;
+      if (q === state.q && r === state.r) return;
+
+      const targetTile = getTile(q, r);
+      if (!targetTile) return;
+
+      // 支援直接點擊相鄰格，也支援點擊「已探索的遠方格子」自動尋路平滑航行！
+      const path = findHexPath(state.q, state.r, q, r);
+      if (!path) {
+        showToast('🧭 請先探索相鄰發光的六角領域！');
         return;
       }
-      if (state.inBattle || state.modalOpen) return;
-      if (q === state.q && r === state.r) return;
-      if (!isAdjacent(state.q, state.r, q, r)) return;
-
-      Sound.step();
-      state.q = q;
-      state.r = r;
-      const tile = getTile(q, r);
-      getVisitedSet().add(tile.id);
-      renderMap();
-      centerOnHero(true);
-
-      if (tile.type === 'battle' || tile.type === 'snow' || tile.type === 'boss') {
-        setTimeout(() => triggerTileEncounter(tile.id), 260);
-      } else if (tile.type === 'shrine') {
-        getConqueredSet().add(tile.id);
-        renderMap();
-        if (Math.random() < 0.45) {
-          setTimeout(() => openRandomChest(tile.name), 320);
-        }
-      }
+      sailAlongPath(path);
     }
 
     function triggerTileEncounter(tileId) {
@@ -2272,7 +2847,7 @@
 
     window.addEventListener('keydown', (e) => {
       ensureBgmRunning();
-      if (state.inBattle || state.modalOpen) return;
+      if (state.inBattle || state.modalOpen || isSailing) return;
       const dirs = {
         ArrowRight: [1, 0], d: [1, 0], D: [1, 0],
         ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
@@ -2289,18 +2864,115 @@
       }
     });
 
+    function openPartnerModal() {
+      ensureBgmRunning();
+      Sound.click();
+      state.modalOpen = true;
+      renderPartnerChoices();
+      document.getElementById('partner-modal').classList.add('open');
+    }
+
+    function closePartnerModal() {
+      Sound.click();
+      state.modalOpen = false;
+      document.getElementById('partner-modal').classList.remove('open');
+    }
+
+    function renderPartnerChoices() {
+      const container = document.getElementById('partner-choice-list');
+      const estAtk = Math.max(10, Math.round(getAtk() * 0.7));
+      container.innerHTML = Object.values(PARTNER_DEFS).map(p => {
+        const isSelected = state.partner && state.partner.id === p.id;
+        const estHp = Math.max(45, Math.round(state.maxHp * p.hpRatio));
+        const estMp = Math.max(24, Math.round(state.maxMp * p.mpRatio));
+        return `
+          <div onclick="recruitPartner('${p.id}')" class="partner-card ${isSelected ? 'active-partner' : ''}">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                <span style="font-size:15.5px; font-weight:900; color:#fde68a;">${p.icon} ${p.name}</span>
+                <span style="font-size:11px; padding:2px 6px; border-radius:4px; background:#1e293b; color:#7dd3fc;">${p.role}</span>
+              </div>
+              <div style="font-size:12px; color:#94a3b8; margin-bottom:6px;" class="pixel-num">
+                HP ${estHp} · MP ${estMp} · 攻 ${estAtk}
+              </div>
+              <p style="margin:0 0 8px 0; font-size:12px; color:#e2e8f0; line-height:1.45;">${p.desc}</p>
+              <div style="background:#07070c; border:1px solid #334155; border-radius:6px; padding:6px 8px; font-size:11.5px; color:#cbd5e1; line-height:1.5;">
+                ${p.skills.map(s => `<div><strong style="color:#38bdf8;">${s.name}</strong> (MP ${s.mp})：${s.desc}</div>`).join('')}
+              </div>
+            </div>
+            <button class="rpg-btn ${isSelected ? 'rpg-btn-emerald' : 'rpg-btn-gold'}" style="width:100%; margin-top:10px; padding:6px; font-size:12.5px;">
+              ${isSelected ? '✅ 目前同行夥伴' : '🤝 邀請加入隊伍'}
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function recruitPartner(partnerId) {
+      const defn = PARTNER_DEFS[partnerId];
+      if (!defn) return;
+      Sound.heal();
+      const maxHp = Math.max(45, Math.round(state.maxHp * defn.hpRatio));
+      const maxMp = Math.max(24, Math.round(state.maxMp * defn.mpRatio));
+      const def = Math.max(5, Math.round(getDef() * defn.defRatio));
+      state.partner = {
+        id: defn.id, name: defn.name, role: defn.role, icon: defn.icon,
+        hp: maxHp, maxHp: maxHp, mp: maxMp, maxMp: maxMp, def: def, skills: defn.skills
+      };
+      closePartnerModal();
+      updateHUD();
+      saveGame(true);
+      showToast(`🤝 「${defn.name}」加入隊伍（自動輔助作戰）！`);
+    }
+
+    function openHelpModal() {
+      ensureBgmRunning();
+      Sound.click();
+      state.modalOpen = true;
+      const saved = checkExistingSave();
+      const wrap = document.getElementById('continue-save-wrap');
+      if (saved && saved.lv) {
+        wrap.classList.remove('hidden');
+        document.getElementById('save-summary-text').textContent = `LV.${saved.lv} · 第${saved.chapter || 1}章 · ${saved.gold || 0} G`;
+      } else {
+        wrap.classList.add('hidden');
+      }
+      document.getElementById('help-modal').classList.add('open');
+    }
+
+    function closeHelpModal() {
+      ensureBgmRunning();
+      Sound.click();
+      state.modalOpen = false;
+      document.getElementById('help-modal').classList.remove('open');
+    }
+
+    function enterChapter2() {
+      Sound.newChapter();
+      document.getElementById('chapter2-modal').classList.remove('open');
+      state.modalOpen = false;
+      state.chapter = 2;
+      state.q = 0; state.r = 0;
+      const pos = hexToPixel(0, 0);
+      shipRenderPos = { x: pos.x, y: pos.y };
+      state.hp = state.maxHp;
+      state.mp = state.maxMp;
+      document.body.classList.add('chapter-2');
+      renderMap();
+      saveGame(true);
+      setTimeout(() => {
+        centerOnHero(false);
+        openPartnerModal();
+      }, 80);
+    }
+
     function restAtInn() {
       ensureBgmRunning();
       Sound.heal();
       state.hp = state.maxHp;
       state.mp = state.maxMp;
-      if (state.partner) {
-        syncPartnerStats(true);
-      }
+      if (state.partner) syncPartnerStats(true);
       updateHUD();
-      const cityName = state.chapter === 1 ? '黃金王城' : '星辰海賊王港';
-      const partnerNote = state.partner ? `（夥伴「${state.partner.name}」也已完全恢復！）` : '';
-      document.getElementById('tile-desc').textContent = `✨ 在${cityName}宿屋睡了一頓好覺！HP 與 MP 已完全回復！${partnerNote}`;
+      saveGame(false);
     }
 
     function useShrine() {
@@ -2309,19 +2981,17 @@
       state.hp = state.maxHp;
       state.mp = state.maxMp;
       state.blessed = true;
-      if (state.partner) {
-        syncPartnerStats(true);
-      }
+      if (state.partner) syncPartnerStats(true);
       getConqueredSet().add(getTile(state.q, state.r).id);
       renderMap();
-      document.getElementById('tile-desc').textContent = '💎 獲得秘境神劍祝福！全隊體力魔力全滿，攻擊力額外 +6！';
+      saveGame(true);
+      showToast('💎 獲得秘境祝福！全隊回滿且攻擊力 +6！');
     }
 
     function openRandomChest(areaName) {
       state.modalOpen = true;
       state.chestsFound++;
       Sound.chest();
-
       const chMult = state.chapter === 2 ? 2.2 : 1;
       const roll = Math.random();
       const lootLines = [];
@@ -2337,13 +3007,8 @@
       } else if (roll < 0.56) {
         const g = Math.floor((35 + state.lv * 12) * chMult);
         state.gold += g;
-        if (state.chapter === 2) {
-          state.hiHerbs += 2;
-          lootLines.push('🧪 高級藥草：+2');
-        } else {
-          state.herbs += 2;
-          lootLines.push('🌿 藥草：+2');
-        }
+        if (state.chapter === 2) { state.hiHerbs += 2; lootLines.push('🧪 高級藥草：+2'); }
+        else { state.herbs += 2; lootLines.push('🌿 藥草：+2'); }
         lootLines.push(`💰 金幣：+${g} G`);
       } else if (roll < 0.80) {
         state.water += 2;
@@ -2359,8 +3024,7 @@
           lootLines.push(`💎 傳說「星辰寶石」：換得 +${g} G！`);
           lootLines.push('🍷 海王神聖秘藥：+1');
         } else {
-          state.hiHerbs += 1;
-          state.water += 1;
+          state.hiHerbs += 1; state.water += 1;
           lootLines.push(`💎 稀有「寶石碎片」：換得 +${g} G！`);
           lootLines.push('🧪 高級藥草 +1、💧 魔力水 +1');
         }
@@ -2370,6 +3034,7 @@
       document.getElementById('chest-loot').innerHTML = lootLines.map(l => `<div>${l}</div>`).join('');
       document.getElementById('chest-modal').classList.add('open');
       updateHUD();
+      saveGame(true);
     }
 
     function closeChestModal() {
@@ -2378,15 +3043,16 @@
       document.getElementById('chest-modal').classList.remove('open');
     }
 
-    function openShop() {
+    /* 商店與鐵匠鋪鍛造強化 */
+    function openShop(tab = 'all') {
       ensureBgmRunning();
       Sound.click();
       state.modalOpen = true;
       document.getElementById('shop-title').textContent = state.chapter === 1
-        ? '🏰 黃金王城 · 海賊裝備與道具店'
-        : '⚓ 星辰海賊王港 · 新世界神兵秘藥店';
+        ? '🏰 黃金王城 · 裝備與鐵匠鋪'
+        : '⚓ 星辰海賊王港 · 新世界神兵與鐵匠鋪';
       document.getElementById('shop-modal').classList.add('open');
-      renderShop();
+      setShopFilter(tab);
     }
 
     function closeShop() {
@@ -2396,9 +3062,8 @@
     }
 
     function setShopFilter(filter) {
-      Sound.click();
       shopFilter = filter;
-      ['all', 'weapon', 'armor', 'item'].forEach(k => {
+      ['all', 'weapon', 'armor', 'item', 'forge'].forEach(k => {
         const el = document.getElementById(`tab-${k}`);
         if (el) el.className = k === filter ? 'shop-tab active' : 'shop-tab';
       });
@@ -2408,6 +3073,34 @@
     function renderShop() {
       document.getElementById('shop-gold').textContent = state.gold;
       const list = document.getElementById('shop-list');
+
+      if (shopFilter === 'forge') {
+        const wCost = 180 + state.weaponForgeLv * 240;
+        const aCost = 160 + state.armorForgeLv * 220;
+        const wMax = state.weaponForgeLv >= 5;
+        const aMax = state.armorForgeLv >= 5;
+        list.innerHTML = `
+          <div class="shop-row">
+            <div>
+              <div style="font-weight:900; font-size:14px; color:#fde68a;">⚒️ 鍛造強化目前武器（目前 +${state.weaponForgeLv} / +5）</div>
+              <div style="font-size:12px; color:#cbd5e1;">每次鍛造永久提升 <strong style="color:#fbbf24;">攻擊力 +5</strong>（已累積 +${state.weaponForgeLv * 5} 攻）</div>
+            </div>
+            <button onclick="forgeGear('weapon')" ${(wMax || state.gold < wCost) ? 'disabled' : ''} class="rpg-btn rpg-btn-gold" style="padding:6px 12px; font-size:12px; flex-shrink:0;">
+              ${wMax ? '已滿級' : `${wCost} G`}
+            </button>
+          </div>
+          <div class="shop-row">
+            <div>
+              <div style="font-weight:900; font-size:14px; color:#bae6fd;">🛡️ 鍛造強化目前防具（目前 +${state.armorForgeLv} / +5）</div>
+              <div style="font-size:12px; color:#cbd5e1;">每次鍛造永久提升 <strong style="color:#38bdf8;">防禦力 +4</strong>（已累積 +${state.armorForgeLv * 4} 防）</div>
+            </div>
+            <button onclick="forgeGear('armor')" ${(aMax || state.gold < aCost) ? 'disabled' : ''} class="rpg-btn rpg-btn-cyan" style="padding:6px 12px; font-size:12px; flex-shrink:0;">
+              ${aMax ? '已滿級' : `${aCost} G`}
+            </button>
+          </div>`;
+        return;
+      }
+
       const available = SHOP_ITEMS.filter(item => {
         if (item.minCh && state.chapter < item.minCh) return false;
         if (shopFilter !== 'all' && item.type !== shopFilter) return false;
@@ -2422,11 +3115,33 @@
             <div>
               <div style="font-weight:700; font-size:14px; color:#fff;">${item.name} <span style="font-size:12px; color:#94a3b8;">(${item.desc})</span></div>
             </div>
-            <button onclick="buyItem('${item.id}')" ${canBuy ? '' : 'disabled'} class="dq-btn" style="padding: 4px 12px; font-size: 12px; flex-shrink: 0;">
+            <button onclick="buyItem('${item.id}')" ${canBuy ? '' : 'disabled'} class="rpg-btn" style="padding: 4px 12px; font-size: 12px; flex-shrink: 0;">
               ${owned ? '已裝備' : `${item.price} G`}
             </button>
           </div>`;
       }).join('');
+    }
+
+    function forgeGear(kind) {
+      if (kind === 'weapon') {
+        const cost = 180 + state.weaponForgeLv * 240;
+        if (state.weaponForgeLv >= 5 || state.gold < cost) return;
+        state.gold -= cost;
+        state.weaponForgeLv++;
+        Sound.levelUp();
+        document.getElementById('shop-msg').textContent = `🔥 鍛造成功！武器強化至 +${state.weaponForgeLv}（總攻擊力 ${getAtk()}）！`;
+      } else {
+        const cost = 160 + state.armorForgeLv * 220;
+        if (state.armorForgeLv >= 5 || state.gold < cost) return;
+        state.gold -= cost;
+        state.armorForgeLv++;
+        Sound.levelUp();
+        document.getElementById('shop-msg').textContent = `✨ 鍛造成功！防具強化至 +${state.armorForgeLv}（總防禦力 ${getDef()}）！`;
+      }
+      syncPartnerStats(false);
+      renderShop();
+      updateHUD();
+      saveGame(true);
     }
 
     function buyItem(id) {
@@ -2449,10 +3164,11 @@
       document.getElementById('shop-msg').textContent = `✅ 成功購買了「${item.name}」！`;
       renderShop();
       updateHUD();
+      saveGame(true);
     }
 
     /* =========================================================================
-       8. 回合制戰鬥系統（支援夥伴並肩作戰 + 第二章每場 1~3 隻隨機敵群）
+       9. 戰鬥特效與雙人回合制戰鬥引擎（含刀光特效、殘影血條、自動輔助夥伴）
        ========================================================================= */
     let battle = null;
     let typingTimer = null;
@@ -2469,7 +3185,7 @@
           clearInterval(typingTimer);
           if (cb) cb();
         }
-      }, 18);
+      }, 16);
     }
 
     function popDamage(text, color = '#fde047') {
@@ -2480,6 +3196,15 @@
       div.textContent = text;
       layer.appendChild(div);
       setTimeout(() => div.remove(), 920);
+    }
+
+    function spawnSlashFx(color = '#fde047') {
+      const layer = document.getElementById('b-fx-layer');
+      const div = document.createElement('div');
+      div.className = 'slash-fx';
+      div.innerHTML = `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M18 98 Q58 55 104 18" stroke="${color}" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M26 104 Q62 62 98 28" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+      layer.appendChild(div);
+      setTimeout(() => div.remove(), 440);
     }
 
     const MINION_ARTS = [
@@ -2516,15 +3241,9 @@
       if (battle.targetIdx >= 0 && battle.minions[battle.targetIdx] && battle.minions[battle.targetIdx].hp > 0) {
         return battle.minions[battle.targetIdx];
       }
-      if (battle.hp > 0) {
-        battle.targetIdx = -1;
-        return battle;
-      }
+      if (battle.hp > 0) { battle.targetIdx = -1; return battle; }
       const nextIdx = battle.minions.findIndex(m => m.hp > 0);
-      if (nextIdx >= 0) {
-        battle.targetIdx = nextIdx;
-        return battle.minions[nextIdx];
-      }
+      if (nextIdx >= 0) { battle.targetIdx = nextIdx; return battle.minions[nextIdx]; }
       return battle;
     }
 
@@ -2536,72 +3255,45 @@
 
       const initialMaxHp = m.maxHp || m.hp;
       battle = {
-        key: monsterKey,
-        tileId,
-        name: m.name,
-        element: m.element || null,
-        skillName: m.skillName || null,
-        hp: initialMaxHp,
-        maxHp: initialMaxHp,
-        atk: m.atk,
-        def: m.def,
-        exp: m.exp,
-        gold: m.gold,
-        isOuter: !!m.isOuter,
-        isBoss: !!m.isBoss,
-        isChapter1Boss: !!m.isChapter1Boss,
-        isFinal: !!m.isFinal,
-        bossCharged: false,
-        summoned: false,
-        minions: [],
-        targetIdx: -1,
-        weakenTurns: 0,
-        defending: false,
-        partnerShieldTurns: 0,
-        enemyAtkDebuffTurns: 0,
-        turnActor: 'hero', // 'hero' 或 'partner'
-        busy: true
+        key: monsterKey, tileId,
+        name: m.name, element: m.element || null, skillName: m.skillName || null,
+        hp: initialMaxHp, maxHp: initialMaxHp,
+        atk: m.atk, def: m.def, exp: m.exp, gold: m.gold,
+        isOuter: !!m.isOuter, isBoss: !!m.isBoss,
+        isChapter1Boss: !!m.isChapter1Boss, isFinal: !!m.isFinal,
+        bossCharged: false, summoned: false,
+        minions: [], targetIdx: -1, weakenTurns: 0,
+        defending: false, partnerShieldTurns: 0, enemyAtkDebuffTurns: 0,
+        turnActor: 'hero', busy: true
       };
 
-      // 第二章一般/強敵地圖：隨機出現 1 ~ 3 隻怪物！
       if (state.chapter === 2 && !battle.isBoss && tileObj && tileObj.monsters) {
-        const extraCount = Math.floor(Math.random() * 3); // 0, 1, or 2 extra enemies -> total 1 ~ 3 enemies!
+        const extraCount = Math.floor(Math.random() * 3);
         for (let i = 0; i < extraCount; i++) {
           const extraKey = tileObj.monsters[Math.floor(Math.random() * tileObj.monsters.length)];
           const em = MONSTERS[extraKey];
           const eHp = Math.round((em.maxHp || em.hp) * 0.78);
           battle.minions.push({
+            key: extraKey,
             name: `${em.name}${i === 0 ? 'B' : 'C'}`,
-            element: em.element || null,
-            skillName: em.skillName || null,
-            hp: eHp,
-            maxHp: eHp,
-            atk: Math.round(em.atk * 0.88),
-            def: Math.round(em.def * 0.85),
-            exp: Math.round(em.exp * 0.6),
-            gold: Math.round(em.gold * 0.6),
+            element: em.element || null, skillName: em.skillName || null,
+            hp: eHp, maxHp: eHp,
+            atk: Math.round(em.atk * 0.88), def: Math.round(em.def * 0.85),
+            exp: Math.round(em.exp * 0.6), gold: Math.round(em.gold * 0.6),
             artSvg: em.art()
           });
         }
       }
 
       document.getElementById('b-monster-name').textContent = battle.minions.length > 0
-        ? `${m.name} 等 ${1 + battle.minions.length} 隻敵群`
-        : m.name;
-
-      const tierBadge = document.getElementById('b-monster-tier');
-      const attrBadge = document.getElementById('b-monster-attr');
-      const bossBadge = document.getElementById('b-boss-badge');
-      const hpBar = document.getElementById('b-monster-hpbar');
+        ? `${m.name} 等 ${1 + battle.minions.length} 隻敵群` : m.name;
 
       const isEpicBoss = battle.isChapter1Boss || battle.isFinal;
+      document.getElementById('b-monster-tier').classList.toggle('hidden', !(battle.isOuter && !isEpicBoss));
+      document.getElementById('b-monster-attr').classList.toggle('hidden', battle.element !== 'ice');
 
-      if (battle.isOuter && !isEpicBoss) tierBadge.classList.remove('hidden');
-      else tierBadge.classList.add('hidden');
-
-      if (battle.element === 'ice') attrBadge.classList.remove('hidden');
-      else attrBadge.classList.add('hidden');
-
+      const bossBadge = document.getElementById('b-boss-badge');
+      const hpBar = document.getElementById('b-monster-hpbar');
       if (isEpicBoss) {
         bossBadge.classList.remove('hidden');
         bossBadge.textContent = battle.isFinal ? '👑 終極海神霸王' : '👑 第一章大魔王';
@@ -2614,25 +3306,22 @@
       const artEl = document.getElementById('b-monster-art');
       artEl.classList.remove('boss-charged');
       artEl.innerHTML = m.art();
+      document.getElementById('b-monster-hptrail').style.width = '100%';
 
       document.getElementById('btn-run').disabled = battle.isBoss;
       showHeroCommandMenu();
       updateBattleUI();
-
       document.getElementById('battle-modal').classList.add('open');
 
       const isOuterBattle = battle.isOuter || (tileObj && tileObj.ring >= 2);
-
       if (isEpicBoss) {
-        setBgmMode('boss');
-        Sound.bossEncounter();
+        setBgmMode('boss'); Sound.bossEncounter();
         const quote = battle.isFinal
           ? `【最終決戰】${m.name}（HP 2500）從深淵甦醒了！\n「妄圖征服新世界的海賊，就葬身在無盡怒濤之中吧！」`
           : `【第一章決戰】${m.name}（HP 999）降臨了！\n「渺小的海賊，就在暗黑烈焰中化為灰燼吧！」`;
         typeLog(quote, () => { battle.busy = false; });
       } else {
-        setBgmMode(isOuterBattle ? 'battleOuter' : 'battleInner');
-        Sound.encounter();
+        setBgmMode(isOuterBattle ? 'battleOuter' : 'battleInner'); Sound.encounter();
         const packIntro = battle.minions.length > 0
           ? `⚠️ 遭遇 ${1 + battle.minions.length} 隻敵群圍攻！（點擊敵人可切換目標）`
           : (battle.element === 'ice' ? '（❄️ 冰屬性：弱點是火焰咒文！）' : '');
@@ -2652,19 +3341,13 @@
       heroHpBar.style.background = heroHpPct <= 30 ? '#f43f5e' : (heroHpPct <= 60 ? '#fbbf24' : '#10b981');
       document.getElementById('b-hero-mpbar').style.width = `${heroMpPct}%`;
 
-      const guardTag = document.getElementById('b-guard-tag');
-      if (battle.defending) guardTag.classList.remove('hidden');
-      else guardTag.classList.add('hidden');
-
+      document.getElementById('b-guard-tag').classList.toggle('hidden', !battle.defending);
       const weakTag = document.getElementById('b-weak-tag');
       if (battle.weakenTurns > 0) {
         weakTag.classList.remove('hidden');
         document.getElementById('b-weak-turns').textContent = battle.weakenTurns;
-      } else {
-        weakTag.classList.add('hidden');
-      }
+      } else { weakTag.classList.add('hidden'); }
 
-      // 更新夥伴戰鬥狀態欄
       const partyGrid = document.getElementById('b-party-grid');
       const partnerBox = document.getElementById('b-partner-box');
       const heroBox = document.getElementById('b-hero-box');
@@ -2673,7 +3356,7 @@
         partyGrid.classList.add('has-partner');
         partnerBox.classList.remove('hidden');
         document.getElementById('b-p-icon').textContent = state.partner.icon;
-        document.getElementById('b-p-name').textContent = `${state.partner.name}`;
+        document.getElementById('b-p-name').textContent = state.partner.name;
         document.getElementById('b-p-hp').textContent = `${state.partner.hp}/${state.partner.maxHp}`;
         document.getElementById('b-p-mp').textContent = `${state.partner.mp}/${state.partner.maxMp}`;
         const pHpPct = Math.max(0, Math.min(100, (state.partner.hp / state.partner.maxHp) * 100));
@@ -2682,10 +3365,8 @@
         pHpBar.style.width = `${pHpPct}%`;
         pHpBar.style.background = pHpPct <= 30 ? '#f43f5e' : '#38bdf8';
         document.getElementById('b-p-mpbar').style.width = `${pMpPct}%`;
-
         document.getElementById('b-p-shield-tag').classList.toggle('hidden', battle.partnerShieldTurns <= 0);
         document.getElementById('b-p-ko-tag').classList.toggle('hidden', state.partner.hp > 0);
-
         heroBox.classList.toggle('active-turn-box', battle.turnActor === 'hero');
         partnerBox.classList.toggle('active-turn-box', battle.turnActor === 'partner');
       } else {
@@ -2694,31 +3375,24 @@
         heroBox.classList.remove('active-turn-box');
       }
 
-      const chargeBadge = document.getElementById('b-charge-badge');
-      const artEl = document.getElementById('b-monster-art');
-      if (battle.bossCharged) {
-        chargeBadge.classList.remove('hidden');
-        artEl.classList.add('boss-charged');
-      } else {
-        chargeBadge.classList.add('hidden');
-        artEl.classList.remove('boss-charged');
-      }
+      document.getElementById('b-charge-badge').classList.toggle('hidden', !battle.bossCharged);
+      document.getElementById('b-monster-art').classList.toggle('boss-charged', battle.bossCharged);
 
       const pct = Math.max(0, (battle.hp / battle.maxHp) * 100);
       document.getElementById('b-monster-hpbar').style.width = `${pct}%`;
-      document.getElementById('b-monster-hptext').textContent = battle.hp > 0
-        ? `HP: ${battle.hp} / ${battle.maxHp}`
-        : '已擊倒';
+      setTimeout(() => {
+        const trail = document.getElementById('b-monster-hptrail');
+        if (trail) trail.style.width = `${pct}%`;
+      }, 180);
+      document.getElementById('b-monster-hptext').textContent = battle.hp > 0 ? `HP: ${battle.hp} / ${battle.maxHp}` : '已擊倒';
 
-      // 渲染左右兩側敵人 / 守衛與目標鎖定框
       const hasAliveMinions = battle.minions && battle.minions.some(m => m.hp > 0);
       const targetHint = document.getElementById('b-target-hint');
       const bossTargetEl = document.getElementById('b-boss-target');
 
       if (hasAliveMinions) {
         targetHint.classList.remove('hidden');
-        const activeObj = getActiveTargetObj();
-        document.getElementById('b-target-label').textContent = activeObj.name;
+        document.getElementById('b-target-label').textContent = getActiveTargetObj().name;
         bossTargetEl.classList.toggle('selected-target', battle.targetIdx === -1 && battle.hp > 0);
         bossTargetEl.style.opacity = battle.hp > 0 ? '1' : '0.35';
       } else {
@@ -2738,8 +3412,7 @@
           document.getElementById(`m${i}-name`).textContent = mn.name;
           document.getElementById(`m${i}-hpbar`).style.width = `${Math.max(0, (mn.hp / mn.maxHp) * 100)}%`;
           document.getElementById(`m${i}-hptext`).textContent = mn.hp > 0 ? `${mn.hp}/${mn.maxHp}` : '已擊倒';
-          const mArt = document.getElementById(`m${i}-art`);
-          mArt.innerHTML = mn.artSvg || MINION_ARTS[i];
+          document.getElementById(`m${i}-art`).innerHTML = mn.artSvg || MINION_ARTS[i];
         } else {
           card.classList.add('hidden');
         }
@@ -2749,40 +3422,7 @@
     function showHeroCommandMenu() {
       battle.turnActor = 'hero';
       document.getElementById('b-sub-menu').classList.remove('open');
-      document.getElementById('b-partner-menu').classList.remove('open');
       document.getElementById('b-main-menu').classList.remove('hidden');
-    }
-
-    function showPartnerCommandMenu() {
-      const p = state.partner;
-      if (!p || p.hp <= 0) {
-        setTimeout(enemyTurn, 450);
-        return;
-      }
-      battle.turnActor = 'partner';
-      battle.busy = false;
-      updateBattleUI();
-
-      document.getElementById('b-main-menu').classList.add('hidden');
-      document.getElementById('b-sub-menu').classList.remove('open');
-      const pMenu = document.getElementById('b-partner-menu');
-      pMenu.classList.add('open');
-
-      const s0 = p.skills[0];
-      const s1 = p.skills[1];
-      pMenu.innerHTML = `
-        <div style="font-size:12px; font-weight:900; color:#7dd3fc; text-align:center; margin-bottom:2px;">
-          ${p.icon} ${p.name} 的回合（攻 ${getPartnerAtk()}）
-        </div>
-        <button onclick="partnerAction('attack')" class="dq-btn" style="padding:7px 8px; font-size:13px; justify-content:space-between;">
-          <span>⚔️ 夥伴普通攻擊</span><span style="color:#94a3b8;">MP 0</span>
-        </button>
-        <button onclick="partnerAction('skill0')" ${p.mp < s0.mp ? 'disabled' : ''} class="dq-btn" style="padding:7px 8px; font-size:13px; justify-content:space-between; border-color:#38bdf8; color:#bae6fd;">
-          <span>${s0.name}</span><span style="color:#7dd3fc;">MP ${s0.mp}</span>
-        </button>
-        <button onclick="partnerAction('skill1')" ${p.mp < s1.mp ? 'disabled' : ''} class="dq-btn" style="padding:7px 8px; font-size:13px; justify-content:space-between; border-color:#fbbf24; color:#fde68a;">
-          <span>${s1.name}</span><span style="color:#fcd34d;">MP ${s1.mp}</span>
-        </button>`;
     }
 
     function openSubMenu(type) {
@@ -2793,42 +3433,40 @@
       sub.classList.add('open');
 
       if (type === 'magic') {
-        const canSlash = state.lv >= 2;
-        const canThunder = state.lv >= 4;
-        const canPirateUlt = state.lv >= 5;
+        const canSlash = state.lv >= 2, canThunder = state.lv >= 4, canPirateUlt = state.lv >= 5;
         const activeTarget = getActiveTargetObj();
         sub.innerHTML = `
-          <button onclick="castSpell('fire')" ${state.mp < 4 ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
+          <button onclick="castSpell('fire')" ${state.mp < 4 ? 'disabled' : ''} class="rpg-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
             <span>🔥 火焰咒文 ${activeTarget.element === 'ice' ? '(1.5x!)' : ''}</span><span style="color:#7dd3fc;">MP 4</span>
           </button>
-          <button onclick="castSpell('heal')" ${state.mp < 4 ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
+          <button onclick="castSpell('heal')" ${state.mp < 4 ? 'disabled' : ''} class="rpg-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
             <span>💚 回復咒文 (回復HP)</span><span style="color:#7dd3fc;">MP 4</span>
           </button>
-          <button onclick="castSpell('slash')" ${(!canSlash || state.mp < 6) ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
+          <button onclick="castSpell('slash')" ${(!canSlash || state.mp < 6) ? 'disabled' : ''} class="rpg-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
             <span>💥 爆裂斬 ${canSlash ? '' : '(LV.2)'}</span><span style="color:#7dd3fc;">MP 6</span>
           </button>
-          <button onclick="castSpell('thunder')" ${(!canThunder || state.mp < 9) ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
+          <button onclick="castSpell('thunder')" ${(!canThunder || state.mp < 9) ? 'disabled' : ''} class="rpg-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
             <span>⚡ 雷擊咒文 ${canThunder ? '' : '(LV.4)'}</span><span style="color:#7dd3fc;">MP 9</span>
           </button>
-          <button onclick="castSpell('pirateUlt')" ${(!canPirateUlt || state.mp < 12) ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between; border-color:#fbbf24; color:#fde68a;">
+          <button onclick="castSpell('pirateUlt')" ${(!canPirateUlt || state.mp < 12) ? 'disabled' : ''} class="rpg-btn rpg-btn-gold" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
             <span>🏴‍☠️ 極限海賊斬 ${canPirateUlt ? '' : '(LV.5)'}</span><span style="color:#fcd34d;">MP 12</span>
           </button>
-          <button onclick="closeSubMenu()" class="dq-btn" style="padding:5px; font-size:12px; color:#94a3b8;">↩ 返回</button>`;
+          <button onclick="closeSubMenu()" class="rpg-btn" style="padding:5px; font-size:12px; color:#94a3b8;">↩ 返回</button>`;
       } else {
         sub.innerHTML = `
-          <button onclick="useItem('herb')" ${state.herbs <= 0 ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
+          <button onclick="useItem('herb')" ${state.herbs <= 0 ? 'disabled' : ''} class="rpg-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
             <span>🌿 藥草 (+45 HP)</span><span>剩 ${state.herbs}</span>
           </button>
-          <button onclick="useItem('hiHerb')" ${state.hiHerbs <= 0 ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between; border-color:#34d399;">
+          <button onclick="useItem('hiHerb')" ${state.hiHerbs <= 0 ? 'disabled' : ''} class="rpg-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between; border-color:#34d399;">
             <span>🧪 高級藥草 (+95 HP)</span><span>剩 ${state.hiHerbs}</span>
           </button>
-          <button onclick="useItem('water')" ${state.water <= 0 ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
+          <button onclick="useItem('water')" ${state.water <= 0 ? 'disabled' : ''} class="rpg-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between;">
             <span>💧 魔力水 (+20 MP)</span><span>剩 ${state.water}</span>
           </button>
-          <button onclick="useItem('elixir')" ${state.elixirs <= 0 ? 'disabled' : ''} class="dq-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between; border-color:#f472b6; color:#fbcfe8;">
+          <button onclick="useItem('elixir')" ${state.elixirs <= 0 ? 'disabled' : ''} class="rpg-btn" style="padding:6px 8px; font-size:12px; justify-content:space-between; border-color:#f472b6; color:#fbcfe8;">
             <span>🍷 海王神聖秘藥 (+220HP/+45MP)</span><span>剩 ${state.elixirs}</span>
           </button>
-          <button onclick="closeSubMenu()" class="dq-btn" style="padding:5px; font-size:12px; color:#94a3b8;">↩ 返回</button>`;
+          <button onclick="closeSubMenu()" class="rpg-btn" style="padding:5px; font-size:12px; color:#94a3b8;">↩ 返回</button>`;
       }
     }
 
@@ -2838,34 +3476,29 @@
     }
 
     function hitSpecificTargetVisual(targetObj, label, color = '#fde047') {
-      let targetEl = null;
-      if (targetObj === battle) {
-        targetEl = document.getElementById('b-monster-art');
-      } else {
-        const mIdx = battle.minions.indexOf(targetObj);
-        if (mIdx >= 0) targetEl = document.getElementById(`m${mIdx}-art`);
-      }
+      let targetEl = targetObj === battle
+        ? document.getElementById('b-monster-art')
+        : document.getElementById(`m${battle.minions.indexOf(targetObj)}-art`);
       if (targetEl) {
         targetEl.classList.remove('hit-shake');
         void targetEl.offsetWidth;
         targetEl.classList.add('hit-shake');
       }
+      spawnSlashFx(color);
       popDamage(label, color);
     }
 
     function proceedAfterAllyAction() {
-      const aliveEnemies = getAllAliveEnemies();
-      if (aliveEnemies.length === 0) {
+      if (getAllAliveEnemies().length === 0) {
         handleBattleVictory();
         return;
       }
       getActiveTargetObj();
       updateBattleUI();
-
       if (battle.turnActor === 'hero' && state.partner && state.partner.hp > 0) {
-        setTimeout(runPartnerAutoTurn, 520);
+        setTimeout(runPartnerAutoTurn, 500);
       } else {
-        setTimeout(enemyTurn, 520);
+        setTimeout(enemyTurn, 500);
       }
     }
 
@@ -2895,27 +3528,21 @@
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
         isCrit ? Sound.crit() : Sound.attack();
         hitSpecificTargetVisual(targetObj, isCrit ? `會心 ${dmg}!` : `-${dmg}`, isCrit ? '#fb923c' : '#fde047');
-
-        const weakNote = battle.weakenTurns > 0 ? '（虛弱攻擊減半）' : '';
-        const msg = isCrit
+        const weakNote = battle.weakenTurns > 0 ? '（虛弱減半）' : '';
+        afterPlayerAttack(targetObj, isCrit
           ? `海賊王的斬擊！${weakNote}\n會心一擊！！對 ${targetObj.name} 造成 ${dmg} 點傷害！`
-          : `海賊王的攻擊！${weakNote}\n對 ${targetObj.name} 造成 ${dmg} 點傷害！`;
-        afterPlayerAttack(targetObj, msg);
+          : `海賊王的攻擊！${weakNote}\n對 ${targetObj.name} 造成 ${dmg} 點傷害！`);
       } else if (action === 'defend') {
         battle.defending = true;
-        const mpGain = 6;
-        state.mp = Math.min(state.maxMp, state.mp + mpGain);
+        state.mp = Math.min(state.maxMp, state.mp + 6);
         Sound.defend();
-        popDamage(`防禦! +${mpGain} MP`, '#38bdf8');
+        popDamage('防禦! +6 MP', '#38bdf8');
         updateBattleUI();
-        typeLog(`海賊王擺出防禦架勢！\n本回合受到傷害減半，並凝聚回復了 ${mpGain} 點 MP！`, () => proceedAfterAllyAction());
+        typeLog('海賊王擺出防禦架勢！\n本回合受到傷害減半，並回復了 6 點 MP！', () => proceedAfterAllyAction());
       } else if (action === 'run') {
         Sound.step();
-        if (Math.random() < 0.72) {
-          typeLog('成功逃離了戰鬥！', () => setTimeout(() => endBattleClean(false), 650));
-        } else {
-          typeLog('逃跑失敗！被怪物攔住了去路！', () => proceedAfterAllyAction());
-        }
+        if (Math.random() < 0.72) typeLog('成功逃離了戰鬥！', () => setTimeout(() => endBattleClean(false), 620));
+        else typeLog('逃跑失敗！被怪物攔住了去路！', () => proceedAfterAllyAction());
       }
     }
 
@@ -2934,41 +3561,34 @@
         state.mp -= 4;
         const heal = 38 + state.lv * 10;
         state.hp = Math.min(state.maxHp, state.hp + heal);
-        Sound.heal();
-        popDamage(`+${heal} HP`, '#4ade80');
-        updateBattleUI();
-        typeLog(`海賊王詠唱了「回復咒文」！\n回復了 ${heal} 點 HP！`, () => proceedAfterAllyAction());
+        Sound.heal(); popDamage(`+${heal} HP`, '#4ade80'); updateBattleUI();
+        typeLog(`海賊王詠唱「回復咒文」！\n回復了 ${heal} 點 HP！`, () => proceedAfterAllyAction());
       } else if (spell === 'fire') {
         state.mp -= 4;
         let dmg = Math.floor((24 + state.lv * 7 + Math.floor(Math.random() * 6)) * weakMod);
         const isWeak = targetObj.element === 'ice';
         if (isWeak) dmg = Math.floor(dmg * 1.5);
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
-        Sound.fire();
-        hitSpecificTargetVisual(targetObj, isWeak ? `弱點 ${dmg}!` : `-${dmg}`, isWeak ? '#f97316' : '#fb923c');
-        const weakText = isWeak ? '\n效果拔群！冰屬性弱點 1.5 倍傷害！' : '';
-        afterPlayerAttack(targetObj, `海賊王施放了「火焰咒文」！${weakNote}${weakText}\n對 ${targetObj.name} 造成 ${dmg} 點傷害！`);
+        Sound.fire(); hitSpecificTargetVisual(targetObj, isWeak ? `弱點 ${dmg}!` : `-${dmg}`, '#f97316');
+        afterPlayerAttack(targetObj, `海賊王施放「火焰咒文」！${weakNote}${isWeak ? '\n效果拔群！冰屬性弱點 1.5 倍傷害！' : ''}\n對 ${targetObj.name} 造成 ${dmg} 點傷害！`);
       } else if (spell === 'slash') {
         state.mp -= 6;
         const dmg = Math.max(10, Math.floor(effAtk * 1.55) - Math.floor(targetObj.def * 0.65) + Math.floor(state.lv * 3 * weakMod));
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
-        Sound.crit();
-        hitSpecificTargetVisual(targetObj, `爆裂 ${dmg}!`, '#facc15');
-        afterPlayerAttack(targetObj, `海賊王使出絕技「爆裂斬」！${weakNote}\n對 ${targetObj.name} 造成 ${dmg} 點猛烈傷害！`);
+        Sound.crit(); hitSpecificTargetVisual(targetObj, `爆裂 ${dmg}!`, '#facc15');
+        afterPlayerAttack(targetObj, `海賊王使出「爆裂斬」！${weakNote}\n對 ${targetObj.name} 造成 ${dmg} 點猛烈傷害！`);
       } else if (spell === 'thunder') {
         state.mp -= 9;
         const dmg = Math.max(20, Math.floor((60 + state.lv * 11 - Math.floor(targetObj.def * 0.35) + Math.floor(Math.random() * 12)) * weakMod));
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
-        Sound.thunder();
-        hitSpecificTargetVisual(targetObj, `雷擊 ${dmg}!`, '#38bdf8');
-        afterPlayerAttack(targetObj, `海賊王召喚了「雷擊咒文」！${weakNote}\n天降落雷造成 ${dmg} 點巨大傷害！`);
+        Sound.thunder(); hitSpecificTargetVisual(targetObj, `雷擊 ${dmg}!`, '#38bdf8');
+        afterPlayerAttack(targetObj, `海賊王召喚「雷擊咒文」！${weakNote}\n天降落雷造成 ${dmg} 點巨大傷害！`);
       } else if (spell === 'pirateUlt') {
         state.mp -= 12;
         const dmg = Math.max(24, Math.floor(effAtk * 2.15) - Math.floor(targetObj.def * 0.85) + Math.floor((state.lv * 8 + Math.floor(Math.random() * 12)) * weakMod));
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
-        Sound.ultimate();
-        hitSpecificTargetVisual(targetObj, `極限海賊斬 ${dmg}!`, '#fbbf24');
-        afterPlayerAttack(targetObj, `海賊王爆發霸氣使出「極限海賊斬」！！${weakNote}\n驚天動地的一擊造成 ${dmg} 點超高傷害！`);
+        Sound.ultimate(); hitSpecificTargetVisual(targetObj, `極限海賊斬 ${dmg}!`, '#fbbf24');
+        afterPlayerAttack(targetObj, `海賊王爆發霸氣使出「極限海賊斬」！！${weakNote}\n驚天一擊造成 ${dmg} 點超高傷害！`);
       }
     }
 
@@ -2979,102 +3599,59 @@
       closeSubMenu();
 
       if (item === 'herb') {
-        state.herbs--;
-        state.hp = Math.min(state.maxHp, state.hp + 45);
-        Sound.heal();
-        popDamage('+45 HP', '#4ade80');
-        updateBattleUI();
+        state.herbs--; state.hp = Math.min(state.maxHp, state.hp + 45);
+        Sound.heal(); popDamage('+45 HP', '#4ade80'); updateBattleUI();
         typeLog('海賊王使用了「藥草」！\n回復了 45 點 HP！', () => proceedAfterAllyAction());
       } else if (item === 'hiHerb') {
-        state.hiHerbs--;
-        state.hp = Math.min(state.maxHp, state.hp + 95);
-        Sound.heal();
-        popDamage('+95 HP', '#34d399');
-        updateBattleUI();
-        typeLog('海賊王使用了「高級藥草」！\n生命力大幅回復了 95 點 HP！', () => proceedAfterAllyAction());
+        state.hiHerbs--; state.hp = Math.min(state.maxHp, state.hp + 95);
+        Sound.heal(); popDamage('+95 HP', '#34d399'); updateBattleUI();
+        typeLog('海賊王使用了「高級藥草」！\n回復了 95 點 HP！', () => proceedAfterAllyAction());
       } else if (item === 'water') {
-        state.water--;
-        state.mp = Math.min(state.maxMp, state.mp + 20);
-        Sound.heal();
-        popDamage('+20 MP', '#38bdf8');
-        updateBattleUI();
+        state.water--; state.mp = Math.min(state.maxMp, state.mp + 20);
+        Sound.heal(); popDamage('+20 MP', '#38bdf8'); updateBattleUI();
         typeLog('海賊王喝下了「魔力水」！\n回復了 20 點 MP！', () => proceedAfterAllyAction());
       } else if (item === 'elixir') {
         state.elixirs--;
         state.hp = Math.min(state.maxHp, state.hp + 220);
         state.mp = Math.min(state.maxMp, state.mp + 45);
-        if (state.partner && state.partner.hp > 0) {
-          state.partner.hp = Math.min(state.partner.maxHp, state.partner.hp + 110);
-        }
-        Sound.heal();
-        popDamage('+220 HP / +45 MP', '#f472b6');
-        updateBattleUI();
-        typeLog('海賊王飲用了「海王神聖秘藥」！\n海賊王與夥伴的生命魔力大幅回復！', () => proceedAfterAllyAction());
+        if (state.partner && state.partner.hp > 0) state.partner.hp = Math.min(state.partner.maxHp, state.partner.hp + 110);
+        Sound.heal(); popDamage('+220 HP / +45 MP', '#f472b6'); updateBattleUI();
+        typeLog('海賊王飲用了「海王神聖秘藥」！\n全隊體力魔力大幅回復！', () => proceedAfterAllyAction());
       }
     }
 
-    /* =========================================================================
-       9. 夥伴自動戰鬥 AI（依戰況智能判斷：危機守護 / 補血 / 降攻 / 弱點轟炸 / 強襲）
-       ========================================================================= */
+    /* 夥伴自動戰鬥 AI */
     function choosePartnerAutoMove() {
       const p = state.partner;
       const alive = getAllAliveEnemies();
       const targetObj = getActiveTargetObj();
       const heroHpRatio = state.hp / state.maxHp;
       const partnerHpRatio = p.hp / p.maxHp;
-      const dangerBoss = battle.bossCharged || battle.isBoss || alive.length >= 2;
 
       if (p.id === 'warrior') {
-        // 戰士 AI：海賊王血量低於 55% 或面對蓄力魔王/多敵圍攻時，優先開「鐵壁守護」護駕
-        if (p.mp >= 7 && battle.partnerShieldTurns <= 0 && (heroHpRatio < 0.55 || battle.bossCharged || (alive.length >= 2 && Math.random() < 0.55))) {
-          return 'skill1'; // 鐵壁守護
-        }
-        // 魔力充足時施放「猛烈重斬」破甲輸出
-        if (p.mp >= 6 && (targetObj.hp > getPartnerAtk() * 1.1 || Math.random() < 0.65)) {
-          return 'skill0'; // 猛烈重斬
-        }
+        if (p.mp >= 7 && battle.partnerShieldTurns <= 0 && (heroHpRatio < 0.55 || battle.bossCharged || (alive.length >= 2 && Math.random() < 0.55))) return 'skill1';
+        if (p.mp >= 6 && (targetObj.hp > getPartnerAtk() * 1.1 || Math.random() < 0.65)) return 'skill0';
         return 'attack';
       }
-
       if (p.id === 'mage') {
-        // 法師 AI：海賊王或夥伴任一人血量低於 62% 時，優先施展「聖光治癒術」全隊回復！
-        if (p.mp >= 10 && (heroHpRatio < 0.62 || partnerHpRatio < 0.52)) {
-          return 'skill1'; // 聖光治癒術
-        }
-        // 敵人有 2 隻以上、或目標是冰屬性（1.5倍弱點）、或魔力充足時轟出全體「星隕烈焰」
-        const hasIceEnemy = alive.some(e => e.element === 'ice');
-        if (p.mp >= 8 && (alive.length >= 2 || hasIceEnemy || Math.random() < 0.7)) {
-          return 'skill0'; // 星隕烈焰
-        }
+        if (p.mp >= 10 && (heroHpRatio < 0.62 || partnerHpRatio < 0.52)) return 'skill1';
+        if (p.mp >= 8 && (alive.length >= 2 || alive.some(e => e.element === 'ice') || Math.random() < 0.7)) return 'skill0';
         return 'attack';
       }
-
       if (p.id === 'assassin') {
-        // 刺客 AI：魔王蓄力、面對強敵群或海賊王偏危急時，先放「劇毒煙霧」削弱敵方全體攻擊力 35%
-        if (p.mp >= 7 && battle.enemyAtkDebuffTurns <= 0 && (battle.bossCharged || alive.length >= 2 || heroHpRatio < 0.5)) {
-          return 'skill1'; // 劇毒煙霧
-        }
-        // 其餘時刻發動高暴擊「影襲連刺」精準斬殺
-        if (p.mp >= 6 && Math.random() < 0.75) {
-          return 'skill0'; // 影襲連刺
-        }
+        if (p.mp >= 7 && battle.enemyAtkDebuffTurns <= 0 && (battle.bossCharged || alive.length >= 2 || heroHpRatio < 0.5)) return 'skill1';
+        if (p.mp >= 6 && Math.random() < 0.75) return 'skill0';
         return 'attack';
       }
-
       return 'attack';
     }
 
     function runPartnerAutoTurn() {
-      if (!state.partner || state.partner.hp <= 0) {
-        setTimeout(enemyTurn, 420);
-        return;
-      }
+      if (!state.partner || state.partner.hp <= 0) { setTimeout(enemyTurn, 420); return; }
       battle.turnActor = 'partner';
       battle.busy = true;
       updateBattleUI();
-
-      const moveType = choosePartnerAutoMove();
-      executePartnerMove(moveType);
+      executePartnerMove(choosePartnerAutoMove());
     }
 
     function executePartnerMove(type) {
@@ -3085,13 +3662,12 @@
       if (type === 'attack') {
         const dmg = Math.max(8, pAtk - Math.floor(targetObj.def * 0.35) + Math.floor(Math.random() * 6 - 1));
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
-        Sound.attack();
-        hitSpecificTargetVisual(targetObj, `${p.role} -${dmg}`, '#7dd3fc');
+        Sound.attack(); hitSpecificTargetVisual(targetObj, `${p.role} -${dmg}`, '#7dd3fc');
         const ko = targetObj.hp <= 0 ? `\n💥 擊倒了「${targetObj.name}」！` : '';
         updateBattleUI();
         typeLog(`【自動輔助】${p.icon} ${p.name} 揮出斬擊！\n對 ${targetObj.name} 造成 ${dmg} 點傷害！${ko}`, () => {
           if (getAllAliveEnemies().length === 0) handleBattleVictory();
-          else setTimeout(enemyTurn, 520);
+          else setTimeout(enemyTurn, 500);
         });
         return;
       }
@@ -3099,89 +3675,66 @@
       const skill = type === 'skill0' ? p.skills[0] : p.skills[1];
       p.mp -= skill.mp;
 
-      // 戰士技能
       if (skill.id === 'heavySlash') {
         const dmg = Math.max(14, Math.floor(pAtk * 1.65) - Math.floor(targetObj.def * 0.3) + 8);
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
-        Sound.crit();
-        hitSpecificTargetVisual(targetObj, `重斬 ${dmg}!`, '#fbbf24');
-        const ko = targetObj.hp <= 0 ? `\n💥 擊倒了「${targetObj.name}」！` : '';
+        Sound.crit(); hitSpecificTargetVisual(targetObj, `重斬 ${dmg}!`, '#fbbf24');
         updateBattleUI();
-        typeLog(`【自動輔助】${p.icon} ${p.name} 使出「猛烈重斬」！\n對 ${targetObj.name} 造成 ${dmg} 點重擊傷害！${ko}`, () => {
-          if (getAllAliveEnemies().length === 0) handleBattleVictory();
-          else setTimeout(enemyTurn, 520);
+        typeLog(`【自動輔助】${p.icon} ${p.name} 使出「猛烈重斬」！\n對 ${targetObj.name} 造成 ${dmg} 點重擊傷害！`, () => {
+          if (getAllAliveEnemies().length === 0) handleBattleVictory(); else setTimeout(enemyTurn, 500);
         });
       } else if (skill.id === 'ironGuard') {
         battle.partnerShieldTurns = 1;
-        Sound.defend();
-        popDamage('🛡️ 全隊鐵壁減傷!', '#38bdf8');
-        updateBattleUI();
-        typeLog(`【自動輔助】${p.icon} ${p.name} 察覺危機展開「鐵壁守護」！\n本回合全隊受到傷害減輕 45%，並吸引敵人火力！`, () => {
-          setTimeout(enemyTurn, 520);
-        });
-      }
-      // 法師技能
-      else if (skill.id === 'starFire') {
-        const alive = getAllAliveEnemies();
+        Sound.defend(); popDamage('🛡️ 全隊鐵壁減傷!', '#38bdf8'); updateBattleUI();
+        typeLog(`【自動輔助】${p.icon} ${p.name} 展開「鐵壁守護」！\n全隊本回合減傷 45% 並吸引敵火！`, () => setTimeout(enemyTurn, 500));
+      } else if (skill.id === 'starFire') {
         let totalDealt = 0;
-        for (const en of alive) {
+        for (const en of getAllAliveEnemies()) {
           let dmg = Math.max(14, Math.floor(pAtk * 1.35) + 16 - Math.floor(en.def * 0.25));
           if (en.element === 'ice') dmg = Math.floor(dmg * 1.5);
           en.hp = Math.max(0, en.hp - dmg);
           totalDealt += dmg;
           hitSpecificTargetVisual(en, `星火 -${dmg}`, '#f97316');
         }
-        Sound.fire();
-        updateBattleUI();
-        typeLog(`【自動輔助】${p.icon} ${p.name} 詠唱「星隕烈焰」！！☄️\n流星火雨轟炸全體敵人，總計造成 ${totalDealt} 點傷害！`, () => {
-          if (getAllAliveEnemies().length === 0) handleBattleVictory();
-          else setTimeout(enemyTurn, 560);
+        Sound.fire(); updateBattleUI();
+        typeLog(`【自動輔助】${p.icon} ${p.name} 詠唱「星隕烈焰」！！☄️\n全體轟炸總計造成 ${totalDealt} 點傷害！`, () => {
+          if (getAllAliveEnemies().length === 0) handleBattleVictory(); else setTimeout(enemyTurn, 520);
         });
       } else if (skill.id === 'partyHeal') {
-        const heroHeal = 85 + state.lv * 14;
-        const partHeal = 65 + state.lv * 10;
+        const heroHeal = 85 + state.lv * 14, partHeal = 65 + state.lv * 10;
         state.hp = Math.min(state.maxHp, state.hp + heroHeal);
         p.hp = Math.min(p.maxHp, p.hp + partHeal);
-        Sound.heal();
-        popDamage(`全隊回復 +${heroHeal} HP`, '#4ade80');
-        updateBattleUI();
-        typeLog(`【自動輔助】${p.icon} ${p.name} 施展「聖光治癒術」！💖\n海賊王回復 ${heroHeal} HP，夥伴回復 ${partHeal} HP！`, () => {
-          setTimeout(enemyTurn, 520);
-        });
-      }
-      // 刺客技能
-      else if (skill.id === 'shadowStrike') {
+        Sound.heal(); popDamage(`全隊回復 +${heroHeal} HP`, '#4ade80'); updateBattleUI();
+        typeLog(`【自動輔助】${p.icon} ${p.name} 施展「聖光治癒術」！💖\n海賊王回復 ${heroHeal} HP，夥伴回復 ${partHeal} HP！`, () => setTimeout(enemyTurn, 500));
+      } else if (skill.id === 'shadowStrike') {
         const isCrit = Math.random() < 0.72;
         const base = Math.max(14, Math.floor(pAtk * 1.45) - Math.floor(targetObj.def * 0.15) + 6);
         const dmg = isCrit ? Math.floor(base * 1.75) : base;
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
-        Sound.crit();
-        hitSpecificTargetVisual(targetObj, isCrit ? `暗殺暴擊 ${dmg}!` : `影襲 ${dmg}`, '#e879f9');
-        const ko = targetObj.hp <= 0 ? `\n💥 擊倒了「${targetObj.name}」！` : '';
+        Sound.crit(); hitSpecificTargetVisual(targetObj, isCrit ? `暗殺暴擊 ${dmg}!` : `影襲 ${dmg}`, '#e879f9');
         updateBattleUI();
-        typeLog(`【自動輔助】${p.icon} ${p.name} 閃現使出「影襲連刺」！\n${isCrit ? '命中要害暴擊！' : ''}對 ${targetObj.name} 造成 ${dmg} 點傷害！${ko}`, () => {
-          if (getAllAliveEnemies().length === 0) handleBattleVictory();
-          else setTimeout(enemyTurn, 520);
+        typeLog(`【自動輔助】${p.icon} ${p.name} 使出「影襲連刺」！\n${isCrit ? '命中要害暴擊！' : ''}對 ${targetObj.name} 造成 ${dmg} 點傷害！`, () => {
+          if (getAllAliveEnemies().length === 0) handleBattleVictory(); else setTimeout(enemyTurn, 500);
         });
       } else if (skill.id === 'poisonMist') {
         battle.enemyAtkDebuffTurns = 1;
-        Sound.ice();
-        popDamage('☠️ 敵軍攻擊下降!', '#c084fc');
-        updateBattleUI();
-        typeLog(`【自動輔助】${p.icon} ${p.name} 撒出「劇毒煙霧」！☠️\n全體敵人視線受阻，本回合攻擊力下降 35%！`, () => {
-          setTimeout(enemyTurn, 520);
-        });
+        Sound.ice(); popDamage('☠️ 敵軍攻擊下降!', '#c084fc'); updateBattleUI();
+        typeLog(`【自動輔助】${p.icon} ${p.name} 撒出「劇毒煙霧」！☠️\n全體敵人本回合攻擊力下降 35%！`, () => setTimeout(enemyTurn, 500));
       }
     }
 
     function handleBattleVictory() {
       Sound.victory();
-      let totalExp = battle.exp;
-      let totalGold = battle.gold;
+      let totalExp = battle.exp, totalGold = battle.gold;
+      // 紀錄圖鑑與冰屬性討伐數
+      state.bestiary[battle.key] = (state.bestiary[battle.key] || 0) + 1;
+      if (battle.element === 'ice') state.iceKills++;
       if (battle.minions) {
         for (const mn of battle.minions) {
           totalExp += (mn.exp || 0);
           totalGold += (mn.gold || 0);
+          if (mn.key) state.bestiary[mn.key] = (state.bestiary[mn.key] || 0) + 1;
+          if (mn.element === 'ice') state.iceKills++;
         }
       }
 
@@ -3190,11 +3743,10 @@
       state.gold += totalGold;
       getConqueredSet().add(battle.tileId);
 
-      // 若夥伴在戰鬥中昏迷，戰後自動甦醒並恢復 50% HP
       let partnerReviveMsg = '';
       if (state.partner && state.partner.hp <= 0) {
         state.partner.hp = Math.max(20, Math.floor(state.partner.maxHp * 0.5));
-        partnerReviveMsg = `\n💫 夥伴「${state.partner.name}」戰後甦醒並恢復了一半體力！`;
+        partnerReviveMsg = `\n💫 夥伴「${state.partner.name}」戰後甦醒恢復一半體力！`;
       }
 
       let levelMsg = '';
@@ -3202,22 +3754,19 @@
         state.exp -= state.nextExp;
         state.lv++;
         state.nextExp = Math.floor(state.nextExp * 1.4);
-        state.maxHp += 18;
-        state.maxMp += 8;
-        state.baseAtk += 5;
-        state.baseDef += 3;
-        state.hp = state.maxHp;
-        state.mp = state.maxMp;
+        state.maxHp += 18; state.maxMp += 8; state.baseAtk += 5; state.baseDef += 3;
+        state.hp = state.maxHp; state.mp = state.maxMp;
         if (state.partner) syncPartnerStats(true);
         Sound.levelUp();
         let unlock = '';
         if (state.lv === 2) unlock = '（習得「爆裂斬」！）';
         else if (state.lv === 4) unlock = '（習得「雷擊咒文」！）';
         else if (state.lv === 5) unlock = '（習得終極奧義「極限海賊斬」！）';
-        levelMsg += `\n✨ 等級提升至 LV.${state.lv}！全隊能力上升且體力魔力全滿！${unlock}`;
+        levelMsg += `\n✨ 等級提升至 LV.${state.lv}！全隊能力上升且體力全滿！${unlock}`;
       }
 
       updateBattleUI();
+      saveGame(true);
       const enemyTitle = battle.minions.length > 0 ? `${battle.name} 等魔物群` : battle.name;
       typeLog(`打倒了 ${enemyTitle}！\n獲得 ${totalExp} EXP 與 ${totalGold} G！${levelMsg}${partnerReviveMsg}`, () => {
         setTimeout(() => {
@@ -3232,7 +3781,7 @@
           } else {
             endBattleClean(true);
           }
-        }, 1250);
+        }, 1200);
       });
     }
 
@@ -3240,15 +3789,11 @@
       const box = document.getElementById('battle-container');
       const isEpicBoss = battle.isChapter1Boss || battle.isFinal;
 
-      if (battle.weakenTurns > 0) {
-        battle.weakenTurns--;
-      }
-
+      if (battle.weakenTurns > 0) battle.weakenTurns--;
       const atkDebuffMod = battle.enemyAtkDebuffTurns > 0 ? 0.65 : 1;
       const shieldMod = battle.partnerShieldTurns > 0 ? 0.55 : 1;
 
       if (isEpicBoss) {
-        // 第二章最終大魔王：召喚兩名 HP 800~900 的深淵守衛助陣！
         if (battle.isFinal && !battle.summoned && battle.hp <= 2200) {
           battle.summoned = true;
           const hp0 = 800 + Math.floor(Math.random() * 101);
@@ -3259,31 +3804,21 @@
           ];
           battle.targetIdx = 0;
           Sound.bossCharge();
-          battle.defending = false;
-          battle.partnerShieldTurns = 0;
-          battle.enemyAtkDebuffTurns = 0;
-          showHeroCommandMenu();
-          updateBattleUI();
-          typeLog(`🌀 ${battle.name} 發動「深淵召喚」！！\n召喚了兩名守衛（HP ${hp0} 與 HP ${hp1}）加入圍攻！（點擊敵人可切換目標）`, () => {
-            battle.busy = false;
-          });
+          battle.defending = false; battle.partnerShieldTurns = 0; battle.enemyAtkDebuffTurns = 0;
+          showHeroCommandMenu(); updateBattleUI();
+          typeLog(`🌀 ${battle.name} 發動「深淵召喚」！！\n召喚兩名守衛（HP ${hp0} 與 HP ${hp1}）加入圍攻！（點擊敵人可切換目標）`, () => { battle.busy = false; });
           return;
         }
 
         if (!battle.bossCharged && Math.random() < 0.30) {
           battle.bossCharged = true;
           Sound.bossCharge();
-          battle.defending = false;
-          battle.partnerShieldTurns = 0;
-          battle.enemyAtkDebuffTurns = 0;
-          showHeroCommandMenu();
-          updateBattleUI();
+          battle.defending = false; battle.partnerShieldTurns = 0; battle.enemyAtkDebuffTurns = 0;
+          showHeroCommandMenu(); updateBattleUI();
           const chargeTxt = battle.isFinal
             ? `${battle.name} 正在凝聚深海星辰怒濤「蓄力」！\n⚠️ 下回合將釋放「深淵海嘯滅世炮」並附帶攻擊減半虛弱！`
             : `${battle.name} 正在集中深淵魔力「蓄力」！\n⚠️ 下一回合將釋放毀滅性攻擊，快考慮防禦或回復！`;
-          typeLog(chargeTxt, () => {
-            battle.busy = false;
-          });
+          typeLog(chargeTxt, () => { battle.busy = false; });
           return;
         }
 
@@ -3304,42 +3839,32 @@
           weakAppliedMsg = `\n💫 受到深淵威壓震懾，海賊王陷入 ${turns} 回合「攻擊力減半」虛弱狀態！`;
         }
 
-        // 魔王或守衛也會隨機攻擊夥伴
-        let heroDmg = raw;
-        let partnerDmg = 0;
+        let heroDmg = raw, partnerDmg = 0;
         const aliveMinions = battle.minions ? battle.minions.filter(m => m.hp > 0) : [];
         for (const mn of aliveMinions) {
           const hitPartner = state.partner && state.partner.hp > 0 && (battle.partnerShieldTurns > 0 ? Math.random() < 0.65 : Math.random() < 0.42);
           if (hitPartner) {
-            let pDmg = Math.max(4, Math.floor((mn.atk * atkDebuffMod) - Math.floor(state.partner.def * 0.5) * shieldMod));
-            partnerDmg += pDmg;
+            partnerDmg += Math.max(4, Math.floor(((mn.atk * atkDebuffMod) - Math.floor(state.partner.def * 0.5)) * shieldMod));
           } else {
-            let hDmg = Math.max(5, Math.floor((mn.atk * atkDebuffMod) - Math.floor(getDef() * 0.58) * shieldMod));
+            let hDmg = Math.max(5, Math.floor(((mn.atk * atkDebuffMod) - Math.floor(getDef() * 0.58)) * shieldMod));
             if (battle.defending) hDmg = Math.max(2, Math.floor(hDmg * 0.5));
             heroDmg += hDmg;
           }
         }
 
         state.hp = Math.max(0, state.hp - heroDmg);
-        if (state.partner && partnerDmg > 0) {
-          state.partner.hp = Math.max(0, state.partner.hp - partnerDmg);
-        }
+        if (state.partner && partnerDmg > 0) state.partner.hp = Math.max(0, state.partner.hp - partnerDmg);
 
         isSpecial ? Sound.darkFlame() : Sound.hurt();
-        box.classList.remove('screen-shake');
-        void box.offsetWidth;
-        box.classList.add('screen-shake');
+        box.classList.remove('screen-shake'); void box.offsetWidth; box.classList.add('screen-shake');
 
         const guardNote = battle.defending ? '（防禦減半！）' : '';
-        battle.defending = false;
-        battle.partnerShieldTurns = 0;
-        battle.enemyAtkDebuffTurns = 0;
-        showHeroCommandMenu();
-        updateBattleUI();
+        battle.defending = false; battle.partnerShieldTurns = 0; battle.enemyAtkDebuffTurns = 0;
+        showHeroCommandMenu(); updateBattleUI();
 
         const partnerHitNote = partnerDmg > 0
-          ? `\n${state.partner.icon} 夥伴「${state.partner.name}」承受了 ${partnerDmg} 點追擊傷害！${state.partner.hp <= 0 ? '（夥伴力盡昏迷！）' : ''}`
-          : (aliveMinions.length > 0 ? `\n🐙 兩名深淵守衛協同追擊海賊王！` : '');
+          ? `\n${state.partner.icon} 夥伴「${state.partner.name}」承受了 ${partnerDmg} 點傷害！${state.partner.hp <= 0 ? '（昏迷！）' : ''}`
+          : (aliveMinions.length > 0 ? '\n🐙 兩名深淵守衛協同追擊海賊王！' : '');
 
         let skillLabel = '';
         if (battle.isFinal) {
@@ -3357,83 +3882,50 @@
         }
 
         typeLog(skillLabel, () => {
-          if (state.hp <= 0) {
-            setTimeout(() => {
-              endBattleClean(false);
-              showEndModal(false);
-            }, 900);
-          } else {
-            battle.busy = false;
-          }
+          if (state.hp <= 0) setTimeout(() => { endBattleClean(false); showEndModal(false); }, 900);
+          else battle.busy = false;
         });
         return;
       }
 
-      // 一般 / 1~3隻敵群回合：每隻存活敵人依序攻擊海賊王或夥伴！
       const aliveEnemies = getAllAliveEnemies();
-      let totalHeroDmg = 0;
-      let totalPartnerDmg = 0;
-      let skillUsedName = null;
+      let totalHeroDmg = 0, totalPartnerDmg = 0, skillUsedName = null;
 
       for (const en of aliveEnemies) {
         const useIceSkill = en.element === 'ice' && Math.random() < 0.4;
         if (useIceSkill && !skillUsedName) skillUsedName = `${en.name} 的「${en.skillName}」`;
-
         const hitPartner = state.partner && state.partner.hp > 0 && (battle.partnerShieldTurns > 0 ? Math.random() < 0.65 : Math.random() < 0.38);
         if (hitPartner) {
           let raw = Math.max(3, Math.floor((en.atk * atkDebuffMod) - Math.floor(state.partner.def * 0.48) + Math.floor(Math.random() * 5 - 1)));
           if (useIceSkill) raw = Math.floor(raw * 1.25);
-          raw = Math.max(1, Math.floor(raw * shieldMod));
-          totalPartnerDmg += raw;
+          totalPartnerDmg += Math.max(1, Math.floor(raw * shieldMod));
         } else {
           let raw = Math.max(4, Math.floor((en.atk * atkDebuffMod) - Math.floor(getDef() * 0.5) + Math.floor(Math.random() * 6 - 2)));
           if (useIceSkill) raw = Math.floor(raw * 1.25);
           if (battle.defending) raw = Math.max(1, Math.floor(raw * 0.5));
-          raw = Math.max(1, Math.floor(raw * shieldMod));
-          totalHeroDmg += raw;
+          totalHeroDmg += Math.max(1, Math.floor(raw * shieldMod));
         }
       }
 
       state.hp = Math.max(0, state.hp - totalHeroDmg);
-      if (state.partner && totalPartnerDmg > 0) {
-        state.partner.hp = Math.max(0, state.partner.hp - totalPartnerDmg);
-      }
+      if (state.partner && totalPartnerDmg > 0) state.partner.hp = Math.max(0, state.partner.hp - totalPartnerDmg);
 
       skillUsedName ? Sound.ice() : Sound.hurt();
-      box.classList.remove('screen-shake');
-      void box.offsetWidth;
-      box.classList.add('screen-shake');
+      box.classList.remove('screen-shake'); void box.offsetWidth; box.classList.add('screen-shake');
 
       const guardNote = battle.defending ? '（防禦減半！）' : '';
-      battle.defending = false;
-      battle.partnerShieldTurns = 0;
-      battle.enemyAtkDebuffTurns = 0;
-      showHeroCommandMenu();
-      updateBattleUI();
+      battle.defending = false; battle.partnerShieldTurns = 0; battle.enemyAtkDebuffTurns = 0;
+      showHeroCommandMenu(); updateBattleUI();
 
       const lines = [];
-      if (aliveEnemies.length > 1) {
-        lines.push(`${aliveEnemies.length} 隻敵軍發動聯合攻勢！${skillUsedName ? `（${skillUsedName}❄️）` : ''}`);
-      } else {
-        lines.push(skillUsedName ? `${skillUsedName} 襲來！❄️` : `${aliveEnemies[0].name} 發動攻擊！`);
-      }
-      if (totalHeroDmg > 0) {
-        lines.push(`🏴‍☠️ 海賊王受到了 ${totalHeroDmg} 點傷害！${guardNote}`);
-      }
-      if (totalPartnerDmg > 0) {
-        const koTxt = state.partner.hp <= 0 ? '（夥伴力盡昏迷！）' : '';
-        lines.push(`${state.partner.icon} 夥伴「${state.partner.name}」受到了 ${totalPartnerDmg} 點傷害！${koTxt}`);
-      }
+      if (aliveEnemies.length > 1) lines.push(`${aliveEnemies.length} 隻敵軍發動聯合攻勢！${skillUsedName ? `（${skillUsedName}❄️）` : ''}`);
+      else lines.push(skillUsedName ? `${skillUsedName} 襲來！❄️` : `${aliveEnemies[0].name} 發動攻擊！`);
+      if (totalHeroDmg > 0) lines.push(`🏴‍☠️ 海賊王受到了 ${totalHeroDmg} 點傷害！${guardNote}`);
+      if (totalPartnerDmg > 0) lines.push(`${state.partner.icon} 夥伴「${state.partner.name}」受到了 ${totalPartnerDmg} 點傷害！${state.partner.hp <= 0 ? '（昏迷！）' : ''}`);
 
       typeLog(lines.join('\n'), () => {
-        if (state.hp <= 0) {
-          setTimeout(() => {
-            endBattleClean(false);
-            showEndModal(false);
-          }, 900);
-        } else {
-          battle.busy = false;
-        }
+        if (state.hp <= 0) setTimeout(() => { endBattleClean(false); showEndModal(false); }, 900);
+        else battle.busy = false;
       });
     }
 
@@ -3457,18 +3949,16 @@
       state.modalOpen = true;
       setBgmMode('field');
       document.getElementById('end-icon').textContent = victory ? '👑' : '💀';
-      document.getElementById('end-title').textContent = victory
-        ? '全章節完全制霸！真正的海賊王誕生！'
-        : '海賊王力盡倒下了...';
+      document.getElementById('end-title').textContent = victory ? '全章節完全制霸！真正的海賊王誕生！' : '海賊王力盡倒下了...';
       document.getElementById('end-desc').textContent = victory
         ? '你不僅征服了吉吉大陸的 999 HP 血色骷髏魔王，更橫渡新世界擊敗了 2500 HP 的「深淵海神・克蘇魯霸王」，成為名震雙大陸的傳說海賊王！'
-        : '別氣餒！先在當前大陸練功開寶箱存錢，回王城招募強力夥伴並購買高階神兵鎧甲，再來挑戰強敵與大魔王吧！';
+        : '別氣餒！先在當前大陸練功開寶箱存錢，回王城鍛造強化裝備、領取懸賞賞金再來挑戰強敵與大魔王吧！';
       const partnerSummary = state.partner ? `${state.partner.icon} ${state.partner.name}` : '無';
       document.getElementById('end-stats').innerHTML = `
         <div>🏅 最終等級：<strong style="color:#fcd34d;">LV.${state.lv}</strong>（攻擊 ${getAtk()} / 防禦 ${getDef()}）</div>
         <div>🤝 同行夥伴：<strong style="color:#7dd3fc;">${partnerSummary}</strong></div>
-        <div>⚔️ 擊敗魔物：<strong style="color:#fda4af;">${state.kills} 隻</strong></div>
-        <div>🎁 開啟寶箱：<strong style="color:#fef08a;">${state.chestsFound} 個</strong></div>
+        <div>⚒️ 鐵匠鍛造：<strong style="color:#fdba74;">武器 +${state.weaponForgeLv} / 防具 +${state.armorForgeLv}</strong></div>
+        <div>⚔️ 擊敗魔物：<strong style="color:#fda4af;">${state.kills} 隻</strong> · 🎁 寶箱：<strong style="color:#fef08a;">${state.chestsFound} 個</strong></div>
         <div>🗺️ 第一章吉吉大陸：<strong style="color:#fbbf24;">${state.conqueredCh1.size} / 19 格</strong></div>
         <div>🌊 第二章幻海星辰：<strong style="color:#38bdf8;">${state.conqueredCh2.size} / 37 格</strong></div>`;
       document.getElementById('end-modal').classList.add('open');
@@ -3489,7 +3979,7 @@
       initState();
       setupMapDrag();
       renderMap();
-      state.modalOpen = true;
+      openHelpModal();
       setTimeout(() => centerOnHero(false), 60);
     });
   </script>
