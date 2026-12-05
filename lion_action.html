@@ -10,6 +10,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      touch-action: manipulation;
       margin: 0;
       padding: 0;
     }
@@ -17,6 +18,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
       background: #0d0907;
       font-family: "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
       color: #fef3c7;
@@ -26,11 +29,13 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      touch-action: none;
     }
     canvas {
       display: block;
       width: 100%;
       height: 100%;
+      touch-action: none;
     }
 
     /* 頂部 HUD（完全依照習慣配置：左上頭像血能、中上關卡與Boss血條、右上音效與大廳/重來） */
@@ -178,6 +183,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      touch-action: manipulation;
       transition: transform 0.1s, background 0.15s;
     }
     .sys-btn:active {
@@ -221,6 +227,7 @@
       display: flex;
       gap: 10px;
       z-index: 15;
+      touch-action: none;
     }
     .ally-card {
       position: relative;
@@ -237,6 +244,7 @@
       cursor: pointer;
       overflow: hidden;
       padding: 4px;
+      touch-action: none;
       transition: transform 0.08s;
     }
     .ally-card:active {
@@ -288,6 +296,7 @@
       width: 156px;
       height: 150px;
       z-index: 15;
+      touch-action: none;
     }
     .act-btn {
       position: absolute;
@@ -301,7 +310,7 @@
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
       overflow: hidden;
-      touch-action: manipulation;
+      touch-action: none;
       transition: transform 0.07s;
     }
     .act-btn:active {
@@ -363,6 +372,7 @@
       justify-content: center;
       padding: 16px;
       z-index: 30;
+      touch-action: manipulation;
     }
     .modal-overlay.open {
       display: flex;
@@ -432,6 +442,7 @@
       font-weight: 900;
       letter-spacing: 1px;
       cursor: pointer;
+      touch-action: manipulation;
       box-shadow: 0 4px 14px rgba(234, 88, 12, 0.5);
     }
     .primary-btn:active {
@@ -509,19 +520,19 @@
 
     <!-- 底部中央：3 張夥伴援軍／礦工道具技能卡 -->
     <div class="ally-cards">
-      <div class="ally-card" id="card1" onclick="triggerAlly(0)">
+      <div class="ally-card" id="card1">
         <span class="ally-key">1</span>
         <div class="ally-icon">🍱</div>
         <div class="ally-label">礦工便當</div>
         <div class="cd-mask" id="cdMask0"></div>
       </div>
-      <div class="ally-card" id="card2" onclick="triggerAlly(1)">
+      <div class="ally-card" id="card2">
         <span class="ally-key">2</span>
         <div class="ally-icon">🧨</div>
         <div class="ally-label">爆破炸藥</div>
         <div class="cd-mask" id="cdMask1"></div>
       </div>
-      <div class="ally-card" id="card3" onclick="triggerAlly(2)">
+      <div class="ally-card" id="card3">
         <span class="ally-key">3</span>
         <div class="ally-icon">⛏️</div>
         <div class="ally-label">老礦工援護</div>
@@ -531,16 +542,16 @@
 
     <!-- 右下角：三角圓形核心動作按鈕組 -->
     <div class="action-cluster">
-      <div class="act-btn" id="btnUlt" onpointerdown="triggerUlt()">
+      <div class="act-btn" id="btnUlt">
         <span>🦁 獅王吼</span>
         <span class="key-hint">大絕 [C]</span>
       </div>
-      <div class="act-btn" id="btnSkill" onpointerdown="triggerDashSkill()">
+      <div class="act-btn" id="btnSkill">
         <span>⚡ 旋風爪</span>
         <span class="key-hint">[K / X]</span>
         <div class="cd-mask" id="skillCdMask"></div>
       </div>
-      <div class="act-btn" id="btnAttack" onpointerdown="triggerAttack()">
+      <div class="act-btn" id="btnAttack">
         <span>🐾 獅爪擊</span>
         <span class="key-hint">連擊 [J/Z]</span>
       </div>
@@ -589,6 +600,42 @@
   </div>
 
   <script>
+    /* =========================================================================
+       0. iPad / iOS Safari 徹底防雙擊放大 & 防雙指捏合縮放鎖定
+       ========================================================================= */
+    (function lockIOSSafariZoom() {
+      // 1. 攔截 iOS Safari 雙指縮放手勢 (gesturestart / gesturechange / gestureend)
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(evtName => {
+        document.addEventListener(evtName, function (e) {
+          e.preventDefault();
+        }, { passive: false });
+      });
+
+      // 2. 攔截雙指觸控移動與快速連點觸發的 Double-Tap Zoom
+      let lastTouchEnd = 0;
+      document.addEventListener('touchstart', function (e) {
+        if (e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      document.addEventListener('touchend', function (e) {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 350) {
+          // 允許彈窗上的主要按鈕正常點擊，其餘遊戲區連點全部攔截預設縮放
+          if (!e.target.closest('.primary-btn') && !e.target.closest('a.sys-btn')) {
+            e.preventDefault();
+          }
+        }
+        lastTouchEnd = now;
+      }, { passive: false });
+
+      // 3. 攔截雙擊事件
+      document.addEventListener('dblclick', function (e) {
+        e.preventDefault();
+      }, { passive: false });
+    })();
+
     /* =========================================================================
        1. Web Audio 礦坑動作音效引擎
        ========================================================================= */
@@ -789,7 +836,7 @@
     };
 
     /* =========================================================================
-       4. 左下角類比搖桿 + 鍵盤操作同步
+       4. 左下角類比搖桿 + 鍵盤操作 + 防雙擊按鈕綁定
        ========================================================================= */
     const joyZone = document.getElementById('joystickZone');
     const joyKnob = document.getElementById('joystickKnob');
@@ -827,6 +874,7 @@
     });
     joyZone.addEventListener('pointermove', (e) => {
       if (!joyInput.active || e.pointerId !== joyInput.touchId) return;
+      e.preventDefault();
       const rect = joyZone.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
@@ -836,6 +884,21 @@
       if (e.pointerId === joyInput.touchId) resetJoystick();
     });
     joyZone.addEventListener('pointercancel', resetJoystick);
+
+    // 綁定右下動作鍵與底部三張道具卡（阻斷預設縮放事件）
+    function bindInstantButton(el, fn) {
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        fn();
+      }, { passive: false });
+    }
+    bindInstantButton(document.getElementById('btnAttack'), triggerAttack);
+    bindInstantButton(document.getElementById('btnSkill'), triggerDashSkill);
+    bindInstantButton(document.getElementById('btnUlt'), triggerUlt);
+    bindInstantButton(document.getElementById('card1'), () => triggerAlly(0));
+    bindInstantButton(document.getElementById('card2'), () => triggerAlly(1));
+    bindInstantButton(document.getElementById('card3'), () => triggerAlly(2));
 
     window.addEventListener('keydown', (e) => {
       keys[e.code] = true;
@@ -861,7 +924,6 @@
     }
 
     function spawnWaveEnemies() {
-      const st = STAGES[state.stageIdx];
       const { topY, bottomY } = getPlayBounds();
       const count = 3 + state.stageIdx + state.wave;
       const types = ['bat', 'goblin', 'golem'];
@@ -912,13 +974,11 @@
         }
       }
 
-      // 同時在礦道上放置礦石與障礙物（礦車、炸藥桶、滾石）
       spawnMineObjects();
     }
 
     function spawnMineObjects() {
       const { topY, bottomY } = getPlayBounds();
-      // 礦石與補給品
       const oreKinds = ['gold', 'copper', 'coal', 'bento', 'lamp'];
       for (let i = 0; i < 4; i++) {
         const kind = i === 3 ? (Math.random() < 0.55 ? 'bento' : 'lamp') : oreKinds[i % 3];
@@ -930,7 +990,6 @@
         });
       }
 
-      // 礦坑障礙物：失控礦車 / 爆裂炸藥桶 / 落石堆
       const hazCount = 2 + state.stageIdx;
       for (let i = 0; i < hazCount; i++) {
         const isCart = i % 2 === 0;
@@ -1031,7 +1090,6 @@
         }
       }
 
-      // 也能擊破礦道上的爆裂炸藥桶引發連鎖爆炸！
       for (let i = state.hazards.length - 1; i >= 0; i--) {
         const hz = state.hazards[i];
         if (hz.type === 'barrel' && Math.hypot(hz.x - cx, hz.y - cy) <= range + hz.radius) {
@@ -1102,7 +1160,6 @@
       state.allyCooldowns[idx] = state.allyMaxCd[idx];
 
       if (idx === 0) {
-        // 1：礦工便當（回復 45% 生命 + 短暫無敵護盾）
         Sound.pickup();
         const heal = Math.round(hero.maxHp * 0.45);
         hero.hp = Math.min(hero.maxHp, hero.hp + heal);
@@ -1110,7 +1167,6 @@
         addFloatText(hero.x, hero.y - 40, `🍱 礦工便當 +${heal} HP`, '#6ee7b7', 18);
         spawnParticles(hero.x, hero.y, '#34d399', 16);
       } else if (idx === 1) {
-        // 2：爆破炸藥（前方大範圍爆破）
         Sound.boom();
         state.shakeTimer = 0.4;
         const bx = hero.x + hero.facing * 140;
@@ -1118,7 +1174,6 @@
         addFloatText(bx, hero.y - 30, '🧨 定向爆破！', '#fb923c', 19);
         damageEnemiesInArea(bx, hero.y, 165, Math.round(hero.atk * 2.5), 50, '#fb923c');
       } else if (idx === 2) {
-        // 3：老礦工援護（十字鎬重擊 + 補充 35 怒氣）
         Sound.claw();
         state.shakeTimer = 0.3;
         hero.sp = Math.min(hero.maxSp, hero.sp + 35);
@@ -1138,7 +1193,6 @@
       spawnParticles(e.x, e.y, e.isBoss ? '#fde047' : '#fb7185', e.isBoss ? 38 : 14);
 
       if (e.isBoss) {
-        // 隱藏 Boss 血條，立即暫停遊戲並彈出休息與戰報視窗！
         document.getElementById('bossBarBox').classList.remove('active');
         Sound.bossClear();
         onBossDefeatedPause();
@@ -1161,7 +1215,6 @@
       const st = STAGES[state.stageIdx];
       const bCfg = st.boss;
 
-      // 給予頭目討伐成長獎勵並讓玩家在營火休息回滿狀態
       hero.maxHp += 35;
       hero.hp = hero.maxHp;
       hero.atk += state.stageIdx === 0 ? 12 : 16;
@@ -1323,23 +1376,19 @@
       const st = STAGES[state.stageIdx];
       const { topY, bottomY } = getPlayBounds();
 
-      // 岩壁背景漸層
       const bgGrad = ctx.createLinearGradient(0, 0, 0, topY);
       bgGrad.addColorStop(0, st.bgTop);
       bgGrad.addColorStop(1, st.bgMid);
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, topY);
 
-      // 岩壁上的金礦、銅礦、煤炭礦脈結晶
       const veinGap = 240;
       const offset = (state.scrollX * 0.4) % veinGap;
       for (let x = -offset; x < W + veinGap; x += veinGap) {
-        // 木頭坑道支撐架
         ctx.fillStyle = '#451a03';
         ctx.fillRect(x, 0, 18, topY);
         ctx.fillRect(x - 12, 54, veinGap, 14);
 
-        // 礦燈
         ctx.fillStyle = st.lampColor;
         ctx.beginPath();
         ctx.arc(x + 9, 76, 6, 0, Math.PI * 2);
@@ -1349,7 +1398,6 @@
         ctx.arc(x + 9, 76, 36, 0, Math.PI * 2);
         ctx.fill();
 
-        // 鑲嵌在岩壁上的金礦與銅礦
         ctx.fillStyle = '#fbbf24';
         ctx.beginPath();
         ctx.moveTo(x + 85, topY - 46);
@@ -1364,11 +1412,9 @@
         ctx.fill();
       }
 
-      // 礦坑行走地面
       ctx.fillStyle = st.floorColor;
       ctx.fillRect(0, topY, W, H - topY);
 
-      // 礦車鐵軌與枕木裝飾
       const railY1 = topY + (bottomY - topY) * 0.35;
       const railY2 = topY + (bottomY - topY) * 0.78;
       [railY1, railY2].forEach(ry => {
@@ -1388,7 +1434,6 @@
       ctx.save();
       ctx.translate(hero.x, hero.y);
 
-      // 頭燈探照光束
       if (state.headlampTimer > 0) {
         const grad = ctx.createLinearGradient(0, -18, hero.facing * 240, -10);
         grad.addColorStop(0, 'rgba(254, 240, 138, 0.42)');
@@ -1402,7 +1447,6 @@
         ctx.fill();
       }
 
-      // 地面陰影
       ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
       ctx.beginPath();
       ctx.ellipse(0, 26, 22, 8, 0, 0, Math.PI * 2);
@@ -1420,7 +1464,6 @@
       const mane = '#4A2E1B';
       const cream = '#F7E6C4';
 
-      // 細長小尾巴
       ctx.strokeStyle = dark;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -1433,7 +1476,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // 雙腳
       const legSwing = Math.sin(hero.walkCycle) * 4;
       ctx.fillStyle = cream;
       ctx.beginPath();
@@ -1445,14 +1487,12 @@
       ctx.fill();
       ctx.stroke();
 
-      // 奶油色身體
       ctx.fillStyle = cream;
       ctx.beginPath();
       ctx.roundRect(-13, -3, 26, 18, 7);
       ctx.fill();
       ctx.stroke();
 
-      // 六角形深棕色大鬃毛
       const my = -21;
       const rw = 24;
       const rh = 20;
@@ -1468,7 +1508,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // 小圓耳與奶油色小臉
       ctx.fillStyle = cream;
       ctx.beginPath();
       ctx.arc(-11, my - 9, 5, 0, Math.PI * 2);
@@ -1481,7 +1520,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // 五官
       ctx.fillStyle = dark;
       ctx.beginPath();
       ctx.roundRect(-4, my - 3, 2.8, 5, 1.4);
@@ -1493,7 +1531,6 @@
       ctx.ellipse(2.5, my + 4.5, 4, 2.6, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 舉起的小手（攻擊時揮爪）
       const punchX = hero.attackAnim > 0 ? 10 : 0;
       ctx.fillStyle = cream;
       ctx.beginPath();
@@ -1501,7 +1538,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // 頭頂礦工頭燈帽
       ctx.fillStyle = '#fbbf24';
       ctx.beginPath();
       ctx.arc(0, my - 18, 10, Math.PI, 0);
@@ -1516,7 +1552,6 @@
     }
 
     function drawEntities() {
-      // 1. 地面礦石與道具
       state.pickups.forEach(pk => {
         const y = pk.y + Math.sin(performance.now() * 0.005 + pk.bob) * 4;
         ctx.save();
@@ -1557,7 +1592,6 @@
         ctx.restore();
       });
 
-      // 2. 礦坑障礙物（失控礦車 / 炸藥桶）
       state.hazards.forEach(hz => {
         ctx.save();
         ctx.translate(hz.x, hz.y);
@@ -1595,12 +1629,10 @@
         ctx.restore();
       });
 
-      // 3. 怪物與關卡大頭目
       state.enemies.forEach(e => {
         ctx.save();
         ctx.translate(e.x, e.y);
 
-        // 陰影
         ctx.fillStyle = 'rgba(0,0,0,0.45)';
         ctx.beginPath();
         ctx.ellipse(0, e.radius * 0.9, e.radius * 0.85, 8, 0, 0, Math.PI * 2);
@@ -1611,7 +1643,6 @@
         }
 
         if (e.isBoss) {
-          // 關卡頭目造型
           ctx.fillStyle = e.color;
           ctx.strokeStyle = e.accent;
           ctx.lineWidth = 3.5;
@@ -1620,7 +1651,6 @@
           ctx.fill();
           ctx.stroke();
 
-          // 頭目王冠與怒眼
           ctx.fillStyle = '#fde047';
           ctx.beginPath();
           ctx.moveTo(-20, -e.radius * 0.9);
@@ -1637,7 +1667,6 @@
           ctx.arc(14, -8, 6, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // 小怪造型
           ctx.fillStyle = e.type === 'bat' ? '#6d28d9' : (e.type === 'goblin' ? '#15803d' : '#334155');
           ctx.strokeStyle = '#0f172a';
           ctx.lineWidth = 2.5;
@@ -1652,7 +1681,6 @@
           ctx.arc(7, -4, 3.5, 0, Math.PI * 2);
           ctx.fill();
 
-          // 小怪迷你血條
           const bw = 38;
           ctx.fillStyle = '#0f172a';
           ctx.fillRect(-bw / 2, -e.radius - 12, bw, 5);
@@ -1663,7 +1691,6 @@
         ctx.restore();
       });
 
-      // 4. 獅爪揮擊光效
       state.slashes.forEach(s => {
         ctx.save();
         ctx.translate(s.x, s.y);
@@ -1681,7 +1708,6 @@
         ctx.restore();
       });
 
-      // 5. 粒子與浮動傷害數字
       state.particles.forEach(p => {
         ctx.fillStyle = p.color;
         ctx.globalAlpha = Math.max(0, p.life * 2);
@@ -1737,7 +1763,6 @@
     function update(dt) {
       const { topY, bottomY } = getPlayBounds();
 
-      // 合併搖桿與鍵盤方向輸入
       let mx = joyInput.x;
       let my = joyInput.y;
       if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
@@ -1773,7 +1798,6 @@
         }
       }
 
-      // 拾取礦石與礦工道具
       for (let i = state.pickups.length - 1; i >= 0; i--) {
         const pk = state.pickups[i];
         if (Math.hypot(pk.x - hero.x, pk.y - hero.y) < 38) {
@@ -1796,7 +1820,6 @@
         }
       }
 
-      // 礦坑障礙物移動與碰撞
       for (let i = state.hazards.length - 1; i >= 0; i--) {
         const hz = state.hazards[i];
         hz.x += hz.vx * dt;
@@ -1816,7 +1839,6 @@
         }
       }
 
-      // 怪物與頭目 AI 追擊與攻擊
       for (let i = state.enemies.length - 1; i >= 0; i--) {
         const e = state.enemies[i];
         if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
@@ -1844,7 +1866,6 @@
           }
         }
 
-        // Boss 專屬重擊衝鋒技能
         if (e.isBoss) {
           e.skillTimer -= dt;
           if (e.skillTimer <= 0) {
@@ -1859,7 +1880,6 @@
         }
       }
 
-      // 特效與浮動文字更新
       for (let i = state.slashes.length - 1; i >= 0; i--) {
         state.slashes[i].life -= dt;
         if (state.slashes[i].life <= 0) state.slashes.splice(i, 1);
