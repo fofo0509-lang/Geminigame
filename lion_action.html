@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小獅王：黃金礦脈破陣記</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d0907;
+      font-family: "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+      color: #fef3c7;
+    }
+    #gameContainer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 頂部 HUD（完全依照習慣配置：左上頭像血能、中上關卡與Boss血條、右上音效與大廳/重來） */
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      gap: 10px;
+    }
+    .hero-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(24, 15, 10, 0.85);
+      border: 2px solid #d97706;
+      border-radius: 14px;
+      padding: 6px 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+      pointer-events: auto;
+    }
+    .hero-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #2b1a10;
+      border: 1.5px solid #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bars-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 125px;
+    }
+    .hero-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fde68a;
+    }
+    .bar-track {
+      width: 135px;
+      height: 10px;
+      background: #1c110a;
+      border-radius: 999px;
+      border: 1px solid #573822;
+      overflow: hidden;
+    }
+    .bar-fill-hp {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #22c55e);
+      transition: width 0.15s ease;
+    }
+    .bar-fill-sp {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #a855f7, #facc15);
+      transition: width 0.15s ease;
+    }
+
+    /* 中上方關卡進度與 Boss 血條橫幅 */
+    .stage-boss-hud {
+      flex: 1;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .stage-pill {
+      background: rgba(24, 15, 10, 0.86);
+      border: 1.5px solid #f59e0b;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 1px 3px #000;
+      white-space: nowrap;
+    }
+    .boss-bar-box {
+      width: 100%;
+      background: rgba(28, 10, 14, 0.9);
+      border: 2px solid #f43f5e;
+      border-radius: 10px;
+      padding: 5px 10px;
+      box-shadow: 0 4px 16px rgba(244, 63, 94, 0.35);
+      display: none;
+    }
+    .boss-bar-box.active {
+      display: block;
+    }
+    .boss-title-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fda4af;
+      margin-bottom: 4px;
+    }
+    .boss-hp-track {
+      width: 100%;
+      height: 11px;
+      background: #1f090d;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #881337;
+    }
+    .boss-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #be123c, #fb7185, #fbbf24);
+      transition: width 0.12s ease;
+    }
+
+    /* 右上角系統按鈕 */
+    .sys-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .sys-btn {
+      background: rgba(28, 18, 12, 0.88);
+      border: 1.5px solid #d97706;
+      color: #fef3c7;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .sys-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* 左下角：圓形類比移動搖桿 (joystickZone + joystickKnob) */
+    #joystickZone {
+      position: absolute;
+      left: 22px;
+      bottom: 22px;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.14) 0%, rgba(28, 18, 12, 0.68) 100%);
+      border: 2.5px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.65), inset 0 0 12px rgba(251, 191, 36, 0.2);
+      z-index: 15;
+      touch-action: none;
+    }
+    #joystickKnob {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      left: 36px;
+      top: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fde68a, #d97706);
+      border: 2px solid #fffbeb;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      transition: transform 0.04s linear;
+    }
+
+    /* 底部中央：3 張夥伴援軍／礦工道具技能卡 (1 / 2 / 3) */
+    .ally-cards {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 15;
+    }
+    .ally-card {
+      position: relative;
+      width: 66px;
+      height: 78px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #332014 0%, #1c110a 100%);
+      border: 2px solid #f59e0b;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      padding: 4px;
+      transition: transform 0.08s;
+    }
+    .ally-card:active {
+      transform: scale(0.93);
+    }
+    .ally-key {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fde047;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+    .ally-icon {
+      font-size: 24px;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+    .ally-label {
+      font-size: 10px;
+      font-weight: 900;
+      color: #fef3c7;
+      margin-top: 2px;
+      text-align: center;
+    }
+    .cd-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 6, 4, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+    .cd-mask.active {
+      display: flex;
+    }
+
+    /* 右下角：三角圓形核心動作按鈕組 */
+    .action-cluster {
+      position: absolute;
+      right: 22px;
+      bottom: 20px;
+      width: 156px;
+      height: 150px;
+      z-index: 15;
+    }
+    .act-btn {
+      position: absolute;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+      touch-action: manipulation;
+      transition: transform 0.07s;
+    }
+    .act-btn:active {
+      transform: scale(0.91);
+    }
+    /* 右下大圓鍵：主普攻連擊 (J / Z) */
+    #btnAttack {
+      right: 0;
+      bottom: 0;
+      width: 78px;
+      height: 78px;
+      background: radial-gradient(circle at 35% 30%, #fb923c, #c2410c);
+      border: 3px solid #fed7aa;
+      font-size: 14px;
+    }
+    /* 左側中圓鍵：高速連打/衝刺技能 (K / X) */
+    #btnSkill {
+      left: 4px;
+      bottom: 12px;
+      width: 62px;
+      height: 62px;
+      background: radial-gradient(circle at 35% 30%, #38bdf8, #0369a1);
+      border: 2.5px solid #bae6fd;
+      font-size: 12px;
+    }
+    /* 上方紫金圓鍵：滿能量全屏大絕招 (C) */
+    #btnUlt {
+      right: 16px;
+      top: 0;
+      width: 64px;
+      height: 64px;
+      background: radial-gradient(circle at 35% 30%, #c084fc, #6b21a8);
+      border: 2.5px solid #facc15;
+      font-size: 12px;
+      opacity: 0.65;
+    }
+    #btnUlt.ready {
+      opacity: 1;
+      animation: ultPulse 1.1s infinite alternate;
+    }
+    @keyframes ultPulse {
+      from { box-shadow: 0 0 10px #facc15, 0 0 20px #a855f7; transform: scale(1); }
+      to { box-shadow: 0 0 22px #fde047, 0 0 34px #d946ef; transform: scale(1.07); }
+    }
+    .key-hint {
+      font-size: 9px;
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+
+    /* 劇情開場 / 頭目擊敗暫停休息彈窗 / 通關結算 */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 6, 4, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: linear-gradient(180deg, #291910 0%, #170e09 100%);
+      border: 2.5px solid #f59e0b;
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+    }
+    .modal-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid #fbbf24;
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .modal-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #fef08a;
+      margin-bottom: 10px;
+    }
+    .modal-story {
+      font-size: 14px;
+      line-height: 1.7;
+      color: #f3e8d2;
+      background: rgba(15, 9, 6, 0.65);
+      border: 1px solid #573822;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .reward-pill-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .reward-pill {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid #34d399;
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.5);
+    }
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    @media (max-width: 600px) {
+      #joystickZone { width: 106px; height: 106px; left: 14px; bottom: 16px; }
+      #joystickKnob { width: 44px; height: 44px; left: 31px; top: 31px; }
+      .ally-cards { bottom: 14px; gap: 6px; }
+      .ally-card { width: 54px; height: 68px; }
+      .ally-icon { font-size: 20px; }
+      .action-cluster { width: 138px; height: 134px; right: 14px; bottom: 14px; }
+      #btnAttack { width: 68px; height: 68px; font-size: 13px; }
+      #btnSkill { width: 54px; height: 54px; font-size: 11px; }
+      #btnUlt { width: 56px; height: 56px; font-size: 11px; }
+      .bar-track { width: 96px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="gameContainer">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 頂部 HUD -->
+    <div class="hud-top">
+      <div class="hero-status">
+        <div class="hero-avatar">
+          <!-- 六角形鬃毛小獅王頭像 -->
+          <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+            <polygon points="18,6 46,6 60,32 46,58 18,58 4,32" fill="#4A2E1B" stroke="#241409" stroke-width="3"/>
+            <circle cx="20" cy="21" r="6" fill="#F7E6C4" stroke="#241409" stroke-width="2.5"/>
+            <circle cx="44" cy="21" r="6" fill="#F7E6C4" stroke="#241409" stroke-width="2.5"/>
+            <rect x="15" y="18" width="34" height="28" rx="14" fill="#F7E6C4" stroke="#241409" stroke-width="2.5"/>
+            <rect x="25" y="27" width="3.5" height="6" rx="1.7" fill="#241409"/>
+            <rect x="35.5" y="27" width="3.5" height="6" rx="1.7" fill="#241409"/>
+            <ellipse cx="32" cy="36" rx="4.5" ry="3" fill="#4A2E1B"/>
+            <line x1="32" y1="39" x2="32" y2="43" stroke="#241409" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="bars-col">
+          <div class="hero-name-row">
+            <span>🦁 小獅王 LV.<span id="hudLv">1</span></span>
+            <span id="hudScore" style="color:#fbbf24;">0 PT</span>
+          </div>
+          <div class="bar-track"><div id="hpBar" class="bar-fill-hp"></div></div>
+          <div class="bar-track"><div id="spBar" class="bar-fill-sp"></div></div>
+        </div>
+      </div>
+
+      <div class="stage-boss-hud">
+        <div class="stage-pill" id="stageBanner">第 1 關 · 碎石老礦道</div>
+        <div class="boss-bar-box" id="bossBarBox">
+          <div class="boss-title-row">
+            <span id="bossNameLabel">👑 關卡頭目</span>
+            <span id="bossHpText">1000 / 1000</span>
+          </div>
+          <div class="boss-hp-track">
+            <div class="boss-hp-fill" id="bossHpFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sys-controls">
+        <button class="sys-btn" id="btnSound">🔊 音效</button>
+        <button class="sys-btn" id="btnRestartTop">↻ 重來</button>
+        <a class="sys-btn" href="./index.html">🏠 大廳</a>
+      </div>
+    </div>
+
+    <!-- 左下角：圓形類比移動搖桿 -->
+    <div id="joystickZone">
+      <div id="joystickKnob"></div>
+    </div>
+
+    <!-- 底部中央：3 張夥伴援軍／礦工道具技能卡 -->
+    <div class="ally-cards">
+      <div class="ally-card" id="card1" onclick="triggerAlly(0)">
+        <span class="ally-key">1</span>
+        <div class="ally-icon">🍱</div>
+        <div class="ally-label">礦工便當</div>
+        <div class="cd-mask" id="cdMask0"></div>
+      </div>
+      <div class="ally-card" id="card2" onclick="triggerAlly(1)">
+        <span class="ally-key">2</span>
+        <div class="ally-icon">🧨</div>
+        <div class="ally-label">爆破炸藥</div>
+        <div class="cd-mask" id="cdMask1"></div>
+      </div>
+      <div class="ally-card" id="card3" onclick="triggerAlly(2)">
+        <span class="ally-key">3</span>
+        <div class="ally-icon">⛏️</div>
+        <div class="ally-label">老礦工援護</div>
+        <div class="cd-mask" id="cdMask2"></div>
+      </div>
+    </div>
+
+    <!-- 右下角：三角圓形核心動作按鈕組 -->
+    <div class="action-cluster">
+      <div class="act-btn" id="btnUlt" onpointerdown="triggerUlt()">
+        <span>🦁 獅王吼</span>
+        <span class="key-hint">大絕 [C]</span>
+      </div>
+      <div class="act-btn" id="btnSkill" onpointerdown="triggerDashSkill()">
+        <span>⚡ 旋風爪</span>
+        <span class="key-hint">[K / X]</span>
+        <div class="cd-mask" id="skillCdMask"></div>
+      </div>
+      <div class="act-btn" id="btnAttack" onpointerdown="triggerAttack()">
+        <span>🐾 獅爪擊</span>
+        <span class="key-hint">連擊 [J/Z]</span>
+      </div>
+    </div>
+
+    <!-- 劇情開場視窗 -->
+    <div class="modal-overlay open" id="introModal">
+      <div class="modal-card">
+        <div class="modal-badge">⛏️ 九份山城深處 · 動作闖關冒險</div>
+        <div class="modal-title">小獅王：黃金礦脈破陣記</div>
+        <div class="modal-story">
+          山城礦坑深處傳來震耳欲聾的巨響！傳說中的<strong>「地心黃金心臟」</strong>被三名占據礦道的黑暗礦霸奪走，沿途還設下了滾動礦車、毒氣桶與岩魔守衛。<br><br>
+          擁有六角形神聖鬃毛的<strong>小獅王</strong>戴上礦工頭燈，獨自踏入幽深礦道！<br>
+          • <strong>左下搖桿 / WASD</strong>：全向走位閃避落石與礦車<br>
+          • <strong>右下三鍵 (J / K / C)</strong>：獅爪連擊、旋風衝刺、滿怒氣「獅王黃金吼」<br>
+          • <strong>底部三卡 (1 / 2 / 3)</strong>：便當回血、炸藥清場、召喚老礦工重錘破防
+        </div>
+        <button class="primary-btn" onclick="startGame()">⚔️ 踏入第 1 關礦道！</button>
+      </div>
+    </div>
+
+    <!-- 擊敗頭目後的暫停休息視窗 -->
+    <div class="modal-overlay" id="bossPauseModal">
+      <div class="modal-card" style="border-color: #34d399;">
+        <div class="modal-badge" style="background: rgba(16,185,129,0.2); border-color:#34d399; color:#6ee7b7;">
+          🏆 頭目討伐成功 · 礦坑營火休息時間
+        </div>
+        <div class="modal-title" id="defeatedBossTitle">你已經擊敗了【碎岩工頭・巴隆】！</div>
+        <div class="modal-story" id="bossStoryText"></div>
+        <div class="reward-pill-row" id="bossRewardRow"></div>
+        <button class="primary-btn" id="btnNextStage" onclick="proceedNextStage()">
+          🔥 休息完畢，前往下一階段礦坑 ➔
+        </button>
+      </div>
+    </div>
+
+    <!-- 最終通關 / 戰敗結算視窗 -->
+    <div class="modal-overlay" id="endModal">
+      <div class="modal-card">
+        <div class="modal-badge" id="endBadge">👑 黃金礦脈解放</div>
+        <div class="modal-title" id="endTitle">傳說小獅王制霸全礦坑！</div>
+        <div class="modal-story" id="endStory"></div>
+        <button class="primary-btn" onclick="resetFullGame()">↻ 重新挑戰礦坑冒險</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. Web Audio 礦坑動作音效引擎
+       ========================================================================= */
+    const Sound = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(f1, f2, dur, type = 'square', vol = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, t);
+        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      },
+      claw() {
+        this.tone(360, 140, 0.09, 'sawtooth', 0.08);
+        this.tone(620, 880, 0.06, 'triangle', 0.05, 0.02);
+      },
+      dash() {
+        this.tone(240, 760, 0.16, 'triangle', 0.09);
+      },
+      ult() {
+        [220, 330, 440, 660, 880].forEach((f, i) => {
+          this.tone(f, f * 1.15, 0.24, 'sawtooth', 0.09, i * 0.05);
+        });
+      },
+      boom() {
+        this.tone(140, 35, 0.28, 'sawtooth', 0.12);
+      },
+      pickup() {
+        this.tone(660, 990, 0.1, 'triangle', 0.08);
+        this.tone(990, 1320, 0.12, 'triangle', 0.08, 0.06);
+      },
+      hurt() {
+        this.tone(180, 75, 0.16, 'square', 0.09);
+      },
+      bossClear() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.tone(f, f, 0.2, 'triangle', 0.1, i * 0.11);
+        });
+      }
+    };
+
+    document.getElementById('btnSound').addEventListener('click', () => {
+      Sound.enabled = !Sound.enabled;
+      document.getElementById('btnSound').textContent = Sound.enabled ? '🔊 音效' : '🔇 靜音';
+    });
+    document.getElementById('btnRestartTop').addEventListener('click', () => {
+      resetFullGame();
+    });
+
+    /* =========================================================================
+       2. 三大礦坑關卡與精彩劇情設定
+       ========================================================================= */
+    const STAGES = [
+      {
+        id: 1,
+        title: '第 1 關 · 碎石老礦道',
+        bgTop: '#241913',
+        bgMid: '#3b281d',
+        floorColor: '#2c1e16',
+        railColor: '#94a3b8',
+        lampColor: '#fbbf24',
+        wavesToBoss: 2,
+        boss: {
+          name: '碎岩工頭・巴隆',
+          hp: 950,
+          atk: 16,
+          speed: 105,
+          radius: 44,
+          color: '#78350f',
+          accent: '#f59e0b',
+          weapon: '重型碎石鑽',
+          defeatTitle: '你已經擊敗了【碎岩工頭・巴隆】！',
+          storyAfter: '巴隆手中的震動鑽頭應聲斷裂！他氣喘吁吁地指著礦道深處：「別以為這樣就結束了……第二層『熔岩銅礦脈』的爆破狂魔已經點燃了引信！」<br><br>小獅王在營火旁大口吃下熱騰騰的礦工便當，整理好六角鬃毛，準備深入更炙熱的坑道！',
+          rewardText: ['❤️ 生命完全回復', '⚔️ 獅爪攻擊力 +12', '⚡ 怒氣上限提升']
+        }
+      },
+      {
+        id: 2,
+        title: '第 2 關 · 熔岩銅礦脈',
+        bgTop: '#2b1210',
+        bgMid: '#4c1d18',
+        floorColor: '#331612',
+        railColor: '#f97316',
+        lampColor: '#fb7185',
+        wavesToBoss: 2,
+        boss: {
+          name: '爆破狂魔・史考特',
+          hp: 1550,
+          atk: 22,
+          speed: 125,
+          radius: 48,
+          color: '#7f1d1d',
+          accent: '#fb923c',
+          weapon: '雙管炸藥桶',
+          defeatTitle: '你已經擊敗了【爆破狂魔・史考特】！',
+          storyAfter: '隨著最後一串啞火的引信冒出白煙，史考特一屁股跌坐在礦車旁。通往最底層<strong>「地心水晶寶庫」</strong>的鐵閘門緩緩升起，耀眼的金光從裂縫中透出！<br><br>小獅王深吸一口氣，在礦泉水旁稍作歇息，即將迎戰守護黃金心臟的最終霸主！',
+          rewardText: ['❤️ 生命完全回復', '⚔️ 獅爪攻擊力 +16', '✨ 技能冷卻縮短']
+        }
+      },
+      {
+        id: 3,
+        title: '第 3 關 · 地心黃金寶庫',
+        bgTop: '#17152b',
+        bgMid: '#29224a',
+        floorColor: '#1e1b36',
+        railColor: '#fde047',
+        lampColor: '#38bdf8',
+        wavesToBoss: 2,
+        boss: {
+          name: '地心黃金巨像・奧雷斯',
+          hp: 2300,
+          atk: 28,
+          speed: 112,
+          radius: 56,
+          color: '#4338ca',
+          accent: '#fde047',
+          weapon: '黃金重錘',
+          defeatTitle: '你已經擊敗了【地心黃金巨像・奧雷斯】！',
+          storyAfter: '伴隨清脆的礦石共鳴聲，龐大的黃金巨像單膝跪地，胸口鑲嵌的<strong>「地心黃金心臟」</strong>化作溫暖光芒融入小獅王的鬃毛之中！整座九份山城礦坑重歸和平！',
+          rewardText: ['👑 黃金礦脈解放', '🏆 傳說小獅王稱號']
+        }
+      }
+    ];
+
+    /* =========================================================================
+       3. 遊戲核心狀態與畫布初始化
+       ========================================================================= */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const state = {
+      started: false,
+      paused: true,
+      stageIdx: 0,
+      wave: 1,
+      score: 0,
+      scrollX: 0,
+      shakeTimer: 0,
+      flashTimer: 0,
+      bossSpawned: false,
+      enemies: [],
+      hazards: [],     // 礦車、滾石、炸藥桶
+      pickups: [],     // 金礦、銅礦、煤炭、便當、頭燈
+      slashes: [],
+      particles: [],
+      floatTexts: [],
+      allyCooldowns: [0, 0, 0],
+      allyMaxCd: [10, 8, 9],
+      skillCd: 0,
+      skillMaxCd: 3.5,
+      headlampTimer: 0
+    };
+
+    const hero = {
+      x: 180,
+      y: H * 0.65,
+      vx: 0,
+      vy: 0,
+      radius: 26,
+      facing: 1,
+      hp: 220,
+      maxHp: 220,
+      sp: 40,
+      maxSp: 100,
+      atk: 36,
+      speed: 255,
+      invuln: 0,
+      attackAnim: 0,
+      dashTimer: 0,
+      walkCycle: 0
+    };
+
+    /* =========================================================================
+       4. 左下角類比搖桿 + 鍵盤操作同步
+       ========================================================================= */
+    const joyZone = document.getElementById('joystickZone');
+    const joyKnob = document.getElementById('joystickKnob');
+    const joyInput = { x: 0, y: 0, active: false, touchId: null };
+    const keys = {};
+
+    function updateJoystickVisual(dx, dy) {
+      const maxR = 36;
+      const dist = Math.hypot(dx, dy);
+      const clamped = dist > maxR ? maxR / dist : 1;
+      const kx = dx * clamped;
+      const ky = dy * clamped;
+      joyKnob.style.transform = `translate(${kx}px, ${ky}px)`;
+      joyInput.x = kx / maxR;
+      joyInput.y = ky / maxR;
+    }
+
+    function resetJoystick() {
+      joyInput.active = false;
+      joyInput.touchId = null;
+      joyInput.x = 0;
+      joyInput.y = 0;
+      joyKnob.style.transform = 'translate(0px, 0px)';
+    }
+
+    joyZone.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      joyZone.setPointerCapture(e.pointerId);
+      joyInput.active = true;
+      joyInput.touchId = e.pointerId;
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      updateJoystickVisual(e.clientX - cx, e.clientY - cy);
+    });
+    joyZone.addEventListener('pointermove', (e) => {
+      if (!joyInput.active || e.pointerId !== joyInput.touchId) return;
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      updateJoystickVisual(e.clientX - cx, e.clientY - cy);
+    });
+    joyZone.addEventListener('pointerup', (e) => {
+      if (e.pointerId === joyInput.touchId) resetJoystick();
+    });
+    joyZone.addEventListener('pointercancel', resetJoystick);
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (state.paused) return;
+      if (e.code === 'KeyJ' || e.code === 'KeyZ') triggerAttack();
+      if (e.code === 'KeyK' || e.code === 'KeyX') triggerDashSkill();
+      if (e.code === 'KeyC') triggerUlt();
+      if (e.code === 'Digit1') triggerAlly(0);
+      if (e.code === 'Digit2') triggerAlly(1);
+      if (e.code === 'Digit3') triggerAlly(2);
+    });
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
+
+    /* =========================================================================
+       5. 關卡波次、礦坑障礙物與 Boss 生成邏輯
+       ========================================================================= */
+    function getPlayBounds() {
+      const topY = Math.max(115, H * 0.34);
+      const bottomY = H - 110;
+      return { topY, bottomY };
+    }
+
+    function spawnWaveEnemies() {
+      const st = STAGES[state.stageIdx];
+      const { topY, bottomY } = getPlayBounds();
+      const count = 3 + state.stageIdx + state.wave;
+      const types = ['bat', 'goblin', 'golem'];
+
+      for (let i = 0; i < count; i++) {
+        const type = types[(i + state.stageIdx) % types.length];
+        const y = topY + 25 + Math.random() * Math.max(40, bottomY - topY - 50);
+        const x = W + 60 + i * 95;
+        if (type === 'bat') {
+          state.enemies.push({
+            type: 'bat',
+            name: '礦洞毒蝠',
+            x, y,
+            hp: 75 + state.stageIdx * 35,
+            maxHp: 75 + state.stageIdx * 35,
+            atk: 10 + state.stageIdx * 3,
+            speed: 145 + state.stageIdx * 15,
+            radius: 20,
+            hitFlash: 0,
+            atkCd: 1.2
+          });
+        } else if (type === 'goblin') {
+          state.enemies.push({
+            type: 'goblin',
+            name: '奪金地精',
+            x, y,
+            hp: 115 + state.stageIdx * 45,
+            maxHp: 115 + state.stageIdx * 45,
+            atk: 13 + state.stageIdx * 4,
+            speed: 115 + state.stageIdx * 12,
+            radius: 24,
+            hitFlash: 0,
+            atkCd: 1.4
+          });
+        } else {
+          state.enemies.push({
+            type: 'golem',
+            name: '黑曜岩魔',
+            x, y,
+            hp: 170 + state.stageIdx * 60,
+            maxHp: 170 + state.stageIdx * 60,
+            atk: 17 + state.stageIdx * 5,
+            speed: 82 + state.stageIdx * 10,
+            radius: 30,
+            hitFlash: 0,
+            atkCd: 1.7
+          });
+        }
+      }
+
+      // 同時在礦道上放置礦石與障礙物（礦車、炸藥桶、滾石）
+      spawnMineObjects();
+    }
+
+    function spawnMineObjects() {
+      const { topY, bottomY } = getPlayBounds();
+      // 礦石與補給品
+      const oreKinds = ['gold', 'copper', 'coal', 'bento', 'lamp'];
+      for (let i = 0; i < 4; i++) {
+        const kind = i === 3 ? (Math.random() < 0.55 ? 'bento' : 'lamp') : oreKinds[i % 3];
+        state.pickups.push({
+          kind,
+          x: 240 + Math.random() * Math.max(200, W - 340),
+          y: topY + 20 + Math.random() * Math.max(40, bottomY - topY - 40),
+          bob: Math.random() * 6
+        });
+      }
+
+      // 礦坑障礙物：失控礦車 / 爆裂炸藥桶 / 落石堆
+      const hazCount = 2 + state.stageIdx;
+      for (let i = 0; i < hazCount; i++) {
+        const isCart = i % 2 === 0;
+        state.hazards.push({
+          type: isCart ? 'cart' : 'barrel',
+          x: isCart ? W + 120 + i * 260 : 320 + i * 220,
+          y: topY + 30 + Math.random() * Math.max(40, bottomY - topY - 60),
+          vx: isCart ? -(190 + state.stageIdx * 35) : 0,
+          radius: 22,
+          hp: isCart ? 999 : 40
+        });
+      }
+    }
+
+    function spawnStageBoss() {
+      const st = STAGES[state.stageIdx];
+      const bCfg = st.boss;
+      const { topY, bottomY } = getPlayBounds();
+      state.bossSpawned = true;
+      state.enemies.push({
+        isBoss: true,
+        type: 'boss',
+        name: bCfg.name,
+        x: W - 150,
+        y: (topY + bottomY) * 0.5,
+        hp: bCfg.hp,
+        maxHp: bCfg.hp,
+        atk: bCfg.atk,
+        speed: bCfg.speed,
+        radius: bCfg.radius,
+        color: bCfg.color,
+        accent: bCfg.accent,
+        hitFlash: 0,
+        atkCd: 1.5,
+        skillTimer: 3.2
+      });
+
+      const bossBox = document.getElementById('bossBarBox');
+      bossBox.classList.add('active');
+      document.getElementById('bossNameLabel').textContent = `👑 ${bCfg.name}`;
+      updateHud();
+      addFloatText(W * 0.5, H * 0.35, `⚠️ 頭目現身：${bCfg.name}！`, '#fda4af', 22);
+      Sound.boom();
+      state.shakeTimer = 0.45;
+    }
+
+    /* =========================================================================
+       6. 動作技能系統 (普攻連擊 / 旋風爪 / 獅王吼大絕 / 3張夥伴道具卡)
+       ========================================================================= */
+    function addFloatText(x, y, text, color = '#fde047', size = 16) {
+      state.floatTexts.push({ x, y, text, color, size, life: 0.95 });
+    }
+
+    function spawnParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 60 + Math.random() * 180;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          color,
+          size: 3 + Math.random() * 4,
+          life: 0.35 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function damageEnemiesInArea(cx, cy, range, dmg, knockback = 28, hitColor = '#fbbf24') {
+      let hitCount = 0;
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        const dist = Math.hypot(e.x - cx, e.y - cy);
+        if (dist <= range + e.radius) {
+          hitCount++;
+          const crit = Math.random() < 0.22;
+          const finalDmg = Math.round(dmg * (crit ? 1.45 : 1));
+          e.hp -= finalDmg;
+          e.hitFlash = 0.14;
+          if (!e.isBoss) {
+            const ang = Math.atan2(e.y - hero.y, e.x - hero.x);
+            e.x += Math.cos(ang) * knockback;
+            e.y += Math.sin(ang) * knockback;
+          }
+          spawnParticles(e.x, e.y, hitColor, 8);
+          addFloatText(
+            e.x,
+            e.y - e.radius - 8,
+            crit ? `💥 ${finalDmg}!` : `-${finalDmg}`,
+            crit ? '#fde047' : '#ffffff',
+            crit ? 20 : 16
+          );
+          hero.sp = Math.min(hero.maxSp, hero.sp + 7);
+
+          if (e.hp <= 0) {
+            handleEnemyDefeated(i);
+          }
+        }
+      }
+
+      // 也能擊破礦道上的爆裂炸藥桶引發連鎖爆炸！
+      for (let i = state.hazards.length - 1; i >= 0; i--) {
+        const hz = state.hazards[i];
+        if (hz.type === 'barrel' && Math.hypot(hz.x - cx, hz.y - cy) <= range + hz.radius) {
+          state.hazards.splice(i, 1);
+          Sound.boom();
+          state.shakeTimer = 0.35;
+          spawnParticles(hz.x, hz.y, '#f97316', 22);
+          addFloatText(hz.x, hz.y - 20, '🧨 炸藥桶引爆！', '#fb923c', 18);
+          damageEnemiesInArea(hz.x, hz.y, 135, 110 + state.stageIdx * 30, 45, '#fb923c');
+        }
+      }
+      return hitCount;
+    }
+
+    function triggerAttack() {
+      if (state.paused) return;
+      Sound.claw();
+      hero.attackAnim = 0.22;
+      const reachX = hero.x + hero.facing * 56;
+      state.slashes.push({
+        x: reachX,
+        y: hero.y,
+        facing: hero.facing,
+        radius: 64,
+        color: '#fde047',
+        life: 0.18
+      });
+      damageEnemiesInArea(reachX, hero.y, 68, hero.atk, 24, '#fde047');
+      updateHud();
+    }
+
+    function triggerDashSkill() {
+      if (state.paused || state.skillCd > 0) return;
+      Sound.dash();
+      state.skillCd = state.skillMaxCd;
+      hero.dashTimer = 0.22;
+      hero.invuln = 0.35;
+      hero.x += hero.facing * 95;
+      state.slashes.push({
+        x: hero.x,
+        y: hero.y,
+        facing: hero.facing,
+        radius: 92,
+        color: '#38bdf8',
+        life: 0.26,
+        spin: true
+      });
+      spawnParticles(hero.x, hero.y, '#38bdf8', 16);
+      damageEnemiesInArea(hero.x, hero.y, 96, Math.round(hero.atk * 1.75), 42, '#38bdf8');
+      updateHud();
+    }
+
+    function triggerUlt() {
+      if (state.paused || hero.sp < hero.maxSp) return;
+      Sound.ult();
+      hero.sp = 0;
+      hero.invuln = 0.8;
+      state.shakeTimer = 0.55;
+      state.flashTimer = 0.35;
+      addFloatText(hero.x, hero.y - 52, '🦁 獅王黃金咆哮！！', '#fde047', 23);
+      spawnParticles(hero.x, hero.y, '#facc15', 36);
+      damageEnemiesInArea(hero.x, hero.y, 460, Math.round(hero.atk * 3.4), 60, '#facc15');
+      updateHud();
+    }
+
+    function triggerAlly(idx) {
+      if (state.paused || state.allyCooldowns[idx] > 0) return;
+      state.allyCooldowns[idx] = state.allyMaxCd[idx];
+
+      if (idx === 0) {
+        // 1：礦工便當（回復 45% 生命 + 短暫無敵護盾）
+        Sound.pickup();
+        const heal = Math.round(hero.maxHp * 0.45);
+        hero.hp = Math.min(hero.maxHp, hero.hp + heal);
+        hero.invuln = 1.2;
+        addFloatText(hero.x, hero.y - 40, `🍱 礦工便當 +${heal} HP`, '#6ee7b7', 18);
+        spawnParticles(hero.x, hero.y, '#34d399', 16);
+      } else if (idx === 1) {
+        // 2：爆破炸藥（前方大範圍爆破）
+        Sound.boom();
+        state.shakeTimer = 0.4;
+        const bx = hero.x + hero.facing * 140;
+        spawnParticles(bx, hero.y, '#fb923c', 28);
+        addFloatText(bx, hero.y - 30, '🧨 定向爆破！', '#fb923c', 19);
+        damageEnemiesInArea(bx, hero.y, 165, Math.round(hero.atk * 2.5), 50, '#fb923c');
+      } else if (idx === 2) {
+        // 3：老礦工援護（十字鎬重擊 + 補充 35 怒氣）
+        Sound.claw();
+        state.shakeTimer = 0.3;
+        hero.sp = Math.min(hero.maxSp, hero.sp + 35);
+        addFloatText(hero.x, hero.y - 42, '⛏️ 老礦工重錘援護！', '#38bdf8', 18);
+        damageEnemiesInArea(hero.x + hero.facing * 95, hero.y, 145, Math.round(hero.atk * 2.1), 55, '#38bdf8');
+      }
+      updateHud();
+    }
+
+    /* =========================================================================
+       7. 擊敗敵人與【每打完一個 Boss 暫停畫面、顯示擊敗頭目並休息】機制
+       ========================================================================= */
+    function handleEnemyDefeated(idx) {
+      const e = state.enemies[idx];
+      state.enemies.splice(idx, 1);
+      state.score += e.isBoss ? 1000 : 120;
+      spawnParticles(e.x, e.y, e.isBoss ? '#fde047' : '#fb7185', e.isBoss ? 38 : 14);
+
+      if (e.isBoss) {
+        // 隱藏 Boss 血條，立即暫停遊戲並彈出休息與戰報視窗！
+        document.getElementById('bossBarBox').classList.remove('active');
+        Sound.bossClear();
+        onBossDefeatedPause();
+      } else if (state.enemies.length === 0 && !state.bossSpawned) {
+        const st = STAGES[state.stageIdx];
+        if (state.wave < st.wavesToBoss) {
+          state.wave++;
+          addFloatText(W * 0.5, H * 0.4, `⛏️ 深入礦坑第 ${state.wave} 波！`, '#fde047', 19);
+          setTimeout(() => {
+            if (!state.paused) spawnWaveEnemies();
+          }, 700);
+        } else {
+          spawnStageBoss();
+        }
+      }
+    }
+
+    function onBossDefeatedPause() {
+      state.paused = true;
+      const st = STAGES[state.stageIdx];
+      const bCfg = st.boss;
+
+      // 給予頭目討伐成長獎勵並讓玩家在營火休息回滿狀態
+      hero.maxHp += 35;
+      hero.hp = hero.maxHp;
+      hero.atk += state.stageIdx === 0 ? 12 : 16;
+
+      document.getElementById('hudLv').textContent = state.stageIdx + 2;
+      document.getElementById('defeatedBossTitle').textContent = bCfg.defeatTitle;
+      document.getElementById('bossStoryText').innerHTML = bCfg.storyAfter;
+
+      const rewardRow = document.getElementById('bossRewardRow');
+      rewardRow.innerHTML = bCfg.rewardText
+        .map(txt => `<span class="reward-pill">${txt}</span>`)
+        .join('');
+
+      const nextBtn = document.getElementById('btnNextStage');
+      if (state.stageIdx < STAGES.length - 1) {
+        nextBtn.textContent = `🔥 休息完畢，前往第 ${state.stageIdx + 2} 關礦坑 ➔`;
+      } else {
+        nextBtn.textContent = '👑 捧起地心黃金心臟，完成冒險！';
+      }
+
+      updateHud();
+      document.getElementById('bossPauseModal').classList.add('open');
+    }
+
+    function proceedNextStage() {
+      Sound.pickup();
+      document.getElementById('bossPauseModal').classList.remove('open');
+
+      if (state.stageIdx >= STAGES.length - 1) {
+        showFinalVictory();
+        return;
+      }
+
+      state.stageIdx++;
+      state.wave = 1;
+      state.bossSpawned = false;
+      state.enemies = [];
+      state.hazards = [];
+      state.pickups = [];
+      hero.x = 160;
+      hero.y = H * 0.62;
+      hero.hp = hero.maxHp;
+
+      document.getElementById('stageBanner').textContent = STAGES[state.stageIdx].title;
+      state.paused = false;
+      spawnWaveEnemies();
+      updateHud();
+    }
+
+    function showFinalVictory() {
+      state.paused = true;
+      document.getElementById('endBadge').textContent = '👑 九份黃金礦脈全破關';
+      document.getElementById('endTitle').textContent = '傳說小獅王制霸全礦坑！';
+      document.getElementById('endStory').innerHTML = `
+        小獅王一路擊破了<strong>【碎岩工頭・巴隆】、【爆破狂魔・史考特】</strong>與<strong>【地心黃金巨像・奧雷斯】</strong>，成功奪回守護山城的「地心黃金心臟」！<br><br>
+        🏅 最終冒險積分：<strong>${state.score} PT</strong><br>
+        🦁 小獅王最終戰力：<strong>LV.${state.stageIdx + 2}（攻擊 ${hero.atk} / 生命 ${hero.maxHp}）</strong>
+      `;
+      document.getElementById('endModal').classList.add('open');
+    }
+
+    function showGameOver() {
+      state.paused = true;
+      Sound.hurt();
+      document.getElementById('endBadge').textContent = '⛏️ 體力耗盡';
+      document.getElementById('endTitle').textContent = '小獅王在礦坑中力盡倒下了…';
+      document.getElementById('endStory').innerHTML = `
+        黑暗礦脈的機關與頭目十分兇猛！別氣餒，善用左下角搖桿閃避礦車，並適時點擊底部 <strong>[1] 礦工便當</strong> 回血、<strong>[2] 爆破炸藥</strong> 清場，一定能奪回黃金心臟！<br><br>
+        🏅 本次冒險積分：<strong>${state.score} PT</strong>
+      `;
+      document.getElementById('endModal').classList.add('open');
+    }
+
+    function startGame() {
+      Sound.init();
+      Sound.pickup();
+      document.getElementById('introModal').classList.remove('open');
+      state.started = true;
+      state.paused = false;
+      spawnWaveEnemies();
+      updateHud();
+    }
+
+    function resetFullGame() {
+      document.getElementById('endModal').classList.remove('open');
+      document.getElementById('bossPauseModal').classList.remove('open');
+      document.getElementById('bossBarBox').classList.remove('active');
+
+      state.stageIdx = 0;
+      state.wave = 1;
+      state.score = 0;
+      state.bossSpawned = false;
+      state.enemies = [];
+      state.hazards = [];
+      state.pickups = [];
+      state.slashes = [];
+      state.particles = [];
+      state.floatTexts = [];
+      state.allyCooldowns = [0, 0, 0];
+      state.skillCd = 0;
+      state.headlampTimer = 0;
+
+      hero.x = 160;
+      hero.y = H * 0.62;
+      hero.maxHp = 220;
+      hero.hp = 220;
+      hero.sp = 40;
+      hero.atk = 36;
+      hero.invuln = 0;
+
+      document.getElementById('hudLv').textContent = '1';
+      document.getElementById('stageBanner').textContent = STAGES[0].title;
+      state.paused = false;
+      spawnWaveEnemies();
+      updateHud();
+    }
+
+    /* =========================================================================
+       8. HUD 同步更新
+       ========================================================================= */
+    function updateHud() {
+      document.getElementById('hudScore').textContent = `${state.score} PT`;
+      document.getElementById('hpBar').style.width = `${Math.max(0, (hero.hp / hero.maxHp) * 100)}%`;
+      document.getElementById('spBar').style.width = `${Math.min(100, (hero.sp / hero.maxSp) * 100)}%`;
+
+      const ultBtn = document.getElementById('btnUlt');
+      if (hero.sp >= hero.maxSp) ultBtn.classList.add('ready');
+      else ultBtn.classList.remove('ready');
+
+      const skillMask = document.getElementById('skillCdMask');
+      if (state.skillCd > 0) {
+        skillMask.classList.add('active');
+        skillMask.textContent = state.skillCd.toFixed(1);
+      } else {
+        skillMask.classList.remove('active');
+      }
+
+      for (let i = 0; i < 3; i++) {
+        const m = document.getElementById(`cdMask${i}`);
+        if (state.allyCooldowns[i] > 0) {
+          m.classList.add('active');
+          m.textContent = Math.ceil(state.allyCooldowns[i]);
+        } else {
+          m.classList.remove('active');
+        }
+      }
+
+      const boss = state.enemies.find(e => e.isBoss);
+      if (boss) {
+        document.getElementById('bossHpText').textContent = `${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}`;
+        document.getElementById('bossHpFill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+      }
+    }
+
+    /* =========================================================================
+       9. 畫面繪製：礦坑坑道背景、六角鬃毛小獅王、礦工道具與怪物
+       ========================================================================= */
+    function drawMineBackground() {
+      const st = STAGES[state.stageIdx];
+      const { topY, bottomY } = getPlayBounds();
+
+      // 岩壁背景漸層
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, topY);
+      bgGrad.addColorStop(0, st.bgTop);
+      bgGrad.addColorStop(1, st.bgMid);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, topY);
+
+      // 岩壁上的金礦、銅礦、煤炭礦脈結晶
+      const veinGap = 240;
+      const offset = (state.scrollX * 0.4) % veinGap;
+      for (let x = -offset; x < W + veinGap; x += veinGap) {
+        // 木頭坑道支撐架
+        ctx.fillStyle = '#451a03';
+        ctx.fillRect(x, 0, 18, topY);
+        ctx.fillRect(x - 12, 54, veinGap, 14);
+
+        // 礦燈
+        ctx.fillStyle = st.lampColor;
+        ctx.beginPath();
+        ctx.arc(x + 9, 76, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.14)';
+        ctx.beginPath();
+        ctx.arc(x + 9, 76, 36, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 鑲嵌在岩壁上的金礦與銅礦
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(x + 85, topY - 46);
+        ctx.lineTo(x + 98, topY - 62);
+        ctx.lineTo(x + 112, topY - 44);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(x + 165, topY - 36, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 礦坑行走地面
+      ctx.fillStyle = st.floorColor;
+      ctx.fillRect(0, topY, W, H - topY);
+
+      // 礦車鐵軌與枕木裝飾
+      const railY1 = topY + (bottomY - topY) * 0.35;
+      const railY2 = topY + (bottomY - topY) * 0.78;
+      [railY1, railY2].forEach(ry => {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        for (let sx = 0; sx < W; sx += 44) {
+          ctx.fillRect(sx, ry - 4, 14, 16);
+        }
+        ctx.fillStyle = st.railColor;
+        ctx.globalAlpha = 0.35;
+        ctx.fillRect(0, ry, W, 2.5);
+        ctx.fillRect(0, ry + 8, W, 2.5);
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    function drawLionHero() {
+      ctx.save();
+      ctx.translate(hero.x, hero.y);
+
+      // 頭燈探照光束
+      if (state.headlampTimer > 0) {
+        const grad = ctx.createLinearGradient(0, -18, hero.facing * 240, -10);
+        grad.addColorStop(0, 'rgba(254, 240, 138, 0.42)');
+        grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, -22);
+        ctx.lineTo(hero.facing * 240, -75);
+        ctx.lineTo(hero.facing * 240, 55);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 地面陰影
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, 26, 22, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (hero.invuln > 0 && Math.floor(performance.now() / 60) % 2 === 0) {
+        ctx.globalAlpha = 0.55;
+      }
+
+      ctx.scale(hero.facing, 1);
+      const bob = Math.abs(Math.sin(hero.walkCycle)) * 3;
+      ctx.translate(0, -bob);
+
+      const dark = '#241409';
+      const mane = '#4A2E1B';
+      const cream = '#F7E6C4';
+
+      // 細長小尾巴
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-11, 8);
+      ctx.quadraticCurveTo(-24, 2, -26, -8);
+      ctx.stroke();
+      ctx.fillStyle = mane;
+      ctx.beginPath();
+      ctx.arc(-26, -9, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 雙腳
+      const legSwing = Math.sin(hero.walkCycle) * 4;
+      ctx.fillStyle = cream;
+      ctx.beginPath();
+      ctx.roundRect(-10, 12 + legSwing * 0.5, 8, 12, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(2, 12 - legSwing * 0.5, 8, 12, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // 奶油色身體
+      ctx.fillStyle = cream;
+      ctx.beginPath();
+      ctx.roundRect(-13, -3, 26, 18, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // 六角形深棕色大鬃毛
+      const my = -21;
+      const rw = 24;
+      const rh = 20;
+      ctx.fillStyle = mane;
+      ctx.beginPath();
+      ctx.moveTo(-rw * 0.54, my - rh);
+      ctx.lineTo(rw * 0.54, my - rh);
+      ctx.lineTo(rw, my);
+      ctx.lineTo(rw * 0.54, my + rh);
+      ctx.lineTo(-rw * 0.54, my + rh);
+      ctx.lineTo(-rw, my);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 小圓耳與奶油色小臉
+      ctx.fillStyle = cream;
+      ctx.beginPath();
+      ctx.arc(-11, my - 9, 5, 0, Math.PI * 2);
+      ctx.arc(11, my - 9, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.roundRect(-15, my - 11, 30, 23, 11);
+      ctx.fill();
+      ctx.stroke();
+
+      // 五官
+      ctx.fillStyle = dark;
+      ctx.beginPath();
+      ctx.roundRect(-4, my - 3, 2.8, 5, 1.4);
+      ctx.roundRect(6, my - 3, 2.8, 5, 1.4);
+      ctx.fill();
+
+      ctx.fillStyle = mane;
+      ctx.beginPath();
+      ctx.ellipse(2.5, my + 4.5, 4, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 舉起的小手（攻擊時揮爪）
+      const punchX = hero.attackAnim > 0 ? 10 : 0;
+      ctx.fillStyle = cream;
+      ctx.beginPath();
+      ctx.roundRect(8 + punchX, -10, 7, 13, 3.5);
+      ctx.fill();
+      ctx.stroke();
+
+      // 頭頂礦工頭燈帽
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(0, my - 18, 10, Math.PI, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(9, my - 21, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawEntities() {
+      // 1. 地面礦石與道具
+      state.pickups.forEach(pk => {
+        const y = pk.y + Math.sin(performance.now() * 0.005 + pk.bob) * 4;
+        ctx.save();
+        ctx.translate(pk.x, y);
+        if (pk.kind === 'bento') {
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-14, -10, 28, 20, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(1, -6, 10, 12);
+        } else if (pk.kind === 'lamp') {
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(0, 0, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🔦', 0, 1);
+        } else {
+          ctx.fillStyle = pk.kind === 'gold' ? '#fbbf24' : (pk.kind === 'copper' ? '#f97316' : '#52525b');
+          ctx.strokeStyle = '#18181b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, -11);
+          ctx.lineTo(11, 0);
+          ctx.lineTo(0, 11);
+          ctx.lineTo(-11, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // 2. 礦坑障礙物（失控礦車 / 炸藥桶）
+      state.hazards.forEach(hz => {
+        ctx.save();
+        ctx.translate(hz.x, hz.y);
+        if (hz.type === 'cart') {
+          ctx.fillStyle = '#475569';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-24, -16, 48, 26, 5);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(-8, -16, 8, Math.PI, 0);
+          ctx.arc(8, -16, 7, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(-13, 12, 6, 0, Math.PI * 2);
+          ctx.arc(13, 12, 6, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#dc2626';
+          ctx.strokeStyle = '#450a0a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-16, -20, 32, 38, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '900 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('TNT', 0, 3);
+        }
+        ctx.restore();
+      });
+
+      // 3. 怪物與關卡大頭目
+      state.enemies.forEach(e => {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+
+        // 陰影
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(0, e.radius * 0.9, e.radius * 0.85, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (e.hitFlash > 0) {
+          ctx.filter = 'brightness(2.2)';
+        }
+
+        if (e.isBoss) {
+          // 關卡頭目造型
+          ctx.fillStyle = e.color;
+          ctx.strokeStyle = e.accent;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.roundRect(-e.radius * 0.85, -e.radius * 0.9, e.radius * 1.7, e.radius * 1.7, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          // 頭目王冠與怒眼
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(-20, -e.radius * 0.9);
+          ctx.lineTo(-10, -e.radius * 1.25);
+          ctx.lineTo(0, -e.radius * 0.95);
+          ctx.lineTo(10, -e.radius * 1.25);
+          ctx.lineTo(20, -e.radius * 0.9);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(-14, -8, 6, 0, Math.PI * 2);
+          ctx.arc(14, -8, 6, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // 小怪造型
+          ctx.fillStyle = e.type === 'bat' ? '#6d28d9' : (e.type === 'goblin' ? '#15803d' : '#334155');
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fca5a5';
+          ctx.beginPath();
+          ctx.arc(-7, -4, 3.5, 0, Math.PI * 2);
+          ctx.arc(7, -4, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 小怪迷你血條
+          const bw = 38;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(-bw / 2, -e.radius - 12, bw, 5);
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(-bw / 2, -e.radius - 12, bw * Math.max(0, e.hp / e.maxHp), 5);
+        }
+
+        ctx.restore();
+      });
+
+      // 4. 獅爪揮擊光效
+      state.slashes.forEach(s => {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.globalAlpha = Math.max(0, s.life * 4);
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        if (s.spin) {
+          ctx.arc(0, 0, s.radius, 0, Math.PI * 2);
+        } else {
+          const startAng = s.facing > 0 ? -0.9 : Math.PI - 0.9;
+          ctx.arc(0, 0, s.radius, startAng, startAng + 1.8);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 5. 粒子與浮動傷害數字
+      state.particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life * 2);
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+        ctx.globalAlpha = 1;
+      });
+
+      state.floatTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = `900 ${ft.size}px "Microsoft JhengHei", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 3.5;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
+    /* =========================================================================
+       10. 主迴圈更新
+       ========================================================================= */
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (!state.paused) {
+        update(dt);
+      }
+
+      ctx.save();
+      if (state.shakeTimer > 0) {
+        const mag = state.shakeTimer * 18;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+
+      drawMineBackground();
+      drawEntities();
+      drawLionHero();
+
+      if (state.flashTimer > 0) {
+        ctx.fillStyle = `rgba(254, 240, 138, ${state.flashTimer * 0.7})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+      ctx.restore();
+
+      requestAnimationFrame(loop);
+    }
+
+    function update(dt) {
+      const { topY, bottomY } = getPlayBounds();
+
+      // 合併搖桿與鍵盤方向輸入
+      let mx = joyInput.x;
+      let my = joyInput.y;
+      if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+      if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+
+      const len = Math.hypot(mx, my);
+      if (len > 1) {
+        mx /= len;
+        my /= len;
+      }
+
+      if (Math.abs(mx) > 0.08) hero.facing = mx > 0 ? 1 : -1;
+      if (len > 0.08) {
+        hero.walkCycle += dt * 13;
+        state.scrollX += Math.max(0, mx) * hero.speed * dt;
+      }
+
+      hero.x = Math.max(46, Math.min(W - 46, hero.x + mx * hero.speed * dt));
+      hero.y = Math.max(topY + 18, Math.min(bottomY, hero.y + my * hero.speed * dt));
+
+      if (hero.invuln > 0) hero.invuln = Math.max(0, hero.invuln - dt);
+      if (hero.attackAnim > 0) hero.attackAnim = Math.max(0, hero.attackAnim - dt);
+      if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+      if (state.flashTimer > 0) state.flashTimer = Math.max(0, state.flashTimer - dt);
+      if (state.headlampTimer > 0) state.headlampTimer = Math.max(0, state.headlampTimer - dt);
+
+      if (state.skillCd > 0) state.skillCd = Math.max(0, state.skillCd - dt);
+      for (let i = 0; i < 3; i++) {
+        if (state.allyCooldowns[i] > 0) {
+          state.allyCooldowns[i] = Math.max(0, state.allyCooldowns[i] - dt);
+        }
+      }
+
+      // 拾取礦石與礦工道具
+      for (let i = state.pickups.length - 1; i >= 0; i--) {
+        const pk = state.pickups[i];
+        if (Math.hypot(pk.x - hero.x, pk.y - hero.y) < 38) {
+          Sound.pickup();
+          if (pk.kind === 'bento') {
+            const heal = 45;
+            hero.hp = Math.min(hero.maxHp, hero.hp + heal);
+            addFloatText(pk.x, pk.y - 14, `🍱 便當 +${heal} HP`, '#6ee7b7');
+          } else if (pk.kind === 'lamp') {
+            state.headlampTimer = 10;
+            hero.sp = Math.min(hero.maxSp, hero.sp + 25);
+            addFloatText(pk.x, pk.y - 14, '🔦 頭燈照亮 +25 怒氣', '#fde047');
+          } else {
+            const pts = pk.kind === 'gold' ? 150 : (pk.kind === 'copper' ? 90 : 50);
+            state.score += pts;
+            hero.sp = Math.min(hero.maxSp, hero.sp + 12);
+            addFloatText(pk.x, pk.y - 14, `+${pts} PT`, '#fbbf24');
+          }
+          state.pickups.splice(i, 1);
+        }
+      }
+
+      // 礦坑障礙物移動與碰撞
+      for (let i = state.hazards.length - 1; i >= 0; i--) {
+        const hz = state.hazards[i];
+        hz.x += hz.vx * dt;
+        if (hz.x < -80) {
+          hz.x = W + 90;
+        }
+        if (Math.hypot(hz.x - hero.x, hz.y - hero.y) < hz.radius + hero.radius - 6 && hero.invuln <= 0) {
+          hero.hp = Math.max(0, hero.hp - 18);
+          hero.invuln = 0.85;
+          Sound.hurt();
+          state.shakeTimer = 0.25;
+          addFloatText(hero.x, hero.y - 28, '-18 撞到礦車!', '#fda4af');
+          if (hero.hp <= 0) {
+            showGameOver();
+            return;
+          }
+        }
+      }
+
+      // 怪物與頭目 AI 追擊與攻擊
+      for (let i = state.enemies.length - 1; i >= 0; i--) {
+        const e = state.enemies[i];
+        if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+
+        const dx = hero.x - e.x;
+        const dy = hero.y - e.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > e.radius + hero.radius - 4) {
+          e.x += (dx / dist) * e.speed * dt;
+          e.y += (dy / dist) * e.speed * dt;
+        } else {
+          e.atkCd -= dt;
+          if (e.atkCd <= 0 && hero.invuln <= 0) {
+            e.atkCd = e.isBoss ? 1.25 : 1.45;
+            hero.hp = Math.max(0, hero.hp - e.atk);
+            hero.invuln = 0.65;
+            Sound.hurt();
+            state.shakeTimer = 0.22;
+            addFloatText(hero.x, hero.y - 32, `-${e.atk}`, '#f43f5e', 18);
+            if (hero.hp <= 0) {
+              showGameOver();
+              return;
+            }
+          }
+        }
+
+        // Boss 專屬重擊衝鋒技能
+        if (e.isBoss) {
+          e.skillTimer -= dt;
+          if (e.skillTimer <= 0) {
+            e.skillTimer = 3.6;
+            if (dist > 1) {
+              e.x += (dx / dist) * 75;
+              e.y += (dy / dist) * 75;
+              spawnParticles(e.x, e.y, e.accent, 14);
+              addFloatText(e.x, e.y - e.radius - 16, '⚡ 頭目重擊突進！', '#fda4af', 15);
+            }
+          }
+        }
+      }
+
+      // 特效與浮動文字更新
+      for (let i = state.slashes.length - 1; i >= 0; i--) {
+        state.slashes[i].life -= dt;
+        if (state.slashes[i].life <= 0) state.slashes.splice(i, 1);
+      }
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+      for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+        const ft = state.floatTexts[i];
+        ft.y -= 34 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) state.floatTexts.splice(i, 1);
+      }
+
+      updateHud();
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
