@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D 英雄骨架動作原型</title>
+    <title>3D 奇幻小鎮冒險原型</title>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
         body, html {
             margin: 0; padding: 0; width: 100%; height: 100%;
-            overflow: hidden; background-color: #1a1a2e;
+            overflow: hidden; background-color: #1a2639;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             touch-action: none;
         }
@@ -30,8 +30,8 @@
         #joystick-zone {
             position: absolute; bottom: 30px; left: 30px;
             width: 120px; height: 120px;
-            background: rgba(255, 255, 255, 0.12);
-            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.35);
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
         }
@@ -64,7 +64,7 @@
             position: absolute; inset: 0; background: #16213e;
             color: #fff; display: flex; flex-direction: column;
             align-items: center; justify-content: center; z-index: 99;
-            font-size: 18px;
+            font-size: 18px; text-align: center; padding: 20px;
         }
     </style>
     <script type="importmap">
@@ -78,14 +78,14 @@
 </head>
 <body>
 
-<div id="loading">正在載入 hero.glb 3D 模型與骨架...</div>
+<div id="loading">正在載入 3D 角色與奇幻小鎮地圖...</div>
 
 <div id="hud">
-    <div><strong>操作說明：</strong></div>
-    <div>🕹️ 移動：左下搖桿 或 鍵盤 WASD / 方向鍵</div>
+    <div><strong>奇幻小鎮 3D 冒險：</strong></div>
+    <div>🕹️ 移動：左下搖桿 或 WASD / 方向鍵</div>
     <div>⚔️ 攻擊：右下「攻擊」 或 滑鼠左鍵 / J鍵</div>
     <div>🦘 跳躍：右下「跳躍」 或 空白鍵</div>
-    <div>🏠 視角：<strong>雙擊畫面</strong> 切換放大鎖定 / 全景</div>
+    <div>🏠 視角：<strong>雙擊畫面</strong> 切換特寫放大 / 全景</div>
     <div id="zoom-badge">目前視角：標準跟隨</div>
 </div>
 
@@ -104,90 +104,102 @@
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-    // 1. 初始化場景、相機與渲染器
+    // 1. 初始化場景、藍天霧氣與相機
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x16213e);
-    scene.fog = new THREE.Fog(0x16213e, 10, 35);
+    scene.background = new THREE.Color(0x87ceeb); // 晴朗天空藍
+    scene.fog = new THREE.FogExp2(0x87ceeb, 0.012);
 
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // 2. 燈光設置
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444466, 1.2);
-    hemiLight.position.set(0, 20, 0);
+    // 2. 戶外日光照明
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x557744, 1.3);
+    hemiLight.position.set(0, 30, 0);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 2.0);
-    dirLight.position.set(5, 12, 8);
+    const dirLight = new THREE.DirectionalLight(0xfff5e4, 2.2);
+    dirLight.position.set(18, 30, 15);
     dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 1024;
-    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 80;
+    const d = 28;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
     scene.add(dirLight);
 
-    // 3. 搭建測試競技場地板與參考建築（房子）
-    const floorGeo = new THREE.PlaneGeometry(40, 40);
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x0f3460, roughness: 0.8 });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    scene.add(floor);
+    // 3. 載入器與場景物件管理
+    const loader = new GLTFLoader();
+    const mapColliders = []; // 存放可踩踏的地形網格
+    const targets = [];      // 訓練木樁目標
+    let mapLoaded = false;
+    let heroLoaded = false;
 
-    const gridHelper = new THREE.GridHelper(40, 40, 0xe94560, 0x1a1a2e);
-    scene.add(gridHelper);
-
-    // 簡易小屋參考物
-    const houseGroup = new THREE.Group();
-    const wallMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(3, 2.5, 3),
-        new THREE.MeshStandardMaterial({ color: 0xd9cab3 })
-    );
-    wallMesh.position.y = 1.25;
-    wallMesh.castShadow = true;
-    wallMesh.receiveShadow = true;
-    const roofMesh = new THREE.Mesh(
-        new THREE.ConeGeometry(2.5, 1.5, 4),
-        new THREE.MeshStandardMaterial({ color: 0xe94560 })
-    );
-    roofMesh.position.y = 3.25;
-    roofMesh.rotation.y = Math.PI / 4;
-    roofMesh.castShadow = true;
-    houseGroup.add(wallMesh, roofMesh);
-    houseGroup.position.set(-5, 0, -6);
-    scene.add(houseGroup);
-
-    // 訓練木樁（敵人目標）
-    const targets = [];
-    const dummyGeo = new THREE.CylinderGeometry(0.35, 0.35, 1.6, 16);
-    for (let i = 0; i < 4; i++) {
-        const dummyMat = new THREE.MeshStandardMaterial({ color: 0xff9a3c });
-        const dummy = new THREE.Mesh(dummyGeo, dummyMat);
-        dummy.position.set(Math.cos(i * 1.5) * 4.5, 0.8, Math.sin(i * 1.5) * 4.5);
-        dummy.castShadow = true;
-        dummy.userData = { hitTimer: 0 };
-        scene.add(dummy);
-        targets.push(dummy);
+    function checkAllLoaded() {
+        if (heroLoaded && mapLoaded) {
+            document.getElementById('loading').style.display = 'none';
+        }
     }
 
-    // 4. 載入 hero.glb 與抓取 Tripo 骨架節點
+    // 4. 載入奇幻小鎮地圖 (map.glb)
+    // 根據你上傳的 glb 邊界 (1.0 x 0.9 x 0.9)，放大 48 倍變成寬闊的 3D 城鎮地圖
+    const MAP_SCALE = 48;
+    loader.load('./map.glb', (gltf) => {
+        const mapModel = gltf.scene;
+        mapModel.scale.set(MAP_SCALE, MAP_SCALE, MAP_SCALE);
+        
+        mapModel.traverse((child) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                // 調整材質粗糙度，避免太陽直射反光過強
+                if (child.material) {
+                    child.material.roughness = 0.85;
+                    child.material.metalness = 0.05;
+                }
+                mapColliders.push(child);
+            }
+        });
+
+        scene.add(mapModel);
+        mapLoaded = true;
+        spawnHeroAndTargetsOnGround();
+        checkAllLoaded();
+    }, undefined, (err) => {
+        console.warn('未偵測到 map.glb，啟用預設測試地板', err);
+        const fallbackFloor = new THREE.Mesh(
+            new THREE.PlaneGeometry(50, 50),
+            new THREE.MeshStandardMaterial({ color: 0x3b6e52 })
+        );
+        fallbackFloor.rotation.x = -Math.PI / 2;
+        fallbackFloor.receiveShadow = true;
+        scene.add(fallbackFloor);
+        mapColliders.push(fallbackFloor);
+        mapLoaded = true;
+        spawnHeroAndTargetsOnGround();
+        checkAllLoaded();
+    });
+
+    // 5. 載入英雄角色 (hero.glb)
     const playerGroup = new THREE.Group();
     scene.add(playerGroup);
 
     const bones = {};
     const baseRotations = {};
-    let modelLoaded = false;
 
-    const loader = new GLTFLoader();
     loader.load('./hero.glb', (gltf) => {
         const model = gltf.scene;
-        
-        model.scale.set(1.8, 1.8, 1.8);
-        // 保持模型原本正面朝向 (+Z)，移動時臉會朝向前方
-        model.rotation.y = 0;
+        model.scale.set(1.5, 1.5, 1.5);
+        model.rotation.y = 0; // 保持正向朝前
         
         model.traverse((child) => {
             if (child.isMesh) {
@@ -200,7 +212,7 @@
             }
         });
 
-        // 調整光劍朝向，讓劍尖順著手臂與正前方揮砍
+        // 裝備光劍
         if (bones['R_Hand']) {
             const swordGeo = new THREE.BoxGeometry(0.03, 0.65, 0.06);
             const swordMat = new THREE.MeshStandardMaterial({ 
@@ -213,15 +225,54 @@
         }
 
         playerGroup.add(model);
-        modelLoaded = true;
-        document.getElementById('loading').style.display = 'none';
+        heroLoaded = true;
+        checkAllLoaded();
     }, undefined, (err) => {
         document.getElementById('loading').innerHTML = 
-            '❌ 找不到 hero.glb！<br><small>請確認 hero.glb 與 index.html 放在同一個資料夾，並透過 Local Server 開啟。</small>';
+            '❌ 找不到 hero.glb！<br><small>請確認 hero.glb 與網頁放在同一個資料夾。</small>';
         console.error(err);
     });
 
-    // 5. 控制系統（虛擬搖桿 + 鍵盤 + 雙擊縮放鎖定）
+    // 6. 地形高度偵測工具 (Raycaster)
+    const downRay = new THREE.Raycaster();
+    const downDir = new THREE.Vector3(0, -1, 0);
+
+    function getGroundHeight(x, z, currentY = 30) {
+        if (mapColliders.length === 0) return 0;
+        // 從角色頭頂上方往下射線偵測地表
+        downRay.set(new THREE.Vector3(x, currentY + 3.0, z), downDir);
+        const hits = downRay.intersectObjects(mapColliders, true);
+        if (hits.length > 0) {
+            return hits[0].point.y;
+        }
+        return null;
+    }
+
+    // 地圖載入後，把英雄與木樁精準放在小鎮道路地面上
+    function spawnHeroAndTargetsOnGround() {
+        const startGroundY = getGroundHeight(0, 2, 40) ?? 0;
+        playerGroup.position.set(0, startGroundY, 2);
+
+        const dummyGeo = new THREE.CylinderGeometry(0.3, 0.3, 1.4, 16);
+        const offsets = [
+            { x: 2.5, z: 1.5 },
+            { x: -2.5, z: 3.0 },
+            { x: 1.5, z: -2.0 },
+            { x: -3.0, z: -1.5 }
+        ];
+        offsets.forEach(pos => {
+            const gy = getGroundHeight(pos.x, pos.z, 40) ?? startGroundY;
+            const dummyMat = new THREE.MeshStandardMaterial({ color: 0xff6b35 });
+            const dummy = new THREE.Mesh(dummyGeo, dummyMat);
+            dummy.position.set(pos.x, gy + 0.7, pos.z);
+            dummy.castShadow = true;
+            dummy.userData = { hitTimer: 0 };
+            scene.add(dummy);
+            targets.push(dummy);
+        });
+    }
+
+    // 7. 控制系統（虛擬搖桿 + 鍵盤 + 雙擊縮放鎖定）
     const input = { x: 0, z: 0 };
     const keys = {};
     let velocityY = 0;
@@ -229,7 +280,6 @@
     let attackTimer = 0;
     let isZoomLocked = false;
 
-    // 雙擊切換視角鎖定
     window.addEventListener('dblclick', () => {
         isZoomLocked = !isZoomLocked;
         const badge = document.getElementById('zoom-badge');
@@ -237,7 +287,6 @@
         badge.style.background = isZoomLocked ? '#00b894' : '#e94560';
     });
 
-    // 鍵盤監聽
     window.addEventListener('keydown', (e) => {
         keys[e.code] = true;
         if (e.code === 'Space') triggerJump();
@@ -245,12 +294,10 @@
     });
     window.addEventListener('keyup', (e) => keys[e.code] = false);
 
-    // 滑鼠左鍵點擊畫面也可攻擊（排除點到搖桿與按鈕）
     renderer.domElement.addEventListener('pointerdown', (e) => {
         if (e.button === 0) triggerAttack();
     });
 
-    // 虛擬搖桿邏輯
     const joyZone = document.getElementById('joystick-zone');
     const joyKnob = document.getElementById('joystick-knob');
     let joyActive = false;
@@ -287,22 +334,20 @@
         input.x = 0; input.z = 0;
     });
 
-    // 按鈕觸發
     function triggerJump() {
         if (isGrounded) {
-            velocityY = 7.5;
+            velocityY = 8.0;
             isGrounded = false;
         }
     }
     function triggerAttack() {
         if (attackTimer <= 0) {
             attackTimer = 0.4;
-            // 判定角色正前方的木樁是否被擊中
             const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
             targets.forEach(t => {
                 const toTarget = new THREE.Vector3().subVectors(t.position, playerGroup.position);
                 toTarget.y = 0;
-                if (toTarget.length() < 2.4 && forward.dot(toTarget.normalize()) > 0.25) {
+                if (toTarget.length() < 2.2 && forward.dot(toTarget.normalize()) > 0.25) {
                     t.userData.hitTimer = 0.25;
                 }
             });
@@ -312,26 +357,22 @@
     document.getElementById('btn-jump').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerJump(); });
     document.getElementById('btn-attack').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerAttack(); });
 
-    // 6. 程式化骨骼動畫更新器
+    // 8. 程式化骨骼動畫更新器
     function updateProceduralAnimation(time, isMoving) {
-        if (!modelLoaded) return;
+        if (!heroLoaded) return;
 
-        // 重置回基礎姿勢
         for (const name in bones) {
             if (baseRotations[name]) {
                 bones[name].rotation.copy(baseRotations[name]);
             }
         }
 
-        // 呼吸起伏
         const breath = Math.sin(time * 3) * 0.04;
         if (bones['Spine01']) bones['Spine01'].rotation.x += breath;
 
-        // 自然放下雙臂（修正 T-Pose）
         if (bones['L_Upperarm']) bones['L_Upperarm'].rotation.x += 0.55;
         if (bones['R_Upperarm']) bones['R_Upperarm'].rotation.x -= 0.55;
 
-        // 跑步 vs 待機
         if (isMoving) {
             const stride = Math.sin(time * 12) * 0.65;
             if (bones['L_Thigh']) bones['L_Thigh'].rotation.x += stride;
@@ -339,14 +380,12 @@
             if (bones['L_Calf']) bones['L_Calf'].rotation.x += Math.max(0, -stride * 0.8);
             if (bones['R_Calf']) bones['R_Calf'].rotation.x += Math.max(0, stride * 0.8);
             
-            // 跑步擺臂
             if (bones['L_Upperarm']) bones['L_Upperarm'].rotation.z += stride * 0.45;
             if (bones['R_Upperarm'] && attackTimer <= 0) bones['R_Upperarm'].rotation.z += stride * 0.45;
         }
 
-        // 揮劍方向：由舉起往正前方順劈，並帶動上半身扭轉
         if (attackTimer > 0) {
-            const progress = 1 - (attackTimer / 0.4); // 0 -> 1
+            const progress = 1 - (attackTimer / 0.4);
             const swing = Math.sin(progress * Math.PI);
             if (bones['R_Upperarm']) {
                 bones['R_Upperarm'].rotation.x = baseRotations['R_Upperarm'].x + 0.4;
@@ -362,7 +401,7 @@
         }
     }
 
-    // 7. 主遊戲迴圈
+    // 9. 主遊戲迴圈（含地形高低貼地與山壁阻擋）
     const clock = new THREE.Clock();
     function animate() {
         requestAnimationFrame(animate);
@@ -382,10 +421,19 @@
         if (isMoving) {
             moveVec.normalize();
             const speed = 5.5;
-            playerGroup.position.x += moveVec.x * speed * dt;
-            playerGroup.position.z += moveVec.y * speed * dt;
+            const nextX = playerGroup.position.x + moveVec.x * speed * dt;
+            const nextZ = playerGroup.position.z + moveVec.y * speed * dt;
 
-            // 平滑轉向移動方向
+            // 檢查下一步位置的地表高度
+            const nextGroundY = getGroundHeight(nextX, nextZ, playerGroup.position.y);
+            
+            // 若在有效地形內，且坡度落差小於 0.65（避免直接走上垂直峭壁或屋頂）
+            if (nextGroundY !== null && (nextGroundY - playerGroup.position.y) < 0.65) {
+                playerGroup.position.x = nextX;
+                playerGroup.position.z = nextZ;
+            }
+
+            // 平滑轉向
             const targetAngle = Math.atan2(moveVec.x, moveVec.y);
             let diff = targetAngle - playerGroup.rotation.y;
             while (diff < -Math.PI) diff += Math.PI * 2;
@@ -393,15 +441,20 @@
             playerGroup.rotation.y += diff * 12 * dt;
         }
 
-        // 重力與跳躍物理
+        // 重力與地形貼合
+        const currentGroundY = getGroundHeight(playerGroup.position.x, playerGroup.position.z, playerGroup.position.y) ?? 0;
+        
         if (!isGrounded) {
             playerGroup.position.y += velocityY * dt;
             velocityY -= 20 * dt;
-            if (playerGroup.position.y <= 0) {
-                playerGroup.position.y = 0;
+            if (playerGroup.position.y <= currentGroundY) {
+                playerGroup.position.y = currentGroundY;
                 velocityY = 0;
                 isGrounded = true;
             }
+        } else {
+            // 貼地行走時平滑跟隨坡度起伏
+            playerGroup.position.y = THREE.MathUtils.lerp(playerGroup.position.y, currentGroundY, 15 * dt);
         }
 
         // 攻擊計時器與木樁受擊回饋
@@ -412,21 +465,21 @@
                 t.material.color.setHex(0xff2e63);
                 t.rotation.z = Math.sin(elapsedTime * 50) * 0.25;
             } else {
-                t.material.color.setHex(0xff9a3c);
+                t.material.color.setHex(0xff6b35);
                 t.rotation.z = 0;
             }
         });
 
         updateProceduralAnimation(elapsedTime, isMoving);
 
-        // 攝影機平滑跟隨
+        // 攝影機跟隨
         const camOffset = isZoomLocked 
             ? new THREE.Vector3(0, 1.8, 3.2)
-            : new THREE.Vector3(0, 4.5, 7.5);
+            : new THREE.Vector3(0, 5.2, 8.5);
         const desiredCamPos = playerGroup.position.clone().add(camOffset);
         camera.position.lerp(desiredCamPos, 8 * dt);
         
-        const lookTarget = playerGroup.position.clone().add(new THREE.Vector3(0, 1.1, 0));
+        const lookTarget = playerGroup.position.clone().add(new THREE.Vector3(0, 1.0, 0));
         camera.lookAt(lookTarget);
 
         renderer.render(scene, camera);
