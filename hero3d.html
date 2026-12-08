@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D 奇幻小鎮動作冒險 (Mixamo 三動作完整版)</title>
+    <title>3D 奇幻小鎮動作冒險 (3D 怪物實戰版)</title>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
         body, html {
@@ -17,14 +17,20 @@
         /* UI 提示與狀態列 */
         #hud {
             position: absolute; top: 15px; left: 15px; color: #fff;
-            background: rgba(0, 0, 0, 0.6); padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.65); padding: 12px 16px;
             border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
             pointer-events: none; font-size: 14px; line-height: 1.6;
         }
-        #zoom-badge {
-            display: inline-block; margin-top: 4px; padding: 2px 8px;
+        #stats-row {
+            margin-top: 6px; padding-top: 6px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+        }
+        .badge {
+            display: inline-block; padding: 2px 8px;
             background: #e94560; border-radius: 4px; font-weight: bold; font-size: 12px;
         }
+        #score-badge { background: #f39c12; color: #111; }
 
         /* 虛擬搖桿（左下角） */
         #joystick-zone {
@@ -78,7 +84,7 @@
 </head>
 <body>
 
-<div id="loading">正在載入待機、奔跑、踢擊動畫與奇幻小鎮地圖...</div>
+<div id="loading">正在載入主角動作、3D 怪物模型與奇幻小鎮地圖...</div>
 
 <div id="hud">
     <div><strong>奇幻小鎮 3D 格鬥冒險：</strong></div>
@@ -86,7 +92,10 @@
     <div>🦵 踢擊：右下「踢擊」 或 滑鼠左鍵 / J鍵</div>
     <div>🦘 跳躍：右下「跳躍」 或 空白鍵</div>
     <div>🏠 視角：<strong>雙擊畫面</strong> 切換特寫放大 / 全景</div>
-    <div id="zoom-badge">目前視角：標準跟隨</div>
+    <div id="stats-row">
+        <span class="badge" id="zoom-badge">視角：標準跟隨</span>
+        <span class="badge" id="score-badge">擊倒怪物：0</span>
+    </div>
 </div>
 
 <div id="joystick-zone">
@@ -140,14 +149,17 @@
     const gltfLoader = new GLTFLoader();
     const fbxLoader = new FBXLoader();
     const mapColliders = [];
-    const targets = [];
+    const monsters = [];
     let mapLoaded = false;
     let animsLoaded = false;
+    let monsterAssetLoaded = false;
+    let monsterTemplate = null;
+    let defeatCount = 0;
 
     function checkAllLoaded() {
-        if (animsLoaded && mapLoaded) {
+        if (animsLoaded && mapLoaded && monsterAssetLoaded) {
             document.getElementById('loading').style.display = 'none';
-            spawnHeroAndTargetsOnGround();
+            spawnHeroAndMonsters();
         }
     }
 
@@ -167,10 +179,9 @@
         return clip;
     }
 
-    // 4. 載入 map.glb 並自動置中、標準化縮放
+    // 4. 載入 map.glb
     gltfLoader.load('./map.glb', (gltf) => {
         const mapModel = gltf.scene;
-        
         const box = new THREE.Box3().setFromObject(mapModel);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
@@ -212,6 +223,32 @@
         checkAllLoaded();
     });
 
+    // 4.5 載入怪物模型 monster.glb
+    gltfLoader.load('./monster.glb', (gltf) => {
+        const rawMonster = gltf.scene;
+        const box = new THREE.Box3().setFromObject(rawMonster);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+
+        // 將怪物身高標準化為 1.45 單位
+        const targetHeight = 1.45;
+        const mScale = targetHeight / (size.y || 1);
+        rawMonster.scale.setScalar(mScale);
+        rawMonster.position.x = -center.x * mScale;
+        rawMonster.position.y = -box.min.y * mScale;
+        rawMonster.position.z = -center.z * mScale;
+
+        const wrapper = new THREE.Group();
+        wrapper.add(rawMonster);
+        monsterTemplate = wrapper;
+        monsterAssetLoaded = true;
+        checkAllLoaded();
+    }, undefined, (err) => {
+        console.warn('未找到 monster.glb，改用備用怪物方塊', err);
+        monsterAssetLoaded = true;
+        checkAllLoaded();
+    });
+
     // 5. 載入主角模型與三組 Mixamo 動作 (idle.fbx, run.fbx, kick.fbx)
     const playerGroup = new THREE.Group();
     scene.add(playerGroup);
@@ -223,9 +260,7 @@
 
     function switchAction(nextAction, duration = 0.2) {
         if (!nextAction || activeAction === nextAction) return;
-        if (activeAction) {
-            activeAction.fadeOut(duration);
-        }
+        if (activeAction) activeAction.fadeOut(duration);
         nextAction.reset().fadeIn(duration).play();
         activeAction = nextAction;
     }
@@ -236,7 +271,6 @@
         });
     }
 
-    // 優先以 idle.fbx 作為角色主模型，若無則退回 kick.fbx
     Promise.allSettled([
         loadFBXPromise('./idle.fbx'),
         loadFBXPromise('./run.fbx'),
@@ -252,7 +286,6 @@
             return;
         }
 
-        // 標準化角色身高為 1.7 單位
         const box = new THREE.Box3().setFromObject(baseFbx);
         const height = box.getSize(new THREE.Vector3()).y || 1;
         baseFbx.scale.setScalar(1.7 / height);
@@ -281,7 +314,6 @@
             actions.kick.clampWhenFinished = false;
         }
 
-        // 踢擊動作播放完畢後，自動無縫接回奔跑或待機
         mixer.addEventListener('finished', (e) => {
             if (e.action === actions.kick) {
                 isKicking = false;
@@ -296,16 +328,12 @@
             }
         });
 
-        // 預設播放待機揮手動畫
-        if (actions.idle) {
-            switchAction(actions.idle, 0.1);
-        }
-
+        if (actions.idle) switchAction(actions.idle, 0.1);
         animsLoaded = true;
         checkAllLoaded();
     });
 
-    // 6. 地形高度偵測 (Raycaster)
+    // 6. 地形高度偵測與怪物生成系統
     const downRay = new THREE.Raycaster();
     const downDir = new THREE.Vector3(0, -1, 0);
 
@@ -313,33 +341,84 @@
         if (mapColliders.length === 0) return 0;
         downRay.set(new THREE.Vector3(x, currentY + 3.5, z), downDir);
         const hits = downRay.intersectObjects(mapColliders, true);
-        if (hits.length > 0) {
-            return hits[0].point.y;
-        }
+        if (hits.length > 0) return hits[0].point.y;
         return null;
     }
 
-    function spawnHeroAndTargetsOnGround() {
+    function createMonsterInstance(spawnPos) {
+        const mGroup = new THREE.Group();
+        const clonedMaterials = [];
+
+        if (monsterTemplate) {
+            const modelClone = monsterTemplate.clone();
+            modelClone.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                    if (child.material) {
+                        // 獨立複製材質，讓單一怪物受擊閃紅光時不會影響其他隻
+                        child.material = child.material.clone();
+                        clonedMaterials.push(child.material);
+                    }
+                }
+            });
+            mGroup.add(modelClone);
+        } else {
+            const fallbackMat = new THREE.MeshStandardMaterial({ color: 0xff6b35 });
+            const fallbackMesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.3, 0.9), fallbackMat);
+            fallbackMesh.position.y = 0.65;
+            fallbackMesh.castShadow = true;
+            clonedMaterials.push(fallbackMat);
+            mGroup.add(fallbackMesh);
+        }
+
+        // 頭頂簡易血條
+        const hpBg = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.9, 0.12),
+            new THREE.MeshBasicMaterial({ color: 0x222222, side: THREE.DoubleSide })
+        );
+        hpBg.position.set(0, 1.7, 0);
+        mGroup.add(hpBg);
+
+        const hpFill = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.84, 0.08),
+            new THREE.MeshBasicMaterial({ color: 0xe94560, side: THREE.DoubleSide })
+        );
+        hpFill.position.set(0, 1.7, 0.01);
+        mGroup.add(hpFill);
+
+        const gy = getGroundHeight(spawnPos.x, spawnPos.z, 40) ?? 0;
+        mGroup.position.set(spawnPos.x, gy, spawnPos.z);
+
+        mGroup.userData = {
+            homePos: new THREE.Vector3(spawnPos.x, gy, spawnPos.z),
+            materials: clonedMaterials,
+            hpFill: hpFill,
+            hpBg: hpBg,
+            hp: 3,
+            maxHp: 3,
+            hitTimer: 0,
+            knockbackVel: new THREE.Vector3(),
+            phase: Math.random() * Math.PI * 2,
+            dead: false,
+            respawnTimer: 0
+        };
+
+        scene.add(mGroup);
+        monsters.push(mGroup);
+    }
+
+    function spawnHeroAndMonsters() {
         const startGroundY = getGroundHeight(0, 0, 40) ?? 0;
         playerGroup.position.set(0, startGroundY, 0);
 
-        const dummyGeo = new THREE.CylinderGeometry(0.28, 0.28, 1.3, 16);
-        const offsets = [
-            { x: 2.2, z: 1.5 },
-            { x: -2.2, z: 2.5 },
-            { x: 1.5, z: -2.0 },
-            { x: -2.5, z: -1.5 }
+        const spawnPoints = [
+            { x: 3.0, z: 2.2 },
+            { x: -3.2, z: 3.0 },
+            { x: 2.8, z: -2.8 },
+            { x: -3.5, z: -2.2 }
         ];
-        offsets.forEach(pos => {
-            const gy = getGroundHeight(pos.x, pos.z, 40) ?? startGroundY;
-            const dummyMat = new THREE.MeshStandardMaterial({ color: 0xff6b35 });
-            const dummy = new THREE.Mesh(dummyGeo, dummyMat);
-            dummy.position.set(pos.x, gy + 0.65, pos.z);
-            dummy.castShadow = true;
-            dummy.userData = { hitTimer: 0 };
-            scene.add(dummy);
-            targets.push(dummy);
-        });
+        spawnPoints.forEach(pos => createMonsterInstance(pos));
     }
 
     // 7. 控制系統（虛擬搖桿 + 鍵盤 + 雙擊縮放鎖定）
@@ -352,7 +431,7 @@
     window.addEventListener('dblclick', () => {
         isZoomLocked = !isZoomLocked;
         const badge = document.getElementById('zoom-badge');
-        badge.textContent = isZoomLocked ? '目前視角：特寫放大鎖定' : '目前視角：標準跟隨';
+        badge.textContent = isZoomLocked ? '視角：特寫放大鎖定' : '視角：標準跟隨';
         badge.style.background = isZoomLocked ? '#00b894' : '#e94560';
     });
 
@@ -416,17 +495,36 @@
             actions.kick.timeScale = 1.25;
             switchAction(actions.kick, 0.1);
 
-            // 配合踢腿出腳瞬間判定前方目標受擊
+            // 配合踢腿出腳瞬間判定前方怪物受擊
             setTimeout(() => {
                 const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
-                targets.forEach(t => {
-                    const toTarget = new THREE.Vector3().subVectors(t.position, playerGroup.position);
-                    toTarget.y = 0;
-                    if (toTarget.length() < 2.3 && forward.dot(toTarget.normalize()) > 0.25) {
-                        t.userData.hitTimer = 0.3;
+                monsters.forEach(m => {
+                    const data = m.userData;
+                    if (data.dead) return;
+                    const toMonster = new THREE.Vector3().subVectors(m.position, playerGroup.position);
+                    toMonster.y = 0;
+                    const dist = toMonster.length();
+                    if (dist < 2.5 && forward.dot(toMonster.clone().normalize()) > 0.2) {
+                        data.hitTimer = 0.28;
+                        data.hp -= 1;
+                        // 擊退方向
+                        const pushDir = dist > 0.01 ? toMonster.normalize() : forward.clone();
+                        data.knockbackVel.copy(pushDir.multiplyScalar(7.5));
+
+                        if (data.hp <= 0) {
+                            data.dead = true;
+                            data.respawnTimer = 4.0;
+                            m.visible = false;
+                            defeatCount += 1;
+                            document.getElementById('score-badge').textContent = `擊倒怪物：${defeatCount}`;
+                        } else {
+                            const ratio = Math.max(0, data.hp / data.maxHp);
+                            data.hpFill.scale.x = ratio;
+                            data.hpFill.position.x = -(1 - ratio) * 0.42;
+                        }
                     }
                 });
-            }, 250);
+            }, 240);
         }
     }
 
@@ -452,7 +550,6 @@
         const moveVec = new THREE.Vector2(moveX, moveZ);
         const isMoving = moveVec.length() > 0.1;
 
-        // 狀態機切換：未踢擊時，在「奔跑」與「待機揮手」間平滑過渡
         if (!isKicking) {
             if (isMoving && actions.run) {
                 switchAction(actions.run, 0.15);
@@ -473,7 +570,6 @@
                 playerGroup.position.z = nextZ;
             }
 
-            // 平滑轉向移動方向
             const targetAngle = Math.atan2(moveVec.x, moveVec.y);
             let diff = targetAngle - playerGroup.rotation.y;
             while (diff < -Math.PI) diff += Math.PI * 2;
@@ -481,9 +577,8 @@
             playerGroup.rotation.y += diff * 12 * dt;
         }
 
-        // 重力與地形貼合
+        // 主角重力與地形貼合
         const currentGroundY = getGroundHeight(playerGroup.position.x, playerGroup.position.z, playerGroup.position.y) ?? 0;
-        
         if (!isGrounded) {
             playerGroup.position.y += velocityY * dt;
             velocityY -= 20 * dt;
@@ -496,16 +591,78 @@
             playerGroup.position.y = THREE.MathUtils.lerp(playerGroup.position.y, currentGroundY, 15 * dt);
         }
 
-        // 木樁受擊回饋
-        targets.forEach(t => {
-            if (t.userData.hitTimer > 0) {
-                t.userData.hitTimer -= dt;
-                t.material.color.setHex(0xff2e63);
-                t.rotation.z = Math.sin(elapsedTime * 50) * 0.25;
-            } else {
-                t.material.color.setHex(0xff6b35);
-                t.rotation.z = 0;
+        // 怪物 AI 巡邏、追擊、受擊與重生邏輯
+        monsters.forEach(m => {
+            const data = m.userData;
+
+            if (data.dead) {
+                data.respawnTimer -= dt;
+                if (data.respawnTimer <= 0) {
+                    data.dead = false;
+                    data.hp = data.maxHp;
+                    data.hpFill.scale.x = 1;
+                    data.hpFill.position.x = 0;
+                    m.position.copy(data.homePos);
+                    m.visible = true;
+                }
+                return;
             }
+
+            // 血條永遠面向攝影機
+            data.hpBg.lookAt(camera.position);
+            data.hpFill.lookAt(camera.position);
+
+            // 受擊閃紅光與擊退
+            if (data.hitTimer > 0) {
+                data.hitTimer -= dt;
+                data.materials.forEach(mat => {
+                    if (mat.emissive) mat.emissive.setHex(0xff1e56);
+                });
+            } else {
+                data.materials.forEach(mat => {
+                    if (mat.emissive) mat.emissive.setHex(0x000000);
+                });
+            }
+
+            // 處理擊退慣性
+            if (data.knockbackVel.lengthSq() > 0.05) {
+                const kx = m.position.x + data.knockbackVel.x * dt;
+                const kz = m.position.z + data.knockbackVel.z * dt;
+                const kGround = getGroundHeight(kx, kz, m.position.y);
+                if (kGround !== null && (kGround - m.position.y) < 0.65) {
+                    m.position.x = kx;
+                    m.position.z = kz;
+                }
+                data.knockbackVel.multiplyScalar(Math.pow(0.05, dt));
+            } else {
+                // 偵測與主角的距離
+                const toHero = new THREE.Vector3().subVectors(playerGroup.position, m.position);
+                toHero.y = 0;
+                const distToHero = toHero.length();
+
+                if (distToHero < 6.0 && distToHero > 1.15) {
+                    // 發現主角：朝主角移動追擊
+                    toHero.normalize();
+                    const chaseSpeed = 2.1;
+                    const cx = m.position.x + toHero.x * chaseSpeed * dt;
+                    const cz = m.position.z + toHero.z * chaseSpeed * dt;
+                    const cGround = getGroundHeight(cx, cz, m.position.y);
+                    if (cGround !== null && (cGround - m.position.y) < 0.65) {
+                        m.position.x = cx;
+                        m.position.z = cz;
+                    }
+                    const targetYaw = Math.atan2(toHero.x, toHero.z);
+                    m.rotation.y = THREE.MathUtils.lerp(m.rotation.y, targetYaw, 8 * dt);
+                } else if (distToHero >= 6.0) {
+                    // 待機小幅巡邏擺動
+                    m.rotation.y += Math.sin(elapsedTime * 1.5 + data.phase) * 0.6 * dt;
+                }
+            }
+
+            // 怪物貼合小鎮地面起伏並加上輕微呼吸彈跳感
+            const mGroundY = getGroundHeight(m.position.x, m.position.z, m.position.y) ?? 0;
+            const bounce = Math.abs(Math.sin(elapsedTime * 5 + data.phase)) * 0.05;
+            m.position.y = THREE.MathUtils.lerp(m.position.y, mGroundY + bounce, 15 * dt);
         });
 
         // 攝影機跟隨
