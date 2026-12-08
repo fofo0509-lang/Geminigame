@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>遺蹟探險 - 3D 動作冒險</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: #1a2639;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: none;
+        }
+        #canvas-container { width: 100%; height: 100%; display: block; }
+        
+        /* UI 提示與狀態列 */
+        #hud {
+            position: absolute; top: 15px; left: 15px; color: #fff;
+            background: rgba(0, 0, 0, 0.68); padding: 12px 16px;
+            border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
+            font-size: 14px; line-height: 1.6;
+            max-width: 380px; z-index: 10;
+        }
+        .hud-text { pointer-events: none; }
+        #stats-row {
+            margin-top: 8px; padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+        }
+        .badge {
+            display: inline-block; padding: 4px 10px;
+            background: #e94560; border-radius: 6px; font-weight: bold; font-size: 12px;
+            text-decoration: none;
+        }
+        .hud-btn {
+            color: #fff; border: 1px solid rgba(255,255,255,0.4);
+            cursor: pointer; pointer-events: auto; transition: transform 0.1s, background 0.2s;
+        }
+        .hud-btn:active { transform: scale(0.94); }
+        #lobby-btn { background: #2d3436; }
+        #cam-mode-btn { background: #0984e3; }
+        #reset-pos-btn { background: #636e72; }
+        #score-badge { background: #f39c12; color: #111; pointer-events: none; }
+        #asset-status { font-size: 11px; color: #a8dadc; margin-top: 5px; pointer-events: none; }
+
+        /* 虛擬搖桿（左下角） */
+        #joystick-zone {
+            position: absolute; bottom: 30px; left: 30px;
+            width: 120px; height: 120px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 10;
+        }
+        #joystick-knob {
+            width: 50px; height: 50px;
+            background: rgba(233, 69, 96, 0.85);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.6);
+            transform: translate(0px, 0px);
+        }
+
+        /* 動作按鈕（右下角） */
+        #action-zone {
+            position: absolute; bottom: 35px; right: 35px;
+            display: flex; gap: 15px; z-index: 10;
+        }
+        .action-btn {
+            width: 70px; height: 70px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.4);
+            background: rgba(15, 52, 96, 0.75); color: white;
+            font-size: 16px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        .action-btn:active { transform: scale(0.92); background: #e94560; }
+        #btn-attack { background: rgba(233, 69, 96, 0.8); width: 82px; height: 82px; }
+
+        /* 載入遮罩 */
+        #loading {
+            position: absolute; inset: 0; background: #16213e;
+            color: #fff; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 99;
+            font-size: 18px; text-align: center; padding: 20px; line-height: 1.8;
+        }
+        #loading-detail {
+            font-size: 14px; color: #74b9ff; margin-top: 8px;
+        }
+    </style>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+
+<div id="loading">
+    <div>正在載入《遺蹟探險》角色、怪物與古老遺蹟地圖...</div>
+    <div id="loading-detail">連線資源中...</div>
+</div>
+
+<div id="hud">
+    <div class="hud-text"><strong>🏛️ 遺蹟探險：</strong></div>
+    <div class="hud-text">🕹️ 移動：左下搖桿 或 WASD / 方向鍵</div>
+    <div class="hud-text">🦵 踢擊：右下「踢擊」 或 滑鼠左鍵 / J鍵</div>
+    <div class="hud-text">🦘 跳躍：右下「跳躍」 或 空白鍵</div>
+    <div class="hud-text">📷 視角：點下方按鈕（或 V鍵）切換背後視角</div>
+    <div id="stats-row">
+        <a class="badge hud-btn" id="lobby-btn" href="./index.html">🏠 回大廳</a>
+        <button class="badge hud-btn" id="cam-mode-btn">📷 視角：標準全景</button>
+        <button class="badge hud-btn" id="reset-pos-btn">🔄 回起點</button>
+        <span class="badge" id="score-badge">擊倒怪物：0</span>
+    </div>
+    <div id="asset-status">檢查資源載入中...</div>
+</div>
+
+<div id="joystick-zone">
+    <div id="joystick-knob"></div>
+</div>
+
+<div id="action-zone">
+    <div class="action-btn" id="btn-jump">跳躍</div>
+    <div class="action-btn" id="btn-attack">踢擊</div>
+</div>
+
+<div id="canvas-container"></div>
+
+<script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+
+    // 1. 初始化場景與探險氛圍光照
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.FogExp2(0x87ceeb, 0.01);
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 200);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // 2. 戶外日光照明
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x557744, 1.35);
+    hemiLight.position.set(0, 30, 0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff5e4, 2.2);
+    dirLight.position.set(18, 30, 15);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    const d = 28;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    // 3. 資源載入管理（含即時進度與 5 秒防卡死保護）
+    const gltfLoader = new GLTFLoader();
+    const fbxLoader = new FBXLoader();
+    const mapColliders = [];
+    const monsters = [];
+    let mapLoaded = false;
+    let animsLoaded = false;
+    let monsterAssetLoaded = false;
+    let gameStarted = false;
+    let monsterTemplate = null;
+    let defeatCount = 0;
+
+    const loadStatus = { map: false, idle: false, run: false, kick: false, monster: false };
+    function updateStatusText() {
+        const text = `地圖:${loadStatus.map ? '✅' : '⏳'} 待機:${loadStatus.idle ? '✅' : '⏳'} 跑步:${loadStatus.run ? '✅' : '⏳'} 踢擊:${loadStatus.kick ? '✅' : '⏳'} 怪物:${loadStatus.monster ? '✅' : '⏳'}`;
+        document.getElementById('asset-status').textContent = `載入｜${text}`;
+        const detailEl = document.getElementById('loading-detail');
+        if (detailEl) detailEl.textContent = text;
+    }
+
+    function startGameOnce() {
+        if (gameStarted) return;
+        gameStarted = true;
+        document.getElementById('loading').style.display = 'none';
+        setTimeout(() => {
+            spawnHeroAndMonsters();
+        }, 30);
+    }
+
+    function checkAllLoaded() {
+        updateStatusText();
+        if (animsLoaded && mapLoaded && monsterAssetLoaded) {
+            startGameOnce();
+        }
+    }
+
+    setTimeout(() => {
+        if (!gameStarted) {
+            console.warn('部分資源載入逾時，強制啟動遊戲');
+            startGameOnce();
+        }
+    }, 5000);
+
+    // 清除 Mixamo 動畫水平位移並對齊骨骼名稱
+    function prepareMixamoClip(clip, targetRoot) {
+        const boneNames = new Set();
+        targetRoot.traverse(obj => { if (obj.name) boneNames.add(obj.name); });
+
+        clip.tracks.forEach((track) => {
+            if (track.name.endsWith('.position') && /hips/i.test(track.name)) {
+                const values = track.values;
+                const startX = values[0];
+                const startZ = values[2];
+                for (let i = 0; i < values.length; i += 3) {
+                    values[i] = startX;
+                    values[i + 2] = startZ;
+                }
+            }
+            const dotIdx = track.name.indexOf('.');
+            if (dotIdx > 0) {
+                const rawBone = track.name.substring(0, dotIdx);
+                const prop = track.name.substring(dotIdx);
+                if (!boneNames.has(rawBone)) {
+                    const cleanSuffix = rawBone.replace(/^mixamorig\d*:?/i, '');
+                    for (const bName of boneNames) {
+                        if (bName.replace(/^mixamorig\d*:?/i, '') === cleanSuffix) {
+                            track.name = bName + prop;
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+        return clip;
+    }
+
+    // 4. 載入遺蹟地圖 map_3.glb
+    function applyMapScene(gltf) {
+        const mapModel = gltf.scene;
+        const box = new THREE.Box3().setFromObject(mapModel);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const scale = 36 / maxDim;
+        mapModel.scale.setScalar(scale);
+
+        mapModel.position.x = -center.x * scale;
+        mapModel.position.y = -box.min.y * scale;
+        mapModel.position.z = -center.z * scale;
+
+        mapModel.traverse((child) => {
+            if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+                if (child.material) {
+                    child.material.roughness = 0.85;
+                    child.material.metalness = 0.05;
+                    child.material.side = THREE.DoubleSide;
+                }
+                mapColliders.push(child);
+            }
+        });
+
+        scene.add(mapModel);
+        loadStatus.map = true;
+        mapLoaded = true;
+        checkAllLoaded();
+    }
+
+    gltfLoader.load('./map_3.glb', applyMapScene, undefined, () => {
+        gltfLoader.load('./map_2.glb', applyMapScene, undefined, (err) => {
+            console.warn('未找到 map_3.glb，啟用預設草地', err);
+            const fallbackFloor = new THREE.Mesh(
+                new THREE.PlaneGeometry(50, 50),
+                new THREE.MeshStandardMaterial({ color: 0x3b6e52 })
+            );
+            fallbackFloor.rotation.x = -Math.PI / 2;
+            fallbackFloor.receiveShadow = true;
+            scene.add(fallbackFloor);
+            mapColliders.push(fallbackFloor);
+            mapLoaded = true;
+            checkAllLoaded();
+        });
+    });
+
+    // 4.5 沿用怪物模型 monster.glb
+    gltfLoader.load('./monster.glb', (gltf) => {
+        const rawMonster = gltf.scene;
+        const box = new THREE.Box3().setFromObject(rawMonster);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+
+        const targetHeight = 1.45;
+        const mScale = targetHeight / (size.y || 1);
+        rawMonster.scale.setScalar(mScale);
+        rawMonster.position.x = -center.x * mScale;
+        rawMonster.position.y = -box.min.y * mScale;
+        rawMonster.position.z = -center.z * mScale;
+
+        const wrapper = new THREE.Group();
+        wrapper.add(rawMonster);
+        monsterTemplate = wrapper;
+        loadStatus.monster = true;
+        monsterAssetLoaded = true;
+        checkAllLoaded();
+    }, undefined, (err) => {
+        console.warn('未找到 monster.glb，改用備用怪物方塊', err);
+        monsterAssetLoaded = true;
+        checkAllLoaded();
+    });
+
+    // 5. 沿用主角模型與動作 (idle.fbx, run.fbx, kick.fbx)
+    const playerGroup = new THREE.Group();
+    scene.add(playerGroup);
+
+    let mixer = null;
+    let heroMeshRoot = null;
+    const actions = { idle: null, run: null, kick: null };
+    let activeAction = null;
+    let isKicking = false;
+
+    function switchAction(nextAction, duration = 0.18) {
+        if (!nextAction || activeAction === nextAction) return;
+        if (activeAction) activeAction.fadeOut(duration);
+        nextAction.reset().fadeIn(duration).play();
+        activeAction = nextAction;
+    }
+
+    function loadFBXPromise(url) {
+        return new Promise((resolve, reject) => {
+            fbxLoader.load(url, resolve, undefined, reject);
+        });
+    }
+
+    Promise.allSettled([
+        loadFBXPromise('./idle.fbx'),
+        loadFBXPromise('./run.fbx'),
+        loadFBXPromise('./kick.fbx')
+    ]).then(([idleRes, runRes, kickRes]) => {
+        const baseFbx = idleRes.status === 'fulfilled' ? idleRes.value
+                      : runRes.status === 'fulfilled' ? runRes.value
+                      : kickRes.status === 'fulfilled' ? kickRes.value : null;
+
+        if (baseFbx) {
+            heroMeshRoot = baseFbx;
+            const box = new THREE.Box3().setFromObject(baseFbx);
+            const height = box.getSize(new THREE.Vector3()).y || 1;
+            baseFbx.scale.setScalar(1.7 / height);
+
+            baseFbx.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
+            });
+
+            playerGroup.add(baseFbx);
+            mixer = new THREE.AnimationMixer(baseFbx);
+
+            if (idleRes.status === 'fulfilled' && idleRes.value.animations.length > 0) {
+                actions.idle = mixer.clipAction(prepareMixamoClip(idleRes.value.animations[0], baseFbx));
+                actions.idle.setLoop(THREE.LoopRepeat);
+                loadStatus.idle = true;
+            }
+            if (runRes.status === 'fulfilled' && runRes.value.animations.length > 0) {
+                actions.run = mixer.clipAction(prepareMixamoClip(runRes.value.animations[0], baseFbx));
+                actions.run.setLoop(THREE.LoopRepeat);
+                loadStatus.run = true;
+            }
+            if (kickRes.status === 'fulfilled' && kickRes.value.animations.length > 0) {
+                actions.kick = mixer.clipAction(prepareMixamoClip(kickRes.value.animations[0], baseFbx));
+                actions.kick.setLoop(THREE.LoopOnce);
+                actions.kick.clampWhenFinished = false;
+                loadStatus.kick = true;
+            }
+
+            mixer.addEventListener('finished', (e) => {
+                if (e.action === actions.kick) {
+                    isKicking = false;
+                    const isMovingNow = Math.hypot(input.x, input.z) > 0.1 ||
+                        keys['KeyW'] || keys['ArrowUp'] || keys['KeyS'] || keys['ArrowDown'] ||
+                        keys['KeyA'] || keys['ArrowLeft'] || keys['KeyD'] || keys['ArrowRight'];
+                    if (isMovingNow && actions.run) {
+                        switchAction(actions.run, 0.15);
+                    } else if (actions.idle) {
+                        switchAction(actions.idle, 0.2);
+                    }
+                }
+            });
+
+            if (actions.idle) switchAction(actions.idle, 0.1);
+        } else {
+            const fallbackHero = new THREE.Mesh(
+                new THREE.BoxGeometry(0.8, 1.6, 0.8),
+                new THREE.MeshStandardMaterial({ color: 0x0984e3 })
+            );
+            fallbackHero.position.y = 0.8;
+            heroMeshRoot = fallbackHero;
+            playerGroup.add(fallbackHero);
+        }
+
+        animsLoaded = true;
+        checkAllLoaded();
+    });
+
+    // 6. 地形高度偵測
+    const downRay = new THREE.Raycaster();
+    const downDir = new THREE.Vector3(0, -1, 0);
+    const normalMatrix = new THREE.Matrix3();
+
+    function getGroundHeight(x, z, referenceY = 25.0, minNormalY = 0.25) {
+        if (mapColliders.length === 0) return 0;
+        downRay.set(new THREE.Vector3(x, referenceY + 1.2, z), downDir);
+        const hits = downRay.intersectObjects(mapColliders, true);
+        for (const hit of hits) {
+            if (hit.face) {
+                normalMatrix.getNormalMatrix(hit.object.matrixWorld);
+                const worldNormal = hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
+                if (worldNormal.y > minNormalY) {
+                    return hit.point.y;
+                }
+            } else {
+                return hit.point.y;
+            }
+        }
+        return null;
+    }
+
+    // 掃描遺蹟地圖尋找寬敞安全的開局起點與最低地面基準
+    let safeOrigin = { x: 0, y: 0, z: 6 };
+    let lowestFloorY = 0;
+
+    function locateRuinsSpawnAndFloor() {
+        const spawnCandidates = [
+            { x: 0, z: 7 }, { x: 0, z: 0 }, { x: 4, z: 6 },
+            { x: -4, z: 6 }, { x: 0, z: -7 }, { x: 6, z: 0 },
+            { x: -6, z: 0 }, { x: 4, z: -4 }, { x: -4, z: -4 }
+        ];
+        let bestPos = { x: 0, y: 0, z: 6 };
+        let minGroundY = Infinity;
+        let foundSpawn = false;
+
+        for (const pt of spawnCandidates) {
+            const gy = getGroundHeight(pt.x, pt.z, 25, 0.5);
+            if (gy !== null) {
+                if (!foundSpawn) {
+                    bestPos = { x: pt.x, y: gy, z: pt.z };
+                    foundSpawn = true;
+                }
+                if (gy < minGroundY) minGroundY = gy;
+            }
+        }
+
+        if (minGroundY === Infinity) minGroundY = 0;
+        safeOrigin = bestPos;
+        lowestFloorY = minGroundY;
+    }
+
+    function createMonsterInstance(spawnPos) {
+        const mGroup = new THREE.Group();
+        const clonedMaterials = [];
+
+        if (monsterTemplate) {
+            const modelClone = monsterTemplate.clone();
+            modelClone.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                    if (child.material) {
+                        child.material = child.material.clone();
+                        clonedMaterials.push(child.material);
+                    }
+                }
+            });
+            mGroup.add(modelClone);
+        } else {
+            const fallbackMat = new THREE.MeshStandardMaterial({ color: 0xff6b35 });
+            const fallbackMesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.3, 0.9), fallbackMat);
+            fallbackMesh.position.y = 0.65;
+            fallbackMesh.castShadow = true;
+            clonedMaterials.push(fallbackMat);
+            mGroup.add(fallbackMesh);
+        }
+
+        const hpBg = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.9, 0.12),
+            new THREE.MeshBasicMaterial({ color: 0x222222, side: THREE.DoubleSide })
+        );
+        hpBg.position.set(0, 1.7, 0);
+        mGroup.add(hpBg);
+
+        const hpFill = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.84, 0.08),
+            new THREE.MeshBasicMaterial({ color: 0xe94560, side: THREE.DoubleSide })
+        );
+        hpFill.position.set(0, 1.7, 0.01);
+        mGroup.add(hpFill);
+
+        const gy = getGroundHeight(spawnPos.x, spawnPos.z, 25) ?? lowestFloorY;
+        mGroup.position.set(spawnPos.x, gy, spawnPos.z);
+
+        mGroup.userData = {
+            homePos: new THREE.Vector3(spawnPos.x, gy, spawnPos.z),
+            materials: clonedMaterials,
+            hpFill: hpFill,
+            hpBg: hpBg,
+            hp: 3,
+            maxHp: 3,
+            hitTimer: 0,
+            knockbackVel: new THREE.Vector3(),
+            phase: Math.random() * Math.PI * 2,
+            dead: false,
+            respawnTimer: 0
+        };
+
+        scene.add(mGroup);
+        monsters.push(mGroup);
+    }
+
+    function resetHeroToStart() {
+        playerGroup.position.set(safeOrigin.x, safeOrigin.y + 0.1, safeOrigin.z);
+        playerGroup.rotation.y = Math.PI;
+        velocityY = 0;
+        isGrounded = true;
+    }
+
+    function spawnHeroAndMonsters() {
+        locateRuinsSpawnAndFloor();
+        resetHeroToStart();
+
+        const spawnPositions = [
+            { x: 5.5, z: 2.0 },
+            { x: -5.5, z: 2.0 },
+            { x: 6.5, z: -5.5 },
+            { x: -6.5, z: -5.5 }
+        ];
+        spawnPositions.forEach(pos => createMonsterInstance(pos));
+    }
+
+    // 7. 控制與視角系統（標準全景 / 主角背後視角，無雙擊放大）
+    const input = { x: 0, z: 0 };
+    const keys = {};
+    let velocityY = 0;
+    let isGrounded = true;
+
+    let cameraMode = 'overhead';
+
+    function updateCameraUI() {
+        const btn = document.getElementById('cam-mode-btn');
+        if (cameraMode === 'behind') {
+            btn.textContent = '📷 視角：主角背後視角';
+            btn.style.background = '#00b894';
+        } else {
+            btn.textContent = '📷 視角：標準全景';
+            btn.style.background = '#0984e3';
+        }
+    }
+
+    function toggleCameraMode() {
+        cameraMode = (cameraMode === 'overhead') ? 'behind' : 'overhead';
+        updateCameraUI();
+    }
+
+    document.getElementById('cam-mode-btn').addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        toggleCameraMode();
+    });
+
+    document.getElementById('reset-pos-btn').addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        resetHeroToStart();
+    });
+
+    window.addEventListener('keydown', (e) => {
+        keys[e.code] = true;
+        if (e.code === 'Space') triggerJump();
+        if (e.code === 'KeyJ') triggerKick();
+        if (e.code === 'KeyV') toggleCameraMode();
+        if (e.code === 'KeyR') resetHeroToStart();
+    });
+    window.addEventListener('keyup', (e) => keys[e.code] = false);
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+        if (e.button === 0) triggerKick();
+    });
+
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    let joyActive = false;
+    const maxRadius = 40;
+
+    function handleJoyMove(clientX, clientY) {
+        const rect = joyZone.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        let dx = clientX - centerX;
+        let dy = clientY - centerY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxRadius) {
+            dx = (dx / dist) * maxRadius;
+            dy = (dy / dist) * maxRadius;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        input.x = dx / maxRadius;
+        input.z = dy / maxRadius;
+    }
+
+    joyZone.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        joyActive = true;
+        joyZone.setPointerCapture(e.pointerId);
+        handleJoyMove(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointermove', (e) => {
+        if (joyActive) handleJoyMove(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointerup', () => {
+        joyActive = false;
+        joyKnob.style.transform = `translate(0px, 0px)`;
+        input.x = 0; input.z = 0;
+    });
+
+    function triggerJump() {
+        if (isGrounded) {
+            velocityY = 8.2;
+            isGrounded = false;
+        }
+    }
+
+    function triggerKick() {
+        if (!isKicking && actions.kick) {
+            isKicking = true;
+            actions.kick.timeScale = 1.25;
+            switchAction(actions.kick, 0.1);
+
+            setTimeout(() => {
+                const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
+                monsters.forEach(m => {
+                    const data = m.userData;
+                    if (data.dead) return;
+                    const toMonster = new THREE.Vector3().subVectors(m.position, playerGroup.position);
+                    toMonster.y = 0;
+                    const dist = toMonster.length();
+                    if (dist < 2.5 && forward.dot(toMonster.clone().normalize()) > 0.2) {
+                        data.hitTimer = 0.28;
+                        data.hp -= 1;
+                        const pushDir = dist > 0.01 ? toMonster.normalize() : forward.clone();
+                        data.knockbackVel.copy(pushDir.multiplyScalar(7.5));
+
+                        if (data.hp <= 0) {
+                            data.dead = true;
+                            data.respawnTimer = 4.0;
+                            m.visible = false;
+                            defeatCount += 1;
+                            document.getElementById('score-badge').textContent = `擊倒怪物：${defeatCount}`;
+                        } else {
+                            const ratio = Math.max(0, data.hp / data.maxHp);
+                            data.hpFill.scale.x = ratio;
+                            data.hpFill.position.x = -(1 - ratio) * 0.42;
+                        }
+                    }
+                });
+            }, 240);
+        }
+    }
+
+    document.getElementById('btn-jump').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerJump(); });
+    document.getElementById('btn-attack').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerKick(); });
+
+    // 安全移動檢查
+    function tryMoveHero(dx, dz) {
+        const nextX = playerGroup.position.x + dx;
+        const nextZ = playerGroup.position.z + dz;
+        const probeY = Math.max(playerGroup.position.y, lowestFloorY + 0.5);
+        const nextGroundY = getGroundHeight(nextX, nextZ, probeY + 1.5);
+
+        if (nextGroundY === null) return;
+        const heightDiff = nextGroundY - playerGroup.position.y;
+        const maxStepUp = isGrounded ? 1.35 : 0.4;
+        if (heightDiff > maxStepUp || heightDiff < -3.2) return;
+
+        playerGroup.position.x = nextX;
+        playerGroup.position.z = nextZ;
+    }
+
+    // 8. 主遊戲迴圈
+    const clock = new THREE.Clock();
+    const smoothLookTarget = new THREE.Vector3();
+
+    function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.1);
+        const elapsedTime = clock.getElapsedTime();
+
+        if (mixer) mixer.update(dt);
+
+        let moveX = input.x;
+        let moveZ = input.z;
+        if (keys['KeyW'] || keys['ArrowUp']) moveZ -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) moveZ += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+
+        const inputLen = Math.hypot(moveX, moveZ);
+        let isMoving = false;
+        const speed = 5.6;
+
+        if (cameraMode === 'behind') {
+            const turnInput = Math.abs(moveX) > 0.12 ? moveX : 0;
+            const forwardInput = Math.abs(moveZ) > 0.12 ? -moveZ : 0;
+
+            if (turnInput !== 0) {
+                playerGroup.rotation.y -= turnInput * 2.6 * dt;
+            }
+
+            if (forwardInput !== 0 || turnInput !== 0) {
+                isMoving = true;
+                const actualForward = forwardInput !== 0 ? forwardInput : 0.35;
+                const dirX = Math.sin(playerGroup.rotation.y);
+                const dirZ = Math.cos(playerGroup.rotation.y);
+                tryMoveHero(dirX * actualForward * speed * dt, dirZ * actualForward * speed * dt);
+            }
+        } else {
+            if (inputLen > 0.1) {
+                isMoving = true;
+                const nx = moveX / inputLen;
+                const nz = moveZ / inputLen;
+                tryMoveHero(nx * speed * dt, nz * speed * dt);
+
+                const targetAngle = Math.atan2(nx, nz);
+                let diff = targetAngle - playerGroup.rotation.y;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                playerGroup.rotation.y += diff * 12 * dt;
+            }
+        }
+
+        if (!isKicking) {
+            if (isMoving) {
+                if (actions.run) {
+                    switchAction(actions.run, 0.15);
+                    if (heroMeshRoot) heroMeshRoot.position.y = 0;
+                } else if (heroMeshRoot) {
+                    if (activeAction) { activeAction.stop(); activeAction = null; }
+                    heroMeshRoot.position.y = Math.abs(Math.sin(elapsedTime * 14)) * 0.12;
+                }
+            } else {
+                if (heroMeshRoot) heroMeshRoot.position.y = 0;
+                if (actions.idle) switchAction(actions.idle, 0.25);
+            }
+        }
+
+        const currentGroundY = getGroundHeight(playerGroup.position.x, playerGroup.position.z, playerGroup.position.y);
+        
+        if (!isGrounded) {
+            playerGroup.position.y += velocityY * dt;
+            velocityY -= 20 * dt;
+            if (currentGroundY !== null && playerGroup.position.y <= currentGroundY) {
+                playerGroup.position.y = currentGroundY;
+                velocityY = 0;
+                isGrounded = true;
+            }
+        } else if (currentGroundY !== null) {
+            playerGroup.position.y = THREE.MathUtils.lerp(playerGroup.position.y, currentGroundY, 15 * dt);
+        }
+
+        if (playerGroup.position.y < lowestFloorY - 1.5) {
+            resetHeroToStart();
+        }
+
+        // 怪物 AI 巡邏、追擊、受擊與重生
+        monsters.forEach(m => {
+            const data = m.userData;
+
+            if (data.dead) {
+                data.respawnTimer -= dt;
+                if (data.respawnTimer <= 0) {
+                    data.dead = false;
+                    data.hp = data.maxHp;
+                    data.hpFill.scale.x = 1;
+                    data.hpFill.position.x = 0;
+                    m.position.copy(data.homePos);
+                    m.visible = true;
+                }
+                return;
+            }
+
+            data.hpBg.lookAt(camera.position);
+            data.hpFill.lookAt(camera.position);
+
+            if (data.hitTimer > 0) {
+                data.hitTimer -= dt;
+                data.materials.forEach(mat => {
+                    if (mat.emissive) mat.emissive.setHex(0xff1e56);
+                });
+            } else {
+                data.materials.forEach(mat => {
+                    if (mat.emissive) mat.emissive.setHex(0x000000);
+                });
+            }
+
+            if (data.knockbackVel.lengthSq() > 0.05) {
+                const kx = m.position.x + data.knockbackVel.x * dt;
+                const kz = m.position.z + data.knockbackVel.z * dt;
+                const kGround = getGroundHeight(kx, kz, m.position.y);
+                if (kGround !== null && Math.abs(kGround - m.position.y) < 1.3) {
+                    m.position.x = kx;
+                    m.position.z = kz;
+                }
+                data.knockbackVel.multiplyScalar(Math.pow(0.05, dt));
+            } else {
+                const toHero = new THREE.Vector3().subVectors(playerGroup.position, m.position);
+                toHero.y = 0;
+                const distToHero = toHero.length();
+
+                if (distToHero < 6.5 && distToHero > 1.15) {
+                    toHero.normalize();
+                    const chaseSpeed = 2.1;
+                    const cx = m.position.x + toHero.x * chaseSpeed * dt;
+                    const cz = m.position.z + toHero.z * chaseSpeed * dt;
+                    const cGround = getGroundHeight(cx, cz, m.position.y);
+                    if (cGround !== null && Math.abs(cGround - m.position.y) < 1.3) {
+                        m.position.x = cx;
+                        m.position.z = cz;
+                    }
+                    const targetYaw = Math.atan2(toHero.x, toHero.z);
+                    m.rotation.y = THREE.MathUtils.lerp(m.rotation.y, targetYaw, 8 * dt);
+                } else if (distToHero >= 6.5) {
+                    m.rotation.y += Math.sin(elapsedTime * 1.5 + data.phase) * 0.6 * dt;
+                }
+            }
+
+            const mGroundY = getGroundHeight(m.position.x, m.position.z, m.position.y) ?? data.homePos.y;
+            const bounce = Math.abs(Math.sin(elapsedTime * 5 + data.phase)) * 0.05;
+            m.position.y = THREE.MathUtils.lerp(m.position.y, mGroundY + bounce, 15 * dt);
+        });
+
+        // 攝影機系統更新
+        const desiredCamPos = new THREE.Vector3();
+        const desiredLookTarget = new THREE.Vector3();
+
+        if (cameraMode === 'behind') {
+            const localOffset = new THREE.Vector3(0, 2.35, -4.6)
+                .applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
+            desiredCamPos.copy(playerGroup.position).add(localOffset);
+
+            const lookAhead = new THREE.Vector3(0, 1.25, 2.2)
+                .applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
+            desiredLookTarget.copy(playerGroup.position).add(lookAhead);
+        } else {
+            const camOffset = new THREE.Vector3(0, 4.8, 8.0);
+            desiredCamPos.copy(playerGroup.position).add(camOffset);
+            desiredLookTarget.copy(playerGroup.position).add(new THREE.Vector3(0, 0.9, 0));
+        }
+
+        camera.position.lerp(desiredCamPos, 9 * dt);
+        smoothLookTarget.lerp(desiredLookTarget, 12 * dt);
+        camera.lookAt(smoothLookTarget);
+
+        renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+</script>
+</body>
+</html>
