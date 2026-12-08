@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Brushwild — 手繪七國冒險 RPG</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #efe7d6;
+      font-family: "Georgia", "Noto Serif TC", serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 頂部國度與狀態列 */
+    #top-hud {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(250, 245, 232, 0.96);
+      border: 2.5px solid #2b2118;
+      border-radius: 8px;
+      padding: 6px 12px;
+      box-shadow: 3px 3px 0px rgba(43, 33, 24, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      z-index: 10;
+      min-width: 335px;
+      max-width: 96vw;
+    }
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    #region-name {
+      font-size: 13px;
+      font-weight: bold;
+      color: #2b2118;
+    }
+    .hud-mini-btn {
+      background: #e3d5b8;
+      border: 1.8px solid #2b2118;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 11px;
+      color: #2b2118;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 1.5px 1.5px 0 #2b2118;
+      touch-action: manipulation;
+    }
+    .hud-mini-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+    #lobby-btn { background: #e9ecef; }
+    #class-switch-btn { background: #dceef2; }
+    #forge-open-btn { background: #f5d0a9; }
+
+    .stats-bar {
+      font-size: 11.5px;
+      color: #2b2118;
+      font-weight: bold;
+    }
+    .hp-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hp-box {
+      width: 66px;
+      height: 10px;
+      border: 1.8px solid #2b2118;
+      border-radius: 3px;
+      background: #e6dcc8;
+      overflow: hidden;
+    }
+    #hp-fill {
+      width: 100%;
+      height: 100%;
+      background: #c84b31;
+      transition: width 0.15s ease;
+    }
+
+    /* Boss 專屬大血條 */
+    #boss-hud {
+      display: none;
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(380px, 90vw);
+      background: rgba(43, 33, 24, 0.94);
+      color: #faf5e8;
+      border: 2.5px solid #2b2118;
+      border-radius: 6px;
+      padding: 6px 12px;
+      z-index: 9;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+    }
+    #boss-title {
+      font-size: 12.5px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      color: #ffd166;
+    }
+    #boss-hp-bar {
+      width: 100%;
+      height: 11px;
+      background: #4a3b2c;
+      border: 1.8px solid #faf5e8;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    #boss-hp-fill {
+      width: 100%;
+      height: 100%;
+      background: #e63946;
+      transition: width 0.12s ease;
+    }
+
+    /* 右下角手繪動作按鈕區 */
+    #action-pad {
+      position: fixed;
+      right: 18px;
+      bottom: 24px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      z-index: 10;
+    }
+    .act-btn {
+      border: 3px solid #2b2118;
+      background: rgba(250, 245, 232, 0.94);
+      color: #2b2118;
+      font-family: inherit;
+      font-weight: bold;
+      border-radius: 50%;
+      box-shadow: 3px 3px 0px rgba(43, 33, 24, 0.38);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .act-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px rgba(43, 33, 24, 0.38);
+    }
+    #gather-btn {
+      width: 62px;
+      height: 62px;
+      font-size: 12px;
+      opacity: 0.45;
+    }
+    #gather-btn.ready {
+      opacity: 1;
+      background: #e9f2d8;
+      border-color: #2d6a4f;
+    }
+    #attack-btn {
+      width: 74px;
+      height: 74px;
+      font-size: 14px;
+      background: #f7e1d7;
+    }
+
+    /* 手繪紙卡彈窗 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 33, 24, 0.55);
+      z-index: 30;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .sketch-card {
+      background: #faf5e8;
+      border: 3px solid #2b2118;
+      border-radius: 10px;
+      box-shadow: 6px 6px 0 #2b2118;
+      width: min(400px, 95vw);
+      padding: 16px;
+      color: #2b2118;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px dashed #8c7762;
+      padding-bottom: 8px;
+    }
+    .card-header h2 { font-size: 17px; }
+    .close-btn {
+      background: #e3d5b8;
+      border: 2px solid #2b2118;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-weight: bold;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .upgrade-item {
+      background: #f2ead7;
+      border: 2px solid #2b2118;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .upgrade-item.active-class {
+      background: #e6f0e3;
+      border-width: 2.5px;
+    }
+    .upgrade-info h3 { font-size: 14px; margin-bottom: 3px; }
+    .upgrade-info p { font-size: 11.5px; color: #5c4b3b; }
+    .buy-btn {
+      background: #e9c46a;
+      border: 2px solid #2b2118;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #2b2118;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0 #2b2118;
+      touch-action: manipulation;
+    }
+    .buy-btn:disabled {
+      background: #dcd4c4;
+      color: #8c7f70;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .buy-btn:not(:disabled):active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 #2b2118;
+    }
+    .danger-link-btn {
+      align-self: flex-end;
+      background: transparent;
+      border: none;
+      color: #9b2226;
+      font-size: 11px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    #hint {
+      position: fixed;
+      bottom: 10px;
+      left: 14px;
+      font-size: 11px;
+      color: #5c4b3b;
+      background: rgba(250, 245, 232, 0.82);
+      padding: 3px 10px;
+      border-radius: 10px;
+      border: 1.5px dashed #8c7762;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="top-hud">
+    <div class="hud-row">
+      <button id="lobby-btn" class="hud-mini-btn">🏠 大廳</button>
+      <span id="region-name">第 1 國：手繪蘑菇林</span>
+      <div style="display:flex; gap:4px;">
+        <button id="class-switch-btn" class="hud-mini-btn">🎭 職業</button>
+        <button id="forge-open-btn" class="hud-mini-btn">🔨 鍛造</button>
+        <button id="new-seed-btn" class="hud-mini-btn">重骰</button>
+      </div>
+    </div>
+    <div class="hud-row stats-bar">
+      <div class="hp-wrap">
+        <span>HP</span>
+        <div class="hp-box"><div id="hp-fill"></div></div>
+        <span id="hp-text">100/100</span>
+      </div>
+      <span id="lv-text">遊俠 Lv.1 | 杖+0</span>
+      <span id="bag-text">🍄 2 | 💰 12</span>
+    </div>
+  </div>
+
+  <!-- 守關頭目大血條 -->
+  <div id="boss-hud">
+    <div id="boss-title">
+      <span id="boss-name">👑 守關巨像</span>
+      <span id="boss-hp-num">220 / 220</span>
+    </div>
+    <div id="boss-hp-bar"><div id="boss-hp-fill"></div></div>
+  </div>
+
+  <canvas id="game"></canvas>
+
+  <div id="action-pad">
+    <button id="gather-btn" class="act-btn">
+      <span style="font-size:18px;">🍄</span>
+      <span>採集</span>
+    </button>
+    <button id="attack-btn" class="act-btn">
+      <span style="font-size:20px;">⚔️</span>
+      <span>揮杖</span>
+    </button>
+  </div>
+
+  <!-- 職業切換視窗 -->
+  <div id="class-modal" class="modal-backdrop">
+    <div class="sketch-card">
+      <div class="card-header">
+        <h2>🎭 選擇冒險職業</h2>
+        <button id="class-close-btn" class="close-btn">完成</button>
+      </div>
+      <div id="class-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- 鍛造強化鋪視窗 -->
+  <div id="forge-modal" class="modal-backdrop">
+    <div class="sketch-card">
+      <div class="card-header">
+        <h2>🔨 旅人手繪鍛造鋪</h2>
+        <button id="forge-close-btn" class="close-btn">繼續冒險</button>
+      </div>
+      <div style="font-size:12.5px; font-weight:bold; color:#5c4b3b;" id="forge-wallet">
+        持有資源：🍄 2 顆 ｜ 💰 12 枚（已自動存檔）
+      </div>
+
+      <div class="upgrade-item">
+        <div class="upgrade-info">
+          <h3 id="staff-up-title">✨ 強化手繪木杖 (+0 → +1)</h3>
+          <p id="staff-up-desc">目前攻擊力 16 → 24，揮杖劍氣範圍擴大</p>
+        </div>
+        <button id="btn-up-staff" class="buy-btn">10💰 + 2🍄</button>
+      </div>
+
+      <div class="upgrade-item">
+        <div class="upgrade-info">
+          <h3 id="armor-up-title">🛡️ 縫製厚實斗篷 (Lv.0 → Lv.1)</h3>
+          <p>生命上限 +25，並立即回滿全部生命值</p>
+        </div>
+        <button id="btn-up-armor" class="buy-btn">8💰 + 1🍄</button>
+      </div>
+
+      <div class="upgrade-item">
+        <div class="upgrade-info">
+          <h3>🍲 現煮香菇濃湯</h3>
+          <p>消耗採集的香菇，立即恢復 50 點生命值</p>
+        </div>
+        <button id="btn-buy-soup" class="buy-btn">2🍄 飲用</button>
+      </div>
+
+      <button id="reset-save-btn" class="danger-link-btn">清除本地存檔並重新開始</button>
+    </div>
+  </div>
+
+  <!-- 守關頭目擊破結算視窗 -->
+  <div id="victory-modal" class="modal-backdrop">
+    <div class="sketch-card" style="text-align:center;">
+      <div class="card-header" style="justify-content:center;">
+        <h2>🏆 守關頭目擊破！</h2>
+      </div>
+      <p id="victory-boss-desc" style="font-size:14px; font-weight:bold;">成功淨化第 3 國的守護巨像！</p>
+      <div id="victory-loot" style="background:#f2ead7; border:1.8px dashed #2b2118; border-radius:6px; padding:10px; font-size:13px; font-weight:bold;">
+        戰利品獲得：💰 +35 金幣 ｜ 🍄 +4 香菇
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:4px;">
+        <button id="victory-forge-btn" class="buy-btn" style="padding:8px 14px; font-size:13px;">🔨 前往鍛造強化</button>
+        <button id="victory-next-btn" class="close-btn" style="padding:8px 14px; font-size:13px;">繼續探索下個國度</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="hint">巨無霸香菇可採得 2 顆 ｜ 每 3 國現身守關頭目</div>
+
+  <script>
+    document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const lobbyBtn = document.getElementById('lobby-btn');
+    const regionNameEl = document.getElementById('region-name');
+    const hpFillEl = document.getElementById('hp-fill');
+    const hpTextEl = document.getElementById('hp-text');
+    const lvTextEl = document.getElementById('lv-text');
+    const bagTextEl = document.getElementById('bag-text');
+    const gatherBtn = document.getElementById('gather-btn');
+    const attackBtn = document.getElementById('attack-btn');
+    const newSeedBtn = document.getElementById('new-seed-btn');
+
+    const classSwitchBtn = document.getElementById('class-switch-btn');
+    const classModal = document.getElementById('class-modal');
+    const classCloseBtn = document.getElementById('class-close-btn');
+    const classListEl = document.getElementById('class-list');
+
+    const bossHud = document.getElementById('boss-hud');
+    const bossNameEl = document.getElementById('boss-name');
+    const bossHpNumEl = document.getElementById('boss-hp-num');
+    const bossHpFillEl = document.getElementById('boss-hp-fill');
+
+    const forgeModal = document.getElementById('forge-modal');
+    const forgeOpenBtn = document.getElementById('forge-open-btn');
+    const forgeCloseBtn = document.getElementById('forge-close-btn');
+    const forgeWalletEl = document.getElementById('forge-wallet');
+    const staffUpTitle = document.getElementById('staff-up-title');
+    const staffUpDesc = document.getElementById('staff-up-desc');
+    const btnUpStaff = document.getElementById('btn-up-staff');
+    const armorUpTitle = document.getElementById('armor-up-title');
+    const btnUpArmor = document.getElementById('btn-up-armor');
+    const btnBuySoup = document.getElementById('btn-buy-soup');
+    const resetSaveBtn = document.getElementById('reset-save-btn');
+
+    const victoryModal = document.getElementById('victory-modal');
+    const victoryBossDesc = document.getElementById('victory-boss-desc');
+    const victoryLoot = document.getElementById('victory-loot');
+    const victoryForgeBtn = document.getElementById('victory-forge-btn');
+    const victoryNextBtn = document.getElementById('victory-next-btn');
+
+    let width = 0, height = 0, dpr = 1;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const paperPatternCanvas = document.createElement('canvas');
+    paperPatternCanvas.width = 160;
+    paperPatternCanvas.height = 160;
+    const pCtx = paperPatternCanvas.getContext('2d');
+    pCtx.fillStyle = '#f3ebd8';
+    pCtx.fillRect(0, 0, 160, 160);
+    for (let i = 0; i < 900; i++) {
+      const x = Math.random() * 160;
+      const y = Math.random() * 160;
+      const r = Math.random() * 1.4;
+      pCtx.fillStyle = Math.random() > 0.5 ? 'rgba(180, 162, 130, 0.14)' : 'rgba(255, 252, 245, 0.25)';
+      pCtx.fillRect(x, y, r, r);
+    }
+    pCtx.strokeStyle = 'rgba(165, 148, 118, 0.12)';
+    pCtx.lineWidth = 0.7;
+    for (let i = 0; i < 40; i++) {
+      const x = Math.random() * 160;
+      const y = Math.random() * 160;
+      pCtx.beginPath();
+      pCtx.moveTo(x, y);
+      pCtx.lineTo(x + (Math.random() - 0.5) * 14, y + (Math.random() - 0.5) * 14);
+      pCtx.stroke();
+    }
+    const paperPattern = ctx.createPattern(paperPatternCanvas, 'repeat');
+
+    const CLASSES = {
+      ranger: {
+        id: 'ranger',
+        name: '遊俠',
+        icon: '🏹',
+        cloakColor: '#2d6a4f',
+        hatColor: '#3b4d2b',
+        slashColor: 'rgba(64, 145, 108, 0.65)',
+        bonusHp: 0,
+        bonusAtk: 2,
+        speedMult: 1.22,
+        cooldownMult: 0.85,
+        damageReduction: 0,
+        desc: '移速 +22%、攻速 +15%，擅長靈活走位閃避頭目猛撲與彈幕'
+      },
+      vanguard: {
+        id: 'vanguard',
+        name: '盾衛',
+        icon: '🛡️',
+        cloakColor: '#3d5a80',
+        hatColor: '#293241',
+        slashColor: 'rgba(61, 90, 128, 0.65)',
+        bonusHp: 35,
+        bonusAtk: 1,
+        speedMult: 0.95,
+        cooldownMult: 1.0,
+        damageReduction: 0.25,
+        desc: '生命上限 +35、受到傷害減免 25%，前線抗打耐戰'
+      },
+      pyromancer: {
+        id: 'pyromancer',
+        name: '火法師',
+        icon: '🔥',
+        cloakColor: '#c84b31',
+        hatColor: '#6a1b1a',
+        slashColor: 'rgba(231, 111, 81, 0.72)',
+        bonusHp: -10,
+        bonusAtk: 7,
+        speedMult: 1.0,
+        cooldownMult: 1.05,
+        damageReduction: 0,
+        desc: '基礎攻擊力 +7、揮杖焰弧更廣，高輸出清怪專精'
+      }
+    };
+
+    const BIOMES = [
+      { name: '手繪蘑菇林', groundTint: 'rgba(126, 168, 116, 0.18)', caps: ['#c84b31', '#2d6a4f', '#3d5a80', '#d48c2a'], grassColor: '#4f7748', slimeColor: '#6ab04c', bossName: '遠古孢子巨王' },
+      { name: '琥珀秋草原', groundTint: 'rgba(212, 163, 89, 0.22)', caps: ['#bc6c25', '#dda15e', '#9b2226', '#606c38'], grassColor: '#8c6d32', slimeColor: '#e09f3e', bossName: '黃金麥浪巨獸' },
+      { name: '靛藍迷霧境', groundTint: 'rgba(92, 118, 158, 0.20)', caps: ['#4a5899', '#6b4c7a', '#2b7a78', '#b56576'], grassColor: '#475978', slimeColor: '#577590', bossName: '深淵墨霧領主' },
+      { name: '櫻粉春風谷', groundTint: 'rgba(235, 168, 184, 0.22)', caps: ['#e56b6f', '#eaac8b', '#b56576', '#f28482'], grassColor: '#7a8c56', slimeColor: '#e56b6f', bossName: '緋櫻花冠巨靈' },
+      { name: '霜雪冰晶原', groundTint: 'rgba(168, 210, 230, 0.26)', caps: ['#4ea8de', '#5e60ce', '#72efdd', '#5390d9'], grassColor: '#6c8ea4', slimeColor: '#4ea8de', bossName: '極光寒霜巨像' },
+      { name: '赤紅火山岩', groundTint: 'rgba(196, 98, 72, 0.22)', caps: ['#9e2a2b', '#e07a5f', '#540b0e', '#ca6702'], grassColor: '#6b4238', slimeColor: '#d62828', bossName: '熔岩王冠霸主' },
+      { name: '翡翠幽光澤', groundTint: 'rgba(68, 148, 128, 0.24)', caps: ['#1b4332', '#40916c', '#74c69d', '#8338ec'], grassColor: '#2d6a4f', slimeColor: '#2ec4b6', bossName: '翡翠古林巨神' }
+    ];
+
+    const SAVE_KEY = 'brushwild_save_v1';
+    let WORLD_SEED = 202612;
+    let defeatedBossKingdoms = new Set();
+
+    const player = {
+      classId: 'ranger',
+      x: 0,
+      y: 0,
+      baseSpeed: 215,
+      walkTime: 0,
+      facingLeft: false,
+      hp: 100,
+      maxHp: 100,
+      baseAtk: 15,
+      staffLv: 0,
+      armorLv: 0,
+      lv: 1,
+      xp: 0,
+      nextXp: 30,
+      coins: 12,
+      mushrooms: 2,
+      attackTimer: 0,
+      attackCooldown: 0,
+      invulnTimer: 0
+    };
+
+    function recalcMaxHp(keepRatio = true) {
+      const cls = CLASSES[player.classId] || CLASSES.ranger;
+      const oldMax = player.maxHp || 100;
+      const newMax = Math.max(60, 100 + (player.lv - 1) * 15 + player.armorLv * 25 + cls.bonusHp);
+      player.maxHp = newMax;
+      if (keepRatio) {
+        player.hp = Math.min(newMax, Math.max(1, Math.round((player.hp / oldMax) * newMax)));
+      } else {
+        player.hp = newMax;
+      }
+    }
+
+    function saveGame() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          seed: WORLD_SEED,
+          classId: player.classId,
+          x: Math.round(player.x),
+          y: Math.round(player.y),
+          hp: player.hp,
+          staffLv: player.staffLv,
+          armorLv: player.armorLv,
+          lv: player.lv,
+          xp: player.xp,
+          nextXp: player.nextXp,
+          coins: player.coins,
+          mushrooms: player.mushrooms,
+          defeatedBosses: Array.from(defeatedBossKingdoms)
+        }));
+      } catch (_) {}
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.seed) WORLD_SEED = d.seed;
+        if (d.classId && CLASSES[d.classId]) player.classId = d.classId;
+        if (typeof d.x === 'number') player.x = d.x;
+        if (typeof d.y === 'number') player.y = d.y;
+        player.staffLv = d.staffLv || 0;
+        player.armorLv = d.armorLv || 0;
+        player.lv = d.lv || 1;
+        player.xp = d.xp || 0;
+        player.nextXp = d.nextXp || 30;
+        player.coins = typeof d.coins === 'number' ? d.coins : 12;
+        player.mushrooms = typeof d.mushrooms === 'number' ? d.mushrooms : 2;
+        if (Array.isArray(d.defeatedBosses)) defeatedBossKingdoms = new Set(d.defeatedBosses);
+        recalcMaxHp(false);
+        if (typeof d.hp === 'number' && d.hp > 0) player.hp = Math.min(player.maxHp, d.hp);
+      } catch (_) {}
+    }
+
+    loadGame();
+
+    lobbyBtn.addEventListener('click', () => {
+      saveGame();
+      window.location.href = './index.html';
+    });
+
+    function getCurrentClass() { return CLASSES[player.classId] || CLASSES.ranger; }
+    function getPlayerAtk() { return player.baseAtk + getCurrentClass().bonusAtk + player.staffLv * 8; }
+    function getHitRange() { return 68 + (player.classId === 'pyromancer' ? 14 : 0) + player.staffLv * 8; }
+
+    function hash2D(x, y, seed = WORLD_SEED) {
+      let n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+
+    function getKingdomNumber(wx, wy) {
+      return Math.floor(Math.hypot(wx, wy) / 1050) + 1;
+    }
+
+    function getBiomeAt(wx, wy) {
+      const kNum = getKingdomNumber(wx, wy);
+      const biome = BIOMES[(kNum - 1) % BIOMES.length];
+      return { ...biome, kingdomNum: kNum };
+    }
+
+    const INK = '#2b2118';
+
+    function sketchyLine(x1, y1, x2, y2, seedVal = 1, color = INK, widthMul = 1) {
+      ctx.strokeStyle = color;
+      ctx.lineCap = 'round';
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.lineWidth = (pass === 0 ? 2.1 : 1.05) * widthMul;
+        ctx.globalAlpha = pass === 0 ? 0.94 : 0.48;
+        const j1x = (hash2D(x1 + pass, y1, seedVal) - 0.5) * 2.2;
+        const j1y = (hash2D(y1, x1 + pass, seedVal) - 0.5) * 2.2;
+        const j2x = (hash2D(x2 + pass, y2, seedVal) - 0.5) * 2.2;
+        const j2y = (hash2D(y2, x2 + pass, seedVal) - 0.5) * 2.2;
+        const mx = (x1 + x2) / 2 + (hash2D(x1, y2 + pass, seedVal) - 0.5) * 2.8;
+        const my = (y1 + y2) / 2 + (hash2D(y2, x1 + pass, seedVal) - 0.5) * 2.8;
+
+        ctx.beginPath();
+        ctx.moveTo(x1 + j1x, y1 + j1y);
+        ctx.quadraticCurveTo(mx, my, x2 + j2x, y2 + j2y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function sketchyEllipse(cx, cy, rx, ry, fillColor, seedVal = 1, hatch = true, lineWeight = 1) {
+      const steps = 18;
+      const pts = [];
+      for (let i = 0; i < steps; i++) {
+        const ang = (i / steps) * Math.PI * 2;
+        const jitterR = 1 + (hash2D(i, seedVal, WORLD_SEED) - 0.5) * 0.13;
+        pts.push({
+          x: cx + Math.cos(ang) * rx * jitterR,
+          y: cy + Math.sin(ang) * ry * jitterR
+        });
+      }
+
+      if (fillColor) {
+        ctx.fillStyle = fillColor;
+        ctx.globalAlpha = 0.88;
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x + 1.4, p.y + 1.1) : ctx.lineTo(p.x + 1.4, p.y + 1.1));
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      if (hatch) {
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.clip();
+
+        ctx.strokeStyle = 'rgba(43, 33, 24, 0.26)';
+        ctx.lineWidth = 1.25;
+        for (let sx = cx - rx; sx < cx + rx; sx += 5.5) {
+          ctx.beginPath();
+          ctx.moveTo(sx, cy + ry * 0.05);
+          ctx.lineTo(sx - 9, cy + ry * 1.1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = INK;
+      ctx.lineJoin = 'round';
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.lineWidth = (pass === 0 ? 2.2 : 1.05) * lineWeight;
+        ctx.globalAlpha = pass === 0 ? 0.94 : 0.52;
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const jx = (hash2D(idx + pass * 10, seedVal, 99) - 0.5) * 2.0;
+          const jy = (hash2D(seedVal, idx + pass * 10, 99) - 0.5) * 2.0;
+          if (idx === 0) ctx.moveTo(p.x + jx, p.y + jy);
+          else ctx.lineTo(p.x + jx, p.y + jy);
+        });
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawMushroom(obj, isNearest) {
+      const { x, y, scale, capColor, seed, spots, harvested, isGiant } = obj;
+      if (harvested) {
+        sketchyEllipse(x, y - 4, 9 * scale, 5 * scale, '#e6dcc8', seed + 3, true);
+        return;
+      }
+
+      if (isNearest) {
+        ctx.save();
+        ctx.strokeStyle = '#2d6a4f';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.ellipse(x, y + 2, 26 * scale, 12 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const stemW = 14 * scale;
+      const stemH = 38 * scale;
+      const capRx = 38 * scale;
+      const capRy = 22 * scale;
+      const strokeBoost = isGiant ? 1.18 : 1.0;
+
+      ctx.strokeStyle = 'rgba(43, 33, 24, 0.28)';
+      ctx.lineWidth = 1.3;
+      for (let i = -22 * scale; i <= 22 * scale; i += 4.5) {
+        ctx.beginPath();
+        ctx.moveTo(x + i, y + 3);
+        ctx.lineTo(x + i - 6, y + 8);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#ebe1cc';
+      ctx.fillRect(x - stemW / 2, y - stemH, stemW, stemH);
+      ctx.strokeStyle = 'rgba(43, 33, 24, 0.28)';
+      for (let sy = y - stemH + 4; sy < y - 2; sy += 4.5) {
+        ctx.beginPath();
+        ctx.moveTo(x, sy);
+        ctx.lineTo(x + stemW / 2, sy + 2);
+        ctx.stroke();
+      }
+      sketchyLine(x - stemW / 2, y - stemH, x - stemW / 2 - 2, y, seed, INK, strokeBoost);
+      sketchyLine(x + stemW / 2, y - stemH, x + stemW / 2 + 2, y, seed + 1, INK, strokeBoost);
+      sketchyLine(x - stemW / 2 - 2, y, x + stemW / 2 + 2, y, seed + 2, INK, strokeBoost);
+
+      const capY = y - stemH;
+      sketchyEllipse(x, capY, capRx, capRy, capColor, seed + 5, true, strokeBoost);
+
+      spots.forEach((sp, i) => {
+        sketchyEllipse(
+          x + sp.dx * capRx,
+          capY + sp.dy * capRy,
+          sp.r * scale,
+          sp.r * 0.72 * scale,
+          '#faf5e8',
+          seed + 20 + i,
+          false,
+          0.9
+        );
+      });
+    }
+
+    function drawSlime(s) {
+      const bounce = Math.abs(Math.sin(s.animTime * 6)) * 5;
+      const stretchX = 1 + Math.cos(s.animTime * 6) * 0.08;
+      const stretchY = 1 - Math.cos(s.animTime * 6) * 0.08;
+      const rx = 18 * s.scale * stretchX;
+      const ry = 14 * s.scale * stretchY;
+      const cy = s.y - ry * 0.7 - bounce;
+
+      ctx.fillStyle = 'rgba(43, 33, 24, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y + 2, rx * 0.9, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bodyColor = s.hurtTimer > 0 ? '#ffffff' : s.color;
+      sketchyEllipse(s.x, cy, rx, ry, bodyColor, s.seed, true);
+
+      const lookX = s.vx >= 0 ? 3 : -3;
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(s.x + lookX - 4, cy - 1, 2.2, 0, Math.PI * 2);
+      ctx.arc(s.x + lookX + 4, cy - 1, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (s.hp < s.maxHp) {
+        const bw = 28;
+        const bx = s.x - bw / 2;
+        const by = cy - ry - 10;
+        ctx.fillStyle = '#e6dcc8';
+        ctx.fillRect(bx, by, bw, 4);
+        ctx.fillStyle = '#c84b31';
+        ctx.fillRect(bx, by, bw * Math.max(0, s.hp / s.maxHp), 4);
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(bx, by, bw, 4);
+      }
+    }
+
+    function drawBoss(b) {
+      if (b.state === 'telegraph') {
+        ctx.save();
+        ctx.strokeStyle = '#d62828';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.ellipse(b.targetX, b.targetY, 58, 32, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(214, 40, 40, 0.16)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const jumpOffset = b.state === 'leap' ? Math.sin(b.leapProgress * Math.PI) * 75 : Math.abs(Math.sin(b.animTime * 4)) * 6;
+      const rx = 56;
+      const ry = 42;
+      const cy = b.y - ry * 0.72 - jumpOffset;
+
+      ctx.fillStyle = 'rgba(43, 33, 24, 0.3)';
+      ctx.beginPath();
+      ctx.ellipse(b.x, b.y + 4, rx * 0.95, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const fill = b.hurtTimer > 0 ? '#ffffff' : b.color;
+      sketchyEllipse(b.x, cy, rx, ry, fill, b.seed, true, 1.25);
+
+      sketchyLine(b.x - 42, cy - 12, b.x - 64, cy - 34, b.seed + 1, INK, 1.5);
+      sketchyLine(b.x - 64, cy - 34, b.x - 28, cy - 26, b.seed + 2, INK, 1.5);
+      sketchyLine(b.x + 42, cy - 12, b.x + 64, cy - 34, b.seed + 3, INK, 1.5);
+      sketchyLine(b.x + 64, cy - 34, b.x + 28, cy - 26, b.seed + 4, INK, 1.5);
+
+      const crownY = cy - ry - 4;
+      ctx.fillStyle = '#f4a261';
+      ctx.beginPath();
+      ctx.moveTo(b.x - 22, crownY + 6);
+      ctx.lineTo(b.x - 26, crownY - 14);
+      ctx.lineTo(b.x - 10, crownY - 2);
+      ctx.lineTo(b.x, crownY - 18);
+      ctx.lineTo(b.x + 10, crownY - 2);
+      ctx.lineTo(b.x + 26, crownY - 14);
+      ctx.lineTo(b.x + 22, crownY + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      const lookX = player.x >= b.x ? 6 : -6;
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.arc(b.x + lookX - 14, cy - 4, 6, 0, Math.PI * 2);
+      ctx.arc(b.x + lookX + 14, cy - 4, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(b.x + lookX - 13, cy - 4, 2.8, 0, Math.PI * 2);
+      ctx.arc(b.x + lookX + 15, cy - 4, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      sketchyLine(b.x + lookX - 22, cy - 14, b.x + lookX - 6, cy - 9, b.seed + 5, INK, 1.6);
+      sketchyLine(b.x + lookX + 22, cy - 14, b.x + lookX + 6, cy - 9, b.seed + 6, INK, 1.6);
+    }
+
+    function drawGrassTuft(x, y, color, seed) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.9;
+      ctx.lineCap = 'round';
+      for (let i = -2; i <= 2; i++) {
+        const lean = i * 4 + (hash2D(x + i, y, seed) - 0.5) * 4;
+        const h = 8 + hash2D(y, x + i, seed) * 7;
+        ctx.beginPath();
+        ctx.moveTo(x + i * 2.5, y);
+        ctx.quadraticCurveTo(x + i * 2.5 + lean * 0.4, y - h * 0.6, x + i * 2.5 + lean, y - h);
+        ctx.stroke();
+      }
+    }
+
+    function drawPlayer(px, py, walkTime, facingLeft, attackTimer, invulnTimer, staffLv) {
+      const cls = getCurrentClass();
+      if (invulnTimer > 0 && Math.floor(invulnTimer * 16) % 2 === 0) ctx.globalAlpha = 0.45;
+      const bob = Math.abs(Math.sin(walkTime * 10)) * 4;
+      const legSwing = Math.sin(walkTime * 10) * 5;
+
+      ctx.fillStyle = 'rgba(43, 33, 24, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(px, py + 2, 13, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      sketchyLine(px - 4, py - 8, px - 5 + legSwing, py + 1, 11, INK, 1.15);
+      sketchyLine(px + 4, py - 8, px + 5 - legSwing, py + 1, 12, INK, 1.15);
+
+      const bodyY = py - 18 - bob;
+      sketchyEllipse(px, bodyY, 12, 13, cls.cloakColor, 31, true);
+      ctx.strokeStyle = '#faf5e8';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(px - 9, bodyY - 2);
+      ctx.lineTo(px + 9, bodyY - 2);
+      ctx.stroke();
+
+      if (player.classId === 'vanguard') {
+        const shieldX = px + (facingLeft ? 13 : -13);
+        sketchyEllipse(shieldX, bodyY + 1, 6, 8, '#e9c46a', 55, true);
+      }
+
+      const headY = py - 35 - bob;
+      sketchyEllipse(px, headY, 11, 10, '#f5dec4', 45, false);
+      sketchyEllipse(px, headY - 4, 11.5, 7, cls.hatColor, 48, true);
+
+      const eyeOffset = facingLeft ? -3 : 3;
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.arc(px + eyeOffset - 3, headY + 1, 1.8, 0, Math.PI * 2);
+      ctx.arc(px + eyeOffset + 3, headY + 1, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      const dir = facingLeft ? -1 : 1;
+      const staffX = px + dir * 14;
+      const slashRadius = getHitRange() - 22;
+      const staffColors = ['#2b2118', '#2a9d8f', '#e76f51', '#8338ec', '#ffb703'];
+      const gemColor = staffColors[Math.min(staffLv, staffColors.length - 1)];
+
+      if (attackTimer > 0) {
+        const tipX = staffX + dir * (24 + staffLv * 2);
+        const tipY = py - 22;
+        sketchyLine(staffX, py - 14, tipX, tipY, 77, INK, 1.15 + staffLv * 0.12);
+        if (staffLv >= 1) {
+          ctx.fillStyle = gemColor;
+          ctx.beginPath();
+          ctx.arc(tipX, tipY, 3.8 + staffLv * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.save();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        const startAng = facingLeft ? Math.PI * 0.62 : -Math.PI * 0.38;
+        const endAng = facingLeft ? Math.PI * 1.38 : Math.PI * 0.38;
+        ctx.arc(px, py - 18, slashRadius, startAng, endAng);
+        ctx.stroke();
+
+        ctx.strokeStyle = staffLv >= 1 ? gemColor : cls.slashColor;
+        ctx.globalAlpha = 0.68;
+        ctx.lineWidth = 5 + staffLv;
+        ctx.beginPath();
+        ctx.arc(px, py - 18, slashRadius - 5, startAng, endAng);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        const tipX = staffX + dir * 3;
+        const tipY = py - 35 - bob;
+        sketchyLine(staffX, py - 2, tipX, tipY, 77, INK, 1.15 + staffLv * 0.12);
+        if (staffLv >= 1 || player.classId === 'pyromancer') {
+          ctx.fillStyle = staffLv >= 1 ? gemColor : '#e76f51';
+          ctx.beginPath();
+          ctx.arc(tipX, tipY - 2, 3.8 + Math.min(staffLv, 4) * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const CHUNK_SIZE = 460;
+    const chunkCache = new Map();
+    const harvestedIds = new Set();
+
+    function getChunk(cx, cy) {
+      const key = `${WORLD_SEED}_${cx}_${cy}`;
+      if (chunkCache.has(key)) return chunkCache.get(key);
+      if (chunkCache.size > 60) {
+        const firstKey = chunkCache.keys().next().value;
+        chunkCache.delete(firstKey);
+      }
+
+      const objects = [];
+      const grasses = [];
+      const slimes = [];
+      const baseX = cx * CHUNK_SIZE;
+      const baseY = cy * CHUNK_SIZE;
+      const biome = getBiomeAt(baseX + CHUNK_SIZE / 2, baseY + CHUNK_SIZE / 2);
+      const distFactor = biome.kingdomNum;
+
+      for (let i = 0; i < 16; i++) {
+        grasses.push({
+          x: baseX + hash2D(cx * 31 + i, cy * 17, 101) * CHUNK_SIZE,
+          y: baseY + hash2D(cy * 29 + i, cx * 13, 102) * CHUNK_SIZE,
+          color: biome.grassColor,
+          seed: i + 1
+        });
+      }
+
+      const mushroomCount = 4 + Math.floor(hash2D(cx, cy, 201) * 4);
+      for (let i = 0; i < mushroomCount; i++) {
+        const mx = baseX + 48 + hash2D(cx * 53 + i, cy * 41, 202) * (CHUNK_SIZE - 96);
+        const my = baseY + 48 + hash2D(cy * 47 + i, cx * 37, 203) * (CHUNK_SIZE - 96);
+        if (Math.hypot(mx, my) < 95) continue;
+
+        const mId = `${WORLD_SEED}_${cx}_${cy}_m_${i}`;
+        const sizeRoll = hash2D(mx, my, 204);
+        const fineRoll = hash2D(my, mx, 208);
+        let scale = 1.0, isGiant = false, yieldAmount = 1, healAmount = 15;
+
+        if (sizeRoll < 0.25) {
+          scale = 0.45 + fineRoll * 0.22;
+          yieldAmount = 1;
+          healAmount = 10;
+        } else if (sizeRoll > 0.80) {
+          scale = 1.45 + fineRoll * 0.60;
+          isGiant = true;
+          yieldAmount = 2;
+          healAmount = 25;
+        } else {
+          scale = 0.72 + fineRoll * 0.55;
+        }
+
+        const colorIdx = Math.floor(hash2D(mx, my, 205) * biome.caps.length);
+        const spots = [
+          { dx: -0.35, dy: -0.2, r: 5 },
+          { dx: 0.32, dy: -0.15, r: 4.5 },
+          { dx: 0.02, dy: -0.42, r: 4 },
+          { dx: -0.1, dy: 0.25, r: 3.8 }
+        ];
+        if (isGiant) {
+          spots.push({ dx: -0.42, dy: 0.18, r: 3.6 });
+          spots.push({ dx: 0.38, dy: 0.22, r: 3.6 });
+        }
+
+        objects.push({
+          id: mId,
+          type: 'mushroom',
+          x: mx,
+          y: my,
+          scale,
+          isGiant,
+          yieldAmount,
+          healAmount,
+          radius: 14 * scale,
+          capColor: biome.caps[colorIdx],
+          spots,
+          harvested: harvestedIds.has(mId),
+          seed: Math.floor(hash2D(mx, my, 206) * 1000)
+        });
+      }
+
+      const slimeCount = 1 + Math.floor(hash2D(cx, cy, 301) * 2);
+      for (let i = 0; i < slimeCount; i++) {
+        const sx = baseX + 60 + hash2D(cx * 71 + i, cy * 61, 302) * (CHUNK_SIZE - 120);
+        const sy = baseY + 60 + hash2D(cy * 67 + i, cx * 59, 303) * (CHUNK_SIZE - 120);
+        if (Math.hypot(sx, sy) < 150) continue;
+        const maxHp = 22 + distFactor * 12;
+        slimes.push({
+          type: 'slime',
+          homeX: sx,
+          homeY: sy,
+          x: sx,
+          y: sy,
+          vx: 0,
+          vy: 0,
+          hp: maxHp,
+          maxHp,
+          atk: 7 + distFactor * 3,
+          scale: 0.9 + hash2D(sx, sy, 304) * 0.3,
+          color: biome.slimeColor,
+          animTime: hash2D(sx, sy, 305) * 6,
+          patrolAngle: hash2D(sx, sy, 306) * Math.PI * 2,
+          hurtTimer: 0,
+          seed: Math.floor(hash2D(sx, sy, 307) * 1000)
+        });
+      }
+
+      const chunkData = { cx, cy, biome, grasses, objects, slimes };
+      chunkCache.set(key, chunkData);
+      return chunkData;
+    }
+
+    const floatingTexts = [];
+    function spawnFloatText(x, y, text, color = '#2b2118') {
+      floatingTexts.push({ x, y, text, color, life: 0.9 });
+    }
+
+    let activeBoss = null;
+    const bossProjectiles = [];
+
+    function checkAndSpawnBoss(biome) {
+      const kNum = biome.kingdomNum;
+      if (kNum % 3 === 0 && !activeBoss && !defeatedBossKingdoms.has(kNum)) {
+        const dist = Math.hypot(player.x, player.y) || 1;
+        const spawnX = player.x + (player.x / dist) * 270;
+        const spawnY = player.y + (player.y / dist) * 270;
+        const tier = kNum / 3;
+        const maxHp = 220 + (tier - 1) * 180;
+
+        activeBoss = {
+          type: 'boss',
+          kingdomNum: kNum,
+          name: `第 ${kNum} 國守關・${biome.bossName}`,
+          x: spawnX,
+          y: spawnY,
+          hp: maxHp,
+          maxHp,
+          atk: 14 + tier * 5,
+          color: biome.slimeColor,
+          animTime: 0,
+          hurtTimer: 0,
+          aiTimer: 2.0,
+          state: 'chase',
+          targetX: spawnX,
+          targetY: spawnY,
+          startX: spawnX,
+          startY: spawnY,
+          leapProgress: 0,
+          seed: kNum * 77
+        };
+        bossHud.style.display = 'block';
+        spawnFloatText(player.x, player.y - 55, `⚠️ 守關頭目現身！`, '#d62828');
+      }
+    }
+
+    let isPaused = false;
+
+    function renderClassList() {
+      classListEl.innerHTML = '';
+      Object.values(CLASSES).forEach(cls => {
+        const active = player.classId === cls.id;
+        const row = document.createElement('div');
+        row.className = `upgrade-item ${active ? 'active-class' : ''}`;
+        row.innerHTML = `
+          <div class="upgrade-info">
+            <h3>${cls.icon} ${cls.name} ${active ? '（目前使用）' : ''}</h3>
+            <p>${cls.desc}</p>
+          </div>
+          <button class="buy-btn" ${active ? 'disabled' : ''}>${active ? '使用中' : '切換'}</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          player.classId = cls.id;
+          recalcMaxHp(true);
+          saveGame();
+          renderClassList();
+          spawnFloatText(player.x, player.y - 45, `切換為${cls.name}！`, '#2d6a4f');
+        });
+        classListEl.appendChild(row);
+      });
+    }
+
+    classSwitchBtn.addEventListener('click', () => {
+      isPaused = true;
+      releaseJoystick();
+      renderClassList();
+      classModal.classList.add('open');
+    });
+    classCloseBtn.addEventListener('click', () => {
+      classModal.classList.remove('open');
+      isPaused = false;
+      lastTime = performance.now();
+    });
+
+    function getStaffCost() { return { coins: 10 + player.staffLv * 8, mushrooms: 2 + player.staffLv }; }
+    function getArmorCost() { return { coins: 8 + player.armorLv * 6, mushrooms: 1 + Math.floor(player.armorLv / 2) }; }
+
+    function refreshForgeUI() {
+      forgeWalletEl.textContent = `持有資源：🍄 ${player.mushrooms} 顆 ｜ 💰 ${player.coins} 枚（已自動存檔）`;
+      const sc = getStaffCost();
+      staffUpTitle.textContent = `✨ 強化手繪木杖 (+${player.staffLv} → +${player.staffLv + 1})`;
+      staffUpDesc.textContent = `目前攻擊力 ${getPlayerAtk()} → ${getPlayerAtk() + 8}，揮杖劍氣範圍擴大`;
+      btnUpStaff.textContent = `${sc.coins}💰 + ${sc.mushrooms}🍄`;
+      btnUpStaff.disabled = player.coins < sc.coins || player.mushrooms < sc.mushrooms;
+
+      const ac = getArmorCost();
+      armorUpTitle.textContent = `🛡️ 縫製厚實斗篷 (Lv.${player.armorLv} → Lv.${player.armorLv + 1})`;
+      btnUpArmor.textContent = `${ac.coins}💰 + ${ac.mushrooms}🍄`;
+      btnUpArmor.disabled = player.coins < ac.coins || player.mushrooms < ac.mushrooms;
+
+      btnBuySoup.disabled = player.mushrooms < 2 || player.hp >= player.maxHp;
+    }
+
+    function openForge() {
+      isPaused = true;
+      releaseJoystick();
+      refreshForgeUI();
+      forgeModal.classList.add('open');
+    }
+    function closeForge() {
+      forgeModal.classList.remove('open');
+      isPaused = false;
+      lastTime = performance.now();
+    }
+
+    forgeOpenBtn.addEventListener('click', openForge);
+    forgeCloseBtn.addEventListener('click', closeForge);
+
+    btnUpStaff.addEventListener('click', () => {
+      const sc = getStaffCost();
+      if (player.coins >= sc.coins && player.mushrooms >= sc.mushrooms) {
+        player.coins -= sc.coins;
+        player.mushrooms -= sc.mushrooms;
+        player.staffLv += 1;
+        saveGame();
+        refreshForgeUI();
+        spawnFloatText(player.x, player.y - 45, `木杖強化 +${player.staffLv}！`, '#8338ec');
+      }
+    });
+
+    btnUpArmor.addEventListener('click', () => {
+      const ac = getArmorCost();
+      if (player.coins >= ac.coins && player.mushrooms >= ac.mushrooms) {
+        player.coins -= ac.coins;
+        player.mushrooms -= ac.mushrooms;
+        player.armorLv += 1;
+        recalcMaxHp(false);
+        saveGame();
+        refreshForgeUI();
+        spawnFloatText(player.x, player.y - 45, `生命上限 +25！`, '#2d6a4f');
+      }
+    });
+
+    btnBuySoup.addEventListener('click', () => {
+      if (player.mushrooms >= 2 && player.hp < player.maxHp) {
+        player.mushrooms -= 2;
+        player.hp = Math.min(player.maxHp, player.hp + 50);
+        saveGame();
+        refreshForgeUI();
+        spawnFloatText(player.x, player.y - 45, `HP +50！`, '#2d6a4f');
+      }
+    });
+
+    resetSaveBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+      WORLD_SEED = 202612;
+      player.classId = 'ranger';
+      player.x = 0; player.y = 0;
+      player.staffLv = 0; player.armorLv = 0;
+      player.lv = 1; player.xp = 0; player.nextXp = 30;
+      player.coins = 12; player.mushrooms = 2;
+      recalcMaxHp(false);
+      defeatedBossKingdoms.clear();
+      activeBoss = null;
+      bossProjectiles.length = 0;
+      bossHud.style.display = 'none';
+      chunkCache.clear();
+      harvestedIds.clear();
+      closeForge();
+    });
+
+    victoryForgeBtn.addEventListener('click', () => { victoryModal.classList.remove('open'); openForge(); });
+    victoryNextBtn.addEventListener('click', () => { victoryModal.classList.remove('open'); isPaused = false; lastTime = performance.now(); });
+
+    let nearestMushroom = null;
+
+    function triggerAttack() {
+      if (isPaused || player.attackCooldown > 0) return;
+      const cls = getCurrentClass();
+      player.attackTimer = 0.22;
+      player.attackCooldown = 0.34 * cls.cooldownMult;
+
+      const hitRange = getHitRange();
+      const facingDir = player.facingLeft ? -1 : 1;
+      const knockPush = player.classId === 'vanguard' ? 38 : 26;
+      let gainedAnything = false;
+
+      chunkCache.forEach(chunk => {
+        for (let i = chunk.slimes.length - 1; i >= 0; i--) {
+          const s = chunk.slimes[i];
+          const dx = s.x - player.x;
+          const dy = s.y - player.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= hitRange && (dx * facingDir >= -18 || dist < 34)) {
+            const dmg = getPlayerAtk() + Math.floor(Math.random() * 5);
+            s.hp -= dmg;
+            s.hurtTimer = 0.18;
+            const pushLen = Math.max(dist, 1);
+            s.x += (dx / pushLen) * knockPush;
+            s.y += (dy / pushLen) * knockPush;
+            spawnFloatText(s.x, s.y - 24, `-${dmg}`, '#c84b31');
+
+            if (s.hp <= 0) {
+              chunk.slimes.splice(i, 1);
+              const gainCoin = 3 + Math.floor(Math.random() * 4);
+              player.coins += gainCoin;
+              player.xp += 15;
+              gainedAnything = true;
+              spawnFloatText(s.x, s.y - 36, `+${gainCoin}💰`, '#b58322');
+
+              if (player.xp >= player.nextXp) {
+                player.xp -= player.nextXp;
+                player.lv += 1;
+                player.nextXp = Math.round(player.nextXp * 1.4);
+                recalcMaxHp(false);
+                player.baseAtk += 4;
+                spawnFloatText(player.x, player.y - 52, `升級 Lv.${player.lv}！`, '#2d6a4f');
+              }
+            }
+          }
+        }
+      });
+
+      if (activeBoss) {
+        const dx = activeBoss.x - player.x;
+        const dy = activeBoss.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= hitRange + 36 && (dx * facingDir >= -25 || dist < 56)) {
+          const dmg = getPlayerAtk() + Math.floor(Math.random() * 6);
+          activeBoss.hp -= dmg;
+          activeBoss.hurtTimer = 0.16;
+          spawnFloatText(activeBoss.x, activeBoss.y - 55, `-${dmg}`, '#e63946');
+
+          if (activeBoss.hp <= 0) {
+            const kNum = activeBoss.kingdomNum;
+            const bName = activeBoss.name;
+            defeatedBossKingdoms.add(kNum);
+            activeBoss = null;
+            bossProjectiles.length = 0;
+            bossHud.style.display = 'none';
+
+            const rewardCoins = 20 + (kNum / 3) * 15;
+            const rewardMush = 3 + (kNum / 3);
+            player.coins += rewardCoins;
+            player.mushrooms += rewardMush;
+            player.hp = player.maxHp;
+            saveGame();
+
+            isPaused = true;
+            releaseJoystick();
+            victoryBossDesc.textContent = `已擊敗「${bName}」，生命值已全滿恢復！`;
+            victoryLoot.textContent = `戰利品獲得：💰 +${rewardCoins} 金幣 ｜ 🍄 +${rewardMush} 香菇`;
+            victoryModal.classList.add('open');
+            return;
+          }
+        }
+      }
+      if (gainedAnything) saveGame();
+    }
+
+    function triggerGather() {
+      if (isPaused || !nearestMushroom || nearestMushroom.harvested) return;
+      nearestMushroom.harvested = true;
+      harvestedIds.add(nearestMushroom.id);
+      const gain = nearestMushroom.yieldAmount || 1;
+      const heal = nearestMushroom.healAmount || 15;
+      player.mushrooms += gain;
+      player.hp = Math.min(player.maxHp, player.hp + heal);
+      saveGame();
+      const label = gain > 1 ? `大香菇 🍄+${gain} HP+${heal}` : `🍄+${gain} HP+${heal}`;
+      spawnFloatText(nearestMushroom.x, nearestMushroom.y - 35, label, '#2d6a4f');
+      nearestMushroom = null;
+    }
+
+    attackBtn.addEventListener('pointerdown', e => { e.stopPropagation(); triggerAttack(); });
+    gatherBtn.addEventListener('pointerdown', e => { e.stopPropagation(); triggerGather(); });
+
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (k === ' ' || k === 'j') triggerAttack();
+      if (k === 'e' || k === 'f') triggerGather();
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+    const joystick = { active: false, originX: 0, originY: 0, currX: 0, currY: 0, dx: 0, dy: 0, maxRadius: 48 };
+
+    canvas.addEventListener('pointerdown', e => {
+      if (isPaused) return;
+      joystick.active = true;
+      joystick.originX = e.clientX; joystick.originY = e.clientY;
+      joystick.currX = e.clientX; joystick.currY = e.clientY;
+      joystick.dx = 0; joystick.dy = 0;
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!joystick.active || isPaused) return;
+      joystick.currX = e.clientX; joystick.currY = e.clientY;
+      const rawDx = joystick.currX - joystick.originX;
+      const rawDy = joystick.currY - joystick.originY;
+      const dist = Math.hypot(rawDx, rawDy);
+      if (dist > 4) {
+        const clamped = Math.min(dist, joystick.maxRadius);
+        joystick.dx = (rawDx / dist) * (clamped / joystick.maxRadius);
+        joystick.dy = (rawDy / dist) * (clamped / joystick.maxRadius);
+      } else {
+        joystick.dx = 0; joystick.dy = 0;
+      }
+    });
+
+    function releaseJoystick() { joystick.active = false; joystick.dx = 0; joystick.dy = 0; }
+    window.addEventListener('pointerup', releaseJoystick);
+    window.addEventListener('pointercancel', releaseJoystick);
+
+    newSeedBtn.addEventListener('click', () => {
+      WORLD_SEED = Math.floor(Math.random() * 999999);
+      chunkCache.clear();
+      harvestedIds.clear();
+      defeatedBossKingdoms.clear();
+      activeBoss = null;
+      bossProjectiles.length = 0;
+      bossHud.style.display = 'none';
+      player.x = 0; player.y = 0;
+      player.hp = player.maxHp;
+      saveGame();
+    });
+
+    let lastTime = performance.now();
+    let autosaveTimer = 0;
+
+    function updateBoss(dt) {
+      if (!activeBoss) return;
+      const b = activeBoss;
+      b.animTime += dt;
+      if (b.hurtTimer > 0) b.hurtTimer -= dt;
+
+      const dx = player.x - b.x;
+      const dy = player.y - b.y;
+      const dist = Math.hypot(dx, dy) || 1;
+
+      if (b.state === 'chase') {
+        b.x += (dx / dist) * 65 * dt;
+        b.y += (dy / dist) * 65 * dt;
+        b.aiTimer -= dt;
+        if (b.aiTimer <= 0) {
+          if (Math.random() < 0.5 && dist < 340) {
+            b.state = 'telegraph';
+            b.aiTimer = 0.95;
+            b.targetX = player.x;
+            b.targetY = player.y;
+          } else {
+            const baseAng = Math.atan2(dy, dx);
+            for (let spread = -0.32; spread <= 0.32; spread += 0.32) {
+              bossProjectiles.push({
+                x: b.x, y: b.y - 24,
+                vx: Math.cos(baseAng + spread) * 195,
+                vy: Math.sin(baseAng + spread) * 195,
+                atk: b.atk, life: 2.6
+              });
+            }
+            b.aiTimer = 2.4;
+          }
+        }
+      } else if (b.state === 'telegraph') {
+        b.aiTimer -= dt;
+        if (b.aiTimer <= 0) {
+          b.state = 'leap';
+          b.startX = b.x; b.startY = b.y;
+          b.leapProgress = 0;
+        }
+      } else if (b.state === 'leap') {
+        b.leapProgress += dt * 2.4;
+        if (b.leapProgress >= 1) {
+          b.x = b.targetX; b.y = b.targetY;
+          b.state = 'chase';
+          b.aiTimer = 2.2;
+          if (Math.hypot(player.x - b.x, player.y - b.y) < 62 && player.invulnTimer <= 0) {
+            damagePlayer(Math.round(b.atk * 1.25));
+          }
+        } else {
+          b.x = b.startX + (b.targetX - b.startX) * b.leapProgress;
+          b.y = b.startY + (b.targetY - b.startY) * b.leapProgress;
+        }
+      }
+
+      if (b.state !== 'leap' && dist < 46 && player.invulnTimer <= 0) damagePlayer(b.atk);
+      bossNameEl.textContent = `👑 ${b.name}`;
+      bossHpNumEl.textContent = `${Math.max(0, b.hp)} / ${b.maxHp}`;
+      bossHpFillEl.style.width = `${Math.max(0, (b.hp / b.maxHp) * 100)}%`;
+    }
+
+    function damagePlayer(rawAmount) {
+      const reduced = Math.max(1, Math.round(rawAmount * (1 - getCurrentClass().damageReduction)));
+      player.hp = Math.max(0, player.hp - reduced);
+      player.invulnTimer = 0.85;
+      spawnFloatText(player.x, player.y - 45, `-${reduced}`, '#9b2226');
+      if (player.hp === 0) {
+        player.x = 0; player.y = 0;
+        player.hp = player.maxHp;
+        activeBoss = null;
+        bossProjectiles.length = 0;
+        bossHud.style.display = 'none';
+        saveGame();
+        spawnFloatText(0, -40, '力盡返回起點營地！', '#2b2118');
+      }
+    }
+
+    function update(dt) {
+      if (player.attackTimer > 0) player.attackTimer -= dt;
+      if (player.attackCooldown > 0) player.attackCooldown -= dt;
+      if (player.invulnTimer > 0) player.invulnTimer -= dt;
+
+      autosaveTimer += dt;
+      if (autosaveTimer >= 8) { autosaveTimer = 0; saveGame(); }
+
+      const cls = getCurrentClass();
+      const moveSpeed = player.baseSpeed * cls.speedMult;
+
+      let vx = joystick.dx, vy = joystick.dy;
+      if (keys['w'] || keys['arrowup']) vy -= 1;
+      if (keys['s'] || keys['arrowdown']) vy += 1;
+      if (keys['a'] || keys['arrowleft']) vx -= 1;
+      if (keys['d'] || keys['arrowright']) vx += 1;
+
+      const len = Math.hypot(vx, vy);
+      if (len > 0.05) {
+        if (len > 1) { vx /= len; vy /= len; }
+        player.x += vx * moveSpeed * dt;
+        player.y += vy * moveSpeed * dt;
+        player.walkTime += dt;
+        if (vx < -0.1) player.facingLeft = true;
+        if (vx > 0.1) player.facingLeft = false;
+      } else {
+        player.walkTime = 0;
+      }
+
+      const currentBiome = getBiomeAt(player.x, player.y);
+      checkAndSpawnBoss(currentBiome);
+      updateBoss(dt);
+
+      for (let i = bossProjectiles.length - 1; i >= 0; i--) {
+        const p = bossProjectiles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (Math.hypot(p.x - player.x, p.y - (player.y - 18)) < 18 && player.invulnTimer <= 0) {
+          damagePlayer(p.atk);
+          bossProjectiles.splice(i, 1);
+          continue;
+        }
+        if (p.life <= 0) bossProjectiles.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        floatingTexts[i].y -= 28 * dt;
+        floatingTexts[i].life -= dt;
+        if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      regionNameEl.textContent = `第 ${currentBiome.kingdomNum} 國：${currentBiome.name}`;
+      hpFillEl.style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+      hpTextEl.textContent = `${player.hp}/${player.maxHp}`;
+      lvTextEl.textContent = `${cls.name} Lv.${player.lv} | 杖+${player.staffLv}`;
+      bagTextEl.textContent = `🍄 ${player.mushrooms} | 💰 ${player.coins}`;
+    }
+
+    function render(dt) {
+      ctx.save();
+      ctx.translate(-(player.x % 160), -(player.y % 160));
+      ctx.fillStyle = paperPattern;
+      ctx.fillRect(-160, -160, width + 320, height + 320);
+      ctx.restore();
+
+      const camX = player.x - width / 2;
+      const camY = player.y - height / 2;
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      const minCx = Math.floor(camX / CHUNK_SIZE) - 1;
+      const maxCx = Math.floor((camX + width) / CHUNK_SIZE) + 1;
+      const minCy = Math.floor(camY / CHUNK_SIZE) - 1;
+      const maxCy = Math.floor((camY + height) / CHUNK_SIZE) + 1;
+
+      const renderList = [];
+      let closestMush = null;
+      let closestDist = 72;
+
+      for (let cy = minCy; cy <= maxCy; cy++) {
+        for (let cx = minCx; cx <= maxCx; cx++) {
+          const chunk = getChunk(cx, cy);
+          ctx.fillStyle = chunk.biome.groundTint;
+          ctx.fillRect(cx * CHUNK_SIZE, cy * CHUNK_SIZE, CHUNK_SIZE, CHUNK_SIZE);
+
+          for (const g of chunk.grasses) drawGrassTuft(g.x, g.y, g.color, g.seed);
+
+          for (const obj of chunk.objects) {
+            const dx = player.x - obj.x;
+            const dy = player.y - obj.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (!obj.harvested) {
+              const minDist = obj.radius + 8;
+              if (dist < minDist && dist > 0.001) {
+                player.x = obj.x + (dx / dist) * minDist;
+                player.y = obj.y + (dy / dist) * minDist;
+              }
+              const reach = Math.max(64, obj.radius + 36);
+              if (dist < reach && dist < closestDist) {
+                closestDist = dist;
+                closestMush = obj;
+              }
+            }
+            renderList.push(obj);
+          }
+
+          for (const s of chunk.slimes) {
+            if (!isPaused) {
+              s.animTime += dt;
+              if (s.hurtTimer > 0) s.hurtTimer -= dt;
+              const dx = player.x - s.x;
+              const dy = player.y - s.y;
+              const distToPlayer = Math.hypot(dx, dy);
+              if (distToPlayer < 170 && distToPlayer > 1) {
+                s.vx = (dx / distToPlayer) * 78;
+                s.vy = (dy / distToPlayer) * 78;
+              } else {
+                s.patrolAngle += dt * 1.1;
+                const targetX = s.homeX + Math.cos(s.patrolAngle) * 45;
+                const targetY = s.homeY + Math.sin(s.patrolAngle) * 45;
+                s.vx = (targetX - s.x) * 1.5;
+                s.vy = (targetY - s.y) * 1.5;
+              }
+              s.x += s.vx * dt;
+              s.y += s.vy * dt;
+              if (distToPlayer < 24 && player.invulnTimer <= 0) damagePlayer(s.atk);
+            }
+            renderList.push(s);
+          }
+        }
+      }
+
+      nearestMushroom = closestMush;
+      if (nearestMushroom) gatherBtn.classList.add('ready');
+      else gatherBtn.classList.remove('ready');
+
+      if (activeBoss) renderList.push(activeBoss);
+      renderList.push({ type: 'player', y: player.y });
+      renderList.sort((a, b) => a.y - b.y);
+
+      for (const item of renderList) {
+        if (item.type === 'player') {
+          drawPlayer(player.x, player.y, player.walkTime, player.facingLeft, player.attackTimer, player.invulnTimer, player.staffLv);
+        } else if (item.type === 'mushroom') {
+          drawMushroom(item, item === nearestMushroom);
+        } else if (item.type === 'slime') {
+          drawSlime(item);
+        } else if (item.type === 'boss') {
+          drawBoss(item);
+        }
+      }
+
+      for (const p of bossProjectiles) sketchyEllipse(p.x, p.y, 7, 7, '#540b0e', 13, false);
+
+      if (activeBoss) {
+        const bdx = activeBoss.x - player.x;
+        const bdy = activeBoss.y - player.y;
+        const bDist = Math.hypot(bdx, bdy);
+        if (bDist > Math.min(width, height) * 0.42) {
+          const ang = Math.atan2(bdy, bdx);
+          const indDist = Math.min(width, height) * 0.34;
+          const ix = player.x + Math.cos(ang) * indDist;
+          const iy = player.y + Math.sin(ang) * indDist;
+          ctx.save();
+          ctx.translate(ix, iy);
+          ctx.rotate(ang);
+          ctx.fillStyle = '#e63946';
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(12, 0); ctx.lineTo(-8, -8); ctx.lineTo(-4, 0); ctx.lineTo(-8, 8);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      ctx.font = 'bold 14px Georgia, serif';
+      ctx.textAlign = 'center';
+      for (const ft of floatingTexts) {
+        ctx.globalAlpha = Math.min(1, ft.life * 1.5);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      if (joystick.active && !isPaused) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(43, 33, 24, 0.52)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(joystick.originX, joystick.originY, joystick.maxRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(200, 75, 49, 0.7)';
+        ctx.beginPath();
+        ctx.arc(
+          joystick.originX + joystick.dx * joystick.maxRadius,
+          joystick.originY + joystick.dy * joystick.maxRadius,
+          16, 0, Math.PI * 2
+        );
+        ctx.fill();
+        ctx.strokeStyle = INK;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (!isPaused) update(dt);
+      render(dt);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
