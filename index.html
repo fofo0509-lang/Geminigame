@@ -16,7 +16,7 @@
         html, body {
             width: 100%;
             min-height: 100%;
-            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%, #090d16 100%);
+            background-color: #131722;
             color: #f8fafc;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
             touch-action: manipulation;
@@ -25,123 +25,146 @@
         header {
             text-align: center;
             padding: 36px 20px 24px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(15, 23, 42, 0.7);
-            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background-color: #161b28;
         }
         header h1 {
             font-size: 28px;
             font-weight: 800;
-            letter-spacing: 1.5px;
-            background: linear-gradient(90deg, #38bdf8, #818cf8, #f472b6);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+            color: #ffffff;
             margin-bottom: 8px;
         }
         header p {
-            color: #94a3b8;
+            color: #8b9bb4;
             font-size: 14px;
         }
         .container {
-            max-width: 1140px;
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 28px 20px 60px;
+            padding: 32px 24px 60px;
         }
         .game-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 20px;
+            gap: 22px;
         }
         .game-card {
-            position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            background: rgba(30, 41, 59, 0.78);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: #1e2433;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
             padding: 22px 20px;
             text-decoration: none;
             color: inherit;
             transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
             cursor: pointer;
         }
         .game-card:hover {
             transform: translateY(-4px);
-            border-color: rgba(56, 189, 248, 0.55);
-            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.18);
+            border-color: rgba(255, 255, 255, 0.22);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
         }
         .game-card:active {
-            transform: scale(0.97);
+            transform: scale(0.98);
         }
-        .game-card.featured {
-            border: 1.5px solid rgba(244, 114, 182, 0.65);
-            background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(49, 27, 66, 0.75));
-        }
-        .card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px;
-        }
-        .game-icon {
-            font-size: 36px;
-            line-height: 1;
-        }
-        .tag {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 10px;
+
+        /* 左上角膠囊標籤 */
+        .pill-tag {
+            display: inline-block;
+            align-self: flex-start;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
             border-radius: 999px;
-            background: rgba(56, 189, 248, 0.16);
-            color: #38bdf8;
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
         }
-        .tag.new {
-            background: linear-gradient(90deg, #ec4899, #f43f5e);
-            color: #fff;
-            border: none;
-            box-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
+
+        /* 左對齊遊戲圖示 */
+        .game-icon {
+            font-size: 38px;
+            line-height: 1;
+            margin-bottom: 14px;
+            display: block;
         }
+
         .game-title {
-            font-size: 18px;
+            font-size: 19px;
             font-weight: 700;
-            color: #f1f5f9;
-            margin-bottom: 8px;
+            color: #ffffff;
+            line-height: 1.35;
+            margin-bottom: 10px;
         }
+
         .game-desc {
-            font-size: 13px;
+            font-size: 13.5px;
             color: #94a3b8;
-            line-height: 1.55;
-            margin-bottom: 18px;
+            line-height: 1.6;
+            margin-bottom: 22px;
             flex-grow: 1;
         }
+
+        /* 底部高飽和度彩色按鈕 */
         .play-btn {
-            display: block;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
             width: 100%;
-            text-align: center;
-            padding: 10px 0;
+            padding: 11px 14px;
             border-radius: 10px;
             font-size: 14px;
             font-weight: 700;
-            background: rgba(255, 255, 255, 0.08);
-            color: #e2e8f0;
-            transition: background 0.18s ease, color 0.18s ease;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            transition: filter 0.18s ease;
         }
         .game-card:hover .play-btn {
-            background: #38bdf8;
-            color: #0f172a;
+            filter: brightness(1.1);
         }
-        .game-card.featured .play-btn {
-            background: linear-gradient(90deg, #ec4899, #8b5cf6);
-            color: #fff;
-        }
+
+        /* 各卡片專屬主題配色（完全對應截圖風格） */
+        /* 橘紅主題 */
+        .theme-orange .pill-tag { background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.45); }
+        .theme-orange .play-btn { background: linear-gradient(90deg, #f97316, #ea580c); }
+
+        /* 琥珀金主題 */
+        .theme-amber .pill-tag { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+        .theme-amber .play-btn { background: linear-gradient(90deg, #f59e0b, #d97706); }
+
+        /* 海洋藍主題 */
+        .theme-blue .pill-tag { background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.45); }
+        .theme-blue .play-btn { background: linear-gradient(90deg, #0ea5e9, #0284c7); }
+
+        /* 桃紅主題 */
+        .theme-pink .pill-tag { background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.45); }
+        .theme-pink .play-btn { background: linear-gradient(90deg, #ec4899, #db2777); }
+
+        /* 森林綠主題 */
+        .theme-green .pill-tag { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+        .theme-green .play-btn { background: linear-gradient(90deg, #10b981, #059669); }
+
+        /* 珊瑚紅主題 */
+        .theme-red .pill-tag { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+        .theme-red .play-btn { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+        /* 暖黃主題 */
+        .theme-gold .pill-tag { background: rgba(234, 179, 8, 0.15); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.45); }
+        .theme-gold .play-btn { background: linear-gradient(90deg, #eab308, #ca8a04); }
+
+        /* 紫羅蘭主題 */
+        .theme-purple .pill-tag { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.45); }
+        .theme-purple .play-btn { background: linear-gradient(90deg, #9333ea, #7e22ce); }
+
         footer {
             text-align: center;
             color: #64748b;
             font-size: 12px;
-            padding-bottom: 28px;
+            padding-bottom: 30px;
         }
     </style>
 </head>
@@ -149,147 +172,138 @@
 
 <header>
     <h1>🎮 有趣的 AI 生成遊戲大廳</h1>
-    <p>點擊下方卡片立即遊玩 · 支援電腦鍵盤與 iPad 觸控操作</p>
+    <p>選擇一款喜歡的小遊戲，立即展開冒險！</p>
 </header>
 
 <main class="container">
     <div class="game-grid">
 
-        <!-- 12. 最新 3D 動作遊戲 -->
-        <a class="game-card featured" href="./hero3d.html">
+        <!-- 1. 最新 3D 動作遊戲 -->
+        <a class="game-card theme-purple" href="./hero3d.html">
             <div>
-                <div class="card-top">
-                    <span class="game-icon">⚔️</span>
-                    <span class="tag new">NEW · 3D 動作</span>
-                </div>
+                <span class="pill-tag">3D 動作冒險</span>
+                <span class="game-icon">⚔️</span>
                 <div class="game-title">奇幻遺跡 3D 動作冒險</div>
-                <div class="game-desc">3D 暗黑劍士闖入巨型齒輪遺跡！支援標準全景與主角背後追尾視角，施展迴旋踢擊飛巡邏怪物。</div>
+                <div class="game-desc">操控 3D 暗黑劍士闖入巨型齒輪遺跡！支援標準全景與主角背後追尾視角，施展迴旋踢擊飛巡邏幽靈怪物！</div>
             </div>
-            <div class="play-btn">立即開始 3D 冒險</div>
+            <div class="play-btn">▶ 立即進入遺跡</div>
         </a>
 
-        <!-- 11. 雙劍塔防 -->
-        <a class="game-card" href="./td.html">
+        <!-- 2. 海賊王冒險 — 吉吉大陸 -->
+        <a class="game-card theme-orange" href="./onepiece.html">
             <div>
-                <div class="card-top">
-                    <span class="game-icon">🏰</span>
-                    <span class="tag">策略塔防</span>
-                </div>
-                <div class="game-title">開局一座島：雙劍守衛戰</div>
-                <div class="game-desc">10 關卡防禦挑戰！操控雙劍劍氣斬主角，搭配雷電法師塔與迅捷多重弩塔抵禦岩石巨魔大軍。</div>
+                <span class="pill-tag">回合制冒險 RPG</span>
+                <span class="game-icon">🏴‍☠️</span>
+                <div class="game-title">海賊王冒險 — 吉吉大陸</div>
+                <div class="game-desc">探索 19 格六角形「吉吉大陸」，挑戰雪地冰屬性怪物、開啟高機率寶箱存錢買神裝，最終決戰 999 HP 血色骷髏大魔干！</div>
             </div>
-            <div class="play-btn">進入遊戲</div>
+            <div class="play-btn">▶ 立即開始冒險</div>
         </a>
 
-        <!-- 10. 小獅王礦坑動作 -->
-        <a class="game-card" href="./lion_action.html">
+        <!-- 3. 小獅王山城礦坑大冒險 -->
+        <a class="game-card theme-amber" href="./lion.html">
             <div>
-                <div class="card-top">
-                    <span class="game-icon">🦁</span>
-                    <span class="tag">橫向動作</span>
-                </div>
-                <div class="game-title">小獅王：黃金礦脈破陣記</div>
-                <div class="game-desc">深入神祕礦坑挑戰各層守衛與強大 Boss，體驗爽快連招與休整闖關節奏。</div>
+                <span class="pill-tag">橫向跑酷挑戰</span>
+                <span class="game-icon">🦁</span>
+                <div class="game-title">小獅王山城礦坑大冒險</div>
+                <div class="game-desc">操控六角鬃毛小獅王奔馳在九份山城礦坑，閃避木條與小石頭，收集便當、頭燈與無敵星星，搭配輕鬆山城小鎮旋律！</div>
             </div>
-            <div class="play-btn">進入遊戲</div>
+            <div class="play-btn">▶ 立即開始跑酷</div>
         </a>
 
-        <!-- 9. 頂上戰爭 / 獅子王版本 -->
-        <a class="game-card" href="./lion.html">
+        <!-- 4. 小卷少女海底大冒險 -->
+        <a class="game-card theme-blue" href="./ocean.html">
             <div>
-                <div class="card-top">
-                    <span class="game-icon">🔥</span>
-                    <span class="tag">熱血對戰</span>
-                </div>
-                <div class="game-title">頂上戰爭：勇者突圍</div>
-                <div class="game-desc">虛擬搖桿搭配多段技能連擊，突破重圍迎戰終極首領。</div>
+                <span class="pill-tag">深海海底跑酷</span>
+                <span class="game-icon">🦑</span>
+                <div class="game-title">小卷少女海底大冒險</div>
+                <div class="game-desc">化身可愛的小卷少女潛入珊瑚海！閃避河豚、水豚君與深海魚群，收集珍珠、黃金海星皇冠與愛心貝殼，伴隨熱帶鋼鼓旋律！</div>
             </div>
-            <div class="play-btn">進入遊戲</div>
+            <div class="play-btn">▶ 立即潛入深海</div>
         </a>
 
-        <!-- 8. 庫洛米星光大冒險 -->
-        <a class="game-card" href="./kuromi.html">
+        <!-- 5. 魔女宅急便：海風快遞 -->
+        <a class="game-card theme-pink" href="./kiki.html">
             <div>
-                <div class="card-top">
-                    <span class="game-icon">😈</span>
-                    <span class="tag">動作冒險</span>
-                </div>
-                <div class="game-title">庫洛米星光大冒險</div>
-                <div class="game-desc">跟著庫洛米收集星光寶石、閃避障礙，展開可愛又刺激的奇幻旅程。</div>
+                <span class="pill-tag">吉卜力飛行快遞</span>
+                <span class="game-icon">🎀</span>
+                <div class="game-title">魔女宅急便：海風快遞</div>
+                <div class="game-desc">騎上飛天掃把帶著黑貓吉吉飛越克里克海濱小鎮！支援上下按鈕與手機陀螺儀體感控制，收集信件、麵包籃與黃金鈴鐺！</div>
             </div>
-            <div class="play-btn">進入遊戲</div>
+            <div class="play-btn">▶ 騎上掃把出發</div>
         </a>
 
-        <!-- 7. 心動節奏 -->
-        <a class="game-card" href="./xindong.html">
+        <!-- 6. 龍貓公車田園大冒險 -->
+        <a class="game-card theme-green" href="./catbus.html">
             <div>
-                <div class="card-top">
-                    <span class="game-icon">💓</span>
-                    <span class="tag">音樂節奏</span>
-                </div>
-                <div class="game-title">心動節奏跳躍</div>
-                <div class="game-desc">跟著旋律節拍精準跳躍與按壓音符，挑戰最高連擊分數。</div>
+                <span class="pill-tag">吉卜力田園跑酷</span>
+                <span class="game-icon">🚌</span>
+                <div class="game-title">龍貓公車田園大冒險</div>
+                <div class="game-desc">駕駛靈活小巧的龍貓公車奔馳在田園稻浪間！接送站牌旁的小女孩上車，遇見撐傘的大龍貓還能增加生命！</div>
             </div>
-            <div class="play-btn">進入遊戲</div>
+            <div class="play-btn">▶ 立即發車出發</div>
         </a>
 
-        <!-- 6. 龍貓公車 -->
-        <a class="game-card" href="./catbus.html">
+        <!-- 7. 龍貓森林太鼓祭 -->
+        <a class="game-card theme-red" href="./taiko.html">
             <div>
-                <div class="card-top">
-                    <span class="game-icon">🚌</span>
-                    <span class="tag">休閒跑酷</span>
-                </div>
-                <div class="game-title">龍貓公車森林快跑</div>
-                <div class="game-desc">駕駛毛茸茸的貓巴士穿梭林間小徑，閃避路障衝向終點站。</div>
-            </div>
-            <div class="play-btn">進入遊戲</div>
-        </a>
-
-        <!-- 5. 龍貓森林太鼓祭 -->
-        <a class="game-card" href="./taiko.html">
-            <div>
-                <div class="card-top">
-                    <span class="game-icon">🥁</span>
-                    <span class="tag">太鼓音遊</span>
-                </div>
+                <span class="pill-tag">吉卜力音樂節奏</span>
+                <span class="game-icon">🥁</span>
                 <div class="game-title">龍貓森林太鼓祭</div>
-                <div class="game-desc">熱鬧的森林祭典！抓準紅藍鼓點節奏敲出滿分連段。</div>
+                <div class="game-desc">敲響紅藍荷葉鼓與龍貓一起打出好節奏！收錄 5 首森林祭典旋律，支援觸控滑打、鍵盤與視訊鏡頭體感揮手模式！</div>
             </div>
-            <div class="play-btn">進入遊戲</div>
+            <div class="play-btn">▶ 開始敲擊太鼓</div>
         </a>
 
-        <!-- 4. 海賊王冒險 RPG -->
-        <a class="game-card" href="./onepiece.html">
+        <!-- 8. 心動・星光琴鍵節奏 -->
+        <a class="game-card theme-gold" href="./xindong.html">
             <div>
-                <div class="card-top">
-                    <span class="game-icon">🏴‍☠️</span>
-                    <span class="tag">回合制 RPG</span>
-                </div>
-                <div class="game-title">海賊王冒險：吉吉大陸</div>
-                <div class="game-desc">三章節六角格地圖探索！招募戰士、法師與刺客夥伴，鍛造神兵施展極限海賊斬。</div>
+                <span class="pill-tag">鋼琴音遊節奏</span>
+                <span class="game-icon">🎹</span>
+                <div class="game-title">心動・星光琴鍵節奏</div>
+                <div class="game-desc">跟著經典《心動》溫柔鋼琴旋律點擊四色琴鍵，小兔兔會隨節奏開心跳躍並彈出心動樂章！</div>
             </div>
-            <div class="play-btn">進入遊戲</div>
+            <div class="play-btn">▶ 開始彈奏樂章</div>
         </a>
 
-        <!-- 3. 魔女宅急便 -->
-        <a class="game-card" href="./kiki.html">
+        <!-- 9. 庫洛米大冒險 -->
+        <a class="game-card theme-purple" href="./kuromi.html">
             <div>
-                <div class="card-top">
-                    <span class="game-icon">🧹</span>
-                    <span class="tag">飛行閃避</span>
-                </div>
-                <div class="game-title">魔女宅急便：天空快遞</div>
-                <div class="game-desc">騎上掃帚飛越海濱小鎮，閃避飛鳥與氣流準時送達包裹。</div>
+                <span class="pill-tag">酷萌冒險挑戰</span>
+                <span class="game-icon">😈</span>
+                <div class="game-title">庫洛米大冒險</div>
+                <div class="game-desc">跟著可愛又帥氣的庫洛米展開奇幻大冒險！閃避障礙、收集魔法道具，挑戰最高分紀錄！</div>
             </div>
-            <div class="play-btn">進入遊戲</div>
+            <div class="play-btn">▶ 立即開始冒險</div>
+        </a>
+
+        <!-- 10. 小獅王：黃金礦脈破陣記 -->
+        <a class="game-card theme-amber" href="./lion_action.html">
+            <div>
+                <span class="pill-tag">礦坑動作闖關</span>
+                <span class="game-icon">⛏️</span>
+                <div class="game-title">小獅王：黃金礦脈破陣記</div>
+                <div class="game-desc">深入神祕黃金礦脈迎戰各層守衛與強大 Boss，搭配連招攻擊與休整破陣系統，挑戰礦坑最深處！</div>
+            </div>
+            <div class="play-btn">▶ 立即破陣挑戰</div>
+        </a>
+
+        <!-- 11. 開局一座島：雙劍守衛戰 -->
+        <a class="game-card theme-blue" href="./td.html">
+            <div>
+                <span class="pill-tag">策略塔防挑戰</span>
+                <span class="game-icon">🏰</span>
+                <div class="game-title">開局一座島：雙劍守衛戰</div>
+                <div class="game-desc">10 關卡守衛挑戰！操控雙劍劍氣斬主角，建造雷電法師塔與迅捷多重弩塔，抵禦岩石巨魔大軍進攻！</div>
+            </div>
+            <div class="play-btn">▶ 立即開始守衛</div>
         </a>
 
     </div>
 </main>
 
 <footer>
-    fofo0509-lang.github.io/Geminigame · AI 創意遊戲合輯
+    fofo0509-lang.github.io/Geminigame · AI 創意遊戲大廳
 </footer>
 
 <script>
