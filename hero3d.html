@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D 奇幻遺跡動作冒險 (防掉落完整版)</title>
+    <title>3D 奇幻遺跡動作冒險 (新地圖版)</title>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
         body, html {
@@ -20,7 +20,7 @@
             background: rgba(0, 0, 0, 0.68); padding: 12px 16px;
             border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
             font-size: 14px; line-height: 1.6;
-            max-width: 360px; z-index: 10;
+            max-width: 380px; z-index: 10;
         }
         .hud-text { pointer-events: none; }
         #stats-row {
@@ -31,12 +31,14 @@
         .badge {
             display: inline-block; padding: 4px 10px;
             background: #e94560; border-radius: 6px; font-weight: bold; font-size: 12px;
+            text-decoration: none;
         }
         .hud-btn {
             color: #fff; border: 1px solid rgba(255,255,255,0.4);
             cursor: pointer; pointer-events: auto; transition: transform 0.1s, background 0.2s;
         }
         .hud-btn:active { transform: scale(0.94); }
+        #lobby-btn { background: #2d3436; }
         #cam-mode-btn { background: #0984e3; }
         #reset-pos-btn { background: #636e72; }
         #score-badge { background: #f39c12; color: #111; pointer-events: none; }
@@ -95,7 +97,7 @@
 </head>
 <body>
 
-<div id="loading">正在載入主角動作、3D 怪物模型與遺跡地圖...</div>
+<div id="loading">正在載入主角動作、3D 怪物模型與新地圖 (map_2.glb)...</div>
 
 <div id="hud">
     <div class="hud-text"><strong>奇幻遺跡 3D 格鬥冒險：</strong></div>
@@ -104,6 +106,7 @@
     <div class="hud-text">🦘 跳躍：右下「跳躍」 或 空白鍵</div>
     <div class="hud-text">📷 視角：點下方按鈕（V鍵）切換背後視角｜雙擊放大</div>
     <div id="stats-row">
+        <a class="badge hud-btn" id="lobby-btn" href="./index.html">🏠 回大廳</a>
         <button class="badge hud-btn" id="cam-mode-btn">📷 視角：標準全景</button>
         <button class="badge hud-btn" id="reset-pos-btn">🔄 回起點</button>
         <span class="badge" id="score-badge">擊倒怪物：0</span>
@@ -169,10 +172,10 @@
     let monsterTemplate = null;
     let defeatCount = 0;
 
-    const loadStatus = { idle: false, run: false, kick: false, monster: false };
+    const loadStatus = { map: false, idle: false, run: false, kick: false, monster: false };
     function updateStatusText() {
         const el = document.getElementById('asset-status');
-        el.textContent = `載入狀態｜待機:${loadStatus.idle ? '✅' : '❌'} 跑步:${loadStatus.run ? '✅' : '❌'} 踢擊:${loadStatus.kick ? '✅' : '❌'} 怪物:${loadStatus.monster ? '✅' : '❌'}`;
+        el.textContent = `載入｜地圖:${loadStatus.map ? '✅' : '❌'} 待機:${loadStatus.idle ? '✅' : '❌'} 跑步:${loadStatus.run ? '✅' : '❌'} 踢擊:${loadStatus.kick ? '✅' : '❌'} 怪物:${loadStatus.monster ? '✅' : '❌'}`;
     }
 
     function checkAllLoaded() {
@@ -216,8 +219,8 @@
         return clip;
     }
 
-    // 4. 載入 map.glb
-    gltfLoader.load('./map.glb', (gltf) => {
+    // 4. 載入新地圖 map_2.glb（若未找到則自動嘗試 map.glb）
+    function applyMapScene(gltf) {
         const mapModel = gltf.scene;
         const box = new THREE.Box3().setFromObject(mapModel);
         const size = box.getSize(new THREE.Vector3());
@@ -238,26 +241,33 @@
                 if (child.material) {
                     child.material.roughness = 0.85;
                     child.material.metalness = 0.05;
+                    // 強制開啟雙面渲染，避免視角切換時出現單面穿透
+                    child.material.side = THREE.DoubleSide;
                 }
                 mapColliders.push(child);
             }
         });
 
         scene.add(mapModel);
+        loadStatus.map = true;
         mapLoaded = true;
         checkAllLoaded();
-    }, undefined, (err) => {
-        console.warn('未找到 map.glb，啟用預設草地', err);
-        const fallbackFloor = new THREE.Mesh(
-            new THREE.PlaneGeometry(50, 50),
-            new THREE.MeshStandardMaterial({ color: 0x3b6e52 })
-        );
-        fallbackFloor.rotation.x = -Math.PI / 2;
-        fallbackFloor.receiveShadow = true;
-        scene.add(fallbackFloor);
-        mapColliders.push(fallbackFloor);
-        mapLoaded = true;
-        checkAllLoaded();
+    }
+
+    gltfLoader.load('./map_2.glb', applyMapScene, undefined, () => {
+        gltfLoader.load('./map.glb', applyMapScene, undefined, (err) => {
+            console.warn('未找到 map_2.glb 或 map.glb，啟用預設草地', err);
+            const fallbackFloor = new THREE.Mesh(
+                new THREE.PlaneGeometry(50, 50),
+                new THREE.MeshStandardMaterial({ color: 0x3b6e52 })
+            );
+            fallbackFloor.rotation.x = -Math.PI / 2;
+            fallbackFloor.receiveShadow = true;
+            scene.add(fallbackFloor);
+            mapColliders.push(fallbackFloor);
+            mapLoaded = true;
+            checkAllLoaded();
+        });
     });
 
     // 4.5 載入怪物模型 monster.glb
@@ -388,7 +398,6 @@
             if (hit.face) {
                 normalMatrix.getNormalMatrix(hit.object.matrixWorld);
                 const worldNormal = hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
-                // 只把朝上的表面當作可行走地板，忽略垂直牆面與朝下的底面
                 if (worldNormal.y > 0.35) {
                     return hit.point.y;
                 }
@@ -403,7 +412,8 @@
         const candidates = [
             { x: 0, z: 9 }, { x: 0, z: 7 }, { x: 3, z: 8 },
             { x: -3, z: 8 }, { x: 6, z: 6 }, { x: -6, z: 6 },
-            { x: 8, z: 0 }, { x: -8, z: 0 }, { x: 0, z: -9 }
+            { x: 8, z: 0 }, { x: -8, z: 0 }, { x: 0, z: -9 },
+            { x: 0, z: 0 }
         ];
         let bestPos = { x: 0, y: 0, z: 8 };
         let bestScore = Infinity;
@@ -645,7 +655,6 @@
         const nextZ = playerGroup.position.z + dz;
         const nextGroundY = getGroundHeight(nextX, nextZ, playerGroup.position.y);
 
-        // 若前方無地板（懸崖邊緣）或落差過深（深坑），擋住移動
         if (nextGroundY === null) return;
         const heightDiff = nextGroundY - playerGroup.position.y;
         if (heightDiff > 0.75 || heightDiff < -1.2) return;
@@ -737,7 +746,6 @@
             playerGroup.position.y = THREE.MathUtils.lerp(playerGroup.position.y, currentGroundY, 15 * dt);
         }
 
-        // 若主角掉到遺跡基準面 1.5 單位以下（掉進深洞或地圖下方），自動救援傳送回起點
         if (playerGroup.position.y < safeOrigin.y - 1.5) {
             resetHeroToStart();
         }
