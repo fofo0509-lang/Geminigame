@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D 奇幻遺跡動作冒險 (新地圖版)</title>
+    <title>3D 奇幻遺跡動作冒險 (金字塔頂端開局版)</title>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
         body, html {
@@ -97,18 +97,18 @@
 </head>
 <body>
 
-<div id="loading">正在載入主角動作、3D 怪物模型與新地圖 (map_2.glb)...</div>
+<div id="loading">正在載入主角動作、3D 怪物模型與金字塔地圖 (map_2.glb)...</div>
 
 <div id="hud">
     <div class="hud-text"><strong>奇幻遺跡 3D 格鬥冒險：</strong></div>
     <div class="hud-text">🕹️ 移動：左下搖桿 或 WASD / 方向鍵</div>
     <div class="hud-text">🦵 踢擊：右下「踢擊」 或 滑鼠左鍵 / J鍵</div>
     <div class="hud-text">🦘 跳躍：右下「跳躍」 或 空白鍵</div>
-    <div class="hud-text">📷 視角：點下方按鈕（V鍵）切換背後視角｜雙擊放大</div>
+    <div class="hud-text">📷 視角：點下方按鈕（或 V鍵）切換背後視角</div>
     <div id="stats-row">
         <a class="badge hud-btn" id="lobby-btn" href="./index.html">🏠 回大廳</a>
         <button class="badge hud-btn" id="cam-mode-btn">📷 視角：標準全景</button>
-        <button class="badge hud-btn" id="reset-pos-btn">🔄 回起點</button>
+        <button class="badge hud-btn" id="reset-pos-btn">🔄 回金字塔頂</button>
         <span class="badge" id="score-badge">擊倒怪物：0</span>
     </div>
     <div id="asset-status">檢查資源載入中...</div>
@@ -241,7 +241,6 @@
                 if (child.material) {
                     child.material.roughness = 0.85;
                     child.material.metalness = 0.05;
-                    // 強制開啟雙面渲染，避免視角切換時出現單面穿透
                     child.material.side = THREE.DoubleSide;
                 }
                 mapColliders.push(child);
@@ -385,12 +384,12 @@
         checkAllLoaded();
     });
 
-    // 6. 地形高度偵測（只偵測朝上的地板表面，防止穿模掉入底座內部）
+    // 6. 地形高度偵測（只偵測朝上的地板表面）
     const downRay = new THREE.Raycaster();
     const downDir = new THREE.Vector3(0, -1, 0);
     const normalMatrix = new THREE.Matrix3();
 
-    function getGroundHeight(x, z, referenceY = 10.0) {
+    function getGroundHeight(x, z, referenceY = 25.0, minNormalY = 0.35) {
         if (mapColliders.length === 0) return 0;
         downRay.set(new THREE.Vector3(x, referenceY + 0.9, z), downDir);
         const hits = downRay.intersectObjects(mapColliders, true);
@@ -398,7 +397,7 @@
             if (hit.face) {
                 normalMatrix.getNormalMatrix(hit.object.matrixWorld);
                 const worldNormal = hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
-                if (worldNormal.y > 0.35) {
+                if (worldNormal.y > minNormalY) {
                     return hit.point.y;
                 }
             } else {
@@ -408,24 +407,44 @@
         return null;
     }
 
-    function findSafeSpawnPoint() {
-        const candidates = [
-            { x: 0, z: 9 }, { x: 0, z: 7 }, { x: 3, z: 8 },
-            { x: -3, z: 8 }, { x: 6, z: 6 }, { x: -6, z: 6 },
-            { x: 8, z: 0 }, { x: -8, z: 0 }, { x: 0, z: -9 },
-            { x: 0, z: 0 }
-        ];
-        let bestPos = { x: 0, y: 0, z: 8 };
-        let bestScore = Infinity;
+    // 掃描地圖中央區域尋找金字塔頂端平台，同時記錄整張地圖最低地面高度
+    let pyramidTopOrigin = { x: 0, y: 0, z: 0 };
+    let lowestFloorY = 0;
 
-        for (const pt of candidates) {
-            const topY = getGroundHeight(pt.x, pt.z, 40);
-            if (topY !== null && topY < bestScore) {
-                bestScore = topY;
-                bestPos = { x: pt.x, y: topY, z: pt.z };
+    function locatePyramidTopAndFloor() {
+        let highestY = -Infinity;
+        let bestTop = { x: 0, y: 0, z: 0 };
+        let minGroundY = Infinity;
+
+        // 1. 掃描中央 (-4 ~ +4) 尋找平坦最高點（金字塔頂端）
+        for (let x = -4.0; x <= 4.0; x += 0.5) {
+            for (let z = -4.0; z <= 4.0; z += 0.5) {
+                const topY = getGroundHeight(x, z, 40, 0.65);
+                if (topY !== null && topY > highestY) {
+                    highestY = topY;
+                    bestTop = { x, y: topY, z };
+                }
             }
         }
-        return bestPos;
+
+        // 2. 掃描外圍廣場尋找最低可站立地面（避免下階梯時誤觸發掉落地底傳送）
+        for (let x = -14; x <= 14; x += 2) {
+            for (let z = -14; z <= 14; z += 2) {
+                const gy = getGroundHeight(x, z, 40, 0.5);
+                if (gy !== null && gy < minGroundY) {
+                    minGroundY = gy;
+                }
+            }
+        }
+
+        if (highestY === -Infinity) {
+            const fallbackY = getGroundHeight(0, 0, 40, 0.1) ?? 0;
+            bestTop = { x: 0, y: fallbackY, z: 0 };
+        }
+        if (minGroundY === Infinity) minGroundY = 0;
+
+        pyramidTopOrigin = bestTop;
+        lowestFloorY = minGroundY;
     }
 
     function createMonsterInstance(spawnPos) {
@@ -468,7 +487,7 @@
         hpFill.position.set(0, 1.7, 0.01);
         mGroup.add(hpFill);
 
-        const gy = getGroundHeight(spawnPos.x, spawnPos.z, 40) ?? safeOrigin.y;
+        const gy = getGroundHeight(spawnPos.x, spawnPos.z, 40) ?? lowestFloorY;
         mGroup.position.set(spawnPos.x, gy, spawnPos.z);
 
         mGroup.userData = {
@@ -489,47 +508,43 @@
         monsters.push(mGroup);
     }
 
-    let safeOrigin = { x: 0, y: 0, z: 8 };
-    function resetHeroToStart() {
-        playerGroup.position.set(safeOrigin.x, safeOrigin.y + 0.1, safeOrigin.z);
-        playerGroup.rotation.y = Math.PI;
+    function resetHeroToPyramidTop() {
+        playerGroup.position.set(pyramidTopOrigin.x, pyramidTopOrigin.y + 0.08, pyramidTopOrigin.z);
+        playerGroup.rotation.y = 0; // 預設面向前方（+Z）俯瞰整個遺跡廣場
         velocityY = 0;
         isGrounded = true;
     }
 
     function spawnHeroAndMonsters() {
-        safeOrigin = findSafeSpawnPoint();
-        resetHeroToStart();
+        locatePyramidTopAndFloor();
+        resetHeroToPyramidTop();
 
-        const spawnOffsets = [
-            { x: 4.0, z: -2.0 },
-            { x: -4.0, z: -2.0 },
-            { x: 6.5, z: -6.0 },
-            { x: -6.5, z: -6.0 }
+        // 在金字塔周圍與下方廣場配置巡邏怪物
+        const spawnPositions = [
+            { x: 5.5, z: 5.5 },
+            { x: -5.5, z: 5.5 },
+            { x: 6.5, z: -5.5 },
+            { x: -6.5, z: -5.5 }
         ];
-        spawnOffsets.forEach(off => createMonsterInstance({
-            x: safeOrigin.x + off.x,
-            z: safeOrigin.z + off.z
-        }));
+        spawnPositions.forEach(pos => createMonsterInstance(pos));
     }
 
-    // 7. 控制與多視角系統
+    // 7. 控制與視角系統（標準全景 / 主角背後視角，無雙擊放大）
     const input = { x: 0, z: 0 };
     const keys = {};
     let velocityY = 0;
     let isGrounded = true;
 
     let cameraMode = 'overhead';
-    let isZoomLocked = false;
 
     function updateCameraUI() {
         const btn = document.getElementById('cam-mode-btn');
         if (cameraMode === 'behind') {
-            btn.textContent = isZoomLocked ? '📷 視角：背後特寫鎖定' : '📷 視角：主角背後視角';
+            btn.textContent = '📷 視角：主角背後視角';
             btn.style.background = '#00b894';
         } else {
-            btn.textContent = isZoomLocked ? '📷 視角：全景特寫鎖定' : '📷 視角：標準全景';
-            btn.style.background = isZoomLocked ? '#6c5ce7' : '#0984e3';
+            btn.textContent = '📷 視角：標準全景';
+            btn.style.background = '#0984e3';
         }
     }
 
@@ -545,12 +560,7 @@
 
     document.getElementById('reset-pos-btn').addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        resetHeroToStart();
-    });
-
-    window.addEventListener('dblclick', () => {
-        isZoomLocked = !isZoomLocked;
-        updateCameraUI();
+        resetHeroToPyramidTop();
     });
 
     window.addEventListener('keydown', (e) => {
@@ -558,7 +568,7 @@
         if (e.code === 'Space') triggerJump();
         if (e.code === 'KeyJ') triggerKick();
         if (e.code === 'KeyV') toggleCameraMode();
-        if (e.code === 'KeyR') resetHeroToStart();
+        if (e.code === 'KeyR') resetHeroToPyramidTop();
     });
     window.addEventListener('keyup', (e) => keys[e.code] = false);
 
@@ -649,7 +659,7 @@
     document.getElementById('btn-jump').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerJump(); });
     document.getElementById('btn-attack').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerKick(); });
 
-    // 安全移動檢查：禁止走出懸崖邊緣或掉進深坑
+    // 安全移動檢查：允許走下金字塔階梯，但禁止走出地圖外懸崖邊緣
     function tryMoveHero(dx, dz) {
         const nextX = playerGroup.position.x + dx;
         const nextZ = playerGroup.position.z + dz;
@@ -657,7 +667,8 @@
 
         if (nextGroundY === null) return;
         const heightDiff = nextGroundY - playerGroup.position.y;
-        if (heightDiff > 0.75 || heightDiff < -1.2) return;
+        // 允許往上爬階梯 (+0.85) 與往下走金字塔階梯 (-2.2)，超出則視為懸崖邊界
+        if (heightDiff > 0.85 || heightDiff < -2.2) return;
 
         playerGroup.position.x = nextX;
         playerGroup.position.z = nextZ;
@@ -746,8 +757,9 @@
             playerGroup.position.y = THREE.MathUtils.lerp(playerGroup.position.y, currentGroundY, 15 * dt);
         }
 
-        if (playerGroup.position.y < safeOrigin.y - 1.5) {
-            resetHeroToStart();
+        // 僅在掉出整張地圖最低地面以下時傳送回金字塔頂端
+        if (playerGroup.position.y < lowestFloorY - 1.5) {
+            resetHeroToPyramidTop();
         }
 
         // 怪物 AI 巡邏、追擊、受擊與重生邏輯
@@ -785,7 +797,7 @@
                 const kx = m.position.x + data.knockbackVel.x * dt;
                 const kz = m.position.z + data.knockbackVel.z * dt;
                 const kGround = getGroundHeight(kx, kz, m.position.y);
-                if (kGround !== null && Math.abs(kGround - m.position.y) < 0.8) {
+                if (kGround !== null && Math.abs(kGround - m.position.y) < 1.2) {
                     m.position.x = kx;
                     m.position.z = kz;
                 }
@@ -795,19 +807,19 @@
                 toHero.y = 0;
                 const distToHero = toHero.length();
 
-                if (distToHero < 6.0 && distToHero > 1.15) {
+                if (distToHero < 6.5 && distToHero > 1.15) {
                     toHero.normalize();
                     const chaseSpeed = 2.1;
                     const cx = m.position.x + toHero.x * chaseSpeed * dt;
                     const cz = m.position.z + toHero.z * chaseSpeed * dt;
                     const cGround = getGroundHeight(cx, cz, m.position.y);
-                    if (cGround !== null && Math.abs(cGround - m.position.y) < 0.8) {
+                    if (cGround !== null && Math.abs(cGround - m.position.y) < 1.2) {
                         m.position.x = cx;
                         m.position.z = cz;
                     }
                     const targetYaw = Math.atan2(toHero.x, toHero.z);
                     m.rotation.y = THREE.MathUtils.lerp(m.rotation.y, targetYaw, 8 * dt);
-                } else if (distToHero >= 6.0) {
+                } else if (distToHero >= 6.5) {
                     m.rotation.y += Math.sin(elapsedTime * 1.5 + data.phase) * 0.6 * dt;
                 }
             }
@@ -817,24 +829,20 @@
             m.position.y = THREE.MathUtils.lerp(m.position.y, mGroundY + bounce, 15 * dt);
         });
 
-        // 攝影機系統更新
+        // 攝影機系統更新（僅保留標準全景與主角背後視角）
         const desiredCamPos = new THREE.Vector3();
         const desiredLookTarget = new THREE.Vector3();
 
         if (cameraMode === 'behind') {
-            const localOffset = isZoomLocked
-                ? new THREE.Vector3(0.35, 1.55, -2.6)
-                : new THREE.Vector3(0, 2.35, -4.6);
-            localOffset.applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
+            const localOffset = new THREE.Vector3(0, 2.35, -4.6)
+                .applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
             desiredCamPos.copy(playerGroup.position).add(localOffset);
 
             const lookAhead = new THREE.Vector3(0, 1.25, 2.2)
                 .applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
             desiredLookTarget.copy(playerGroup.position).add(lookAhead);
         } else {
-            const camOffset = isZoomLocked 
-                ? new THREE.Vector3(0, 1.7, 3.0)
-                : new THREE.Vector3(0, 4.8, 8.0);
+            const camOffset = new THREE.Vector3(0, 4.8, 8.0);
             desiredCamPos.copy(playerGroup.position).add(camOffset);
             desiredLookTarget.copy(playerGroup.position).add(new THREE.Vector3(0, 0.9, 0));
         }
