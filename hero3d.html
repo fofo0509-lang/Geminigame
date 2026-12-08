@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D 奇幻小鎮動作原型 (Mixamo 版)</title>
+    <title>3D 奇幻小鎮動作冒險 (Mixamo 三動作完整版)</title>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
         body, html {
@@ -78,11 +78,11 @@
 </head>
 <body>
 
-<div id="loading">正在載入 Mixamo 角色動畫與奇幻小鎮地圖...</div>
+<div id="loading">正在載入待機、奔跑、踢擊動畫與奇幻小鎮地圖...</div>
 
 <div id="hud">
     <div><strong>奇幻小鎮 3D 格鬥冒險：</strong></div>
-    <div>🕹️ 移動：左下搖桿 或 WASD / 方向鍵</div>
+    <div>🕹️ 奔跑：左下搖桿 或 WASD / 方向鍵</div>
     <div>🦵 踢擊：右下「踢擊」 或 滑鼠左鍵 / J鍵</div>
     <div>🦘 跳躍：右下「跳躍」 或 空白鍵</div>
     <div>🏠 視角：<strong>雙擊畫面</strong> 切換特寫放大 / 全景</div>
@@ -142,20 +142,35 @@
     const mapColliders = [];
     const targets = [];
     let mapLoaded = false;
-    let heroLoaded = false;
+    let animsLoaded = false;
 
     function checkAllLoaded() {
-        if (heroLoaded && mapLoaded) {
+        if (animsLoaded && mapLoaded) {
             document.getElementById('loading').style.display = 'none';
             spawnHeroAndTargetsOnGround();
         }
+    }
+
+    // 清除 Mixamo 動畫的水平位移（鎖定在原地，由程式控制移動）
+    function makeClipInPlace(clip) {
+        clip.tracks.forEach((track) => {
+            if (track.name.endsWith('.position') && /hips/i.test(track.name)) {
+                const values = track.values;
+                const startX = values[0];
+                const startZ = values[2];
+                for (let i = 0; i < values.length; i += 3) {
+                    values[i] = startX;
+                    values[i + 2] = startZ;
+                }
+            }
+        });
+        return clip;
     }
 
     // 4. 載入 map.glb 並自動置中、標準化縮放
     gltfLoader.load('./map.glb', (gltf) => {
         const mapModel = gltf.scene;
         
-        // 計算原始邊界並縮放至最大邊長 36 單位，中心對齊原點 (0,0,0)
         const box = new THREE.Box3().setFromObject(mapModel);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
@@ -197,53 +212,97 @@
         checkAllLoaded();
     });
 
-    // 5. 載入 Mixamo 角色與動畫 (kick.fbx)
+    // 5. 載入主角模型與三組 Mixamo 動作 (idle.fbx, run.fbx, kick.fbx)
     const playerGroup = new THREE.Group();
     scene.add(playerGroup);
 
     let mixer = null;
-    let kickAction = null;
+    const actions = { idle: null, run: null, kick: null };
+    let activeAction = null;
     let isKicking = false;
-    let heroModel = null;
 
-    fbxLoader.load('./kick.fbx', (fbx) => {
-        heroModel = fbx;
-        
-        // 自動將 FBX 身高標準化為 1.7 單位（解決 FBX 預設公分單位 100 倍問題）
-        const box = new THREE.Box3().setFromObject(fbx);
+    function switchAction(nextAction, duration = 0.2) {
+        if (!nextAction || activeAction === nextAction) return;
+        if (activeAction) {
+            activeAction.fadeOut(duration);
+        }
+        nextAction.reset().fadeIn(duration).play();
+        activeAction = nextAction;
+    }
+
+    function loadFBXPromise(url) {
+        return new Promise((resolve, reject) => {
+            fbxLoader.load(url, resolve, undefined, reject);
+        });
+    }
+
+    // 優先以 idle.fbx 作為角色主模型，若無則退回 kick.fbx
+    Promise.allSettled([
+        loadFBXPromise('./idle.fbx'),
+        loadFBXPromise('./run.fbx'),
+        loadFBXPromise('./kick.fbx')
+    ]).then(([idleRes, runRes, kickRes]) => {
+        const baseFbx = idleRes.status === 'fulfilled' ? idleRes.value
+                      : kickRes.status === 'fulfilled' ? kickRes.value
+                      : runRes.status === 'fulfilled' ? runRes.value : null;
+
+        if (!baseFbx) {
+            document.getElementById('loading').innerHTML = 
+                '❌ 找不到角色動作檔！<br><small>請確認 idle.fbx、run.fbx、kick.fbx 已放在同一資料夾。</small>';
+            return;
+        }
+
+        // 標準化角色身高為 1.7 單位
+        const box = new THREE.Box3().setFromObject(baseFbx);
         const height = box.getSize(new THREE.Vector3()).y || 1;
-        const heroScale = 1.7 / height;
-        fbx.scale.setScalar(heroScale);
+        baseFbx.scale.setScalar(1.7 / height);
 
-        fbx.traverse((child) => {
+        baseFbx.traverse((child) => {
             if (child.isMesh) {
                 child.castShadow = true;
                 child.receiveShadow = true;
             }
         });
 
-        playerGroup.add(fbx);
+        playerGroup.add(baseFbx);
+        mixer = new THREE.AnimationMixer(baseFbx);
 
-        // 綁定 Mixamo 動畫播放器
-        if (fbx.animations && fbx.animations.length > 0) {
-            mixer = new THREE.AnimationMixer(fbx);
-            kickAction = mixer.clipAction(fbx.animations[0]);
-            kickAction.setLoop(THREE.LoopOnce);
-            kickAction.clampWhenFinished = false;
-
-            // 播完踢擊動作後自動恢復待機姿勢
-            mixer.addEventListener('finished', () => {
-                isKicking = false;
-                kickAction.stop();
-            });
+        if (idleRes.status === 'fulfilled' && idleRes.value.animations.length > 0) {
+            actions.idle = mixer.clipAction(makeClipInPlace(idleRes.value.animations[0]));
+            actions.idle.setLoop(THREE.LoopRepeat);
+        }
+        if (runRes.status === 'fulfilled' && runRes.value.animations.length > 0) {
+            actions.run = mixer.clipAction(makeClipInPlace(runRes.value.animations[0]));
+            actions.run.setLoop(THREE.LoopRepeat);
+        }
+        if (kickRes.status === 'fulfilled' && kickRes.value.animations.length > 0) {
+            actions.kick = mixer.clipAction(makeClipInPlace(kickRes.value.animations[0]));
+            actions.kick.setLoop(THREE.LoopOnce);
+            actions.kick.clampWhenFinished = false;
         }
 
-        heroLoaded = true;
+        // 踢擊動作播放完畢後，自動無縫接回奔跑或待機
+        mixer.addEventListener('finished', (e) => {
+            if (e.action === actions.kick) {
+                isKicking = false;
+                const isMovingNow = Math.hypot(input.x, input.z) > 0.1 ||
+                    keys['KeyW'] || keys['ArrowUp'] || keys['KeyS'] || keys['ArrowDown'] ||
+                    keys['KeyA'] || keys['ArrowLeft'] || keys['KeyD'] || keys['ArrowRight'];
+                if (isMovingNow && actions.run) {
+                    switchAction(actions.run, 0.15);
+                } else if (actions.idle) {
+                    switchAction(actions.idle, 0.2);
+                }
+            }
+        });
+
+        // 預設播放待機揮手動畫
+        if (actions.idle) {
+            switchAction(actions.idle, 0.1);
+        }
+
+        animsLoaded = true;
         checkAllLoaded();
-    }, undefined, (err) => {
-        document.getElementById('loading').innerHTML = 
-            '❌ 找不到 kick.fbx！<br><small>請確認已將 Mixamo 下載的檔案命名為 kick.fbx 並放在同一資料夾。</small>';
-        console.error(err);
     });
 
     // 6. 地形高度偵測 (Raycaster)
@@ -352,13 +411,12 @@
     }
 
     function triggerKick() {
-        if (!isKicking && kickAction) {
+        if (!isKicking && actions.kick) {
             isKicking = true;
-            kickAction.reset();
-            kickAction.timeScale = 1.25; // 踢擊速度微調更俐落
-            kickAction.play();
+            actions.kick.timeScale = 1.25;
+            switchAction(actions.kick, 0.1);
 
-            // 延遲 0.25 秒配合踢腿出腳瞬間判定前方目標受擊
+            // 配合踢腿出腳瞬間判定前方目標受擊
             setTimeout(() => {
                 const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
                 targets.forEach(t => {
@@ -382,7 +440,6 @@
         const dt = Math.min(clock.getDelta(), 0.1);
         const elapsedTime = clock.getElapsedTime();
 
-        // 更新 Mixamo 骨骼動畫
         if (mixer) mixer.update(dt);
 
         let moveX = input.x;
@@ -395,9 +452,18 @@
         const moveVec = new THREE.Vector2(moveX, moveZ);
         const isMoving = moveVec.length() > 0.1;
 
+        // 狀態機切換：未踢擊時，在「奔跑」與「待機揮手」間平滑過渡
+        if (!isKicking) {
+            if (isMoving && actions.run) {
+                switchAction(actions.run, 0.15);
+            } else if (!isMoving && actions.idle) {
+                switchAction(actions.idle, 0.25);
+            }
+        }
+
         if (isMoving) {
             moveVec.normalize();
-            const speed = 5.2;
+            const speed = 5.4;
             const nextX = playerGroup.position.x + moveVec.x * speed * dt;
             const nextZ = playerGroup.position.z + moveVec.y * speed * dt;
 
@@ -413,15 +479,6 @@
             while (diff < -Math.PI) diff += Math.PI * 2;
             while (diff > Math.PI) diff -= Math.PI * 2;
             playerGroup.rotation.y += diff * 12 * dt;
-
-            // 未踢擊時，移動中給予輕微奔跑律動感
-            if (heroModel && !isKicking) {
-                heroModel.position.y = Math.abs(Math.sin(elapsedTime * 11)) * 0.08;
-                heroModel.rotation.z = Math.sin(elapsedTime * 11) * 0.05;
-            }
-        } else if (heroModel && !isKicking) {
-            heroModel.position.y = 0;
-            heroModel.rotation.z = 0;
         }
 
         // 重力與地形貼合
