@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>開局一座島：十關終極決戰</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans TC', sans-serif;
+      background: #14110f;
+      color: #fff;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #game-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 1440px;
+      max-height: 960px;
+      aspect-ratio: 4 / 3;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.9);
+      border: 4px solid #3f2e21;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #e8c678;
+    }
+    @media (max-aspect-ratio: 4/3) {
+      #game-stage {
+        width: 100vw;
+        height: auto;
+      }
+    }
+    @media (min-aspect-ratio: 4/3) {
+      #game-stage {
+        height: 100vh;
+        width: auto;
+      }
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    /* Q版卡通粗框介面樣式 */
+    .cartoon-box {
+      background: linear-gradient(180deg, #4b382a 0%, #2a1d14 100%);
+      border: 3px solid #1a1009;
+      box-shadow: inset 0 2px 0 rgba(255, 224, 178, 0.35), 0 4px 0 #1a1009;
+      border-radius: 14px;
+    }
+    .wood-btn {
+      background: linear-gradient(180deg, #e0a153 0%, #9c6125 100%);
+      border: 3px solid #261407;
+      box-shadow: inset 0 2px 0 #fef08a, 0 4px 0 #261407;
+      border-radius: 12px;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .wood-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    .wood-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: inset 0 2px 0 #fef08a, 0 1px 0 #261407;
+    }
+    .wood-btn:disabled {
+      filter: grayscale(0.7);
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .blue-side-btn {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      border: 3px solid #172554;
+      box-shadow: inset 0 2px 0 #bfdbfe, 0 4px 0 #172554;
+      border-radius: 14px;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .blue-side-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: scale(1.04);
+    }
+    .blue-side-btn:active:not(:disabled) {
+      transform: scale(0.95) translateY(2px);
+    }
+    .blue-side-btn:disabled {
+      filter: grayscale(0.7);
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    /* 右下角雙劍劍氣斬大圓按鈕 */
+    .skill-orb-btn {
+      background: radial-gradient(circle at 35% 30%, #7dd3fc 0%, #0284c7 60%, #0c4a6e 100%);
+      border: 4px solid #1e1b18;
+      box-shadow: 0 0 0 3px #f59e0b, 0 8px 20px rgba(0, 0, 0, 0.7), inset 0 4px 8px rgba(255, 255, 255, 0.65);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .skill-orb-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: scale(1.05);
+    }
+    .skill-orb-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+    .skill-orb-btn:disabled {
+      filter: grayscale(0.75);
+      cursor: not-allowed;
+    }
+    .text-outline {
+      text-shadow:
+        -1.5px -1.5px 0 #1c110a,
+         1.5px -1.5px 0 #1c110a,
+        -1.5px  1.5px 0 #1c110a,
+         1.5px  1.5px 0 #1c110a,
+         0px    3px   0 #1c110a;
+    }
+    /* 史官竹簡捲軸樣式 */
+    .scroll-parchment {
+      background: linear-gradient(180deg, #f5e2bc 0%, #e4c58e 100%);
+      border: 3px solid #452711;
+      box-shadow: inset 0 0 14px rgba(120, 72, 24, 0.35), 0 8px 20px rgba(0, 0, 0, 0.65);
+      color: #3b1e08;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #925c28;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-stage">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 頂部 HUD 狀態列 -->
+    <div class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between pointer-events-none z-10">
+      <!-- 左上角狀態群：關卡、生命、金幣 + 史官竹簡戰報按鈕 -->
+      <div class="flex flex-col gap-1.5 pointer-events-auto">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 關卡指示 -->
+          <div class="cartoon-box px-3.5 py-1.5 flex items-center gap-1.5">
+            <span id="ui-wave-text" class="text-sm sm:text-base font-black text-amber-200 tracking-wide">第 1 關 / 10 關</span>
+          </div>
+          <!-- 生命值 -->
+          <div class="cartoon-box px-3 py-1.5 flex items-center gap-1.5">
+            <span class="text-rose-500 text-base">❤️</span>
+            <span id="ui-lives-text" class="text-sm sm:text-base font-black text-white">20/20</span>
+          </div>
+          <!-- 金幣 -->
+          <div class="cartoon-box px-3.5 py-1.5 flex items-center gap-1.5">
+            <span class="text-amber-400 text-base">🪙</span>
+            <span id="ui-gold-text" class="text-sm sm:text-base font-black text-amber-300">500</span>
+          </div>
+        </div>
+
+        <!-- 主角戰力與史官竹簡按鈕 -->
+        <div class="flex items-center gap-2">
+          <div class="cartoon-box px-3 py-1 text-xs font-bold text-amber-100 flex items-center gap-3">
+            <span>⚔️ 雙劍戰士 Lv.<span id="ui-hero-lv">1</span></span>
+            <span>🏆 戰功 <span id="ui-score">0</span></span>
+          </div>
+          <button id="btn-toggle-scribe" class="wood-btn px-2.5 py-1 text-xs font-black text-white flex items-center gap-1">
+            <span>📜 史官竹簡戰報</span>
+          </button>
+        </div>
+
+        <!-- 可展開/收起的史官竹簡日誌面板 -->
+        <div id="scribe-panel" class="scroll-parchment rounded-xl p-2.5 w-64 sm:w-80 transition-all">
+          <div class="flex items-center justify-between border-b-2 border-amber-800/30 pb-1 mb-1.5">
+            <span class="text-xs font-black text-amber-950 flex items-center gap-1">
+              <span>🖌️ 太史令竹簡實錄</span>
+            </span>
+            <span id="scribe-status-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-800 text-amber-100 font-bold">執筆候戰</span>
+          </div>
+          <div id="scribe-log-list" class="max-h-24 overflow-y-auto custom-scrollbar flex flex-col gap-1 text-[11px] font-bold leading-snug">
+            <div>【序章】太史令登城展開竹簡，記錄島嶼堡壘十關血戰！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右上角控制按鈕群：音效 / 遊戲速度 (1x/2x) / 暫停繼續 -->
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <button id="btn-sound" title="靜音/開啟音效" class="wood-btn w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-lg">
+          🔊
+        </button>
+        <button id="btn-speed" title="遊戲速度切換 (1x / 2x)" class="wood-btn px-3 h-10 sm:h-11 flex items-center justify-center font-black text-sm sm:text-base text-white text-outline">
+          ⏩ 1x
+        </button>
+        <button id="btn-pause" title="暫停 / 繼續" class="wood-btn w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center text-lg">
+          ⏸️
+        </button>
+      </div>
+    </div>
+
+    <!-- 左側功能快捷欄：升級主角雙劍武器 (最高 Lv.10) + 一鍵開戰 / 下一波 -->
+    <div class="absolute left-2.5 top-1/2 -translate-y-1/2 flex flex-col gap-2.5 z-10 pointer-events-auto">
+      <button id="btn-upgrade-hero" class="blue-side-btn px-2 py-2 w-16 sm:w-20 flex flex-col items-center justify-center text-white" title="升級主角雙劍武器 (最高 Lv.10)">
+        <span class="text-lg leading-none">⚔️</span>
+        <span class="text-[10px] font-black leading-tight mt-1">升級雙劍</span>
+        <span id="hero-up-cost" class="text-[10px] font-black text-amber-200 leading-tight">120g</span>
+      </button>
+
+      <button id="btn-side-wave" class="wood-btn px-2 py-2 w-16 sm:w-20 flex flex-col items-center justify-center text-white" title="一鍵開戰 / 下一波">
+        <span class="text-lg leading-none">🔥</span>
+        <span id="side-wave-label" class="text-[10px] font-black leading-tight mt-1 text-outline">一鍵開戰</span>
+        <span id="side-wave-num" class="text-[10px] font-black text-amber-200 leading-tight">第 1 波</span>
+      </button>
+
+      <button id="btn-auto-wave" class="blue-side-btn px-2 py-1.5 w-16 sm:w-20 flex flex-col items-center justify-center text-white" title="自動連波開關">
+        <span class="text-sm leading-none">🔄</span>
+        <span id="auto-wave-label" class="text-[10px] font-black text-sky-100 leading-tight mt-0.5">手動出兵</span>
+      </button>
+    </div>
+
+    <!-- 底部操作列：左下角圖鑑/回防 + 中下方史官即時戰報浮動條與出兵按鈕 + 右下角雙劍劍氣斬大圓按鈕 -->
+    <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2 pointer-events-none z-10">
+      <!-- 左下角雙圓形功能鈕 -->
+      <div class="flex items-center gap-2 pointer-events-auto shrink-0">
+        <button id="btn-guide" class="wood-btn w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-lg sm:text-xl" title="防禦塔與怪物軍略圖鑑">
+          📖
+        </button>
+        <button id="btn-hero-center" class="blue-side-btn w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-lg sm:text-xl" title="召回雙劍戰士巡邏">
+          🧭
+        </button>
+      </div>
+
+      <!-- 中下方：即時戰報浮動條 + 開始作戰按鈕 -->
+      <div class="flex flex-col items-center gap-1.5 flex-1 max-w-lg mx-auto">
+        <!-- 史官即時戰報浮動條 -->
+        <div class="scroll-parchment px-3.5 py-1.5 rounded-full w-full flex items-center gap-2 shadow-lg">
+          <span class="text-sm shrink-0">🖌️</span>
+          <span id="scribe-ticker-text" class="text-xs sm:text-sm font-black text-amber-950 truncate">
+            史官：點擊草地圓石建造防禦塔，點擊空地可指揮雙劍戰士走動！
+          </span>
+        </div>
+
+        <!-- 主出兵按鈕 -->
+        <div class="pointer-events-auto">
+          <button id="btn-next-wave" class="wood-btn px-5 py-2 sm:px-7 sm:py-2.5 font-black text-sm sm:text-base text-white text-outline flex items-center gap-2">
+            <span>🔥 開始第 1 關作戰</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 右下角：雙劍劍氣斬圓形大招按鈕 -->
+      <div class="flex flex-col items-center pointer-events-auto shrink-0">
+        <button id="btn-skill-slash" class="skill-orb-btn w-16 h-16 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center relative overflow-hidden" title="雙劍劍氣斬 (快捷鍵 Space)">
+          <svg class="w-9 h-9 sm:w-11 sm:h-11 text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M14.5 17.5L3 6V3h3l11.5 11.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13 19l6-6M16 16l4 4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.5 17.5L21 6V3h-3L6.5 14.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11 19l-6-6M8 16l-4 4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="skill-cd-overlay" class="hidden absolute inset-0 bg-slate-950/80 flex items-center justify-center text-sm sm:text-base font-black text-sky-300">
+            6.5s
+          </span>
+        </button>
+        <span class="mt-1 px-2 py-0.5 rounded-md bg-stone-900/90 border border-amber-500/70 text-[11px] sm:text-xs font-black text-amber-200 text-outline">
+          雙劍劍氣斬
+        </span>
+      </div>
+    </div>
+
+    <!-- 防禦塔建造 / 升級至 Lv.10 彈出資訊卡片 -->
+    <div id="tower-popover" class="hidden absolute z-20 cartoon-box p-3.5 w-72 transform -translate-x-1/2 -translate-y-full pointer-events-auto">
+      <div class="flex items-center justify-between border-b border-amber-500/30 pb-1.5 mb-2">
+        <span id="popover-title" class="text-xs sm:text-sm font-black text-amber-300">建造防禦塔</span>
+        <button id="btn-close-popover" class="text-amber-200 hover:text-white text-sm font-bold px-1.5">✕</button>
+      </div>
+      <div id="popover-body" class="flex flex-col gap-2"></div>
+    </div>
+
+    <!-- 遊戲開始 / 暫停 / 勝負史詩結算 彈窗 -->
+    <div id="modal-backdrop" class="absolute inset-0 z-30 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="cartoon-box p-6 sm:p-7 max-w-lg w-full text-center border-4 border-amber-500">
+        <div id="modal-badge" class="text-5xl mb-2">🏝️</div>
+        <h2 id="modal-heading" class="text-2xl sm:text-3xl font-black text-amber-300 text-outline mb-2">
+          開局一座島：十關終極決戰
+        </h2>
+        <p id="modal-text" class="text-xs sm:text-sm text-amber-100/95 leading-relaxed mb-4">
+          敵軍大舉進犯島嶼堡壘！在<b>零死角 S 型雙彎道</b>的 8 個黃金塔位建造防禦塔並強化至 <b>Lv.10 MAX</b>，同時指揮<b>雙劍黑髮戰士</b>巡邏斬敵，讓露台上的太史令將你的十連勝寫入史冊！
+        </p>
+
+        <!-- 兵種與操作說明區 -->
+        <div id="modal-extra-info" class="text-left bg-stone-950/75 rounded-xl p-3 mb-4 text-xs text-amber-100 space-y-1.5 border border-amber-700/50">
+          <div>❄️ <b>極寒冰霜塔</b>：魔法陣冰晶柱，範圍冰霧群傷並減速 45%</div>
+          <div>⚡ <b>雷電法師塔</b>：懸浮藍水晶連鎖閃電，重創岩石巨魔與 Boss</div>
+          <div>🏹 <b>迅捷多重弩塔</b>：雙管重型連弩，極速齊射青藍光箭</div>
+          <div>⚔️ <b>雙劍黑髮戰士</b>：點擊地圖任意位置走動，按 <b>Space</b> 施放雙劍劍氣斬</div>
+        </div>
+
+        <!-- 勝利/結算時顯示的完整史官史書匯出區 -->
+        <div id="chronicle-export-box" class="hidden mb-4 text-left">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-black text-amber-300">📜 太史令完整戰役史書：</span>
+            <button id="btn-copy-chronicle" class="wood-btn px-2.5 py-1 text-[11px] font-black text-white">
+              📋 複製史書戰報
+            </button>
+          </div>
+          <textarea id="chronicle-textarea" readonly rows="5" class="w-full rounded-lg bg-amber-950/90 border-2 border-amber-600/60 p-2 text-[11px] text-amber-100 font-bold custom-scrollbar focus:outline-none"></textarea>
+        </div>
+
+        <button id="btn-modal-primary" class="wood-btn w-full py-3 font-black text-lg text-white text-outline">
+          ⚔️ 登島迎戰十關大軍
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 開局一座島：十關終極決戰 (單一 HTML 完整版 - 適合部署於 GitHub Pages)
+     * ----------------------------------------------------------------------------
+     * 1. 零死角 S 型雙彎道地圖與 8 個緊貼彎道內側的黃金圓石塔位
+     * 2. 左上角石磚城堡與露台執筆「史官」，完整記錄戰役事件並支援複製匯出
+     * 3. 三種可升級至 Lv.10 MAX 的 Q版防禦塔（極寒冰霜塔、雷電法師塔、迅捷多重弩塔）
+     * 4. 可自由點擊走動與施放「雙劍劍氣斬」大招的 Q版雙劍黑髮戰士
+     * 5. 10 關高強度怪物軍團（綠皮哥布林、狂暴火焰紅野狼、重裝獸人、岩石巨魔、海盜王Boss）
+     * ============================================================================
+     */
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const stageEl = document.getElementById('game-stage');
+
+    // 基準邏輯解析度 (4:3 比例)
+    const W = 1200;
+    const H = 900;
+
+    // 遊戲核心狀態
+    const game = {
+      state: 'START', // START, PLAYING, PAUSED, VICTORY, GAMEOVER
+      wave: 1,
+      maxWaves: 10,
+      lives: 20,
+      maxLives: 20,
+      gold: 500,
+      score: 0,
+      speed: 1,
+      soundOn: true,
+      autoWave: false,
+      waveActive: false,
+      spawnQueue: [],
+      spawnTimer: 0,
+      selectedSlot: null,
+      hoveredSlot: null,
+      lastTimestamp: 0,
+      time: 0,
+      screenShake: 0,
+      chronicleHistory: []
+    };
+
+    /**
+     * 零死角高覆蓋率 S 型雙彎道路徑：
+     * 右側山谷出發 -> 上路長直道 -> 中央大彎折返 -> 下路長直道 -> 左側大彎直上 -> 左上城堡拱門
+     */
+    const S_PATH = [
+      { x: 1230, y: 215 }, // 右側山谷起點
+      { x: 1030, y: 215 }, // 上路右段
+      { x: 640,  y: 215 }, // 上路左段
+      { x: 545,  y: 265 }, // 上彎道轉折
+      { x: 545,  y: 385 }, // 中央連接道
+      { x: 640,  y: 435 }, // 中彎道進入下路
+      { x: 965,  y: 435 }, // 下路右段
+      { x: 1055, y: 515 }, // 右下大彎道
+      { x: 1055, y: 635 }, // 底部右彎
+      { x: 965,  y: 705 }, // 底部長直道右
+      { x: 430,  y: 705 }, // 底部長直道左
+      { x: 335,  y: 630 }, // 左下大彎道
+      { x: 335,  y: 375 }  // 左上城堡拱門終點
+    ];
+
+    /**
+     * 8 個黃金圓石塔位：
+     * 全部精準配置於 S 型彎道內側與雙路夾角之間，確保 Lv.1 起即具備極高覆蓋率
+     */
+    const GOLDEN_SLOTS_INIT = [
+      { id: 0, x: 855, y: 125, tower: null }, // 1. 上路北側高地（覆蓋整個上路長直道）
+      { id: 1, x: 830, y: 325, tower: null }, // 2. 上下路黃金夾角東（同時打上路與下路！）
+      { id: 2, x: 645, y: 325, tower: null }, // 3. 上下路黃金夾角西（同時覆蓋上路、中彎與下路！）
+      { id: 3, x: 440, y: 365, tower: null }, // 4. 城堡門前與中彎交界（兼顧中彎與終點直道！）
+      { id: 4, x: 950, y: 570, tower: null }, // 5. 右下大彎道正中心（270度環繞打擊整個右彎！）
+      { id: 5, x: 745, y: 570, tower: null }, // 6. 中路與底路黃金夾角東（同時覆蓋中下路與底路！）
+      { id: 6, x: 535, y: 570, tower: null }, // 7. 中路與底路黃金夾角西（同時覆蓋底路與左彎！）
+      { id: 7, x: 230, y: 545, tower: null }  // 8. 城牆南側護衛塔位（覆蓋左下大彎與終點直道）
+    ];
+
+    // 三種可升級至 Lv.10 MAX 的防禦塔配置
+    const TOWER_CONFIGS = {
+      frost: {
+        name: '極寒冰霜塔',
+        icon: '❄️',
+        baseCost: 110,
+        damage: 26,
+        dmgPerLv: 24,
+        range: 185,
+        rangePerLv: 11,
+        cooldown: 0.92,
+        color: '#38bdf8',
+        desc: '魔法陣與發光冰晶柱，範圍冰霧群傷並減速 45%'
+      },
+      tesla: {
+        name: '雷電法師塔',
+        icon: '⚡',
+        baseCost: 140,
+        damage: 56,
+        dmgPerLv: 50,
+        range: 210,
+        rangePerLv: 13,
+        cooldown: 1.12,
+        color: '#facc15',
+        desc: '符文石柱懸浮藍水晶，高傷連鎖閃電專克巨魔與Boss'
+      },
+      ballista: {
+        name: '迅捷多重弩塔',
+        icon: '🏹',
+        baseCost: 95,
+        damage: 32,
+        dmgPerLv: 28,
+        range: 230,
+        rangePerLv: 15,
+        cooldown: 0.44,
+        color: '#f97316',
+        desc: '木鐵雙管重型連弩，高速齊射青藍色光箭'
+      }
+    };
+
+    // 主角：雙劍黑髮戰士
+    const hero = {
+      x: 440,
+      y: 485,
+      targetX: 440,
+      targetY: 485,
+      level: 1,
+      maxLevel: 10,
+      speed: 225,
+      facing: 1,
+      walkCycle: 0,
+      isMoving: false,
+      manualMove: false,
+      patrolTimer: 0,
+      attackRange: 120,
+      damage: 52,
+      attackCooldown: 0.45,
+      attackTimer: 0,
+      slashVisual: 0,
+      skillCooldown: 6.5,
+      skillTimer: 0
+    };
+
+    // 左上角露台史官
+    const scribe = {
+      x: 245,
+      y: 168,
+      writingTimer: 0,
+      brushPhase: 0
+    };
+
+    // 動態實體池
+    let slots = [];
+    let enemies = [];
+    let projectiles = [];
+    let particles = [];
+    let slashWaves = [];
+    let floatingTexts = [];
+    let frostMists = [];
+
+    // Web Audio API 音效引擎
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.12, vol = 0.07) {
+      if (!game.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // 史官竹簡戰報寫入函式
+    function addScribeRecord(msg) {
+      const stamp = `【第${Math.min(game.wave, game.maxWaves)}關】${msg}`;
+      game.chronicleHistory.push(stamp);
+
+      // 更新竹簡面板
+      const list = document.getElementById('scribe-log-list');
+      const badge = document.getElementById('scribe-status-badge');
+      const item = document.createElement('div');
+      item.className = 'border-b border-amber-900/15 pb-0.5';
+      item.innerHTML = `<span class="text-rose-900">【第${Math.min(game.wave, game.maxWaves)}關】</span>${msg}`;
+      list.prepend(item);
+      if (list.children.length > 35) {
+        list.removeChild(list.lastChild);
+      }
+
+      // 更新底部即時戰報浮動條
+      document.getElementById('scribe-ticker-text').textContent = `太史令實錄：${stamp}`;
+
+      // 觸發露台史官疾書動畫
+      scribe.writingTimer = 2.2;
+      badge.textContent = '奮筆疾書!';
+      badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-rose-700 text-amber-100 font-bold animate-pulse';
+    }
+
+    // 自適應畫布解析度
+    function resizeCanvas() {
+      const rect = stageEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // 初始化/重置遊戲
+    function resetGame() {
+      game.state = 'PLAYING';
+      game.wave = 1;
+      game.lives = 20;
+      game.maxLives = 20;
+      game.gold = 500;
+      game.score = 0;
+      game.waveActive = false;
+      game.spawnQueue = [];
+      game.spawnTimer = 0;
+      game.selectedSlot = null;
+      game.hoveredSlot = null;
+      game.screenShake = 0;
+      game.chronicleHistory = ['【序章】太史令登城展開竹簡，記錄島嶼堡壘十關血戰！'];
+
+      slots = GOLDEN_SLOTS_INIT.map(s => ({ ...s, tower: null }));
+      enemies = [];
+      projectiles = [];
+      particles = [];
+      slashWaves = [];
+      floatingTexts = [];
+      frostMists = [];
+
+      hero.x = 440;
+      hero.y = 485;
+      hero.targetX = 440;
+      hero.targetY = 485;
+      hero.level = 1;
+      hero.damage = 52;
+      hero.attackCooldown = 0.45;
+      hero.manualMove = false;
+      hero.skillTimer = 0;
+      hero.slashVisual = 0;
+
+      document.getElementById('scribe-log-list').innerHTML =
+        '<div>【序章】太史令登城展開竹簡，記錄島嶼堡壘十關血戰！</div>';
+      document.getElementById('scribe-ticker-text').textContent =
+        '太史令實錄：點擊圓石塔位建造防禦塔，點擊空地指揮雙劍戰士走動！';
+      document.getElementById('chronicle-export-box').classList.add('hidden');
+      closePopover();
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      updateHUD();
+    }
+
+    // 同步更新所有 UI 狀態
+    function updateHUD() {
+      const curWave = Math.min(game.wave, game.maxWaves);
+      document.getElementById('ui-wave-text').textContent = `第 ${curWave} 關 / ${game.maxWaves} 關`;
+      document.getElementById('ui-lives-text').textContent = `${Math.max(0, game.lives)}/${game.maxLives}`;
+      document.getElementById('ui-gold-text').textContent = Math.floor(game.gold);
+      document.getElementById('ui-hero-lv').textContent = hero.level >= hero.maxLevel ? '10 MAX' : hero.level;
+      document.getElementById('ui-score').textContent = game.score;
+
+      // 左側升級雙劍武器按鈕
+      const heroUpCost = 120 + (hero.level - 1) * 95;
+      const btnUpHero = document.getElementById('btn-upgrade-hero');
+      document.getElementById('hero-up-cost').textContent = hero.level >= hero.maxLevel ? 'Lv.10 MAX' : `${heroUpCost}g`;
+      btnUpHero.disabled = game.gold < heroUpCost || hero.level >= hero.maxLevel;
+
+      // 出兵按鈕狀態（底部與左側同步）
+      const btnWave = document.getElementById('btn-next-wave');
+      const btnSideWave = document.getElementById('btn-side-wave');
+      const sideWaveLabel = document.getElementById('side-wave-label');
+      const sideWaveNum = document.getElementById('side-wave-num');
+
+      if (game.waveActive) {
+        const remain = enemies.length + game.spawnQueue.length;
+        btnWave.disabled = true;
+        btnWave.innerHTML = `<span>⚔️ 第 ${curWave} 關激戰中 (剩餘 ${remain} 敵)</span>`;
+        btnSideWave.disabled = true;
+        sideWaveLabel.textContent = '激戰中';
+        sideWaveNum.textContent = `剩 ${remain} 敵`;
+      } else if (game.wave <= game.maxWaves) {
+        btnWave.disabled = false;
+        btnWave.innerHTML = `<span>🔥 開始第 ${curWave} 關作戰</span>`;
+        btnSideWave.disabled = false;
+        sideWaveLabel.textContent = curWave === 1 ? '一鍵開戰' : '下一波';
+        sideWaveNum.textContent = `第 ${curWave} 關`;
+      } else {
+        btnWave.disabled = true;
+        btnSideWave.disabled = true;
+      }
+
+      // 右下角雙劍劍氣斬冷卻狀態
+      const btnSkill = document.getElementById('btn-skill-slash');
+      const cdOverlay = document.getElementById('skill-cd-overlay');
+      if (hero.skillTimer <= 0) {
+        btnSkill.disabled = false;
+        cdOverlay.classList.add('hidden');
+      } else {
+        btnSkill.disabled = true;
+        cdOverlay.classList.remove('hidden');
+        cdOverlay.textContent = `${hero.skillTimer.toFixed(1)}s`;
+      }
+    }
+
+    // 啟動當前波次（10 關漸進式高強度敵軍）
+    function startWave() {
+      if (game.waveActive || game.state !== 'PLAYING' || game.wave > game.maxWaves) return;
+      closePopover();
+      game.waveActive = true;
+
+      const w = game.wave;
+      const queue = [];
+      const totalCount = 14 + w * 4;
+
+      for (let i = 0; i < totalCount; i++) {
+        let type = 'goblin';
+        if (w >= 2 && i % 3 === 1) type = 'wolf';
+        if (w >= 3 && i % 4 === 2) type = 'orc';
+        if (w >= 4 && i % 5 === 3) type = 'golem';
+
+        // 第 3~4 關關底出現 1 位海盜王 Boss；第 5~8 關出現 2 位 Boss 夾擊；第 9~10 關終極決戰出現 3~4 位 Boss
+        if (w >= 3 && i === totalCount - 1) type = 'pirateBoss';
+        if (w >= 5 && i === Math.floor(totalCount * 0.55)) type = 'pirateBoss';
+        if (w >= 9 && i === Math.floor(totalCount * 0.28)) type = 'pirateBoss';
+        if (w === 10 && i === totalCount - 3) type = 'pirateBoss';
+
+        queue.push(type);
+      }
+
+      game.spawnQueue = queue;
+      game.spawnTimer = 0.12;
+      addScribeRecord(`戰鼓震天！第 ${w} 關共 ${totalCount} 名敵軍湧入 S 型山道！`);
+      playTone(210, 'sawtooth', 0.24, 0.09);
+      updateHUD();
+    }
+
+    // 生成單隻怪物實體
+    function spawnEnemyEntity(type) {
+      const w = game.wave;
+      const hpScale = Math.pow(1.27, w - 1);
+      const spdScale = 1 + (w - 1) * 0.025;
+
+      const defs = {
+        goblin:     { name: '綠皮哥布林',     hp: 95,   speed: 92,  radius: 20, reward: 14, dmg: 1, color: '#4d7c0f', flame: false },
+        wolf:       { name: '狂暴火焰紅野狼', hp: 140,  speed: 138, radius: 23, reward: 18, dmg: 1, color: '#3f3f46', flame: true  },
+        orc:        { name: '重裝獸人',       hp: 275,  speed: 78,  radius: 26, reward: 24, dmg: 2, color: '#65a30d', flame: false },
+        golem:      { name: '岩石巨魔',       hp: 620,  speed: 55,  radius: 33, reward: 38, dmg: 3, color: '#78716c', flame: false },
+        pirateBoss: { name: '海盜王 Boss',    hp: 1750, speed: 52,  radius: 39, reward: 90, dmg: 5, color: '#b91c1c', flame: true  }
+      };
+
+      const cfg = defs[type];
+      enemies.push({
+        type,
+        name: cfg.name,
+        wpIndex: 1,
+        x: S_PATH[0].x,
+        y: S_PATH[0].y,
+        hp: Math.round(cfg.hp * hpScale),
+        maxHp: Math.round(cfg.hp * hpScale),
+        baseSpeed: cfg.speed * spdScale,
+        radius: cfg.radius,
+        reward: cfg.reward,
+        dmg: cfg.dmg,
+        color: cfg.color,
+        flame: cfg.flame,
+        facing: -1,
+        slowTimer: 0,
+        hitFlash: 0,
+        walkPhase: Math.random() * 6
+      });
+    }
+
+    // 釋放「雙劍劍氣斬」全螢幕大招
+    function castDualSwordSlash() {
+      if (hero.skillTimer > 0 || game.state !== 'PLAYING') return;
+      hero.skillTimer = hero.skillCooldown;
+      hero.slashVisual = 0.6;
+      game.screenShake = 10;
+
+      // 雙重青藍色擴散劍氣環
+      slashWaves.push({ x: hero.x, y: hero.y, radius: 20, maxRadius: 420, alpha: 1 });
+      slashWaves.push({ x: hero.x, y: hero.y, radius: 5,  maxRadius: 280, alpha: 0.95 });
+
+      const skillDamage = Math.round(hero.damage * 3.8 + game.wave * 40);
+      let hitCount = 0;
+
+      enemies.forEach(e => {
+        const dist = Math.hypot(e.x - hero.x, e.y - hero.y);
+        if (dist <= 420) {
+          damageEnemy(e, skillDamage, '#38bdf8');
+          e.slowTimer = Math.max(e.slowTimer, 2.2);
+          // 輕微擊退效果（沿路徑回退一小段）
+          if (e.wpIndex > 1) {
+            const prevWp = S_PATH[e.wpIndex - 1];
+            const ang = Math.atan2(prevWp.y - e.y, prevWp.x - e.x);
+            e.x += Math.cos(ang) * 26;
+            e.y += Math.sin(ang) * 26;
+          }
+          hitCount++;
+        }
+      });
+
+      spawnParticles(hero.x, hero.y, '#7dd3fc', 36);
+      addFloatingText(hero.x, hero.y - 54, `⚔️ 雙劍劍氣斬！重創 ${hitCount} 敵`, '#38bdf8');
+      addScribeRecord(`雙劍戰士施展絕技【雙劍劍氣斬】，青藍月牙劍氣席捲全場擊傷 ${hitCount} 敵！`);
+      playTone(540, 'sawtooth', 0.25, 0.11);
+      setTimeout(() => playTone(810, 'sine', 0.22, 0.09), 70);
+      updateHUD();
+    }
+
+    // 傷害結算與擊殺獎勵
+    function damageEnemy(enemy, amount, textColor = '#ffffff') {
+      if (enemy.dead) return;
+      enemy.hp -= amount;
+      enemy.hitFlash = 0.11;
+      addFloatingText(enemy.x, enemy.y - enemy.radius - 8, `-${Math.round(amount)}`, textColor);
+
+      if (enemy.hp <= 0) {
+        enemy.dead = true;
+        game.gold += enemy.reward;
+        game.score += enemy.reward * 10;
+        spawnParticles(enemy.x, enemy.y, enemy.color, 16);
+        addFloatingText(enemy.x, enemy.y - 22, `+${enemy.reward}🪙`, '#fde047');
+
+        if (enemy.type === 'pirateBoss') {
+          game.screenShake = 7;
+          addScribeRecord(`斬首大捷！成功擊敗【海盜王 Boss】，繳獲賞金 ${enemy.reward} 金幣！`);
+        }
+        updateHUD();
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const spd = 45 + Math.random() * 145;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.35 + Math.random() * 0.25,
+          maxLife: 0.6,
+          size: 3.5 + Math.random() * 4,
+          color
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color) {
+      floatingTexts.push({ x, y, text, color, life: 0.9 });
+    }
+
+    // ============================================================================
+    // 遊戲主邏輯更新
+    // ============================================================================
+    function update(rawDt) {
+      if (game.state !== 'PLAYING') return;
+      const dt = Math.min(rawDt, 0.05) * game.speed;
+      game.time += dt;
+
+      if (game.screenShake > 0) {
+        game.screenShake = Math.max(0, game.screenShake - dt * 32);
+      }
+
+      // 露台史官書寫狀態更新
+      if (scribe.writingTimer > 0) {
+        scribe.writingTimer -= dt;
+        scribe.brushPhase += dt * 18;
+        if (scribe.writingTimer <= 0) {
+          const badge = document.getElementById('scribe-status-badge');
+          badge.textContent = '登城觀戰';
+          badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-800 text-amber-100 font-bold';
+        }
+      } else {
+        scribe.brushPhase += dt * 3;
+      }
+
+      // 1. 波次刷怪與通關判定
+      if (game.waveActive) {
+        if (game.spawnQueue.length > 0) {
+          game.spawnTimer -= dt;
+          if (game.spawnTimer <= 0) {
+            spawnEnemyEntity(game.spawnQueue.shift());
+            game.spawnTimer = Math.max(0.4, 0.95 - game.wave * 0.05);
+            updateHUD();
+          }
+        } else if (enemies.length === 0) {
+          game.waveActive = false;
+          const waveBonus = 65 + game.wave * 20;
+          game.gold += waveBonus;
+          game.score += game.wave * 300;
+          addFloatingText(W / 2, H / 2 - 40, `第 ${game.wave} 關守捷！獎勵 +${waveBonus}🪙`, '#fde047');
+          addScribeRecord(`第 ${game.wave} 關全殲敵軍！朝廷頒發守城賞銀 ${waveBonus} 金幣！`);
+          playTone(587, 'triangle', 0.3, 0.11);
+
+          if (game.wave >= game.maxWaves) {
+            game.state = 'VICTORY';
+            showVictoryOrGameOverModal(
+              '🏆',
+              '十關全勝．名垂青史！',
+              `太史令合上竹簡敬賀：雙劍黑髮戰士與 Lv.10 頂級防禦塔完美守住島嶼堡壘全部 10 關攻勢！最終戰功：${game.score} 分。`,
+              '🔄 再戰十關傳奇'
+            );
+          } else {
+            game.wave++;
+            updateHUD();
+            if (game.autoWave) {
+              setTimeout(() => {
+                if (game.state === 'PLAYING' && !game.waveActive) startWave();
+              }, 1000);
+            }
+          }
+        }
+      }
+
+      // 2. 更新雙劍黑髮戰士
+      updateHero(dt);
+
+      // 3. 更新 8 座防禦塔攻擊
+      slots.forEach(slot => {
+        const t = slot.tower;
+        if (!t) return;
+        t.cdTimer = Math.max(0, t.cdTimer - dt);
+        t.recoil = Math.max(0, t.recoil - dt * 5);
+
+        if (t.cdTimer <= 0) {
+          // 優先鎖定最接近城堡大門的敵人
+          let target = null;
+          let bestProgress = -1;
+          for (const e of enemies) {
+            const dist = Math.hypot(e.x - slot.x, e.y - slot.y);
+            if (dist <= t.range) {
+              const wp = S_PATH[e.wpIndex];
+              const progress = e.wpIndex * 1000 - Math.hypot(wp.x - e.x, wp.y - e.y);
+              if (progress > bestProgress) {
+                bestProgress = progress;
+                target = e;
+              }
+            }
+          }
+
+          if (target) {
+            t.cdTimer = t.cooldown;
+            t.recoil = 1;
+
+            if (t.type === 'frost') {
+              // 極寒冰霜塔：噴射範圍寒冰氣流 + 45% 減速
+              frostMists.push({
+                sx: slot.x,
+                sy: slot.y - 36,
+                tx: target.x,
+                ty: target.y,
+                life: 0.28
+              });
+              enemies.forEach(e => {
+                if (Math.hypot(e.x - target.x, e.y - target.y) <= 105) {
+                  damageEnemy(e, t.damage, '#7dd3fc');
+                  e.slowTimer = Math.max(e.slowTimer, 2.6);
+                }
+              });
+              spawnParticles(target.x, target.y, '#bae6fd', 10);
+              playTone(340, 'triangle', 0.11, 0.05);
+            } else if (t.type === 'tesla') {
+              // 雷電法師塔：高傷害連鎖閃電
+              projectiles.push({
+                kind: 'lightning',
+                sx: slot.x,
+                sy: slot.y - 48,
+                tx: target.x,
+                ty: target.y,
+                life: 0.18
+              });
+              damageEnemy(target, t.damage, '#fde047');
+              spawnParticles(target.x, target.y, '#38bdf8', 10);
+
+              let jumps = 0;
+              for (const other of enemies) {
+                if (other !== target && !other.dead && Math.hypot(other.x - target.x, other.y - target.y) <= 145) {
+                  projectiles.push({
+                    kind: 'lightning',
+                    sx: target.x,
+                    sy: target.y,
+                    tx: other.x,
+                    ty: other.y,
+                    life: 0.18
+                  });
+                  damageEnemy(other, t.damage * 0.65, '#fde047');
+                  jumps++;
+                  if (jumps >= 2) break;
+                }
+              }
+              playTone(690, 'square', 0.08, 0.05);
+            } else if (t.type === 'ballista') {
+              // 迅捷多重弩塔：高速連射雙光箭
+              for (let k = -1; k <= 1; k += 2) {
+                projectiles.push({
+                  kind: 'arrow',
+                  x: slot.x + k * 9,
+                  y: slot.y - 22,
+                  target,
+                  speed: 720,
+                  damage: t.damage * 0.65
+                });
+              }
+              playTone(520, 'sine', 0.05, 0.04);
+            }
+          }
+        }
+      });
+
+      // 4. 更新投射物與寒冰氣流
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        if (p.kind === 'lightning') {
+          p.life -= dt;
+          if (p.life <= 0) projectiles.splice(i, 1);
+          continue;
+        }
+        if (!p.target || p.target.dead) {
+          projectiles.splice(i, 1);
+          continue;
+        }
+        const dx = p.target.x - p.x;
+        const dy = p.target.y - p.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 18) {
+          damageEnemy(p.target, p.damage, '#fb923c');
+          spawnParticles(p.target.x, p.target.y, '#fed7aa', 5);
+          projectiles.splice(i, 1);
+        } else {
+          p.x += (dx / dist) * p.speed * dt;
+          p.y += (dy / dist) * p.speed * dt;
+          p.angle = Math.atan2(dy, dx);
+        }
+      }
+
+      for (let i = frostMists.length - 1; i >= 0; i--) {
+        frostMists[i].life -= dt;
+        if (frostMists[i].life <= 0) frostMists.splice(i, 1);
+      }
+
+      // 5. 更新怪物沿 S 型路徑移動
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        if (e.dead) {
+          enemies.splice(i, 1);
+          continue;
+        }
+        e.hitFlash = Math.max(0, e.hitFlash - dt);
+        e.slowTimer = Math.max(0, e.slowTimer - dt);
+        e.walkPhase += dt * 11;
+
+        const curSpeed = e.slowTimer > 0 ? e.baseSpeed * 0.55 : e.baseSpeed;
+        const wp = S_PATH[e.wpIndex];
+        const dx = wp.x - e.x;
+        const dy = wp.y - e.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (Math.abs(dx) > 2) e.facing = dx > 0 ? 1 : -1;
+
+        if (dist < 10) {
+          e.wpIndex++;
+          if (e.wpIndex >= S_PATH.length) {
+            game.lives -= e.dmg;
+            game.screenShake = 10;
+            spawnParticles(e.x, e.y, '#ef4444', 20);
+            addFloatingText(e.x + 25, e.y - 25, `城門受損 -${e.dmg}❤️`, '#f87171');
+            addScribeRecord(`警報！【${e.name}】衝入城堡大門，城防耐久減少 ${e.dmg} 點！`);
+            playTone(130, 'sawtooth', 0.28, 0.11);
+            enemies.splice(i, 1);
+            updateHUD();
+
+            if (game.lives <= 0) {
+              game.state = 'GAMEOVER';
+              showVictoryOrGameOverModal(
+                '🛡️',
+                '城堡防線失守',
+                `敵軍在第 ${game.wave} 關突破了城門！建議在中央黃金夾角建造「極寒冰霜塔」配合「雷電法師塔」升至 Lv.10！`,
+                '🔄 重整旗鼓再戰'
+              );
+            }
+            continue;
+          }
+        } else {
+          e.x += (dx / dist) * curSpeed * dt;
+          e.y += (dy / dist) * curSpeed * dt;
+        }
+      }
+
+      // 6. 更新粒子、劍氣波與飄浮文字
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = slashWaves.length - 1; i >= 0; i--) {
+        const sw = slashWaves[i];
+        sw.radius += 680 * dt;
+        sw.alpha -= 1.85 * dt;
+        if (sw.alpha <= 0) slashWaves.splice(i, 1);
+      }
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 42 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+    }
+
+    // 雙劍黑髮戰士自動巡邏與手動指揮移動
+    function updateHero(dt) {
+      if (hero.skillTimer > 0) {
+        hero.skillTimer = Math.max(0, hero.skillTimer - dt);
+        updateHUD();
+      }
+      hero.attackTimer = Math.max(0, hero.attackTimer - dt);
+      hero.slashVisual = Math.max(0, hero.slashVisual - dt);
+
+      let nearest = null;
+      let nearestDist = Infinity;
+      for (const e of enemies) {
+        const d = Math.hypot(e.x - hero.x, e.y - hero.y);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearest = e;
+        }
+      }
+
+      if (!hero.manualMove) {
+        if (nearest && nearestDist < 290) {
+          hero.targetX = nearest.x + (hero.x > nearest.x ? 42 : -42);
+          hero.targetY = nearest.y;
+        } else {
+          hero.patrolTimer -= dt;
+          if (hero.patrolTimer <= 0 || Math.hypot(hero.targetX - hero.x, hero.targetY - hero.y) < 14) {
+            hero.patrolTimer = 2.0 + Math.random() * 1.4;
+            const patrolPoints = [
+              { x: 440, y: 485 },
+              { x: 545, y: 385 },
+              { x: 645, y: 435 },
+              { x: 535, y: 705 },
+              { x: 335, y: 500 }
+            ];
+            const pick = patrolPoints[Math.floor(Math.random() * patrolPoints.length)];
+            hero.targetX = pick.x;
+            hero.targetY = pick.y;
+          }
+        }
+      }
+
+      const dx = hero.targetX - hero.x;
+      const dy = hero.targetY - hero.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 6) {
+        hero.isMoving = true;
+        if (Math.abs(dx) > 2) hero.facing = dx > 0 ? 1 : -1;
+        hero.x += (dx / dist) * hero.speed * dt;
+        hero.y += (dy / dist) * hero.speed * dt;
+        hero.walkCycle += dt * 15;
+      } else {
+        hero.isMoving = false;
+        hero.manualMove = false;
+        hero.walkCycle += dt * 3.5;
+      }
+
+      if (nearest && nearestDist <= hero.attackRange && hero.attackTimer <= 0) {
+        hero.attackTimer = hero.attackCooldown;
+        hero.slashVisual = 0.28;
+        hero.facing = nearest.x >= hero.x ? 1 : -1;
+        damageEnemy(nearest, hero.damage, '#38bdf8');
+        spawnParticles(nearest.x, nearest.y, '#7dd3fc', 8);
+        playTone(460, 'triangle', 0.06, 0.05);
+      }
+    }
+
+    // ============================================================================
+    // Q版卡通奇幻戰場渲染系統
+    // ============================================================================
+    function draw() {
+      ctx.save();
+      if (game.screenShake > 0) {
+        ctx.translate((Math.random() - 0.5) * game.screenShake, (Math.random() - 0.5) * game.screenShake);
+      }
+
+      drawIslandMap();
+      drawCastleAndScribe();
+      drawSlotsAndTowers();
+      drawFrostMists();
+      drawEnemies();
+      drawDualSwordHero();
+      drawProjectilesAndFX();
+
+      ctx.restore();
+    }
+
+    // 1. 繪製島嶼沙土高地、翠綠草坪、松樹與 S 型雙彎道
+    function drawIslandMap() {
+      const sandGrad = ctx.createLinearGradient(0, 0, W, H);
+      sandGrad.addColorStop(0, '#f3d899');
+      sandGrad.addColorStop(0.5, '#e8c474');
+      sandGrad.addColorStop(1, '#dfb55c');
+      ctx.fillStyle = sandGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 翠綠草坪區域
+      drawGrassPatch(740, -25, 490, 195, 70);
+      drawGrassPatch(-30, 415, 290, 340, 75);
+      drawGrassPatch(340, 775, 740, 165, 65);
+
+      // Q版卡通松樹
+      const trees = [
+        { x: 965, y: 78, s: 1.0 },  { x: 1085, y: 95, s: 1.1 }, { x: 1150, y: 140, s: 0.9 },
+        { x: 80, y: 495, s: 1.05 }, { x: 140, y: 615, s: 1.1 }, { x: 75, y: 690, s: 0.95 },
+        { x: 560, y: 855, s: 0.95 }, { x: 870, y: 850, s: 1.05 }
+      ];
+      trees.forEach(t => drawCartoonPineTree(t.x, t.y, t.s));
+
+      // S 型雙彎道沙土路線
+      drawSRoad(S_PATH);
+
+      // 右側山谷出兵口石碑標記
+      ctx.save();
+      ctx.translate(1155, 215);
+      ctx.fillStyle = '#78716c';
+      ctx.strokeStyle = '#1c1917';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-18, -32, 36, 46, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.font = '18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚔️', 0, -4);
+      ctx.restore();
+    }
+
+    function drawGrassPatch(x, y, w, h, r) {
+      ctx.fillStyle = '#557c3e';
+      ctx.strokeStyle = '#2d4221';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#659149';
+      ctx.beginPath();
+      ctx.roundRect(x + 12, y + 12, w - 24, h - 24, Math.max(20, r - 12));
+      ctx.fill();
+    }
+
+    function drawCartoonPineTree(x, y, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, 42, 34, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#6b4423';
+      ctx.strokeStyle = '#27170a';
+      ctx.lineWidth = 3;
+      ctx.fillRect(-8, 18, 16, 24);
+      ctx.strokeRect(-8, 18, 16, 24);
+
+      const layers = [
+        { y: 22, w: 38, h: 32, c: '#3f622a' },
+        { y: 2,  w: 32, h: 30, c: '#4d7734' },
+        { y: -18, w: 24, h: 28, c: '#5d8f3f' }
+      ];
+      layers.forEach(l => {
+        ctx.fillStyle = l.c;
+        ctx.beginPath();
+        ctx.moveTo(0, l.y - l.h);
+        ctx.lineTo(-l.w, l.y);
+        ctx.lineTo(l.w, l.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawSRoad(points) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // 道路深色輪廓外框
+      ctx.beginPath();
+      points.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.lineWidth = 88;
+      ctx.strokeStyle = 'rgba(146, 98, 40, 0.42)';
+      ctx.stroke();
+
+      // 寬闊亮沙土道路主體
+      ctx.beginPath();
+      points.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.lineWidth = 74;
+      ctx.strokeStyle = '#f6dfa4';
+      ctx.stroke();
+
+      // 行軍路徑方向虛線
+      ctx.beginPath();
+      points.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.lineWidth = 4;
+      ctx.setLineDash([14, 18]);
+      ctx.lineDashOffset = game.time * 34;
+      ctx.strokeStyle = 'rgba(146, 94, 34, 0.35)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. 繪製左上角石磚城堡、拱形大門與露台執筆「史官」
+    function drawCastleAndScribe() {
+      ctx.save();
+
+      // 後方圓塔
+      ctx.fillStyle = '#c8b69e';
+      ctx.strokeStyle = '#2b2118';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(265, -15, 165, 195, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      // 石磚城牆主體
+      ctx.fillStyle = '#d6c5ae';
+      ctx.beginPath();
+      ctx.moveTo(-10, 115);
+      ctx.lineTo(295, 165);
+      ctx.lineTo(425, 275);
+      ctx.lineTo(425, 395);
+      ctx.lineTo(255, 395);
+      ctx.lineTo(-10, 325);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 石磚勾縫線
+      ctx.strokeStyle = 'rgba(68, 51, 34, 0.35)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(35, 230);
+      ctx.lineTo(245, 280);
+      ctx.moveTo(110, 290);
+      ctx.lineTo(245, 325);
+      ctx.stroke();
+
+      // 露台鋸齒雉堞
+      const battlements = [
+        { x: 135, y: 148 }, { x: 185, y: 166 }, { x: 235, y: 185 },
+        { x: 285, y: 206 }, { x: 335, y: 235 }, { x: 378, y: 264 }
+      ];
+      battlements.forEach(b => {
+        ctx.fillStyle = '#e5d7c3';
+        ctx.strokeStyle = '#2b2118';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.roundRect(b.x, b.y, 36, 32, 6);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      // 城堡拱形大門
+      ctx.fillStyle = '#5c4938';
+      ctx.strokeStyle = '#2b2118';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(335, 335, 42, Math.PI, 0);
+      ctx.lineTo(377, 395);
+      ctx.lineTo(293, 395);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#291d14';
+      ctx.beginPath();
+      ctx.arc(335, 342, 30, Math.PI, 0);
+      ctx.lineTo(365, 395);
+      ctx.lineTo(305, 395);
+      ctx.closePath();
+      ctx.fill();
+
+      // 繪製露台執筆史官
+      drawScribeCharacter(scribe.x, scribe.y);
+
+      ctx.restore();
+    }
+
+    function drawScribeCharacter(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      const bob = Math.sin(scribe.brushPhase) * 2;
+      ctx.translate(0, bob);
+
+      // 官靴
+      ctx.fillStyle = '#1c1917';
+      ctx.fillRect(-14, 24, 11, 12);
+      ctx.fillRect(3, 24, 11, 12);
+
+      // 深色金邊官服
+      ctx.fillStyle = '#3b1c32';
+      ctx.strokeStyle = '#1c110a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-20, -8, 40, 36, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-10, -6);
+      ctx.lineTo(0, 10);
+      ctx.lineTo(10, -6);
+      ctx.moveTo(-18, 14);
+      ctx.lineTo(18, 14);
+      ctx.stroke();
+
+      // 史官頭部與八字鬍
+      ctx.fillStyle = '#fed7aa';
+      ctx.strokeStyle = '#1c110a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -24, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1c110a';
+      ctx.beginPath();
+      ctx.arc(-5, -24, 2.5, 0, Math.PI * 2);
+      ctx.arc(7, -24, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#1c110a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-4, -15);
+      ctx.quadraticCurveTo(1, -18, 6, -15);
+      ctx.stroke();
+
+      // 古代官帽
+      ctx.fillStyle = '#1f2937';
+      ctx.strokeStyle = '#1c110a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-18, -46, 36, 14, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-10, -52, 20, 8);
+      ctx.strokeRect(-10, -52, 20, 8);
+
+      // 手持竹簡
+      ctx.save();
+      ctx.translate(16, 4);
+      ctx.rotate(-0.15);
+      ctx.fillStyle = '#eab308';
+      ctx.strokeStyle = '#422006';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-12, -12, 28, 22, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-5, -10);
+      ctx.lineTo(-5, 8);
+      ctx.moveTo(2, -10);
+      ctx.lineTo(2, 8);
+      ctx.moveTo(9, -10);
+      ctx.lineTo(9, 8);
+      ctx.stroke();
+      ctx.restore();
+
+      // 手持毛筆書寫動畫
+      const penAngle = Math.sin(scribe.brushPhase * 1.5) * 0.38;
+      ctx.save();
+      ctx.translate(4, 2);
+      ctx.rotate(penAngle);
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.lineTo(10, -14);
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(11, -16, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // 3. 繪製 8 個黃金圓石塔位、攻擊射程圓圈與三種 Lv.10 防禦塔
+    function drawSlotsAndTowers() {
+      slots.forEach(slot => {
+        const isSelected = game.selectedSlot && game.selectedSlot.id === slot.id;
+        const isHovered = game.hoveredSlot && game.hoveredSlot.id === slot.id;
+
+        // 點擊或懸停塔位時，繪製半透明青藍色攻擊射程圓圈
+        if (isSelected || isHovered) {
+          const previewRange = slot.tower ? slot.tower.range : 200;
+          ctx.save();
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(slot.x, slot.y, previewRange, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (!slot.tower) {
+          // 圓石塔位底座
+          ctx.save();
+          ctx.translate(slot.x, slot.y);
+          ctx.fillStyle = isSelected ? 'rgba(251, 191, 36, 0.5)' : 'rgba(68, 46, 24, 0.38)';
+          ctx.strokeStyle = isSelected || isHovered ? '#fde047' : '#78552b';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 40, 24, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fef3c7';
+          ctx.font = '900 24px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('+', 0, 1);
+          ctx.restore();
+        } else {
+          const t = slot.tower;
+          ctx.save();
+          ctx.translate(slot.x, slot.y);
+          const recoilY = -t.recoil * 5;
+
+          if (t.type === 'frost') {
+            // 極寒冰霜塔：藍色魔法陣 + 發光冰晶柱
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 46, 26, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 32, 18, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#7dd3fc';
+            ctx.strokeStyle = '#0c4a6e';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-22, 6);
+            ctx.lineTo(-26, -26 + recoilY);
+            ctx.lineTo(-11, -36 + recoilY);
+            ctx.lineTo(-5, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(22, 6);
+            ctx.lineTo(26, -25 + recoilY);
+            ctx.lineTo(11, -35 + recoilY);
+            ctx.lineTo(5, 6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#bae6fd';
+            ctx.beginPath();
+            ctx.moveTo(-15, 8);
+            ctx.lineTo(-13, -44 + recoilY);
+            ctx.lineTo(0, -62 + recoilY);
+            ctx.lineTo(13, -44 + recoilY);
+            ctx.lineTo(15, 8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (t.type === 'tesla') {
+            // 雷電法師塔：符文石柱 + 頂端懸浮發光藍水晶
+            ctx.fillStyle = '#78716c';
+            ctx.strokeStyle = '#1c1917';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(-26, 12);
+            ctx.lineTo(-18, -32);
+            ctx.lineTo(18, -32);
+            ctx.lineTo(26, 12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-6, -20);
+            ctx.lineTo(-6, 2);
+            ctx.moveTo(6, -20);
+            ctx.lineTo(6, 2);
+            ctx.stroke();
+
+            const floatY = -50 + Math.sin(game.time * 5) * 4 + recoilY;
+            ctx.fillStyle = '#38bdf8';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, floatY - 20);
+            ctx.lineTo(14, floatY);
+            ctx.lineTo(0, floatY + 18);
+            ctx.lineTo(-14, floatY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (t.type === 'ballista') {
+            // 迅捷多重弩塔：木鐵雙管重型連弩
+            ctx.fillStyle = '#78716c';
+            ctx.strokeStyle = '#1c1917';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 4, 32, 20, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.roundRect(-20, -24 + recoilY, 40, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(-32, -20 + recoilY);
+            ctx.quadraticCurveTo(0, -34 + recoilY, 32, -20 + recoilY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(-8, -26 + recoilY, 4, 0, Math.PI * 2);
+            ctx.arc(8, -26 + recoilY, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 頭頂或底座等級牌（Lv.10 MAX 顯示金色皇冠光環）
+          const isMax = t.level >= 10;
+          const badgeY = isMax ? -76 : 22;
+
+          if (isMax) {
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, 4, 46, 26, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = isMax ? '#7c2d12' : 'rgba(28, 17, 10, 0.92)';
+          ctx.strokeStyle = isMax ? '#fbbf24' : '#d97706';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(-42, badgeY - 11, 84, 22, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          if (isMax) {
+            ctx.font = '13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('👑', -33, badgeY + 4);
+          }
+
+          ctx.fillStyle = isMax ? '#fde047' : '#ffffff';
+          ctx.font = '900 11px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(isMax ? 'Lv.10 MAX' : `Lv.${t.level}`, isMax ? 6 : 0, badgeY + 4);
+
+          ctx.restore();
+        }
+      });
+    }
+
+    function drawFrostMists() {
+      frostMists.forEach(m => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, m.life * 3.5);
+        const grad = ctx.createLinearGradient(m.sx, m.sy, m.tx, m.ty);
+        grad.addColorStop(0, 'rgba(186, 230, 253, 0.85)');
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0.25)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 26;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(m.sx, m.sy);
+        ctx.lineTo(m.tx, m.ty);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // 4. 繪製五種高強度怪物軍團
+    function drawEnemies() {
+      enemies.forEach(e => {
+        ctx.save();
+        const bob = Math.sin(e.walkPhase) * 3.5;
+        ctx.translate(e.x, e.y + bob);
+
+        // 腳底陰影
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(0, e.radius - bob, e.radius * 0.9, e.radius * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 減速冰環
+        if (e.slowTimer > 0) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, e.radius + 6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 狂暴火焰特效（狂暴火焰紅野狼 & 海盜王Boss）
+        if (e.flame) {
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.arc(0, -e.radius * 0.72, e.radius * 0.56, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(0, -e.radius * 0.72, e.radius * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 身體主體
+        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : e.color;
+        ctx.strokeStyle = '#1c110a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, e.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 專屬造型細節
+        ctx.save();
+        ctx.scale(e.facing, 1);
+        if (e.type === 'goblin') {
+          ctx.fillStyle = e.color;
+          ctx.beginPath();
+          ctx.moveTo(-e.radius, -4);
+          ctx.lineTo(-e.radius - 10, -10);
+          ctx.lineTo(-e.radius + 4, 4);
+          ctx.fill();
+          ctx.stroke();
+        } else if (e.type === 'wolf') {
+          ctx.fillStyle = '#27272a';
+          ctx.beginPath();
+          ctx.moveTo(-6, -e.radius + 4);
+          ctx.lineTo(-12, -e.radius - 10);
+          ctx.lineTo(2, -e.radius + 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (e.type === 'pirateBoss') {
+          ctx.fillStyle = '#1c1917';
+          ctx.beginPath();
+          ctx.arc(0, -e.radius + 6, 24, Math.PI, 0);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('☠️', 0, -e.radius + 2);
+        }
+
+        // 怒目雙眼
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(6, -3, 3.2, 0, Math.PI * 2);
+        ctx.arc(14, -3, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 頭頂血條
+        const barW = e.radius * 2.1;
+        const ratio = Math.max(0, e.hp / e.maxHp);
+        ctx.fillStyle = '#1c110a';
+        ctx.fillRect(-barW / 2, -e.radius - 16, barW, 6);
+        ctx.fillStyle = e.type === 'pirateBoss' ? '#f59e0b' : '#22c55e';
+        ctx.fillRect(-barW / 2 + 1, -e.radius - 15, (barW - 2) * ratio, 4);
+
+        ctx.restore();
+      });
+    }
+
+    // 5. 繪製Q版「雙劍黑髮戰士」主角（走動循環動畫 + 雙持發光藍劍 + 揮砍光效）
+    function drawDualSwordHero() {
+      ctx.save();
+      ctx.translate(hero.x, hero.y);
+
+      if (hero.manualMove) {
+        ctx.save();
+        ctx.translate(hero.targetX - hero.x, hero.targetY - hero.y);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 18, 22 + Math.sin(game.time * 12) * 3, 10, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 腳底光環
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(0, 24, 28, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.scale(hero.facing, 1);
+
+      const stride = hero.isMoving ? Math.sin(hero.walkCycle) : 0;
+      const bounceY = hero.isMoving ? -Math.abs(Math.cos(hero.walkCycle)) * 6.5 : Math.sin(hero.walkCycle) * 2;
+      ctx.translate(0, bounceY);
+      if (hero.isMoving) ctx.rotate(0.1);
+
+      // 左手發光藍劍
+      ctx.save();
+      const backAngle = hero.slashVisual > 0 ? -1.5 + hero.slashVisual * 4.5 : -0.45 - stride * 0.65;
+      ctx.translate(-10, -2);
+      ctx.rotate(backAngle);
+      drawGlowingBlueBlade(38);
+      ctx.restore();
+
+      // 雙腿邁步循環
+      ctx.save();
+      ctx.translate(-7, 13);
+      ctx.rotate(stride * 0.68);
+      ctx.fillStyle = '#18181b';
+      ctx.strokeStyle = '#09090b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-5, 0, 10, 14, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(7, 13);
+      ctx.rotate(-stride * 0.68);
+      ctx.fillStyle = '#27272a';
+      ctx.strokeStyle = '#09090b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-5, 0, 10, 14, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 深灰銀邊重裝鎧甲
+      ctx.fillStyle = '#27272a';
+      ctx.strokeStyle = '#09090b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-15, -9, 30, 24, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // 胸前交叉皮革戰帶
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-12, -7);
+      ctx.lineTo(12, 13);
+      ctx.moveTo(12, -7);
+      ctx.lineTo(-12, 13);
+      ctx.stroke();
+
+      // Q版頭部與自信笑容
+      ctx.fillStyle = '#fed7aa';
+      ctx.strokeStyle = '#1c110a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -24, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#09090b';
+      ctx.beginPath();
+      ctx.arc(5, -24, 2.8, 0, Math.PI * 2);
+      ctx.arc(14, -24, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#09090b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(9, -18, 4.5, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+
+      // 標誌性黑色蓬鬆刺蝟頭
+      ctx.fillStyle = '#18181b';
+      ctx.strokeStyle = '#09090b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-19, -22);
+      ctx.lineTo(-24, -33);
+      ctx.lineTo(-14, -36);
+      ctx.lineTo(-10, -47);
+      ctx.lineTo(0, -41);
+      ctx.lineTo(9, -48);
+      ctx.lineTo(15, -38);
+      ctx.lineTo(22, -32);
+      ctx.lineTo(17, -24);
+      ctx.lineTo(8, -29);
+      ctx.lineTo(0, -27);
+      ctx.lineTo(-10, -29);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // 右手發光藍劍
+      ctx.save();
+      const frontAngle = hero.slashVisual > 0 ? 1.6 - hero.slashVisual * 5.2 : 0.42 + stride * 0.72;
+      ctx.translate(9, 0);
+      ctx.rotate(frontAngle);
+      drawGlowingBlueBlade(40);
+      ctx.restore();
+
+      // 雙劍揮砍青藍色月牙光效
+      if (hero.slashVisual > 0) {
+        ctx.strokeStyle = `rgba(125, 211, 252, ${Math.min(1, hero.slashVisual * 3)})`;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(8, -4, 52, -0.75 * Math.PI, 0.55 * Math.PI);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(1, hero.slashVisual * 2.5)})`;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(4, 2, 65, -0.55 * Math.PI, 0.75 * Math.PI);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawGlowingBlueBlade(len) {
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(-3, -3, 9, 6);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(5, -8, 4, 16);
+
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#e0f2fe';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(9, -4.5);
+      ctx.lineTo(9 + len - 8, -4.5);
+      ctx.lineTo(9 + len, 0);
+      ctx.lineTo(9 + len - 8, 4.5);
+      ctx.lineTo(9, 4.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // 6. 繪製投射物、大招劍氣波與飄浮數字
+    function drawProjectilesAndFX() {
+      projectiles.forEach(p => {
+        if (p.kind === 'lightning') {
+          ctx.save();
+          ctx.strokeStyle = '#e0f2fe';
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(p.sx, p.sy);
+          const mx = (p.sx + p.tx) / 2 + (Math.random() - 0.5) * 32;
+          const my = (p.sy + p.ty) / 2 + (Math.random() - 0.5) * 32;
+          ctx.lineTo(mx, my);
+          ctx.lineTo(p.tx, p.ty);
+          ctx.stroke();
+          ctx.restore();
+        } else if (p.kind === 'arrow') {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle || 0);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.shadowColor = '#7dd3fc';
+          ctx.shadowBlur = 8;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(-14, 0);
+          ctx.lineTo(12, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      slashWaves.forEach(sw => {
+        ctx.save();
+        ctx.strokeStyle = `rgba(125, 211, 252, ${sw.alpha})`;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      particles.forEach(pt => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+        ctx.font = '900 18px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#1c110a';
+        ctx.lineWidth = 4;
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+    }
+
+    // ============================================================================
+    // 互動點擊、射程預覽與防禦塔彈出資訊卡片
+    // ============================================================================
+    canvas.addEventListener('mousemove', (e) => {
+      if (game.state !== 'PLAYING') return;
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * W;
+      const y = ((e.clientY - rect.top) / rect.height) * H;
+      game.hoveredSlot = slots.find(s => Math.hypot(s.x - x, s.y - y) <= 44) || null;
+    });
+
+    canvas.addEventListener('click', (e) => {
+      if (game.state !== 'PLAYING') return;
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * W;
+      const y = ((e.clientY - rect.top) / rect.height) * H;
+
+      const hitSlot = slots.find(s => Math.hypot(s.x - x, s.y - y) <= 44);
+      if (hitSlot) {
+        openPopover(hitSlot);
+        return;
+      }
+
+      closePopover();
+      hero.targetX = Math.max(80, Math.min(W - 80, x));
+      hero.targetY = Math.max(115, Math.min(H - 80, y));
+      hero.manualMove = true;
+      spawnParticles(hero.targetX, hero.targetY, '#38bdf8', 6);
+    });
+
+    function openPopover(slot) {
+      game.selectedSlot = slot;
+      const pop = document.getElementById('tower-popover');
+      const title = document.getElementById('popover-title');
+      const body = document.getElementById('popover-body');
+
+      pop.classList.remove('hidden');
+      const leftPct = Math.min(80, Math.max(20, (slot.x / W) * 100));
+      const topPct = Math.max(28, (slot.y / H) * 100 - 4);
+      pop.style.left = `${leftPct}%`;
+      pop.style.top = `${topPct}%`;
+      body.innerHTML = '';
+
+      if (!slot.tower) {
+        title.textContent = '建造防禦塔（射程預覽中）';
+        Object.entries(TOWER_CONFIGS).forEach(([key, cfg]) => {
+          const canBuy = game.gold >= cfg.baseCost;
+          const btn = document.createElement('button');
+          btn.className = `w-full text-left px-2.5 py-2 rounded-xl border-2 transition flex items-center justify-between ${
+            canBuy
+              ? 'bg-stone-800 hover:bg-stone-700 border-amber-600/70 text-white'
+              : 'bg-stone-950/60 border-stone-800 text-stone-500 cursor-not-allowed'
+          }`;
+          btn.disabled = !canBuy;
+          btn.innerHTML = `
+            <div>
+              <div class="text-xs font-black">${cfg.icon} ${cfg.name}</div>
+              <div class="text-[10px] text-amber-200/80">${cfg.desc}</div>
+              <div class="text-[10px] text-sky-300 mt-0.5">攻擊 ${cfg.damage} ｜ 射程 ${cfg.range}</div>
+            </div>
+            <span class="text-xs font-black text-amber-300 ml-2 shrink-0">${cfg.baseCost}🪙</span>
+          `;
+          btn.onclick = () => {
+            if (game.gold >= cfg.baseCost) {
+              game.gold -= cfg.baseCost;
+              slot.tower = {
+                type: key,
+                level: 1,
+                spent: cfg.baseCost,
+                ...cfg,
+                cdTimer: 0,
+                recoil: 0
+              };
+              spawnParticles(slot.x, slot.y, cfg.color, 16);
+              addScribeRecord(`工匠於黃金塔位構築【${cfg.name}】！`);
+              playTone(300, 'triangle', 0.15, 0.08);
+              closePopover();
+              updateHUD();
+            }
+          };
+          body.appendChild(btn);
+        });
+      } else {
+        const t = slot.tower;
+        const isMax = t.level >= 10;
+        const upCost = Math.round(t.baseCost * (0.75 * t.level));
+        const refund = Math.round(t.spent * 0.7);
+        const curRate = (1 / t.cooldown).toFixed(2);
+        const nextRate = (1 / (t.cooldown * 0.94)).toFixed(2);
+
+        title.textContent = `${t.icon} ${t.name} (${isMax ? 'Lv.10 MAX' : 'Lv.' + t.level})`;
+
+        // 屬性詳情對比卡（清楚列出當前與下一級攻擊力、射程、攻速）
+        const statsCard = document.createElement('div');
+        statsCard.className = 'bg-stone-950/80 border border-amber-600/40 rounded-xl p-2 text-[11px] space-y-1 text-amber-100';
+        statsCard.innerHTML = isMax
+          ? `
+            <div class="flex justify-between"><span>⚔️ 攻擊力：</span><span class="font-black text-amber-300">${Math.round(t.damage)} (MAX)</span></div>
+            <div class="flex justify-between"><span>🎯 射程範圍：</span><span class="font-black text-sky-300">${t.range}</span></div>
+            <div class="flex justify-between"><span>⚡ 攻擊速度：</span><span class="font-black text-emerald-300">${curRate} 次/秒</span></div>
+          `
+          : `
+            <div class="flex justify-between"><span>⚔️ 攻擊力：</span><span>${Math.round(t.damage)} ➔ <b class="text-emerald-400">${Math.round(t.damage + t.dmgPerLv)}</b></span></div>
+            <div class="flex justify-between"><span>🎯 射程範圍：</span><span>${t.range} ➔ <b class="text-sky-300">${t.range + t.rangePerLv}</b></span></div>
+            <div class="flex justify-between"><span>⚡ 攻擊速度：</span><span>${curRate}/s ➔ <b class="text-amber-300">${nextRate}/s</b></span></div>
+          `;
+        body.appendChild(statsCard);
+
+        // 升級按鈕
+        const upBtn = document.createElement('button');
+        const canUp = !isMax && game.gold >= upCost;
+        upBtn.className = `w-full px-3 py-2 rounded-xl border-2 text-xs font-black flex items-center justify-between ${
+          canUp
+            ? 'bg-emerald-900/85 hover:bg-emerald-800 border-emerald-400 text-emerald-100'
+            : 'bg-stone-950/70 border-stone-800 text-stone-400 cursor-not-allowed'
+        }`;
+        upBtn.disabled = !canUp;
+        upBtn.innerHTML = isMax
+          ? `<span>👑 已達最高等級 Lv.10 MAX</span><span>MAX</span>`
+          : `<span>⬆️ 強化至 Lv.${t.level + 1}</span><span class="text-amber-300">${upCost}🪙</span>`;
+        upBtn.onclick = () => {
+          if (!isMax && game.gold >= upCost) {
+            game.gold -= upCost;
+            t.spent += upCost;
+            t.level++;
+            t.damage += t.dmgPerLv;
+            t.range += t.rangePerLv;
+            t.cooldown *= 0.94;
+            spawnParticles(slot.x, slot.y, '#fde047', 18);
+            addFloatingText(slot.x, slot.y - 42, t.level === 10 ? '👑 Lv.10 MAX！' : `升級 Lv.${t.level}！`, '#fde047');
+            if (t.level === 10) {
+              addScribeRecord(`神工天成！【${t.name}】晉升至滿級 Lv.10 MAX，光芒萬丈！`);
+            }
+            playTone(540, 'triangle', 0.15, 0.08);
+            openPopover(slot); // 即時刷新卡片數值與射程圈
+            updateHUD();
+          }
+        };
+        body.appendChild(upBtn);
+
+        // 拆除回收按鈕
+        const sellBtn = document.createElement('button');
+        sellBtn.className = 'w-full px-3 py-1.5 rounded-xl border-2 border-rose-500/50 bg-rose-950/75 hover:bg-rose-900/75 text-rose-200 text-xs font-bold flex items-center justify-between';
+        sellBtn.innerHTML = `<span>🔨 拆除回收 (70%)</span><span class="text-amber-300">+${refund}🪙</span>`;
+        sellBtn.onclick = () => {
+          game.gold += refund;
+          slot.tower = null;
+          spawnParticles(slot.x, slot.y, '#a8a29e', 12);
+          closePopover();
+          updateHUD();
+        };
+        body.appendChild(sellBtn);
+      }
+    }
+
+    function closePopover() {
+      game.selectedSlot = null;
+      document.getElementById('tower-popover').classList.add('hidden');
+    }
+
+    function showVictoryOrGameOverModal(icon, heading, text, btnLabel) {
+      document.getElementById('modal-badge').textContent = icon;
+      document.getElementById('modal-heading').textContent = heading;
+      document.getElementById('modal-text').innerHTML = text;
+      document.getElementById('btn-modal-primary').textContent = btnLabel;
+      document.getElementById('modal-extra-info').classList.add('hidden');
+
+      const exportBox = document.getElementById('chronicle-export-box');
+      const textarea = document.getElementById('chronicle-textarea');
+      exportBox.classList.remove('hidden');
+      textarea.value = [
+        '=== 《開局一座島：十關終極決戰》太史令戰役史書 ===',
+        `最終戰果：${heading} ｜ 守至第 ${Math.min(game.wave, game.maxWaves)} 關 ｜ 戰功 ${game.score}`,
+        '--------------------------------------------------',
+        ...game.chronicleHistory
+      ].join('\n');
+
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    // 綁定所有按鈕事件
+    document.getElementById('btn-close-popover').onclick = closePopover;
+    document.getElementById('btn-next-wave').onclick = startWave;
+    document.getElementById('btn-side-wave').onclick = startWave;
+    document.getElementById('btn-skill-slash').onclick = castDualSwordSlash;
+
+    document.getElementById('btn-toggle-scribe').onclick = () => {
+      document.getElementById('scribe-panel').classList.toggle('hidden');
+    };
+
+    document.getElementById('btn-sound').onclick = (e) => {
+      game.soundOn = !game.soundOn;
+      e.currentTarget.textContent = game.soundOn ? '🔊' : '🔇';
+    };
+
+    document.getElementById('btn-speed').onclick = (e) => {
+      game.speed = game.speed === 1 ? 2 : 1;
+      e.currentTarget.textContent = game.speed === 1 ? '⏩ 1x' : '⏩ 2x';
+    };
+
+    document.getElementById('btn-pause').onclick = (e) => {
+      if (game.state === 'PLAYING') {
+        game.state = 'PAUSED';
+        e.currentTarget.textContent = '▶️';
+        document.getElementById('modal-badge').textContent = '⏸️';
+        document.getElementById('modal-heading').textContent = '戰局暫停中';
+        document.getElementById('modal-text').innerHTML = '太史令暫停執筆，戰場時間已凍結。';
+        document.getElementById('modal-extra-info').classList.remove('hidden');
+        document.getElementById('chronicle-export-box').classList.add('hidden');
+        document.getElementById('btn-modal-primary').textContent = '▶️ 繼續作戰';
+        document.getElementById('modal-backdrop').classList.remove('hidden');
+      } else if (game.state === 'PAUSED') {
+        game.state = 'PLAYING';
+        e.currentTarget.textContent = '⏸️';
+        document.getElementById('modal-backdrop').classList.add('hidden');
+      }
+    };
+
+    document.getElementById('btn-guide').onclick = () => {
+      if (game.state === 'PLAYING') {
+        game.state = 'PAUSED';
+        document.getElementById('btn-pause').textContent = '▶️';
+        document.getElementById('modal-badge').textContent = '📖';
+        document.getElementById('modal-heading').textContent = '防禦塔與英雄軍略';
+        document.getElementById('modal-text').innerHTML = '善用 S 型彎道內側的 8 個黃金塔位，讓防禦塔同時覆蓋上下雙路！';
+        document.getElementById('modal-extra-info').classList.remove('hidden');
+        document.getElementById('chronicle-export-box').classList.add('hidden');
+        document.getElementById('btn-modal-primary').textContent = '▶️ 返回戰場';
+        document.getElementById('modal-backdrop').classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('btn-hero-center').onclick = () => {
+      if (game.state !== 'PLAYING') return;
+      hero.targetX = 440;
+      hero.targetY = 485;
+      hero.manualMove = true;
+      addFloatingText(hero.x, hero.y - 40, '回防要道！', '#38bdf8');
+    };
+
+    document.getElementById('btn-upgrade-hero').onclick = () => {
+      const cost = 120 + (hero.level - 1) * 95;
+      if (game.gold >= cost && hero.level < hero.maxLevel) {
+        game.gold -= cost;
+        hero.level++;
+        hero.damage = Math.round(hero.damage * 1.28);
+        hero.attackCooldown = Math.max(0.24, hero.attackCooldown * 0.94);
+        spawnParticles(hero.x, hero.y, '#38bdf8', 20);
+        addFloatingText(hero.x, hero.y - 45, hero.level === 10 ? '⚔️ 雙劍 Lv.10 MAX！' : `⚔️ 雙劍強化 Lv.${hero.level}！`, '#38bdf8');
+        addScribeRecord(`雙劍戰士淬鍊雙刃，武器等級突破至 ${hero.level === 10 ? 'Lv.10 MAX' : 'Lv.' + hero.level}！`);
+        playTone(620, 'triangle', 0.15, 0.08);
+        updateHUD();
+      }
+    };
+
+    document.getElementById('btn-auto-wave').onclick = () => {
+      game.autoWave = !game.autoWave;
+      document.getElementById('auto-wave-label').textContent = game.autoWave ? '自動連波' : '手動出兵';
+      if (game.autoWave && !game.waveActive && game.state === 'PLAYING') {
+        startWave();
+      }
+    };
+
+    document.getElementById('btn-copy-chronicle').onclick = (e) => {
+      const textarea = document.getElementById('chronicle-textarea');
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        e.currentTarget.textContent = '✅ 已複製史書！';
+        setTimeout(() => {
+          e.currentTarget.textContent = '📋 複製史書戰報';
+        }, 2000);
+      } catch (err) {}
+    };
+
+    document.getElementById('btn-modal-primary').onclick = () => {
+      if (game.state === 'PAUSED') {
+        game.state = 'PLAYING';
+        document.getElementById('btn-pause').textContent = '⏸️';
+        document.getElementById('modal-backdrop').classList.add('hidden');
+      } else {
+        resetGame();
+      }
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        castDualSwordSlash();
+      }
+    });
+
+    // 動畫主迴圈
+    function loop(ts) {
+      if (!game.lastTimestamp) game.lastTimestamp = ts;
+      const dt = (ts - game.lastTimestamp) / 1000;
+      game.lastTimestamp = ts;
+
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = () => {
+      resizeCanvas();
+      updateHUD();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
