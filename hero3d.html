@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D 奇幻小鎮冒險原型</title>
+    <title>3D 奇幻小鎮動作原型 (Mixamo 版)</title>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
         body, html {
@@ -17,7 +17,7 @@
         /* UI 提示與狀態列 */
         #hud {
             position: absolute; top: 15px; left: 15px; color: #fff;
-            background: rgba(0, 0, 0, 0.55); padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.6); padding: 12px 16px;
             border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
             pointer-events: none; font-size: 14px; line-height: 1.6;
         }
@@ -57,7 +57,7 @@
             cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
         }
         .action-btn:active { transform: scale(0.92); background: #e94560; }
-        #btn-attack { background: rgba(233, 69, 96, 0.75); width: 80px; height: 80px; }
+        #btn-attack { background: rgba(233, 69, 96, 0.8); width: 82px; height: 82px; }
 
         /* 載入遮罩 */
         #loading {
@@ -78,12 +78,12 @@
 </head>
 <body>
 
-<div id="loading">正在載入 3D 角色與奇幻小鎮地圖...</div>
+<div id="loading">正在載入 Mixamo 角色動畫與奇幻小鎮地圖...</div>
 
 <div id="hud">
-    <div><strong>奇幻小鎮 3D 冒險：</strong></div>
+    <div><strong>奇幻小鎮 3D 格鬥冒險：</strong></div>
     <div>🕹️ 移動：左下搖桿 或 WASD / 方向鍵</div>
-    <div>⚔️ 攻擊：右下「攻擊」 或 滑鼠左鍵 / J鍵</div>
+    <div>🦵 踢擊：右下「踢擊」 或 滑鼠左鍵 / J鍵</div>
     <div>🦘 跳躍：右下「跳躍」 或 空白鍵</div>
     <div>🏠 視角：<strong>雙擊畫面</strong> 切換特寫放大 / 全景</div>
     <div id="zoom-badge">目前視角：標準跟隨</div>
@@ -95,7 +95,7 @@
 
 <div id="action-zone">
     <div class="action-btn" id="btn-jump">跳躍</div>
-    <div class="action-btn" id="btn-attack">攻擊</div>
+    <div class="action-btn" id="btn-attack">踢擊</div>
 </div>
 
 <div id="canvas-container"></div>
@@ -103,11 +103,12 @@
 <script type="module">
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
-    // 1. 初始化場景、藍天霧氣與相機
+    // 1. 初始化場景與藍天霧氣
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x87ceeb); // 晴朗天空藍
+    scene.background = new THREE.Color(0x87ceeb);
     scene.fog = new THREE.FogExp2(0x87ceeb, 0.012);
 
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
@@ -119,7 +120,7 @@
     container.appendChild(renderer.domElement);
 
     // 2. 戶外日光照明
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x557744, 1.3);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x557744, 1.35);
     hemiLight.position.set(0, 30, 0);
     scene.add(hemiLight);
 
@@ -128,8 +129,6 @@
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 2048;
     dirLight.shadow.mapSize.height = 2048;
-    dirLight.shadow.camera.near = 1;
-    dirLight.shadow.camera.far = 80;
     const d = 28;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
@@ -137,31 +136,42 @@
     dirLight.shadow.camera.bottom = -d;
     scene.add(dirLight);
 
-    // 3. 載入器與場景物件管理
-    const loader = new GLTFLoader();
-    const mapColliders = []; // 存放可踩踏的地形網格
-    const targets = [];      // 訓練木樁目標
+    // 3. 資源載入管理
+    const gltfLoader = new GLTFLoader();
+    const fbxLoader = new FBXLoader();
+    const mapColliders = [];
+    const targets = [];
     let mapLoaded = false;
     let heroLoaded = false;
 
     function checkAllLoaded() {
         if (heroLoaded && mapLoaded) {
             document.getElementById('loading').style.display = 'none';
+            spawnHeroAndTargetsOnGround();
         }
     }
 
-    // 4. 載入奇幻小鎮地圖 (map.glb)
-    // 根據你上傳的 glb 邊界 (1.0 x 0.9 x 0.9)，放大 48 倍變成寬闊的 3D 城鎮地圖
-    const MAP_SCALE = 48;
-    loader.load('./map.glb', (gltf) => {
+    // 4. 載入 map.glb 並自動置中、標準化縮放
+    gltfLoader.load('./map.glb', (gltf) => {
         const mapModel = gltf.scene;
-        mapModel.scale.set(MAP_SCALE, MAP_SCALE, MAP_SCALE);
         
+        // 計算原始邊界並縮放至最大邊長 36 單位，中心對齊原點 (0,0,0)
+        const box = new THREE.Box3().setFromObject(mapModel);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const scale = 36 / maxDim;
+        mapModel.scale.setScalar(scale);
+
+        mapModel.position.x = -center.x * scale;
+        mapModel.position.y = -box.min.y * scale;
+        mapModel.position.z = -center.z * scale;
+
         mapModel.traverse((child) => {
             if (child.isMesh) {
                 child.castShadow = true;
                 child.receiveShadow = true;
-                // 調整材質粗糙度，避免太陽直射反光過強
                 if (child.material) {
                     child.material.roughness = 0.85;
                     child.material.metalness = 0.05;
@@ -172,10 +182,9 @@
 
         scene.add(mapModel);
         mapLoaded = true;
-        spawnHeroAndTargetsOnGround();
         checkAllLoaded();
     }, undefined, (err) => {
-        console.warn('未偵測到 map.glb，啟用預設測試地板', err);
+        console.warn('未找到 map.glb，啟用預設草地', err);
         const fallbackFloor = new THREE.Mesh(
             new THREE.PlaneGeometry(50, 50),
             new THREE.MeshStandardMaterial({ color: 0x3b6e52 })
@@ -185,62 +194,65 @@
         scene.add(fallbackFloor);
         mapColliders.push(fallbackFloor);
         mapLoaded = true;
-        spawnHeroAndTargetsOnGround();
         checkAllLoaded();
     });
 
-    // 5. 載入英雄角色 (hero.glb)
+    // 5. 載入 Mixamo 角色與動畫 (kick.fbx)
     const playerGroup = new THREE.Group();
     scene.add(playerGroup);
 
-    const bones = {};
-    const baseRotations = {};
+    let mixer = null;
+    let kickAction = null;
+    let isKicking = false;
+    let heroModel = null;
 
-    loader.load('./hero.glb', (gltf) => {
-        const model = gltf.scene;
-        model.scale.set(1.5, 1.5, 1.5);
-        model.rotation.y = 0; // 保持正向朝前
+    fbxLoader.load('./kick.fbx', (fbx) => {
+        heroModel = fbx;
         
-        model.traverse((child) => {
+        // 自動將 FBX 身高標準化為 1.7 單位（解決 FBX 預設公分單位 100 倍問題）
+        const box = new THREE.Box3().setFromObject(fbx);
+        const height = box.getSize(new THREE.Vector3()).y || 1;
+        const heroScale = 1.7 / height;
+        fbx.scale.setScalar(heroScale);
+
+        fbx.traverse((child) => {
             if (child.isMesh) {
                 child.castShadow = true;
                 child.receiveShadow = true;
             }
-            if (child.isBone) {
-                bones[child.name] = child;
-                baseRotations[child.name] = child.rotation.clone();
-            }
         });
 
-        // 裝備光劍
-        if (bones['R_Hand']) {
-            const swordGeo = new THREE.BoxGeometry(0.03, 0.65, 0.06);
-            const swordMat = new THREE.MeshStandardMaterial({ 
-                color: 0x00fff5, emissive: 0x00a8cc, emissiveIntensity: 0.8 
+        playerGroup.add(fbx);
+
+        // 綁定 Mixamo 動畫播放器
+        if (fbx.animations && fbx.animations.length > 0) {
+            mixer = new THREE.AnimationMixer(fbx);
+            kickAction = mixer.clipAction(fbx.animations[0]);
+            kickAction.setLoop(THREE.LoopOnce);
+            kickAction.clampWhenFinished = false;
+
+            // 播完踢擊動作後自動恢復待機姿勢
+            mixer.addEventListener('finished', () => {
+                isKicking = false;
+                kickAction.stop();
             });
-            const sword = new THREE.Mesh(swordGeo, swordMat);
-            sword.position.set(0, 0.32, 0.04);
-            sword.rotation.x = 0.2;
-            bones['R_Hand'].add(sword);
         }
 
-        playerGroup.add(model);
         heroLoaded = true;
         checkAllLoaded();
     }, undefined, (err) => {
         document.getElementById('loading').innerHTML = 
-            '❌ 找不到 hero.glb！<br><small>請確認 hero.glb 與網頁放在同一個資料夾。</small>';
+            '❌ 找不到 kick.fbx！<br><small>請確認已將 Mixamo 下載的檔案命名為 kick.fbx 並放在同一資料夾。</small>';
         console.error(err);
     });
 
-    // 6. 地形高度偵測工具 (Raycaster)
+    // 6. 地形高度偵測 (Raycaster)
     const downRay = new THREE.Raycaster();
     const downDir = new THREE.Vector3(0, -1, 0);
 
     function getGroundHeight(x, z, currentY = 30) {
         if (mapColliders.length === 0) return 0;
-        // 從角色頭頂上方往下射線偵測地表
-        downRay.set(new THREE.Vector3(x, currentY + 3.0, z), downDir);
+        downRay.set(new THREE.Vector3(x, currentY + 3.5, z), downDir);
         const hits = downRay.intersectObjects(mapColliders, true);
         if (hits.length > 0) {
             return hits[0].point.y;
@@ -248,23 +260,22 @@
         return null;
     }
 
-    // 地圖載入後，把英雄與木樁精準放在小鎮道路地面上
     function spawnHeroAndTargetsOnGround() {
-        const startGroundY = getGroundHeight(0, 2, 40) ?? 0;
-        playerGroup.position.set(0, startGroundY, 2);
+        const startGroundY = getGroundHeight(0, 0, 40) ?? 0;
+        playerGroup.position.set(0, startGroundY, 0);
 
-        const dummyGeo = new THREE.CylinderGeometry(0.3, 0.3, 1.4, 16);
+        const dummyGeo = new THREE.CylinderGeometry(0.28, 0.28, 1.3, 16);
         const offsets = [
-            { x: 2.5, z: 1.5 },
-            { x: -2.5, z: 3.0 },
+            { x: 2.2, z: 1.5 },
+            { x: -2.2, z: 2.5 },
             { x: 1.5, z: -2.0 },
-            { x: -3.0, z: -1.5 }
+            { x: -2.5, z: -1.5 }
         ];
         offsets.forEach(pos => {
             const gy = getGroundHeight(pos.x, pos.z, 40) ?? startGroundY;
             const dummyMat = new THREE.MeshStandardMaterial({ color: 0xff6b35 });
             const dummy = new THREE.Mesh(dummyGeo, dummyMat);
-            dummy.position.set(pos.x, gy + 0.7, pos.z);
+            dummy.position.set(pos.x, gy + 0.65, pos.z);
             dummy.castShadow = true;
             dummy.userData = { hitTimer: 0 };
             scene.add(dummy);
@@ -277,7 +288,6 @@
     const keys = {};
     let velocityY = 0;
     let isGrounded = true;
-    let attackTimer = 0;
     let isZoomLocked = false;
 
     window.addEventListener('dblclick', () => {
@@ -290,12 +300,12 @@
     window.addEventListener('keydown', (e) => {
         keys[e.code] = true;
         if (e.code === 'Space') triggerJump();
-        if (e.code === 'KeyJ') triggerAttack();
+        if (e.code === 'KeyJ') triggerKick();
     });
     window.addEventListener('keyup', (e) => keys[e.code] = false);
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
-        if (e.button === 0) triggerAttack();
+        if (e.button === 0) triggerKick();
     });
 
     const joyZone = document.getElementById('joystick-zone');
@@ -336,77 +346,44 @@
 
     function triggerJump() {
         if (isGrounded) {
-            velocityY = 8.0;
+            velocityY = 7.8;
             isGrounded = false;
         }
     }
-    function triggerAttack() {
-        if (attackTimer <= 0) {
-            attackTimer = 0.4;
-            const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
-            targets.forEach(t => {
-                const toTarget = new THREE.Vector3().subVectors(t.position, playerGroup.position);
-                toTarget.y = 0;
-                if (toTarget.length() < 2.2 && forward.dot(toTarget.normalize()) > 0.25) {
-                    t.userData.hitTimer = 0.25;
-                }
-            });
+
+    function triggerKick() {
+        if (!isKicking && kickAction) {
+            isKicking = true;
+            kickAction.reset();
+            kickAction.timeScale = 1.25; // 踢擊速度微調更俐落
+            kickAction.play();
+
+            // 延遲 0.25 秒配合踢腿出腳瞬間判定前方目標受擊
+            setTimeout(() => {
+                const forward = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), playerGroup.rotation.y);
+                targets.forEach(t => {
+                    const toTarget = new THREE.Vector3().subVectors(t.position, playerGroup.position);
+                    toTarget.y = 0;
+                    if (toTarget.length() < 2.3 && forward.dot(toTarget.normalize()) > 0.25) {
+                        t.userData.hitTimer = 0.3;
+                    }
+                });
+            }, 250);
         }
     }
 
     document.getElementById('btn-jump').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerJump(); });
-    document.getElementById('btn-attack').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerAttack(); });
+    document.getElementById('btn-attack').addEventListener('pointerdown', (e) => { e.stopPropagation(); triggerKick(); });
 
-    // 8. 程式化骨骼動畫更新器
-    function updateProceduralAnimation(time, isMoving) {
-        if (!heroLoaded) return;
-
-        for (const name in bones) {
-            if (baseRotations[name]) {
-                bones[name].rotation.copy(baseRotations[name]);
-            }
-        }
-
-        const breath = Math.sin(time * 3) * 0.04;
-        if (bones['Spine01']) bones['Spine01'].rotation.x += breath;
-
-        if (bones['L_Upperarm']) bones['L_Upperarm'].rotation.x += 0.55;
-        if (bones['R_Upperarm']) bones['R_Upperarm'].rotation.x -= 0.55;
-
-        if (isMoving) {
-            const stride = Math.sin(time * 12) * 0.65;
-            if (bones['L_Thigh']) bones['L_Thigh'].rotation.x += stride;
-            if (bones['R_Thigh']) bones['R_Thigh'].rotation.x -= stride;
-            if (bones['L_Calf']) bones['L_Calf'].rotation.x += Math.max(0, -stride * 0.8);
-            if (bones['R_Calf']) bones['R_Calf'].rotation.x += Math.max(0, stride * 0.8);
-            
-            if (bones['L_Upperarm']) bones['L_Upperarm'].rotation.z += stride * 0.45;
-            if (bones['R_Upperarm'] && attackTimer <= 0) bones['R_Upperarm'].rotation.z += stride * 0.45;
-        }
-
-        if (attackTimer > 0) {
-            const progress = 1 - (attackTimer / 0.4);
-            const swing = Math.sin(progress * Math.PI);
-            if (bones['R_Upperarm']) {
-                bones['R_Upperarm'].rotation.x = baseRotations['R_Upperarm'].x + 0.4;
-                bones['R_Upperarm'].rotation.y -= swing * 1.4;
-                bones['R_Upperarm'].rotation.z -= swing * 1.6;
-            }
-            if (bones['R_Forearm']) {
-                bones['R_Forearm'].rotation.z -= swing * 0.6;
-            }
-            if (bones['Spine02']) {
-                bones['Spine02'].rotation.y += swing * 0.55;
-            }
-        }
-    }
-
-    // 9. 主遊戲迴圈（含地形高低貼地與山壁阻擋）
+    // 8. 主遊戲迴圈
     const clock = new THREE.Clock();
     function animate() {
         requestAnimationFrame(animate);
         const dt = Math.min(clock.getDelta(), 0.1);
         const elapsedTime = clock.getElapsedTime();
+
+        // 更新 Mixamo 骨骼動畫
+        if (mixer) mixer.update(dt);
 
         let moveX = input.x;
         let moveZ = input.z;
@@ -420,25 +397,31 @@
 
         if (isMoving) {
             moveVec.normalize();
-            const speed = 5.5;
+            const speed = 5.2;
             const nextX = playerGroup.position.x + moveVec.x * speed * dt;
             const nextZ = playerGroup.position.z + moveVec.y * speed * dt;
 
-            // 檢查下一步位置的地表高度
             const nextGroundY = getGroundHeight(nextX, nextZ, playerGroup.position.y);
-            
-            // 若在有效地形內，且坡度落差小於 0.65（避免直接走上垂直峭壁或屋頂）
             if (nextGroundY !== null && (nextGroundY - playerGroup.position.y) < 0.65) {
                 playerGroup.position.x = nextX;
                 playerGroup.position.z = nextZ;
             }
 
-            // 平滑轉向
+            // 平滑轉向移動方向
             const targetAngle = Math.atan2(moveVec.x, moveVec.y);
             let diff = targetAngle - playerGroup.rotation.y;
             while (diff < -Math.PI) diff += Math.PI * 2;
             while (diff > Math.PI) diff -= Math.PI * 2;
             playerGroup.rotation.y += diff * 12 * dt;
+
+            // 未踢擊時，移動中給予輕微奔跑律動感
+            if (heroModel && !isKicking) {
+                heroModel.position.y = Math.abs(Math.sin(elapsedTime * 11)) * 0.08;
+                heroModel.rotation.z = Math.sin(elapsedTime * 11) * 0.05;
+            }
+        } else if (heroModel && !isKicking) {
+            heroModel.position.y = 0;
+            heroModel.rotation.z = 0;
         }
 
         // 重力與地形貼合
@@ -453,12 +436,10 @@
                 isGrounded = true;
             }
         } else {
-            // 貼地行走時平滑跟隨坡度起伏
             playerGroup.position.y = THREE.MathUtils.lerp(playerGroup.position.y, currentGroundY, 15 * dt);
         }
 
-        // 攻擊計時器與木樁受擊回饋
-        if (attackTimer > 0) attackTimer -= dt;
+        // 木樁受擊回饋
         targets.forEach(t => {
             if (t.userData.hitTimer > 0) {
                 t.userData.hitTimer -= dt;
@@ -470,16 +451,14 @@
             }
         });
 
-        updateProceduralAnimation(elapsedTime, isMoving);
-
         // 攝影機跟隨
         const camOffset = isZoomLocked 
-            ? new THREE.Vector3(0, 1.8, 3.2)
-            : new THREE.Vector3(0, 5.2, 8.5);
+            ? new THREE.Vector3(0, 1.7, 3.0)
+            : new THREE.Vector3(0, 4.8, 8.0);
         const desiredCamPos = playerGroup.position.clone().add(camOffset);
         camera.position.lerp(desiredCamPos, 8 * dt);
         
-        const lookTarget = playerGroup.position.clone().add(new THREE.Vector3(0, 1.0, 0));
+        const lookTarget = playerGroup.position.clone().add(new THREE.Vector3(0, 0.9, 0));
         camera.lookAt(lookTarget);
 
         renderer.render(scene, camera);
