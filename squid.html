@@ -121,12 +121,24 @@
             cursor: pointer;
             box-shadow: 0 3px 0 #007791;
             transition: transform 0.08s, opacity 0.15s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
         }
 
         .audio-btn.bgm {
             color: #ffeaa7;
             border-color: #feca57;
             box-shadow: 0 3px 0 #b7861b;
+        }
+
+        .audio-btn.lobby {
+            background: linear-gradient(180deg, #1b3a5c 0%, #0d2238 100%);
+            color: #ffd700;
+            border-color: #ffd700;
+            box-shadow: 0 3px 0 #9a7400;
         }
 
         .audio-btn.muted {
@@ -248,6 +260,10 @@
             text-shadow: 2px 2px 0 #041322;
             box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 5px 0 #833471;
             transition: transform 0.06s, box-shadow 0.06s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .btn-main:active {
@@ -268,11 +284,39 @@
             cursor: pointer;
             box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 5px 0 #006266;
             transition: transform 0.06s, box-shadow 0.06s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .btn-sub:active {
             transform: translateY(4px);
             box-shadow: 0 1px 0 #006266;
+        }
+
+        .btn-lobby-lg {
+            background: linear-gradient(180deg, #ffeaa7 0%, #feca57 100%);
+            color: #041322;
+            border: 3px solid #041322;
+            border-radius: 12px;
+            padding: 11px 20px;
+            font-family: 'DotGothic16', monospace;
+            font-size: clamp(15px, 1.9vw, 18px);
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6), 0 5px 0 #b7861b;
+            transition: transform 0.06s, box-shadow 0.06s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-lobby-lg:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #b7861b;
         }
 
         /* 結算面板與排行榜 */
@@ -491,7 +535,7 @@
 <body>
 
 <div class="game-shell">
-    <!-- 頂部狀態欄：標題、三條命、音樂與音效開關 -->
+    <!-- 頂部狀態欄：標題、三條命、音樂與音效開關、返回大廳 -->
     <header class="top-bar">
         <div class="title-group">
             <!-- 小卷頭像像素徽章 -->
@@ -512,6 +556,7 @@
             <div class="lives-pill" id="hudLivesDisplay" title="剩餘生命值（共 3 條命）">❤️❤️❤️</div>
             <button type="button" id="bgmBtn" class="audio-btn bgm">🎵 音樂: 開</button>
             <button type="button" id="sfxBtn" class="audio-btn">🔊 音效: 開</button>
+            <a href="./index.html" class="audio-btn lobby" title="回到遊戲大廳">🏠 大廳</a>
         </div>
     </header>
 
@@ -527,11 +572,12 @@
                 <div class="guide-cell">🐡 <b>河豚・龍蝦・鯨魚</b>：海底巡遊夥伴，跳躍跨越！</div>
                 <div class="guide-cell">🐟 <b>鯖魚・白帶魚・燈籠魚</b>：第2關起空中游過，縮觸手下潛閃避！</div>
                 <div class="guide-cell">🫧 <b>珍珠 / 海星皇冠 / 愛心貝殼</b>：<span class="tag-gold">+50/+100分</span>、護盾與補血 ❤️</div>
-                <div class="guide-cell">👑 <b>20,000分 水豚君大魔王</b>：吃下 <span class="tag-gold">🫧 墨汁泡泡彈</span> 自動丟牠擊退魔王！</div>
+                <div class="guide-cell">👑 <b>5,000分 水豚君大魔王</b>：吃下 <span class="tag-gold">🫧 墨汁泡泡彈</span> 自動丟牠擊退魔王！</div>
             </div>
             <div class="btn-group">
                 <button type="button" id="startBtn" class="btn-main">▶ 開始冒險</button>
                 <button type="button" id="rankOpenBtn" class="btn-sub">🏆 排行榜</button>
+                <a href="./index.html" class="btn-lobby-lg">🏠 回大廳</a>
             </div>
         </section>
 
@@ -581,7 +627,10 @@
                 <ul id="endBoardList" class="board-list"></ul>
             </div>
 
-            <button type="button" id="restartBtn" class="btn-main" style="padding: 9px 26px; font-size: 18px;">↻ 再玩一次</button>
+            <div class="btn-group">
+                <button type="button" id="restartBtn" class="btn-main" style="padding: 9px 26px; font-size: 18px;">↻ 再玩一次</button>
+                <a href="./index.html" class="btn-lobby-lg" style="padding: 9px 20px; font-size: 17px;">🏠 回大廳</a>
+            </div>
         </section>
     </main>
 
@@ -596,8 +645,8 @@
 <script>
 /**
  * ============================================================================
- * 《小卷少女海底大冒險》Squid Girl Ocean Adventure
- * 完整單檔 HTML5 Canvas 像素海洋跑酷遊戲（3條命 + 小美人魚風 MIDI + 排行榜）
+ * 《小卷少女海底大冒險》Squid Girl Ocean Adventure (squid.html)
+ * 完整單檔 HTML5 Canvas 像素海洋跑酷遊戲（3條命 + 小美人魚風 MIDI + 水豚君魔王 + 排行榜）
  * ============================================================================
  */
 
@@ -1036,7 +1085,7 @@ const SQUID_GIRL_DUCK = [
     '......................'
 ];
 
-// 地面/低空障礙 1：河豚 (參考 IMG_2489 圓滾滾橘黃帶刺河豚)
+// 地面/低空障礙 1：河豚
 const SPRITE_PUFFER = [
     '......K....K......',
     '....KKOOOOOOKK....',
@@ -1052,7 +1101,7 @@ const SPRITE_PUFFER = [
     '..................'
 ];
 
-// 地面/低空障礙 2：水豚君 (參考 IMG_2490 呆萌水豚君，頭頂小橘子葉子悠哉泡海底)
+// 5,000 分大魔王：呆萌水豚君（頭頂小橘子葉子）
 const SPRITE_CAPYBARA = [
     '........GG..........',
     '.......GYYG.........',
@@ -1068,7 +1117,7 @@ const SPRITE_CAPYBARA = [
     '....................'
 ];
 
-// 地面/低空障礙 3：龍蝦 (紅通通揮舞大螯的可愛海底龍蝦)
+// 地面/低空障礙 2：龍蝦
 const SPRITE_LOBSTER = [
     '.RR..........RR...',
     'RRRR........RRRR..',
@@ -1084,7 +1133,7 @@ const SPRITE_LOBSTER = [
     '..................'
 ];
 
-// 地面/低空障礙 4：鯨魚 (噴水柱的微笑藍鯨)
+// 地面/低空障礙 3：鯨魚
 const SPRITE_WHALE = [
     '........W..W..........',
     '.......WW..WW.........',
@@ -1100,7 +1149,7 @@ const SPRITE_WHALE = [
     '......................'
 ];
 
-// 空中/高處障礙 1：鯖魚 (參考 IMG_2489 藍銀虎斑條紋鯖魚)
+// 空中/高處障礙 1：鯖魚
 const SPRITE_MACKEREL = [
     '.......BBBBBB.........',
     '....BBBBKBBKBBBB....BB',
@@ -1112,7 +1161,7 @@ const SPRITE_MACKEREL = [
     '......SSSSSSSS........'
 ];
 
-// 空中/高處障礙 2：白帶魚 (參考 IMG_2489 修長銀亮波浪白帶魚)
+// 空中/高處障礙 2：白帶魚
 const SPRITE_HAIRTAIL = [
     '....SSSSSS..............SS',
     '..SSSSSSSSSS..........SSSS',
@@ -1124,7 +1173,7 @@ const SPRITE_HAIRTAIL = [
     '..........................'
 ];
 
-// 空中/高處障礙 3：燈籠魚 (頭頂掛著發光黃燈籠的深海魚)
+// 空中/高處障礙 3：燈籠魚
 const SPRITE_ANGLER = [
     '.YYY.AAAAA........',
     'YYYYAAAAAAA.......',
@@ -1227,6 +1276,237 @@ const SPRITES = {
 };
 
 // ----------------------------------------------------------------------------
+// 3. 畫布初始化、海底海域主題與主角「小卷少女」狀態控制
+// ----------------------------------------------------------------------------
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const LOGIC_W = 960;
+const LOGIC_H = 420;
+const SEABED_Y = 362;
+const MAX_LIVES = 3;
+
+let gameState = 'START'; // 'START' | 'PLAYING' | 'GAMEOVER'
+let lives = MAX_LIVES;
+let score = 0;
+let highScore = 0;
+try {
+    highScore = parseInt(localStorage.getItem('squid_girl_ocean_hi') || '0', 10) || 0;
+} catch (e) {}
+
+let stage = 1;
+let baseSpeed = 415;
+let currentSpeed = 415;
+let scrollDist = 0;
+let stageBannerTimer = 0;
+let shakeTimer = 0;
+
+// 四大海底海域關卡循環配色主題
+const OCEAN_STAGES = [
+    {
+        name: 'STAGE 1 陽光珊瑚淺海',
+        waterTop: '#00a8cc',
+        waterBottom: '#065280',
+        rayColor: 'rgba(255, 255, 255, 0.11)',
+        reefColor: 'rgba(6, 46, 82, 0.55)',
+        sandBody: '#e8c07d',
+        sandTop: '#f6d89c',
+        coralAccent: '#d4a359'
+    },
+    {
+        name: 'STAGE 2 夢幻紫霞水母灣',
+        waterTop: '#3c40c6',
+        waterBottom: '#192a56',
+        rayColor: 'rgba(199, 179, 245, 0.12)',
+        reefColor: 'rgba(25, 22, 72, 0.58)',
+        sandBody: '#9c88c4',
+        sandTop: '#c7b3f5',
+        coralAccent: '#7f6ba8'
+    },
+    {
+        name: 'STAGE 3 黃金沉船寶藏海溝',
+        waterTop: '#007791',
+        waterBottom: '#042f4b',
+        rayColor: 'rgba(255, 215, 0, 0.1)',
+        reefColor: 'rgba(4, 29, 48, 0.65)',
+        sandBody: '#c9974c',
+        sandTop: '#f1c40f',
+        coralAccent: '#9a6f2d'
+    },
+    {
+        name: 'STAGE 4 星光極光深海神殿',
+        waterTop: '#1b1464',
+        waterBottom: '#061529',
+        rayColor: 'rgba(72, 219, 251, 0.13)',
+        reefColor: 'rgba(5, 16, 36, 0.72)',
+        sandBody: '#3d5a80',
+        sandTop: '#48dbfb',
+        coralAccent: '#293e5a'
+    }
+];
+
+// 背景上升氣泡與遠景小魚
+const bubbles = Array.from({ length: 24 }, () => ({
+    x: Math.random() * LOGIC_W,
+    y: Math.random() * SEABED_Y,
+    r: 2 + Math.floor(Math.random() * 4),
+    vy: 28 + Math.random() * 55,
+    wobble: Math.random() * Math.PI * 2
+}));
+
+const distantFish = Array.from({ length: 8 }, () => ({
+    x: Math.random() * LOGIC_W,
+    y: 45 + Math.random() * (SEABED_Y - 120),
+    size: 16 + Math.floor(Math.random() * 14)
+}));
+
+// 主角：小卷少女
+const squidGirl = {
+    x: 118,
+    y: SEABED_Y - 66,
+    standW: 66,
+    standH: 66,
+    duckH: 42,
+    w: 66,
+    h: 66,
+    vy: 0,
+    gravity: 2150,
+    jumpVel: -760,
+    doubleJumpVel: -690,
+    jumpsLeft: 2,
+    isCrouching: false,
+    onGround: true,
+    animTimer: 0,
+    animFrame: 0,
+    shieldTimer: 0,
+    hurtInvulnTimer: 0,
+
+    reset() {
+        this.w = this.standW;
+        this.h = this.standH;
+        this.y = SEABED_Y - this.h;
+        this.vy = 0;
+        this.jumpsLeft = 2;
+        this.isCrouching = false;
+        this.onGround = true;
+        this.animTimer = 0;
+        this.animFrame = 0;
+        this.shieldTimer = 0;
+        this.hurtInvulnTimer = 0;
+    },
+
+    jump() {
+        if (this.jumpsLeft <= 0) return;
+        const isDouble = !this.onGround;
+        if (this.isCrouching) {
+            this.isCrouching = false;
+            this.h = this.standH;
+            if (this.y + this.h > SEABED_Y) this.y = SEABED_Y - this.h;
+        }
+        this.vy = isDouble ? this.doubleJumpVel : this.jumpVel;
+        this.onGround = false;
+        this.jumpsLeft--;
+        audio.playBubbleJump(isDouble);
+        spawnParticles(this.x + this.w * 0.45, this.y + this.h - 6, isDouble ? '#81ecec' : '#ffffff', isDouble ? 12 : 8);
+    },
+
+    setCrouch(active) {
+        if (active) {
+            if (!this.isCrouching) {
+                this.isCrouching = true;
+                this.h = this.duckH;
+                if (this.onGround) {
+                    this.y = SEABED_Y - this.h;
+                } else if (this.vy < 420) {
+                    // 空中按下潛可快速下沉閃避
+                    this.vy = 520;
+                }
+            }
+        } else if (this.isCrouching) {
+            this.isCrouching = false;
+            const prevBottom = this.y + this.h;
+            this.h = this.standH;
+            this.y = Math.min(SEABED_Y - this.h, prevBottom - this.h);
+        }
+    },
+
+    getHitbox() {
+        if (this.isCrouching) {
+            return {
+                x: this.x + 12,
+                y: this.y + 6,
+                w: this.w - 24,
+                h: this.h - 8
+            };
+        }
+        return {
+            x: this.x + 14,
+            y: this.y + 8,
+            w: this.w - 28,
+            h: this.h - 12
+        };
+    },
+
+    update(dt) {
+        if (this.shieldTimer > 0) this.shieldTimer = Math.max(0, this.shieldTimer - dt);
+        if (this.hurtInvulnTimer > 0) this.hurtInvulnTimer = Math.max(0, this.hurtInvulnTimer - dt);
+
+        if (!this.onGround) {
+            const grav = this.isCrouching ? this.gravity * 1.65 : this.gravity;
+            this.vy += grav * dt;
+            this.y += this.vy * dt;
+            if (this.y + this.h >= SEABED_Y) {
+                this.y = SEABED_Y - this.h;
+                this.vy = 0;
+                this.onGround = true;
+                this.jumpsLeft = 2;
+            }
+        } else {
+            this.y = SEABED_Y - this.h;
+        }
+
+        this.animTimer += dt;
+        if (this.animTimer >= 0.14) {
+            this.animTimer = 0;
+            this.animFrame = (this.animFrame + 1) % 2;
+        }
+    },
+
+    draw(ctx) {
+        ctx.save();
+        // 受傷無敵保護閃爍效果
+        if (this.hurtInvulnTimer > 0 && Math.floor(this.hurtInvulnTimer * 18) % 2 === 0) {
+            ctx.globalAlpha = 0.42;
+        }
+
+        // 海星泡泡無敵護盾光環
+        if (this.shieldTimer > 0) {
+            const cx = this.x + this.w / 2;
+            const cy = this.y + this.h / 2;
+            const pulse = 38 + Math.sin(performance.now() * 0.014) * 4;
+            ctx.fillStyle = 'rgba(129, 236, 236, 0.24)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffd700';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        let sprite = this.animFrame === 0 ? SPRITES.squid1 : SPRITES.squid2;
+        if (this.isCrouching) {
+            sprite = SPRITES.squidDuck;
+        } else if (!this.onGround) {
+            sprite = SPRITES.squidJump;
+        }
+
+        ctx.drawImage(sprite, Math.round(this.x), Math.round(this.y));
+        ctx.restore();
+    }
+};
+
+// ----------------------------------------------------------------------------
 // 4. 海洋生物障礙物、收集道具、水豚君大魔王與水花特效
 // ----------------------------------------------------------------------------
 let oceanEntities = [];
@@ -1238,9 +1518,9 @@ let spawnTimer = 1.0;
 let playerProjectiles = [];
 let bossProjectiles = [];
 
-// 20,000 分登場：巨型水豚君大魔王系統
-const FIRST_BOSS_SCORE = 20000;
-const BOSS_SCORE_INTERVAL = 20000;
+// 5,000 分登場：巨型水豚君大魔王系統
+const FIRST_BOSS_SCORE = 5000;
+const BOSS_SCORE_INTERVAL = 5000;
 
 const capybaraBoss = {
     active: false,
@@ -1395,7 +1675,7 @@ const capybaraBoss = {
         if (this.warningTimer > 0) {
             this.warningTimer -= dt;
             if (this.warningTimer <= 0) {
-                const projSpeed = Math.min(760, currentSpeed * 0.85 + 140 + this.bossLevel * 25);
+                const projSpeed = Math.min(620, currentSpeed * 0.88 + 90 + this.bossLevel * 18);
                 if (this.pendingAttack === 'lowOrange') {
                     bossProjectiles.push({
                         kind: 'lowOrange',
@@ -1465,14 +1745,6 @@ const capybaraBoss = {
         ctx.restore();
     }
 };
-
-// ----------------------------------------------------------------------------
-// 4. 海洋生物障礙物、收集道具與水花特效
-// ----------------------------------------------------------------------------
-let oceanEntities = [];
-let particles = [];
-let popups = [];
-let spawnTimer = 1.0;
 
 function spawnParticles(x, y, color, count = 10) {
     for (let i = 0; i < count; i++) {
@@ -1565,7 +1837,7 @@ function spawnOceanEntity() {
             bob: Math.random() * Math.PI * 2
         });
     } else {
-        // 海床巡遊夥伴：河豚、龍蝦、鯨魚 (跳躍閃避；水豚君已升格為 20,000 分大魔王)
+        // 海床巡遊夥伴：河豚、龍蝦、鯨魚 (跳躍閃避；水豚君已升格為 5,000 分大魔王)
         const floorCreatures = [
             { kind: 'puffer', w: 54, h: 36 },
             { kind: 'lobster', w: 54, h: 36 },
@@ -1681,12 +1953,20 @@ function updateGame(dt) {
     }
 
     if (stageBannerTimer > 0) stageBannerTimer = Math.max(0, stageBannerTimer - dt);
-    // 越到後面關卡速度遞增幅度更大，提升後期挑戰難度
+    // 平緩漸進的速度曲線：前 3 關適度提速，第 4 關起降低加速幅度避免過快
     const stageIdx = stage - 1;
-    const progressiveBoost = stageIdx * 78 + stageIdx * stageIdx * 12;
-    currentSpeed = Math.min(1080, baseSpeed + progressiveBoost + (score % 500) * 0.11);
+    const stageBoost = stageIdx <= 2
+        ? stageIdx * 42
+        : 84 + (stageIdx - 2) * 28;
+    const targetSpeed = Math.min(720, baseSpeed + stageBoost + (score % 500) * 0.06);
 
-    // 分數達到 20,000 分（及後續每 +20,000 分）觸發水豚君大魔王登場！
+    // 魔王戰期間自動恢復為較從容的節奏，讓玩家專注閃避與投擲墨汁彈
+    const desiredSpeed = capybaraBoss.active
+        ? Math.min(targetSpeed, 435 + Math.min(capybaraBoss.bossLevel - 1, 4) * 18)
+        : targetSpeed;
+    currentSpeed += (desiredSpeed - currentSpeed) * Math.min(1, dt * 4);
+
+    // 分數達到 5,000 分（及後續每 +5,000 分）觸發水豚君大魔王登場！
     if (!capybaraBoss.active && score >= capybaraBoss.nextBossScore) {
         capybaraBoss.startEncounter();
     }
@@ -2283,7 +2563,7 @@ startBtn.addEventListener('click', startAdventure);
 restartBtn.addEventListener('click', startAdventure);
 
 startOverlay.addEventListener('click', (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, a')) return;
     startAdventure();
 });
 
@@ -2378,11 +2658,11 @@ crouchBtn.addEventListener('pointercancel', releaseCrouch);
         }
     }, { passive: false });
 
-    // 攔截 350ms 內快速連續點擊觸發 Safari 雙擊放大（放行輸入框與按鈕正常點擊）
+    // 攔截 350ms 內快速連續點擊觸發 Safari 雙擊放大（放行輸入框、按鈕、連結與排行榜捲動）
     let lastTouchEnd = 0;
     document.addEventListener('touchend', (e) => {
         const target = e.target;
-        if (target && target.closest('input, textarea, .board-list')) return;
+        if (target && target.closest('input, textarea, .board-list, button, a')) return;
         const now = Date.now();
         if (now - lastTouchEnd <= 350) {
             e.preventDefault();
