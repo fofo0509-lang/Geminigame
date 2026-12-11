@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>康丁斯基的秘密：彈珠立體藝術遊戲書</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #2b3545 0%, #151b24 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: #f8f5ee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #top-bar {
+      position: fixed;
+      top: env(safe-area-inset-top, 10px);
+      left: 0;
+      width: 100%;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(20, 26, 36, 0.85);
+      border: 2px solid #d4a359;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .btn {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #fff;
+      border: 2px solid #93c5fd;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-lobby {
+      background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+      border-color: #94a3b8;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
+      border-color: #fef08a;
+      color: #1c1917;
+    }
+
+    #game-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100vw;
+      height: 100vh;
+      padding: 60px 16px 16px 16px;
+    }
+
+    canvas {
+      border-radius: 18px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75), 0 0 0 4px #8c5a2b;
+      background: #f5efe2;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 28, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 20px;
+    }
+
+    .modal-card {
+      background: #fdf8ee;
+      color: #1e293b;
+      border: 5px solid #c89654;
+      border-radius: 24px;
+      max-width: 480px;
+      width: 100%;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      position: relative;
+    }
+
+    .geo-deco {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .geo-circle { width: 22px; height: 22px; border-radius: 50%; background: #1d4ed8; }
+    .geo-square { width: 22px; height: 22px; background: #dc2626; }
+    .geo-triangle {
+      width: 0; height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-bottom: 22px solid #eab308;
+    }
+
+    .modal-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 26px;
+      color: #1e293b;
+    }
+
+    .modal-card p {
+      margin: 0 0 20px 0;
+      font-size: 15px;
+      line-height: 1.6;
+      color: #475569;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+      color: #fff;
+      box-shadow: 0 6px 0 #7f1d1d;
+      cursor: pointer;
+    }
+
+    .start-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #7f1d1d;
+    }
+
+    #joystick-zone {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #joystick-knob {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #eab308);
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+    }
+
+    #sensor-status {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="top-bar">
+    <div class="hud-group">
+      <a href="./index.html" class="btn btn-lobby">🏠 大廳</a>
+      <div class="badge" id="level-label">第 1 章：點線面初探</div>
+      <div class="badge" id="timer-label">00.0s</div>
+    </div>
+    <div class="hud-group">
+      <span id="sensor-status">模式：搖桿 / 鍵盤</span>
+      <button class="btn btn-gold" id="calibrate-btn">水平歸零</button>
+      <button class="btn" id="reset-btn">重來</button>
+    </div>
+  </div>
+
+  <div id="game-wrapper">
+    <canvas id="bookCanvas" width="1000" height="640"></canvas>
+  </div>
+
+  <div id="joystick-zone" title="拖曳控制傾斜">
+    <div id="joystick-knob"></div>
+  </div>
+
+  <div id="overlay">
+    <div class="modal-card">
+      <div class="geo-deco">
+        <div class="geo-triangle"></div>
+        <div class="geo-circle"></div>
+        <div class="geo-square"></div>
+      </div>
+      <h1 id="modal-title">康丁斯基的秘密</h1>
+      <p id="modal-desc">
+        傾斜你的 iPad，讓金屬彈珠在立體藝術書中滾動！<br>
+        撞擊<strong>黃色三角</strong>、<strong>藍色圓環</strong>與<strong>紅色方塊</strong>會譜出專屬音樂，將彈珠送入<strong>發光紅色目標洞口</strong>即可翻開下一頁。
+      </p>
+      <button class="start-btn" id="start-btn">開啟體感藝術書</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('gesturestart', e => e.preventDefault());
+    document.addEventListener('dblclick', e => e.preventDefault());
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', e => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    const AudioEngine = {
+      ctx: null,
+      lastPlayTime: 0,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      playHit(colorType, speed) {
+        if (!this.ctx || speed < 1.2) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastPlayTime < 0.06) return;
+        this.lastPlayTime = now;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const vol = Math.min(0.35, speed * 0.03);
+
+        if (colorType === 'yellow') {
+          osc.type = 'triangle';
+          const notes = [587.33, 659.25, 783.99, 880.00];
+          osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], now);
+        } else if (colorType === 'blue') {
+          osc.type = 'sine';
+          const notes = [146.83, 164.81, 196.00, 220.00];
+          osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], now);
+        } else if (colorType === 'red') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.15);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(120, now + 0.07);
+        }
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      },
+      playWin() {
+        if (!this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.1;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.42);
+        });
+      }
+    };
+
+    const canvas = document.getElementById('bookCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const BOOK = {
+      left: 56,
+      right: 944,
+      top: 52,
+      bottom: 588,
+      spineX: 500
+    };
+
+    const LEVELS = [
+      {
+        title: "第 1 章：點線面初探",
+        start: { x: 120, y: 120 },
+        goal: { x: 870, y: 515, r: 24 },
+        walls: [
+          { x: 56, y: 200, w: 310, h: 22, color: 'yellow' },
+          { x: 190, y: 360, w: 310, h: 22, color: 'blue' },
+          { x: 500, y: 170, w: 290, h: 22, color: 'red' },
+          { x: 630, y: 390, w: 314, h: 22, color: 'yellow' },
+          { x: 492, y: 52, w: 16, h: 190, color: 'wood' },
+          { x: 492, y: 382, w: 16, h: 206, color: 'wood' }
+        ],
+        circles: [
+          { x: 140, y: 290, r: 28, color: 'red', bounce: 1.25 },
+          { x: 390, y: 125, r: 24, color: 'blue', bounce: 1.15 },
+          { x: 600, y: 280, r: 34, color: 'blue', bounce: 1.3 },
+          { x: 850, y: 270, r: 26, color: 'yellow', bounce: 1.25 }
+        ],
+        traps: [
+          { x: 250, y: 490, r: 17 },
+          { x: 730, y: 110, r: 17 }
+        ]
+      },
+      {
+        title: "第 2 章：同心圓共鳴",
+        start: { x: 110, y: 520 },
+        goal: { x: 880, y: 120, r: 24 },
+        walls: [
+          { x: 190, y: 240, w: 24, h: 348, color: 'blue' },
+          { x: 340, y: 52, w: 24, h: 360, color: 'yellow' },
+          { x: 492, y: 210, w: 16, h: 378, color: 'wood' },
+          { x: 640, y: 230, w: 24, h: 358, color: 'red' },
+          { x: 780, y: 52, w: 24, h: 360, color: 'blue' }
+        ],
+        circles: [
+          { x: 125, y: 150, r: 32, color: 'yellow', bounce: 1.3 },
+          { x: 275, y: 470, r: 26, color: 'red', bounce: 1.2 },
+          { x: 425, y: 140, r: 28, color: 'blue', bounce: 1.25 },
+          { x: 570, y: 480, r: 30, color: 'yellow', bounce: 1.3 },
+          { x: 720, y: 140, r: 26, color: 'red', bounce: 1.25 }
+        ],
+        traps: [
+          { x: 275, y: 280, r: 17 },
+          { x: 570, y: 260, r: 17 },
+          { x: 870, y: 480, r: 18 }
+        ]
+      },
+      {
+        title: "第 3 章：構成第八號交響曲",
+        start: { x: 500, y: 100 },
+        goal: { x: 500, y: 530, r: 24 },
+        walls: [
+          { x: 220, y: 170, w: 560, h: 20, color: 'yellow' },
+          { x: 56, y: 310, w: 340, h: 20, color: 'red' },
+          { x: 604, y: 310, w: 340, h: 20, color: 'blue' },
+          { x: 240, y: 445, w: 520, h: 20, color: 'yellow' }
+        ],
+        circles: [
+          { x: 140, y: 120, r: 30, color: 'blue', bounce: 1.35 },
+          { x: 860, y: 120, r: 30, color: 'red', bounce: 1.35 },
+          { x: 455, y: 320, r: 24, color: 'yellow', bounce: 1.4 },
+          { x: 545, y: 320, r: 24, color: 'yellow', bounce: 1.4 },
+          { x: 150, y: 510, r: 32, color: 'red', bounce: 1.3 },
+          { x: 850, y: 510, r: 32, color: 'blue', bounce: 1.3 }
+        ],
+        traps: [
+          { x: 320, y: 245, r: 17 },
+          { x: 680, y: 245, r: 17 },
+          { x: 350, y: 530, r: 18 },
+          { x: 650, y: 530, r: 18 }
+        ]
+      }
+    ];
+
+    let currentLevelIdx = 0;
+    let isPlaying = false;
+    let startTime = 0;
+    let rippleEffects = [];
+
+    const ball = { x: 120, y: 120, vx: 0, vy: 0, r: 15 };
+
+    const input = {
+      gx: 0, gy: 0, useGyro: false,
+      rawBeta: 0, rawGamma: 0, zeroBeta: 25, zeroGamma: 0,
+      joyX: 0, joyY: 0, keys: {}
+    };
+
+    const overlay = document.getElementById('overlay');
+    const startBtn = document.getElementById('start-btn');
+    const sensorStatus = document.getElementById('sensor-status');
+
+    async function enableSensors() {
+      AudioEngine.init();
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const response = await DeviceOrientationEvent.requestPermission();
+          if (response === 'granted') {
+            window.addEventListener('deviceorientation', handleOrientation);
+            input.useGyro = true;
+            sensorStatus.textContent = '模式：iPad 體感傾角';
+          }
+        } catch (err) {}
+      } else if ('ondeviceorientation' in window) {
+        window.addEventListener('deviceorientation', handleOrientation);
+      }
+    }
+
+    function handleOrientation(e) {
+      if (e.beta === null || e.gamma === null) return;
+      input.useGyro = true;
+      sensorStatus.textContent = '模式：iPad 體感傾角';
+      input.rawBeta = e.beta;
+      input.rawGamma = e.gamma;
+    }
+
+    function calibrateHorizon() {
+      input.zeroBeta = input.rawBeta;
+      input.zeroGamma = input.rawGamma;
+      addRipple(ball.x, ball.y, '#eab308');
+    }
+
+    document.getElementById('calibrate-btn').addEventListener('click', calibrateHorizon);
+    document.getElementById('reset-btn').addEventListener('click', () => loadLevel(currentLevelIdx));
+
+    startBtn.addEventListener('click', async () => {
+      await enableSensors();
+      if (input.useGyro) setTimeout(calibrateHorizon, 150);
+      overlay.style.display = 'none';
+      loadLevel(currentLevelIdx);
+      isPlaying = true;
+    });
+
+    const joyZone = document.getElementById('joystick-zone');
+    const joyKnob = document.getElementById('joystick-knob');
+    let joyDragging = false;
+
+    function updateJoystick(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const maxDist = 36;
+      let dx = clientX - centerX;
+      let dy = clientY - centerY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxDist) {
+        dx = (dx / dist) * maxDist;
+        dy = (dy / dist) * maxDist;
+      }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      input.joyX = dx / maxDist;
+      input.joyY = dy / maxDist;
+    }
+
+    joyZone.addEventListener('pointerdown', e => {
+      joyDragging = true;
+      joyZone.setPointerCapture(e.pointerId);
+      updateJoystick(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointermove', e => {
+      if (joyDragging) updateJoystick(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointerup', () => {
+      joyDragging = false;
+      joyKnob.style.transform = 'translate(0px, 0px)';
+      input.joyX = 0;
+      input.joyY = 0;
+    });
+
+    window.addEventListener('keydown', e => { input.keys[e.key] = true; });
+    window.addEventListener('keyup', e => { input.keys[e.key] = false; });
+
+    function loadLevel(idx) {
+      currentLevelIdx = idx % LEVELS.length;
+      const lv = LEVELS[currentLevelIdx];
+      ball.x = lv.start.x;
+      ball.y = lv.start.y;
+      ball.vx = 0;
+      ball.vy = 0;
+      startTime = performance.now();
+      document.getElementById('level-label').textContent = lv.title;
+      addRipple(ball.x, ball.y, '#2563eb');
+    }
+
+    function addRipple(x, y, color) {
+      rippleEffects.push({ x, y, r: 10, alpha: 0.9, color });
+    }
+
+    function updatePhysics() {
+      if (!isPlaying) return;
+
+      const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+      document.getElementById('timer-label').textContent = `${elapsed}s`;
+
+      let gx = 0, gy = 0;
+
+      if (input.useGyro && !joyDragging) {
+        const isLandscape = window.innerWidth > window.innerHeight;
+        let dBeta = input.rawBeta - input.zeroBeta;
+        let dGamma = input.rawGamma - input.zeroGamma;
+
+        if (isLandscape) {
+          const orientationAngle = (screen.orientation && screen.orientation.angle) || window.orientation || 90;
+          if (orientationAngle === -90 || orientationAngle === 270) {
+            gx = -dBeta / 28;
+            gy = dGamma / 28;
+          } else {
+            gx = dBeta / 28;
+            gy = -dGamma / 28;
+          }
+        } else {
+          gx = dGamma / 28;
+          gy = dBeta / 28;
+        }
+      }
+
+      gx += input.joyX;
+      gy += input.joyY;
+      if (input.keys['ArrowLeft'] || input.keys['a']) gx -= 0.75;
+      if (input.keys['ArrowRight'] || input.keys['d']) gx += 0.75;
+      if (input.keys['ArrowUp'] || input.keys['w']) gy -= 0.75;
+      if (input.keys['ArrowDown'] || input.keys['s']) gy += 0.75;
+
+      gx = Math.max(-1.2, Math.min(1.2, gx));
+      gy = Math.max(-1.2, Math.min(1.2, gy));
+
+      const accel = 0.55;
+      ball.vx = (ball.vx + gx * accel) * 0.982;
+      ball.vy = (ball.vy + gy * accel) * 0.982;
+
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+
+      const lv = LEVELS[currentLevelIdx];
+
+      if (ball.x - ball.r < BOOK.left) {
+        ball.x = BOOK.left + ball.r;
+        AudioEngine.playHit('wood', Math.abs(ball.vx));
+        ball.vx *= -0.65;
+      } else if (ball.x + ball.r > BOOK.right) {
+        ball.x = BOOK.right - ball.r;
+        AudioEngine.playHit('wood', Math.abs(ball.vx));
+        ball.vx *= -0.65;
+      }
+
+      if (ball.y - ball.r < BOOK.top) {
+        ball.y = BOOK.top + ball.r;
+        AudioEngine.playHit('wood', Math.abs(ball.vy));
+        ball.vy *= -0.65;
+      } else if (ball.y + ball.r > BOOK.bottom) {
+        ball.y = BOOK.bottom - ball.r;
+        AudioEngine.playHit('wood', Math.abs(ball.vy));
+        ball.vy *= -0.65;
+      }
+
+      for (const w of lv.walls) {
+        const closestX = Math.max(w.x, Math.min(ball.x, w.x + w.w));
+        const closestY = Math.max(w.y, Math.min(ball.y, w.y + w.h));
+        const dx = ball.x - closestX;
+        const dy = ball.y - closestY;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < ball.r * ball.r) {
+          const dist = Math.sqrt(distSq) || 0.001;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = ball.r - dist;
+
+          ball.x += nx * overlap;
+          ball.y += ny * overlap;
+
+          const dot = ball.vx * nx + ball.vy * ny;
+          if (dot < 0) {
+            const impactSpeed = Math.abs(dot);
+            AudioEngine.playHit(w.color, impactSpeed);
+            if (impactSpeed > 2) addRipple(closestX, closestY, getColorHex(w.color));
+            const restitution = 0.72;
+            ball.vx -= (1 + restitution) * dot * nx;
+            ball.vy -= (1 + restitution) * dot * ny;
+          }
+        }
+      }
+
+      for (const c of lv.circles) {
+        const dx = ball.x - c.x;
+        const dy = ball.y - c.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = ball.r + c.r;
+
+        if (dist < minDist) {
+          const nx = dx / (dist || 1);
+          const ny = dy / (dist || 1);
+          ball.x = c.x + nx * minDist;
+          ball.y = c.y + ny * minDist;
+
+          const dot = ball.vx * nx + ball.vy * ny;
+          const impactSpeed = Math.abs(dot);
+          AudioEngine.playHit(c.color, Math.max(impactSpeed, 2.5));
+          addRipple(c.x, c.y, getColorHex(c.color));
+
+          const bounce = c.bounce || 1.2;
+          ball.vx = (ball.vx - 2 * dot * nx) * 0.65 + nx * bounce * 2.2;
+          ball.vy = (ball.vy - 2 * dot * ny) * 0.65 + ny * bounce * 2.2;
+        }
+      }
+
+      for (const t of lv.traps) {
+        const dist = Math.hypot(ball.x - t.x, ball.y - t.y);
+        if (dist < t.r * 0.85) {
+          AudioEngine.playHit('red', 5);
+          loadLevel(currentLevelIdx);
+          return;
+        }
+      }
+
+      const goalDist = Math.hypot(ball.x - lv.goal.x, ball.y - lv.goal.y);
+      if (goalDist < lv.goal.r * 0.85) {
+        isPlaying = false;
+        AudioEngine.playWin();
+        const finalTime = ((performance.now() - startTime) / 1000).toFixed(1);
+        document.getElementById('modal-title').textContent = `完成！${lv.title}`;
+        document.getElementById('modal-desc').innerHTML = `耗時 <strong>${finalTime} 秒</strong> 成功譜出康丁斯基樂章！<br>準備好挑戰下一頁立體書了嗎？`;
+        startBtn.textContent = (currentLevelIdx + 1 < LEVELS.length) ? '翻開下一頁關卡' : '重新循環挑戰';
+        currentLevelIdx = (currentLevelIdx + 1) % LEVELS.length;
+        overlay.style.display = 'flex';
+      }
+    }
+
+    function getColorHex(type) {
+      if (type === 'yellow') return '#eab308';
+      if (type === 'blue') return '#1d4ed8';
+      if (type === 'red') return '#dc2626';
+      return '#78350f';
+    }
+
+    function drawBook() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#b47b44';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#f6efe0';
+      ctx.beginPath();
+      ctx.roundRect(BOOK.left, BOOK.top, BOOK.right - BOOK.left, BOOK.bottom - BOOK.top, 12);
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(110, 80); ctx.lineTo(440, 540);
+      ctx.moveTo(890, 90); ctx.lineTo(540, 520);
+      ctx.arc(280, 310, 140, 0, Math.PI * 2);
+      ctx.arc(720, 310, 130, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const spineGrad = ctx.createLinearGradient(BOOK.spineX - 24, 0, BOOK.spineX + 24, 0);
+      spineGrad.addColorStop(0, 'rgba(0,0,0,0)');
+      spineGrad.addColorStop(0.5, 'rgba(60, 35, 15, 0.22)');
+      spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = spineGrad;
+      ctx.fillRect(BOOK.spineX - 24, BOOK.top, 48, BOOK.bottom - BOOK.top);
+
+      ctx.strokeStyle = '#6b421e';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(BOOK.left, BOOK.top, BOOK.right - BOOK.left, BOOK.bottom - BOOK.top);
+
+      const lv = LEVELS[currentLevelIdx];
+
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.18)';
+      ctx.beginPath();
+      ctx.arc(lv.start.x, lv.start.y, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (const t of lv.traps) {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      const pulse = Math.sin(performance.now() * 0.006) * 4;
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
+      ctx.beginPath();
+      ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r + 8 + pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      for (const w of lv.walls) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        ctx.beginPath();
+        ctx.roundRect(w.x + 5, w.y + 6, w.w, w.h, 6);
+        ctx.fill();
+
+        ctx.fillStyle = getColorHex(w.color);
+        ctx.beginPath();
+        ctx.roundRect(w.x, w.y, w.w, w.h, 6);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      for (const c of lv.circles) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+        ctx.beginPath();
+        ctx.arc(c.x + 5, c.y + 6, c.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = getColorHex(c.color);
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fdf8ee';
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = rippleEffects.length - 1; i >= 0; i--) {
+        const rp = rippleEffects[i];
+        ctx.save();
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = rp.alpha;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        rp.r += 2.2;
+        rp.alpha -= 0.035;
+        if (rp.alpha <= 0) rippleEffects.splice(i, 1);
+      }
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+      ctx.beginPath();
+      ctx.arc(ball.x + 6, ball.y + 7, ball.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      const ballGrad = ctx.createRadialGradient(
+        ball.x - ball.r * 0.35, ball.y - ball.r * 0.35, ball.r * 0.1,
+        ball.x, ball.y, ball.r
+      );
+      ballGrad.addColorStop(0, '#ffffff');
+      ballGrad.addColorStop(0.35, '#cbd5e1');
+      ballGrad.addColorStop(0.85, '#475569');
+      ballGrad.addColorStop(1, '#1e293b');
+
+      ctx.fillStyle = ballGrad;
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function loop() {
+      updatePhysics();
+      drawBook();
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
