@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>康丁斯基的秘密：彈珠立體藝術遊戲書</title>
+  <title>康丁斯基的秘密：彈珠立體藝術遊戲書 (六章節完整版)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -35,12 +35,13 @@
       top: env(safe-area-inset-top, 10px);
       left: 0;
       width: 100%;
-      padding: 10px 18px;
+      padding: 10px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       z-index: 20;
       pointer-events: none;
+      gap: 8px;
     }
 
     .hud-group {
@@ -52,7 +53,7 @@
     }
 
     .badge {
-      background: rgba(20, 26, 36, 0.85);
+      background: rgba(20, 26, 36, 0.88);
       border: 2px solid #d4a359;
       border-radius: 12px;
       padding: 6px 12px;
@@ -129,9 +130,9 @@
       color: #1e293b;
       border: 5px solid #c89654;
       border-radius: 24px;
-      max-width: 480px;
+      max-width: 520px;
       width: 100%;
-      padding: 28px 24px;
+      padding: 24px 22px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.6);
       position: relative;
@@ -141,29 +142,56 @@
       display: flex;
       justify-content: center;
       gap: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .geo-circle { width: 22px; height: 22px; border-radius: 50%; background: #1d4ed8; }
-    .geo-square { width: 22px; height: 22px; background: #dc2626; }
+    .geo-circle { width: 20px; height: 20px; border-radius: 50%; background: #1d4ed8; }
+    .geo-square { width: 20px; height: 20px; background: #dc2626; }
     .geo-triangle {
       width: 0; height: 0;
-      border-left: 12px solid transparent;
-      border-right: 12px solid transparent;
-      border-bottom: 22px solid #eab308;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-bottom: 20px solid #eab308;
     }
 
     .modal-card h1 {
       margin: 0 0 8px 0;
-      font-size: 26px;
+      font-size: 24px;
       color: #1e293b;
     }
 
     .modal-card p {
-      margin: 0 0 20px 0;
-      font-size: 15px;
-      line-height: 1.6;
+      margin: 0 0 16px 0;
+      font-size: 14.5px;
+      line-height: 1.55;
       color: #475569;
+    }
+
+    /* 快速選關膠囊列 */
+    .level-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .lv-chip {
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lv-chip.active {
+      background: #1d4ed8;
+      border-color: #1e40af;
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.35);
     }
 
     .start-btn {
@@ -227,6 +255,7 @@
     <div class="hud-group">
       <span id="sensor-status">模式：搖桿 / 鍵盤</span>
       <button class="btn btn-gold" id="calibrate-btn">水平歸零</button>
+      <button class="btn" id="menu-btn">選關</button>
       <button class="btn" id="reset-btn">重來</button>
     </div>
   </div>
@@ -248,9 +277,19 @@
       </div>
       <h1 id="modal-title">康丁斯基的秘密</h1>
       <p id="modal-desc">
-        傾斜你的 iPad，讓金屬彈珠在立體藝術書中滾動！<br>
-        撞擊<strong>黃色三角</strong>、<strong>藍色圓環</strong>與<strong>紅色方塊</strong>會譜出專屬音樂，將彈珠送入<strong>發光紅色目標洞口</strong>即可翻開下一頁。
+        傾斜 iPad 讓金屬彈珠在立體藝術書中滾動！<br>
+        第 4～6 章新增<strong>四分之一圓弧滑道</strong>、<strong>二分之一半圓拱門</strong>與<strong>黃金加速星門</strong>，將彈珠送入發光紅洞即可過關！
       </p>
+
+      <div class="level-selector" id="level-selector">
+        <button type="button" class="lv-chip active" data-lv="0">第1章 · 點線面</button>
+        <button type="button" class="lv-chip" data-lv="1">第2章 · 同心圓</button>
+        <button type="button" class="lv-chip" data-lv="2">第3章 · 構成八號</button>
+        <button type="button" class="lv-chip" data-lv="3">第4章 · 弧線迴廊</button>
+        <button type="button" class="lv-chip" data-lv="4">第5章 · 半圓拱門</button>
+        <button type="button" class="lv-chip" data-lv="5">第6章 · 黃紅藍交響</button>
+      </div>
+
       <button class="start-btn" id="start-btn">開啟體感藝術書</button>
     </div>
   </div>
@@ -278,7 +317,7 @@
       playHit(colorType, speed) {
         if (!this.ctx || speed < 1.2) return;
         const now = this.ctx.currentTime;
-        if (now - this.lastPlayTime < 0.06) return;
+        if (now - this.lastPlayTime < 0.055) return;
         this.lastPlayTime = now;
 
         const osc = this.ctx.createOscillator();
@@ -297,6 +336,10 @@
           osc.type = 'square';
           osc.frequency.setValueAtTime(110, now);
           osc.frequency.exponentialRampToValueAtTime(55, now + 0.15);
+        } else if (colorType === 'boost') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.18);
         } else {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(240, now);
@@ -341,7 +384,29 @@
       spineX: 500
     };
 
+    // 工具：將弧形障礙轉成平滑高密度膠囊線段序列，確保各種角度與內外側碰撞都精準順滑
+    function generateArcSegments(arcs) {
+      const segs = [];
+      for (const a of arcs) {
+        const steps = Math.max(12, Math.round(Math.abs(a.endAngle - a.startAngle) * a.radius / 18));
+        for (let i = 0; i < steps; i++) {
+          const t1 = a.startAngle + (a.endAngle - a.startAngle) * (i / steps);
+          const t2 = a.startAngle + (a.endAngle - a.startAngle) * ((i + 1) / steps);
+          segs.push({
+            x1: a.cx + Math.cos(t1) * a.radius,
+            y1: a.cy + Math.sin(t1) * a.radius,
+            x2: a.cx + Math.cos(t2) * a.radius,
+            y2: a.cy + Math.sin(t2) * a.radius,
+            thick: a.thickness || 18,
+            color: a.color || 'blue'
+          });
+        }
+      }
+      return segs;
+    }
+
     const LEVELS = [
+      // 第 1 章
       {
         title: "第 1 章：點線面初探",
         start: { x: 120, y: 120 },
@@ -354,17 +419,20 @@
           { x: 492, y: 52, w: 16, h: 190, color: 'wood' },
           { x: 492, y: 382, w: 16, h: 206, color: 'wood' }
         ],
+        arcs: [],
         circles: [
           { x: 140, y: 290, r: 28, color: 'red', bounce: 1.25 },
           { x: 390, y: 125, r: 24, color: 'blue', bounce: 1.15 },
           { x: 600, y: 280, r: 34, color: 'blue', bounce: 1.3 },
           { x: 850, y: 270, r: 26, color: 'yellow', bounce: 1.25 }
         ],
+        boosters: [],
         traps: [
           { x: 250, y: 490, r: 17 },
           { x: 730, y: 110, r: 17 }
         ]
       },
+      // 第 2 章
       {
         title: "第 2 章：同心圓共鳴",
         start: { x: 110, y: 520 },
@@ -376,6 +444,7 @@
           { x: 640, y: 230, w: 24, h: 358, color: 'red' },
           { x: 780, y: 52, w: 24, h: 360, color: 'blue' }
         ],
+        arcs: [],
         circles: [
           { x: 125, y: 150, r: 32, color: 'yellow', bounce: 1.3 },
           { x: 275, y: 470, r: 26, color: 'red', bounce: 1.2 },
@@ -383,12 +452,14 @@
           { x: 570, y: 480, r: 30, color: 'yellow', bounce: 1.3 },
           { x: 720, y: 140, r: 26, color: 'red', bounce: 1.25 }
         ],
+        boosters: [],
         traps: [
           { x: 275, y: 280, r: 17 },
           { x: 570, y: 260, r: 17 },
           { x: 870, y: 480, r: 18 }
         ]
       },
+      // 第 3 章
       {
         title: "第 3 章：構成第八號交響曲",
         start: { x: 500, y: 100 },
@@ -399,6 +470,7 @@
           { x: 604, y: 310, w: 340, h: 20, color: 'blue' },
           { x: 240, y: 445, w: 520, h: 20, color: 'yellow' }
         ],
+        arcs: [],
         circles: [
           { x: 140, y: 120, r: 30, color: 'blue', bounce: 1.35 },
           { x: 860, y: 120, r: 30, color: 'red', bounce: 1.35 },
@@ -407,19 +479,136 @@
           { x: 150, y: 510, r: 32, color: 'red', bounce: 1.3 },
           { x: 850, y: 510, r: 32, color: 'blue', bounce: 1.3 }
         ],
+        boosters: [],
         traps: [
           { x: 320, y: 245, r: 17 },
           { x: 680, y: 245, r: 17 },
           { x: 350, y: 530, r: 18 },
           { x: 650, y: 530, r: 18 }
         ]
+      },
+      // 第 4 章：新增「四分之一圓弧滑道」與加速器
+      {
+        title: "第 4 章：四分之一弧線迴廊",
+        start: { x: 115, y: 105 },
+        goal: { x: 875, y: 515, r: 24 },
+        walls: [
+          { x: 492, y: 52, w: 16, h: 170, color: 'wood' },
+          { x: 492, y: 410, w: 16, h: 178, color: 'wood' },
+          { x: 56, y: 325, w: 165, h: 20, color: 'red' },
+          { x: 775, y: 295, w: 169, h: 20, color: 'yellow' }
+        ],
+        // 四分之一圓弧障礙 (90度弧形導軌)
+        arcs: [
+          // 左上四分之一弧：引導彈珠向右轉彎
+          { cx: 280, cy: 110, radius: 145, startAngle: Math.PI * 0.5, endAngle: Math.PI, thickness: 18, color: 'blue' },
+          // 左下四分之一弧：托住彈珠往書背中央滑行
+          { cx: 340, cy: 380, radius: 155, startAngle: Math.PI * 0.5, endAngle: Math.PI, thickness: 18, color: 'yellow' },
+          // 右上四分之一弧：接住跨頁彈珠往下導引
+          { cx: 660, cy: 255, radius: 150, startAngle: -Math.PI * 0.5, endAngle: 0, thickness: 18, color: 'red' },
+          // 右下四分之一弧：保護終點前彎道
+          { cx: 740, cy: 420, radius: 135, startAngle: 0, endAngle: Math.PI * 0.5, thickness: 18, color: 'blue' }
+        ],
+        circles: [
+          { x: 365, y: 175, r: 26, color: 'yellow', bounce: 1.25 },
+          { x: 615, y: 440, r: 30, color: 'red', bounce: 1.3 }
+        ],
+        boosters: [
+          { x: 498, y: 315, r: 24, vx: 6.5, vy: 0, label: '→' }
+        ],
+        traps: [
+          { x: 130, y: 495, r: 17 },
+          { x: 865, y: 125, r: 17 },
+          { x: 635, y: 295, r: 16 }
+        ]
+      },
+      // 第 5 章：新增「二分之一圓弧（半圓拱門與碗型集珠槽）」
+      {
+        title: "第 5 章：二分之一半圓拱門",
+        start: { x: 115, y: 515 },
+        goal: { x: 875, y: 115, r: 24 },
+        walls: [
+          { x: 56, y: 235, w: 120, h: 20, color: 'blue' },
+          { x: 824, y: 385, w: 120, h: 20, color: 'red' }
+        ],
+        // 二分之一圓弧 (180度半圓) + 四分之一圓弧組合
+        arcs: [
+          // 左頁上方：倒扣二分之一半圓拱門（彈珠需從下方繞過或從上方滑過）
+          { cx: 285, cy: 255, radius: 115, startAngle: Math.PI, endAngle: Math.PI * 2, thickness: 18, color: 'yellow' },
+          // 中央書背：大型二分之一圓弧（開口朝右，形成 C 型半圓壁障）
+          { cx: 520, cy: 320, radius: 155, startAngle: Math.PI * 0.5, endAngle: Math.PI * 1.5, thickness: 20, color: 'blue' },
+          // 右頁下方：U 型二分之一半圓碗（接住彈珠並彈向右上終點）
+          { cx: 715, cy: 390, radius: 115, startAngle: 0, endAngle: Math.PI, thickness: 18, color: 'red' },
+          // 右上終點保護四分之一弧
+          { cx: 770, cy: 185, radius: 115, startAngle: -Math.PI, endAngle: -Math.PI * 0.5, thickness: 16, color: 'yellow' }
+        ],
+        circles: [
+          { x: 285, y: 265, r: 26, color: 'red', bounce: 1.35 },
+          { x: 535, y: 320, r: 30, color: 'yellow', bounce: 1.4 },
+          { x: 715, y: 380, r: 24, color: 'blue', bounce: 1.35 }
+        ],
+        boosters: [
+          { x: 285, y: 105, r: 22, vx: 6.2, vy: 1.5, label: '↘' },
+          { x: 715, y: 245, r: 22, vx: 4.5, vy: -5.5, label: '↗' }
+        ],
+        traps: [
+          { x: 145, y: 125, r: 17 },
+          { x: 430, y: 515, r: 18 },
+          { x: 865, y: 505, r: 18 }
+        ]
+      },
+      // 第 6 章：終極大作《黃・紅・藍 幾何交響曲》
+      {
+        title: "第 6 章：黃・紅・藍 幾何交響曲",
+        start: { x: 500, y: 95 },
+        goal: { x: 500, y: 530, r: 24 },
+        walls: [
+          { x: 56, y: 315, w: 135, h: 20, color: 'yellow' },
+          { x: 809, y: 315, w: 135, h: 20, color: 'blue' }
+        ],
+        // 雙頁對稱「二分之一半圓＋四分之一導弧」立體迷宮
+        arcs: [
+          // 頂部中央下方：二分之一半圓分流拱門
+          { cx: 500, cy: 235, radius: 105, startAngle: Math.PI, endAngle: Math.PI * 2, thickness: 18, color: 'red' },
+          // 左頁：四分之一外弧導流
+          { cx: 235, cy: 215, radius: 135, startAngle: Math.PI * 0.5, endAngle: Math.PI, thickness: 18, color: 'blue' },
+          // 右頁：四分之一外弧導流
+          { cx: 765, cy: 215, radius: 135, startAngle: 0, endAngle: Math.PI * 0.5, thickness: 18, color: 'yellow' },
+          // 左下：二分之一半圓迴旋道
+          { cx: 270, cy: 435, radius: 110, startAngle: Math.PI * 0.25, endAngle: Math.PI * 1.25, thickness: 18, color: 'yellow' },
+          // 右下：二分之一半圓迴旋道
+          { cx: 730, cy: 435, radius: 110, startAngle: -Math.PI * 0.25, endAngle: Math.PI * 0.75, thickness: 18, color: 'red' }
+        ],
+        circles: [
+          { x: 500, y: 245, r: 25, color: 'yellow', bounce: 1.45 },
+          { x: 265, y: 320, r: 28, color: 'red', bounce: 1.35 },
+          { x: 735, y: 320, r: 28, color: 'blue', bounce: 1.35 },
+          { x: 375, y: 525, r: 24, color: 'blue', bounce: 1.3 },
+          { x: 625, y: 525, r: 24, color: 'yellow', bounce: 1.3 }
+        ],
+        boosters: [
+          { x: 135, y: 135, r: 22, vx: 0, vy: 6.2, label: '↓' },
+          { x: 865, y: 135, r: 22, vx: 0, vy: 6.2, label: '↓' }
+        ],
+        traps: [
+          { x: 345, y: 145, r: 16 },
+          { x: 655, y: 145, r: 16 },
+          { x: 270, y: 435, r: 17 },
+          { x: 730, y: 435, r: 17 }
+        ]
       }
     ];
+
+    // 預先編譯每個關卡的弧形碰撞線段
+    LEVELS.forEach(lv => {
+      lv.arcSegs = generateArcSegments(lv.arcs || []);
+    });
 
     let currentLevelIdx = 0;
     let isPlaying = false;
     let startTime = 0;
     let rippleEffects = [];
+    let boostCooldown = 0;
 
     const ball = { x: 120, y: 120, vx: 0, vy: 0, r: 15 };
 
@@ -432,6 +621,21 @@
     const overlay = document.getElementById('overlay');
     const startBtn = document.getElementById('start-btn');
     const sensorStatus = document.getElementById('sensor-status');
+    const lvChips = document.querySelectorAll('.lv-chip');
+
+    function syncLevelChips(idx) {
+      lvChips.forEach((chip, i) => {
+        chip.classList.toggle('active', i === idx);
+      });
+    }
+
+    lvChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        currentLevelIdx = Number(chip.dataset.lv);
+        syncLevelChips(currentLevelIdx);
+        startBtn.textContent = `進入 ${LEVELS[currentLevelIdx].title.split('：')[0]}`;
+      });
+    });
 
     async function enableSensors() {
       AudioEngine.init();
@@ -465,6 +669,14 @@
 
     document.getElementById('calibrate-btn').addEventListener('click', calibrateHorizon);
     document.getElementById('reset-btn').addEventListener('click', () => loadLevel(currentLevelIdx));
+    document.getElementById('menu-btn').addEventListener('click', () => {
+      isPlaying = false;
+      syncLevelChips(currentLevelIdx);
+      document.getElementById('modal-title').textContent = '選擇立體書章節';
+      document.getElementById('modal-desc').innerHTML = '點擊下方章節卡片直接挑戰，第 4～6 章包含<strong>四分之一圓弧</strong>與<strong>二分之一半圓</strong>幾何軌道！';
+      startBtn.textContent = `開始挑戰：${LEVELS[currentLevelIdx].title}`;
+      overlay.style.display = 'flex';
+    });
 
     startBtn.addEventListener('click', async () => {
       await enableSensors();
@@ -515,11 +727,13 @@
 
     function loadLevel(idx) {
       currentLevelIdx = idx % LEVELS.length;
+      syncLevelChips(currentLevelIdx);
       const lv = LEVELS[currentLevelIdx];
       ball.x = lv.start.x;
       ball.y = lv.start.y;
       ball.vx = 0;
       ball.vy = 0;
+      boostCooldown = 0;
       startTime = performance.now();
       document.getElementById('level-label').textContent = lv.title;
       addRipple(ball.x, ball.y, '#2563eb');
@@ -529,8 +743,45 @@
       rippleEffects.push({ x, y, r: 10, alpha: 0.9, color });
     }
 
+    // 膠囊線段與彈珠碰撞（用於四分之一圓弧與二分之一圓弧）
+    function collideCapsuleSegment(seg) {
+      const vx = seg.x2 - seg.x1;
+      const vy = seg.y2 - seg.y1;
+      const lenSq = vx * vx + vy * vy || 1;
+      let t = ((ball.x - seg.x1) * vx + (ball.y - seg.y1) * vy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      const closestX = seg.x1 + t * vx;
+      const closestY = seg.y1 + t * vy;
+
+      const dx = ball.x - closestX;
+      const dy = ball.y - closestY;
+      const dist = Math.hypot(dx, dy);
+      const minDist = ball.r + seg.thick * 0.5;
+
+      if (dist < minDist) {
+        const nx = dx / (dist || 0.001);
+        const ny = dy / (dist || 0.001);
+        const overlap = minDist - dist;
+        ball.x += nx * overlap;
+        ball.y += ny * overlap;
+
+        const dot = ball.vx * nx + ball.vy * ny;
+        if (dot < 0) {
+          const impactSpeed = Math.abs(dot);
+          AudioEngine.playHit(seg.color, impactSpeed);
+          if (impactSpeed > 2.4) addRipple(closestX, closestY, getColorHex(seg.color));
+          // 弧形軌道給予較順滑的切線保留與適度反彈
+          const restitution = 0.68;
+          ball.vx -= (1 + restitution) * dot * nx;
+          ball.vy -= (1 + restitution) * dot * ny;
+        }
+      }
+    }
+
     function updatePhysics() {
       if (!isPlaying) return;
+
+      if (boostCooldown > 0) boostCooldown--;
 
       const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
       document.getElementById('timer-label').textContent = `${elapsed}s`;
@@ -576,6 +827,7 @@
 
       const lv = LEVELS[currentLevelIdx];
 
+      // 1. 書本外框碰撞
       if (ball.x - ball.r < BOOK.left) {
         ball.x = BOOK.left + ball.r;
         AudioEngine.playHit('wood', Math.abs(ball.vx));
@@ -596,6 +848,7 @@
         ball.vy *= -0.65;
       }
 
+      // 2. 矩形幾何牆壁碰撞
       for (const w of lv.walls) {
         const closestX = Math.max(w.x, Math.min(ball.x, w.x + w.w));
         const closestY = Math.max(w.y, Math.min(ball.y, w.y + w.h));
@@ -624,6 +877,14 @@
         }
       }
 
+      // 3. 四分之一圓弧 & 二分之一圓弧碰撞
+      if (lv.arcSegs) {
+        for (const seg of lv.arcSegs) {
+          collideCapsuleSegment(seg);
+        }
+      }
+
+      // 4. 圓形幾何彈性件碰撞
       for (const c of lv.circles) {
         const dx = ball.x - c.x;
         const dy = ball.y - c.y;
@@ -647,6 +908,22 @@
         }
       }
 
+      // 5. 黃金幾何加速星門檢測
+      if (lv.boosters && boostCooldown === 0) {
+        for (const b of lv.boosters) {
+          const dist = Math.hypot(ball.x - b.x, ball.y - b.y);
+          if (dist < ball.r + b.r) {
+            ball.vx = b.vx;
+            ball.vy = b.vy;
+            boostCooldown = 35;
+            AudioEngine.playHit('boost', 5);
+            addRipple(b.x, b.y, '#eab308');
+            break;
+          }
+        }
+      }
+
+      // 6. 黑色陷阱洞口檢測
       for (const t of lv.traps) {
         const dist = Math.hypot(ball.x - t.x, ball.y - t.y);
         if (dist < t.r * 0.85) {
@@ -656,6 +933,7 @@
         }
       }
 
+      // 7. 紅色目標洞口檢測
       const goalDist = Math.hypot(ball.x - lv.goal.x, ball.y - lv.goal.y);
       if (goalDist < lv.goal.r * 0.85) {
         isPlaying = false;
@@ -663,8 +941,10 @@
         const finalTime = ((performance.now() - startTime) / 1000).toFixed(1);
         document.getElementById('modal-title').textContent = `完成！${lv.title}`;
         document.getElementById('modal-desc').innerHTML = `耗時 <strong>${finalTime} 秒</strong> 成功譜出康丁斯基樂章！<br>準備好挑戰下一頁立體書了嗎？`;
-        startBtn.textContent = (currentLevelIdx + 1 < LEVELS.length) ? '翻開下一頁關卡' : '重新循環挑戰';
-        currentLevelIdx = (currentLevelIdx + 1) % LEVELS.length;
+        const nextIdx = (currentLevelIdx + 1) % LEVELS.length;
+        startBtn.textContent = (currentLevelIdx + 1 < LEVELS.length) ? `翻開下一頁：${LEVELS[nextIdx].title}` : '全六章通關！重新挑戰第 1 章';
+        currentLevelIdx = nextIdx;
+        syncLevelChips(currentLevelIdx);
         overlay.style.display = 'flex';
       }
     }
@@ -687,6 +967,7 @@
       ctx.roundRect(BOOK.left, BOOK.top, BOOK.right - BOOK.left, BOOK.bottom - BOOK.top, 12);
       ctx.fill();
 
+      // 康丁斯基背景裝飾線條
       ctx.save();
       ctx.strokeStyle = 'rgba(30, 41, 59, 0.14)';
       ctx.lineWidth = 2;
@@ -698,6 +979,7 @@
       ctx.stroke();
       ctx.restore();
 
+      // 中央書背折線陰影
       const spineGrad = ctx.createLinearGradient(BOOK.spineX - 24, 0, BOOK.spineX + 24, 0);
       spineGrad.addColorStop(0, 'rgba(0,0,0,0)');
       spineGrad.addColorStop(0.5, 'rgba(60, 35, 15, 0.22)');
@@ -705,17 +987,46 @@
       ctx.fillStyle = spineGrad;
       ctx.fillRect(BOOK.spineX - 24, BOOK.top, 48, BOOK.bottom - BOOK.top);
 
+      // 書盒內壁立體陰影
       ctx.strokeStyle = '#6b421e';
       ctx.lineWidth = 8;
       ctx.strokeRect(BOOK.left, BOOK.top, BOOK.right - BOOK.left, BOOK.bottom - BOOK.top);
 
       const lv = LEVELS[currentLevelIdx];
 
+      // 起點標記
       ctx.fillStyle = 'rgba(37, 99, 235, 0.18)';
       ctx.beginPath();
       ctx.arc(lv.start.x, lv.start.y, 22, 0, Math.PI * 2);
       ctx.fill();
 
+      // 黃金幾何加速星門
+      if (lv.boosters) {
+        for (const b of lv.boosters) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(234, 179, 8, 0.25)';
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r + 6, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fef08a';
+          ctx.strokeStyle = '#ca8a04';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#92400e';
+          ctx.font = '900 20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(b.label || '⚡', b.x, b.y + 1);
+          ctx.restore();
+        }
+      }
+
+      // 黑色陷阱洞
       for (const t of lv.traps) {
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
@@ -726,6 +1037,7 @@
         ctx.stroke();
       }
 
+      // 紅色目標進洞口
       const pulse = Math.sin(performance.now() * 0.006) * 4;
       ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
       ctx.beginPath();
@@ -740,6 +1052,7 @@
       ctx.lineWidth = 3;
       ctx.stroke();
 
+      // 繪製矩形幾何牆壁
       for (const w of lv.walls) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
         ctx.beginPath();
@@ -756,6 +1069,37 @@
         ctx.stroke();
       }
 
+      // 繪製四分之一圓弧與二分之一圓弧立體零件
+      if (lv.arcs) {
+        for (const a of lv.arcs) {
+          ctx.save();
+          ctx.lineCap = 'round';
+
+          // 2.5D 投影
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+          ctx.lineWidth = a.thickness || 18;
+          ctx.beginPath();
+          ctx.arc(a.cx + 5, a.cy + 6, a.radius, a.startAngle, a.endAngle);
+          ctx.stroke();
+
+          // 弧形主體
+          ctx.strokeStyle = getColorHex(a.color);
+          ctx.lineWidth = a.thickness || 18;
+          ctx.beginPath();
+          ctx.arc(a.cx, a.cy, a.radius, a.startAngle, a.endAngle);
+          ctx.stroke();
+
+          // 弧形高光中線
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(a.cx, a.cy, a.radius, a.startAngle, a.endAngle);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // 繪製康丁斯基同心圓彈性零件
       for (const c of lv.circles) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
         ctx.beginPath();
@@ -778,6 +1122,7 @@
         ctx.fill();
       }
 
+      // 聲音擴散波紋特效
       for (let i = rippleEffects.length - 1; i >= 0; i--) {
         const rp = rippleEffects[i];
         ctx.save();
@@ -794,6 +1139,7 @@
         if (rp.alpha <= 0) rippleEffects.splice(i, 1);
       }
 
+      // 金屬彈珠
       ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
       ctx.beginPath();
       ctx.arc(ball.x + 6, ball.y + 7, ball.r, 0, Math.PI * 2);
