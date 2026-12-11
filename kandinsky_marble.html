@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>康丁斯基的秘密：彈珠立體藝術遊戲書 (八章節終極版)</title>
+  <title>康丁斯基的秘密：彈珠立體藝術遊戲書 (八章節終極挑戰版)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -290,10 +290,10 @@
         <div class="geo-circle"></div>
         <div class="geo-square"></div>
       </div>
-      <h1 id="modal-title">康丁斯基的秘密 · 八章節完整版</h1>
+      <h1 id="modal-title">康丁斯基的秘密 · 八章節終極挑戰版</h1>
       <p id="modal-desc">
         傾斜 iPad 讓金屬彈珠在立體藝術書中滾動！<br>
-        第 7～8 章集結<strong>點、線、面、圓弧、S型曲線、三角形、正方形、矩形與菱形</strong>全幾何元素，挑戰終極藝術建築！
+        第 7～8 章集結<strong>點、線、面、圓弧、S型曲線、三角形、正方形、矩形與菱形</strong>，並加入<strong>動態巡邏幾何守衛</strong>，挑戰最高控球技巧！
       </p>
 
       <div class="level-selector" id="level-selector">
@@ -354,7 +354,6 @@
           osc.frequency.setValueAtTime(110, now);
           osc.frequency.exponentialRampToValueAtTime(55, now + 0.15);
         } else if (colorType === 'purple') {
-          // 菱形 / 曲線專屬豎琴泛音
           osc.type = 'triangle';
           const notes = [440.00, 523.25, 659.25, 987.77];
           osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], now);
@@ -454,9 +453,12 @@
       return segs;
     }
 
-    // 工具 3：將多邊形（三角形、菱形、旋轉正方形）轉成邊緣碰撞線段，同時保留頂點供填充繪製
+    // 工具 3：將多邊形（三角形、菱形）轉成邊緣碰撞線段，並支援中心座標與動態位移
     function buildPolygonData(polys) {
       return polys.map(p => {
+        const cx = p.pts.reduce((s, pt) => s + pt.x, 0) / p.pts.length;
+        const cy = p.pts.reduce((s, pt) => s + pt.y, 0) / p.pts.length;
+        const relPts = p.pts.map(pt => ({ dx: pt.x - cx, dy: pt.y - cy }));
         const edges = [];
         for (let i = 0; i < p.pts.length; i++) {
           const p1 = p.pts[i];
@@ -471,7 +473,7 @@
             bounce: p.bounce || 0.85
           });
         }
-        return { ...p, edges };
+        return { ...p, baseCx: cx, baseCy: cy, relPts, edges };
       });
     }
 
@@ -663,110 +665,116 @@
           { x: 730, y: 435, r: 17 }
         ]
       },
-      // 第 7 章：整合「點、線、面、圓弧、曲線、三角形、矩形、正方形、菱形」全幾何大總匯
+      // 第 7 章：難度進階提升——全幾何大總匯＋動態巡邏菱形與高彈力陣列
       {
         title: "第 7 章：全幾何元素交響大總匯",
-        start: { x: 115, y: 115 },
-        goal: { x: 875, y: 520, r: 24 },
-        // 【線與矩形 & 正方形】
+        start: { x: 110, y: 110 },
+        goal: { x: 880, y: 525, r: 22 },
         walls: [
-          // 矩形長條線段
-          { x: 56, y: 205, w: 215, h: 18, color: 'red' },
-          { x: 730, y: 375, w: 214, h: 18, color: 'blue' },
-          // 正方形色塊 (w === h)
-          { x: 120, y: 390, w: 68, h: 68, color: 'blue' },
-          { x: 795, y: 125, w: 68, h: 68, color: 'yellow' }
+          // 矩形長條擋板（加長封鎖直線捷徑）
+          { x: 56, y: 195, w: 245, h: 18, color: 'red' },
+          { x: 695, y: 365, w: 249, h: 18, color: 'blue' },
+          // 正方形色塊陣列
+          { x: 115, y: 385, w: 68, h: 68, color: 'blue' },
+          { x: 795, y: 115, w: 68, h: 68, color: 'yellow' },
+          { x: 435, y: 475, w: 56, h: 56, color: 'red' }
         ],
-        // 【圓弧】：左上四分之一弧 + 中央二分之一半圓
         arcs: [
-          { cx: 345, cy: 135, radius: 115, startAngle: Math.PI * 0.5, endAngle: Math.PI, thickness: 16, color: 'blue' },
-          { cx: 645, cy: 455, radius: 115, startAngle: 0, endAngle: Math.PI * 0.5, thickness: 16, color: 'yellow' }
+          // 四分之一導引弧（收緊彎道出口）
+          { cx: 350, cy: 135, radius: 118, startAngle: Math.PI * 0.5, endAngle: Math.PI, thickness: 17, color: 'blue' },
+          { cx: 645, cy: 455, radius: 118, startAngle: 0, endAngle: Math.PI * 0.5, thickness: 17, color: 'yellow' }
         ],
-        // 【S型波浪曲線】：跨過書背的流線型音樂曲線
         curves: [
+          // 跨頁 S 型波浪曲線軌道
           {
-            p0: { x: 375, y: 315 },
-            p1: { x: 455, y: 185 },
-            p2: { x: 545, y: 445 },
-            p3: { x: 635, y: 305 },
+            p0: { x: 365, y: 315 },
+            p1: { x: 455, y: 175 },
+            p2: { x: 545, y: 455 },
+            p3: { x: 645, y: 305 },
             thickness: 16,
             color: 'purple'
           }
         ],
-        // 【三角形 & 菱形】面狀幾何體
         polygons: [
           // 黃色銳角三角形（左頁中段分流器）
           {
-            pts: [{ x: 270, y: 275 }, { x: 325, y: 365 }, { x: 215, y: 365 }],
+            pts: [{ x: 265, y: 265 }, { x: 320, y: 355 }, { x: 210, y: 355 }],
             color: 'yellow',
-            bounce: 0.92
+            bounce: 1.05
           },
-          // 紅色菱形（中央偏上鑽石幾何）
+          // 紅色動態巡邏菱形（中央上方左右往返移動，增加通過時機考驗）
           {
             pts: [{ x: 500, y: 95 }, { x: 545, y: 145 }, { x: 500, y: 195 }, { x: 455, y: 145 }],
             color: 'red',
-            bounce: 1.05
+            bounce: 1.2,
+            moveX: 65,
+            moveY: 0,
+            speed: 0.0024
           },
-          // 藍色菱形（右頁中段鑽石幾何）
+          // 藍色動態巡邏菱形（右頁中段上下往返移動）
           {
-            pts: [{ x: 685, y: 195 }, { x: 730, y: 245 }, { x: 685, y: 295 }, { x: 640, y: 245 }],
+            pts: [{ x: 690, y: 195 }, { x: 735, y: 245 }, { x: 690, y: 295 }, { x: 645, y: 245 }],
             color: 'blue',
-            bounce: 1.0
+            bounce: 1.18,
+            moveX: 0,
+            moveY: 48,
+            speed: 0.0026
           },
-          // 紅色三角形（右頁下方守護三角）
+          // 紅色守護三角形（終點前方）
           {
-            pts: [{ x: 555, y: 465 }, { x: 605, y: 545 }, { x: 505, y: 545 }],
+            pts: [{ x: 575, y: 465 }, { x: 625, y: 545 }, { x: 525, y: 545 }],
             color: 'red',
-            bounce: 0.92
+            bounce: 1.05
           }
         ],
-        // 【點（同心圓點狀彈性柱）】
         circles: [
-          { x: 155, y: 310, r: 20, color: 'yellow', bounce: 1.3 },
-          { x: 345, y: 495, r: 24, color: 'red', bounce: 1.35 },
-          { x: 855, y: 280, r: 22, color: 'purple', bounce: 1.3 }
+          { x: 150, y: 300, r: 21, color: 'yellow', bounce: 1.4 },
+          { x: 345, y: 495, r: 24, color: 'red', bounce: 1.45 },
+          { x: 860, y: 270, r: 23, color: 'purple', bounce: 1.4 }
         ],
         boosters: [
-          { x: 435, y: 495, r: 21, vx: 5.5, vy: -3.2, label: '↗' }
+          { x: 430, y: 415, r: 20, vx: 5.8, vy: -3.5, label: '↗' }
         ],
+        // 戰略黑洞增加至 5 個，封鎖容錯過高的邊角
         traps: [
-          { x: 245, y: 520, r: 16 },
-          { x: 590, y: 120, r: 16 },
-          { x: 755, y: 465, r: 16 }
+          { x: 235, y: 525, r: 17 },
+          { x: 395, y: 115, r: 16 },
+          { x: 605, y: 115, r: 16 },
+          { x: 755, y: 455, r: 17 },
+          { x: 895, y: 395, r: 15 }
         ]
       },
-      // 第 8 章：終極挑戰《包浩斯立體迷宮終曲》（比第 7 關再難一點點：更緊湊的通道、雙曲線夾道、菱形＋三角形陣列與更多黑洞陷阱）
+      // 第 8 章：終極高難度挑戰《包浩斯立體迷宮終曲》（更窄的終點入口、高速雙巡邏菱形、雙 S 曲線與 7 個黑洞陣列）
       {
         title: "第 8 章：包浩斯立體迷宮終曲",
-        start: { x: 110, y: 525 },
-        goal: { x: 880, y: 115, r: 23 },
-        // 【矩形與正方形】
+        start: { x: 105, y: 530 },
+        goal: { x: 885, y: 110, r: 21 },
         walls: [
           // 矩形擋牆
-          { x: 56, y: 230, w: 195, h: 18, color: 'blue' },
-          { x: 750, y: 405, w: 194, h: 18, color: 'red' },
-          // 正方形障礙陣列
-          { x: 185, y: 335, w: 62, h: 62, color: 'yellow' },
+          { x: 56, y: 225, w: 205, h: 18, color: 'blue' },
+          { x: 740, y: 410, w: 204, h: 18, color: 'red' },
+          // 正方形障礙陣列（形成緊湊通道）
+          { x: 180, y: 330, w: 62, h: 62, color: 'yellow' },
           { x: 745, y: 235, w: 62, h: 62, color: 'blue' },
-          { x: 469, y: 52, w: 62, h: 62, color: 'red' }
+          { x: 469, y: 52, w: 62, h: 62, color: 'red' },
+          { x: 469, y: 526, w: 62, h: 62, color: 'yellow' }
         ],
-        // 【二分之一半圓＋四分之一圓弧】
         arcs: [
           // 左頁頂部半圓拱門
-          { cx: 295, cy: 175, radius: 95, startAngle: Math.PI, endAngle: Math.PI * 2, thickness: 16, color: 'red' },
+          { cx: 295, cy: 175, radius: 95, startAngle: Math.PI, endAngle: Math.PI * 2, thickness: 17, color: 'red' },
           // 右頁底部半圓碗
-          { cx: 695, cy: 465, radius: 95, startAngle: 0, endAngle: Math.PI, thickness: 16, color: 'yellow' },
-          // 右上終點前四分之一急轉弧
-          { cx: 795, cy: 185, radius: 105, startAngle: -Math.PI, endAngle: -Math.PI * 0.5, thickness: 16, color: 'blue' }
+          { cx: 695, cy: 465, radius: 95, startAngle: 0, endAngle: Math.PI, thickness: 17, color: 'yellow' },
+          // 右上終點前四分之一急轉弧（收緊轉彎半徑）
+          { cx: 805, cy: 185, radius: 102, startAngle: -Math.PI, endAngle: -Math.PI * 0.5, thickness: 17, color: 'blue' }
         ],
-        // 【雙重 S 型波浪曲線通道】
         curves: [
+          // 上下雙重 S 型波浪曲線狹長通道
           {
-            p0: { x: 390, y: 215 },
-            p1: { x: 465, y: 135 },
-            p2: { x: 535, y: 315 },
-            p3: { x: 615, y: 225 },
-            thickness: 15,
+            p0: { x: 385, y: 210 },
+            p1: { x: 465, y: 125 },
+            p2: { x: 535, y: 305 },
+            p3: { x: 615, y: 215 },
+            thickness: 16,
             color: 'purple'
           },
           {
@@ -774,56 +782,65 @@
             p1: { x: 465, y: 335 },
             p2: { x: 535, y: 515 },
             p3: { x: 615, y: 415 },
-            thickness: 15,
+            thickness: 16,
             color: 'blue'
           }
         ],
-        // 【三角形 & 菱形陣列】
         polygons: [
-          // 左下黃色三角形（發球後第一道分流）
+          // 左下黃色三角形（發球後分流門）
           {
-            pts: [{ x: 255, y: 445 }, { x: 305, y: 525 }, { x: 205, y: 525 }],
+            pts: [{ x: 250, y: 445 }, { x: 300, y: 525 }, { x: 200, y: 525 }],
             color: 'yellow',
-            bounce: 0.95
+            bounce: 1.05
           },
-          // 中央偏左紅色菱形
+          // 中央偏左高速上下巡邏紅色菱形
           {
-            pts: [{ x: 350, y: 270 }, { x: 390, y: 315 }, { x: 350, y: 360 }, { x: 310, y: 315 }],
+            pts: [{ x: 345, y: 270 }, { x: 385, y: 315 }, { x: 345, y: 360 }, { x: 305, y: 315 }],
             color: 'red',
-            bounce: 1.08
+            bounce: 1.25,
+            moveX: 0,
+            moveY: 55,
+            speed: 0.0032
           },
-          // 中央偏右紫色菱形
+          // 中央偏右高速反向巡邏紫色菱形
           {
-            pts: [{ x: 645, y: 270 }, { x: 685, y: 315 }, { x: 645, y: 360 }, { x: 605, y: 315 }],
+            pts: [{ x: 650, y: 270 }, { x: 690, y: 315 }, { x: 650, y: 360 }, { x: 610, y: 315 }],
             color: 'purple',
-            bounce: 1.08
+            bounce: 1.25,
+            moveX: 0,
+            moveY: -55,
+            speed: 0.0032
           },
-          // 右上黃色倒三角形（終點守門員）
+          // 右上黃色倒三角形（終點守門員，左右微幅擺動）
           {
-            pts: [{ x: 655, y: 95 }, { x: 735, y: 95 }, { x: 695, y: 165 }],
+            pts: [{ x: 660, y: 92 }, { x: 736, y: 92 }, { x: 698, y: 162 }],
             color: 'yellow',
-            bounce: 0.98
+            bounce: 1.15,
+            moveX: 28,
+            moveY: 0,
+            speed: 0.0028
           }
         ],
-        // 【點（高彈性同心圓點）】
         circles: [
-          { x: 115, y: 130, r: 22, color: 'yellow', bounce: 1.35 },
-          { x: 295, y: 185, r: 20, color: 'blue', bounce: 1.4 },
-          { x: 500, y: 320, r: 23, color: 'red', bounce: 1.45 },
-          { x: 695, y: 455, r: 20, color: 'purple', bounce: 1.4 },
-          { x: 880, y: 515, r: 22, color: 'yellow', bounce: 1.35 }
+          { x: 115, y: 130, r: 22, color: 'yellow', bounce: 1.45 },
+          { x: 295, y: 185, r: 21, color: 'blue', bounce: 1.5 },
+          { x: 500, y: 320, r: 24, color: 'red', bounce: 1.55 },
+          { x: 695, y: 455, r: 21, color: 'purple', bounce: 1.5 },
+          { x: 880, y: 515, r: 22, color: 'yellow', bounce: 1.45 }
         ],
         boosters: [
-          { x: 120, y: 310, r: 20, vx: 5.8, vy: -3.5, label: '↗' },
-          { x: 500, y: 530, r: 20, vx: 6.2, vy: -2.0, label: '→' }
+          { x: 118, y: 310, r: 19, vx: 6.2, vy: -3.8, label: '↗' },
+          { x: 500, y: 470, r: 19, vx: 6.5, vy: -2.2, label: '→' }
         ],
-        // 進階關卡：更多戰略黑洞陷阱，考驗精準控球
+        // 7 個高壓黑洞陷阱陣列
         traps: [
-          { x: 195, y: 125, r: 16 },
-          { x: 385, y: 525, r: 16 },
-          { x: 500, y: 195, r: 15 },
-          { x: 615, y: 135, r: 16 },
-          { x: 855, y: 325, r: 16 }
+          { x: 192, y: 120, r: 17 },
+          { x: 375, y: 530, r: 17 },
+          { x: 500, y: 195, r: 16 },
+          { x: 612, y: 132, r: 17 },
+          { x: 855, y: 330, r: 17 },
+          { x: 785, y: 525, r: 16 },
+          { x: 885, y: 210, r: 15 }
         ]
       }
     ];
@@ -904,7 +921,7 @@
       isPlaying = false;
       syncLevelChips(currentLevelIdx);
       document.getElementById('modal-title').textContent = '選擇立體書章節（全 8 章）';
-      document.getElementById('modal-desc').innerHTML = '第 7 章整合<strong>點、線、面、圓弧、曲線、三角形、正方形、矩形、菱形</strong>；第 8 章為高難度包浩斯終極迷宮！';
+      document.getElementById('modal-desc').innerHTML = '第 7 章整合<strong>點、線、面、圓弧、曲線、三角形、正方形、矩形、菱形</strong>與巡邏菱形；第 8 章為高難度包浩斯終極迷宮！';
       startBtn.textContent = `開始挑戰：${LEVELS[currentLevelIdx].title}`;
       overlay.style.display = 'flex';
     });
@@ -974,6 +991,28 @@
       rippleEffects.push({ x, y, r: 10, alpha: 0.9, color });
     }
 
+    // 動態更新巡邏多邊形（菱形、三角形）的即時座標與碰撞邊
+    function updateDynamicPolygons(lv, now) {
+      if (!lv.polyObjs) return;
+      const t = now - startTime;
+      for (const poly of lv.polyObjs) {
+        if (poly.moveX || poly.moveY) {
+          const phase = Math.sin(t * (poly.speed || 0.002));
+          const cx = poly.baseCx + (poly.moveX || 0) * phase;
+          const cy = poly.baseCy + (poly.moveY || 0) * phase;
+          poly.pts = poly.relPts.map(rp => ({ x: cx + rp.dx, y: cy + rp.dy }));
+          for (let i = 0; i < poly.pts.length; i++) {
+            const p1 = poly.pts[i];
+            const p2 = poly.pts[(i + 1) % poly.pts.length];
+            poly.edges[i].x1 = p1.x;
+            poly.edges[i].y1 = p1.y;
+            poly.edges[i].x2 = p2.x;
+            poly.edges[i].y2 = p2.y;
+          }
+        }
+      }
+    }
+
     // 膠囊線段與彈珠碰撞（用於圓弧、S型波浪曲線、多邊形邊緣）
     function collideCapsuleSegment(seg) {
       const vx = seg.x2 - seg.x1;
@@ -1011,9 +1050,10 @@
     function updatePhysics() {
       if (!isPlaying) return;
 
+      const now = performance.now();
       if (boostCooldown > 0) boostCooldown--;
 
-      const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+      const elapsed = ((now - startTime) / 1000).toFixed(1);
       document.getElementById('timer-label').textContent = `${elapsed}s`;
 
       let gx = 0, gy = 0;
@@ -1048,14 +1088,17 @@
       gx = Math.max(-1.2, Math.min(1.2, gx));
       gy = Math.max(-1.2, Math.min(1.2, gy));
 
-      const accel = 0.55;
-      ball.vx = (ball.vx + gx * accel) * 0.982;
-      ball.vy = (ball.vy + gy * accel) * 0.982;
+      // 第 7、8 章提高重力靈敏度與慣性速度，讓控球更具挑戰性
+      const accel = (currentLevelIdx >= 6) ? (currentLevelIdx === 7 ? 0.64 : 0.60) : 0.55;
+      const friction = (currentLevelIdx >= 6) ? 0.986 : 0.982;
+      ball.vx = (ball.vx + gx * accel) * friction;
+      ball.vy = (ball.vy + gy * accel) * friction;
 
       ball.x += ball.vx;
       ball.y += ball.vy;
 
       const lv = LEVELS[currentLevelIdx];
+      updateDynamicPolygons(lv, now);
 
       // 1. 書本外框碰撞
       if (ball.x - ball.r < BOOK.left) {
@@ -1169,10 +1212,11 @@
         }
       }
 
-      // 8. 黑色陷阱洞口檢測
+      // 8. 黑色陷阱洞口檢測（第 7、8 章提升引力吸附判定半徑，更需小心閃避）
+      const trapRatio = (currentLevelIdx >= 6) ? 0.94 : 0.85;
       for (const t of lv.traps) {
         const dist = Math.hypot(ball.x - t.x, ball.y - t.y);
-        if (dist < t.r * 0.85) {
+        if (dist < t.r * trapRatio) {
           AudioEngine.playHit('red', 5);
           loadLevel(currentLevelIdx);
           return;
@@ -1273,13 +1317,19 @@
         }
       }
 
-      // 黑色陷阱洞
+      // 黑色陷阱洞（第 7、8 章加上危險暗紅警戒外圈）
       for (const t of lv.traps) {
+        if (currentLevelIdx >= 6) {
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.15)';
+          ctx.beginPath();
+          ctx.arc(t.x, t.y, t.r + 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
         ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = '#64748b';
+        ctx.strokeStyle = currentLevelIdx >= 6 ? '#ef4444' : '#64748b';
         ctx.lineWidth = 2;
         ctx.stroke();
       }
@@ -1311,7 +1361,6 @@
         ctx.roundRect(w.x, w.y, w.w, w.h, 6);
         ctx.fill();
 
-        // 若為正方形色塊，在內部畫上包浩斯雙層幾何裝飾框
         if (Math.abs(w.w - w.h) <= 4 && w.w >= 40) {
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
           ctx.lineWidth = 2.5;
@@ -1323,13 +1372,23 @@
         ctx.stroke();
       }
 
-      // 繪製三角形與菱形立體面狀零件
+      // 繪製三角形與菱形立體面狀零件（含巡邏軌道虛線）
       if (lv.polyObjs) {
         for (const poly of lv.polyObjs) {
           ctx.save();
-          ctx.lineJoin = 'round';
+          // 若為動態巡邏幾何，畫出淡淡的巡邏軌道參考線
+          if (poly.moveX || poly.moveY) {
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(poly.baseCx - (poly.moveX || 0), poly.baseCy - (poly.moveY || 0));
+            ctx.lineTo(poly.baseCx + (poly.moveX || 0), poly.baseCy + (poly.moveY || 0));
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
 
-          // 2.5D 投影
+          ctx.lineJoin = 'round';
           ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
           ctx.beginPath();
           poly.pts.forEach((pt, idx) => {
@@ -1339,7 +1398,6 @@
           ctx.closePath();
           ctx.fill();
 
-          // 多邊形本體
           ctx.fillStyle = getColorHex(poly.color);
           ctx.beginPath();
           poly.pts.forEach((pt, idx) => {
@@ -1349,12 +1407,10 @@
           ctx.closePath();
           ctx.fill();
 
-          // 高光外框
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
           ctx.lineWidth = 2.5;
           ctx.stroke();
 
-          // 中心藝術圓點裝飾
           const cx = poly.pts.reduce((s, p) => s + p.x, 0) / poly.pts.length;
           const cy = poly.pts.reduce((s, p) => s + p.y, 0) / poly.pts.length;
           ctx.fillStyle = '#fdf8ee';
@@ -1399,7 +1455,6 @@
           ctx.save();
           ctx.lineCap = 'round';
 
-          // 投影
           ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
           ctx.lineWidth = c.thickness || 16;
           ctx.beginPath();
@@ -1407,7 +1462,6 @@
           ctx.bezierCurveTo(c.p1.x + 5, c.p1.y + 6, c.p2.x + 5, c.p2.y + 6, c.p3.x + 5, c.p3.y + 6);
           ctx.stroke();
 
-          // 曲線主體
           ctx.strokeStyle = getColorHex(c.color);
           ctx.lineWidth = c.thickness || 16;
           ctx.beginPath();
@@ -1415,7 +1469,6 @@
           ctx.bezierCurveTo(c.p1.x, c.p1.y, c.p2.x, c.p2.y, c.p3.x, c.p3.y);
           ctx.stroke();
 
-          // 曲線流光中線
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
           ctx.lineWidth = 2.5;
           ctx.beginPath();
