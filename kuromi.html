@@ -584,8 +584,8 @@
             <div class="guide-cards">
                 <div class="guide-card-item">💎 <b>紫水晶 / 荊棘 / 大釜</b>：跳躍閃避（支援二段跳）</div>
                 <div class="guide-card-item">🦇 <b>魔法蝙蝠 / 幽靈燭</b>：第2關登場，按住下蹲閃避</div>
-                <div class="guide-card-item">💖 <b>粉紅愛心寶石</b>：收集獲得 <span class="pill-gold">+50 分</span></div>
-                <div class="guide-card-item">👑 <b>黃金魔法皇冠</b>：<span class="pill-gold">+100 分</span> + 5秒無敵衝撞護盾！</div>
+                <div class="guide-card-item">💖 <b>粉紅愛心 / 👑 皇冠</b>：初始 <span class="pill-gold">3顆愛心</span>，吃愛心回血+50、皇冠 <span class="pill-gold">+100</span> + 5秒無敵</div>
+                <div class="guide-card-item">😈 <b>5,000分大魔王登場</b>：收集 <span class="pill-gold">⭐ 星光魔法彈</span> 自動發射反擊！</div>
             </div>
             <div class="action-row">
                 <button type="button" id="startBtn" class="btn-primary-pixel">▶ 開始冒險</button>
@@ -929,335 +929,41 @@ class KuromiMidiAudioEngine {
             this.beep(f, f * 0.9, 0.17, 'sawtooth', 0.085, i * 0.12);
         });
     }
+
+    playBossAlert() {
+        [220, 207.65, 196, 185, 146.83].forEach((f, i) => {
+            this.beep(f, f * 0.96, 0.18, 'sawtooth', 0.095, i * 0.11);
+        });
+    }
+
+    playStarShot() {
+        this.beep(780, 1480, 0.12, 'square', 0.08, 0);
+        this.beep(1180, 1760, 0.11, 'triangle', 0.07, 0.04);
+    }
+
+    playBossHit() {
+        this.beep(220, 65, 0.2, 'sawtooth', 0.1, 0);
+        this.beep(150, 45, 0.22, 'square', 0.09, 0.04);
+    }
+
+    playBossDefeat() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            this.beep(f, f, 0.16, 'square', 0.095, i * 0.08);
+        });
+    }
+
+    playHurt() {
+        this.beep(280, 110, 0.16, 'sawtooth', 0.09, 0);
+        this.beep(190, 85, 0.18, 'square', 0.08, 0.06);
+    }
 }
 
 const audio = new KuromiMidiAudioEngine();
-
-// ----------------------------------------------------------------------------
-// 2. 離屏像素精靈圖預快取系統 (Offscreen Sprite Baking)
-// ----------------------------------------------------------------------------
-function bakePixelArt(matrix, palette, scale = 3) {
-    const h = matrix.length;
-    const w = matrix[0].length;
-    const off = document.createElement('canvas');
-    off.width = w * scale;
-    off.height = h * scale;
-    const octx = off.getContext('2d');
-    octx.imageSmoothingEnabled = false;
-    for (let y = 0; y < h; y++) {
-        const row = matrix[y];
-        for (let x = 0; x < w; x++) {
-            const ch = row[x];
-            if (ch !== '.' && palette[ch]) {
-                octx.fillStyle = palette[ch];
-                octx.fillRect(x * scale, y * scale, scale, scale);
-            }
-        }
-    }
-    return off;
-}
-
-const PALETTE = {
-    'B': '#16121c',
-    'D': '#2c2338',
-    'W': '#ffffff',
-    'P': '#ff69b4',
-    'H': '#ff1493',
-    'E': '#1a1025',
-    'C': '#9b59b6',
-    'L': '#e056fd',
-    'R': '#eb4d4b',
-    'F': '#ff7979',
-    'G': '#2ecc71',
-    'Y': '#ffd700',
-    'O': '#f39c12',
-    'S': '#7ed6df',
-    'M': '#6c5ce7'
+// ... existing code ... -->
+    floatPhase: 0,
+    attackTimer: 2.0,
+    hitFlashTimer: 0
 };
-
-const KUROMI_RUN_1 = [
-    '..PP............PP..',
-    '.PPPP..........PPPP.',
-    '.BBBB..........BBBB.',
-    '..BBBB........BBBB..',
-    '..BBBBB......BBBBB..',
-    '...BBBBBBBBBBBBBB...',
-    '..BBBBBBBBBBBBBBBB..',
-    '..BBBBBBPPPPBBBBBB..',
-    '.BBBBBBPPPPPPBBBBBB.',
-    '.BBBBBBBPPPPBBBBBBB.',
-    '.BBBBWWWWWWWWWWBBBB.',
-    '.BBBWWEEWWWWEEWWBBB.',
-    '.BBBWWEEWWWWEEWWBBB.',
-    '.BBBBWWWWPPWWWWBBBB.',
-    '..BBBBWWWWWWWWBBBB..',
-    '...WWBBBBBBBBBBWW...',
-    '..BBBBBBBBBBBBBBBB..',
-    '.PP.BBBBBBBBBBBB.PP.',
-    '....BBBB....BBBB....',
-    '...BBBB......BBBB...',
-    '..BBBB........BBBB..',
-    '....................'
-];
-
-const KUROMI_RUN_2 = [
-    '.PP..............PP.',
-    'PPPP............PPPP',
-    'BBBB............BBBB',
-    '.BBBB..........BBBB.',
-    '.BBBBBB......BBBBBB.',
-    '...BBBBBBBBBBBBBB...',
-    '..BBBBBBBBBBBBBBBB..',
-    '..BBBBBBPPPPBBBBBB..',
-    '.BBBBBBPPPPPPBBBBBB.',
-    '.BBBBBBBPPPPBBBBBBB.',
-    '.BBBBWWWWWWWWWWBBBB.',
-    '.BBBWWEEWWWWEEWWBBB.',
-    '.BBBWWEEWWWWEEWWBBB.',
-    '.BBBBWWWWPPWWWWBBBB.',
-    '..BBBBWWWWWWWWBBBB..',
-    '...WWBBBBBBBBBBWW...',
-    '..BBBBBBBBBBBBBBBB..',
-    '...BBBBBBBBBBBBBB...',
-    '.....BBBB..BBBB.....',
-    '......BBBBBBBB......',
-    '.....BBBB..BBBB.....',
-    '....................'
-];
-
-const KUROMI_JUMP = [
-    '...PP..........PP...',
-    '..PPPP........PPPP..',
-    '..BBBB........BBBB..',
-    '...BBBB......BBBB...',
-    '...BBBBB....BBBBB...',
-    '...BBBBBBBBBBBBBB...',
-    '..BBBBBBBBBBBBBBBB..',
-    '..BBBBBBPPPPBBBBBB..',
-    '.BBBBBBPPPPPPBBBBBB.',
-    '.BBBBBBBPPPPBBBBBBB.',
-    '.BBBBWWWWWWWWWWBBBB.',
-    '.BBBWWEEWWWWEEWWBBB.',
-    '.BBBWWEEWWWWEEWWBBB.',
-    '.BBBBWWWWPPWWWWBBBB.',
-    '..BBBBWWWWWWWWBBBB..',
-    '.PPWWBBBBBBBBBBWWPP.',
-    '..BBBBBBBBBBBBBBBB..',
-    '...BBBBBBBBBBBBBB...',
-    '..BBBB........BBBB..',
-    '.BBBB..........BBBB.',
-    '....................',
-    '....................'
-];
-
-const KUROMI_DUCK = [
-    '......................',
-    'PP..................PP',
-    'BBBB..BBBBBBBBBB..BBBB',
-    '.BBBBBBBBPPPPBBBBBBBB.',
-    '..BBBBBBPPPPPPBBBBBB..',
-    '..BBBBWWWWWWWWWWBBBB..',
-    '.BBBBWWEEWWWWEEWWBBBB.',
-    '.BBBBWWWWPPWWWWWWBBBB.',
-    '..WWBBBBBBBBBBBBBBWW..',
-    '.BBBBBBBBBBBBBBBBBBBB.',
-    'PP.BBBBBBBBBBBBBBBB.PP',
-    '....BBBB......BBBB....',
-    '......................',
-    '......................'
-];
-
-const SPRITE_CRYSTAL = [
-    '.......LL.......',
-    '......LCCL......',
-    '.....LCCCCL.....',
-    '....LCCCCCCL....',
-    '...LCCCCCCCCL...',
-    '..LLCCCCCCCCLL..',
-    '.LCCLCCCCCCLCCL.',
-    'LCCCCLCCCCLCCCCL',
-    'LCCCCLCCCCLCCCCL',
-    'LCCCCLCCCCLCCCCL',
-    'LCCCCLCCCCLCCCCL',
-    'LCCCCLCCCCLCCCCL',
-    'CCCCCCCCCCCCCCCC',
-    'CCCCCCCCCCCCCCCC',
-    'BBBBBBBBBBBBBBBB',
-    'BBBBBBBBBBBBBBBB'
-];
-
-const SPRITE_THORN = [
-    '....HH......HH....',
-    '...HPPH....HPPH...',
-    '....HH......HH....',
-    '...GGGG....GGGG...',
-    '..GGBBGG..GGBBGG..',
-    '.GGBBBBGGGGGBBBBG.',
-    'GGBBBBBBBBBBBBBBBG',
-    '.GGBBBBBBBBBBBBBG.',
-    'GGBBBBBBBBBBBBBBBG',
-    '.GGBBBBBBBBBBBBBG.',
-    'BBBBBBBBBBBBBBBBBB',
-    'BBBBBBBBBBBBBBBBBB'
-];
-
-const SPRITE_CAULDRON = [
-    '....GG....GG....',
-    '.....GG..GG.....',
-    '....GGGGGGGG....',
-    '..BBBBBBBBBBBB..',
-    '.BBBBBBBBBBBBBB.',
-    'BBBBBBPPPPBBBBBB',
-    'BBBBBBBBBBBBBBBB',
-    'BBBBBBBBBBBBBBBB',
-    'BBBBBBBBBBBBBBBB',
-    '.BBBBBBBBBBBBBB.',
-    '..BBBBBBBBBBBB..',
-    '...BBB....BBB...',
-    '..BBBB....BBBB..'
-];
-
-const SPRITE_BAT_1 = [
-    'MM..............MM',
-    'MMMM..........MMMM',
-    'MMMMMM.BBBB.MMMMMM',
-    '.MMMMBBBBBBBBMMMM.',
-    '..MMBBEEBBEEBBMM..',
-    '....BBBBPPBBBB....',
-    '.....BBBBBBBB.....',
-    '......BB..BB......'
-];
-
-const SPRITE_BAT_2 = [
-    '..................',
-    '......BBBBBB......',
-    '.....BBBBBBBB.....',
-    '...MMBBEEBBEEBBMM.',
-    '.MMMMBBBBPPBBBBMMM',
-    'MMMMM.BBBBBBBB.MMM',
-    'MM......BB..BB..MM',
-    '..................'
-];
-
-const SPRITE_CANDLE = [
-    '......YY......',
-    '.....YYYY.....',
-    '.....YOOY.....',
-    '......BB......',
-    '....WWWWWW....',
-    '...WWWWWWWW...',
-    '...WWEEWWEE...',
-    '...WWWWWWWW...',
-    '...WWWWPPWW...',
-    '....WWWWWW....',
-    '.....WWWW.....',
-    '......WW......'
-];
-
-const SPRITE_HEART = [
-    '..HHH....HHH..',
-    '.HPPPH..HPPPH.',
-    'HWWWWPHHPPPPPH',
-    'HWWPPPPPPPPPPH',
-    'HPPPPPPPPPPPPH',
-    '.HPPPPPPPPPPH.',
-    '..HPPPPPPPPH..',
-    '...HPPPPPPH...',
-    '....HPPPPH....',
-    '.....HPPH.....',
-    '......HH......'
-];
-
-const SPRITE_CROWN = [
-    '.YY....YY....YY.',
-    'YYYY..YYYY..YYYY',
-    'YYYYYYYYYYYYYYYY',
-    'YYPPYYYYYYYYPPYY',
-    'YYYYYYHHHHYYYYYY',
-    'YYYYYYYYYYYYYYYY',
-    'OOOOOOOOOOOOOOOO',
-    'YYYYYYYYYYYYYYYY',
-    'OOOOOOOOOOOOOOOO'
-];
-
-const SPRITES = {
-    kuromiRun1: bakePixelArt(KUROMI_RUN_1, PALETTE, 3),
-    kuromiRun2: bakePixelArt(KUROMI_RUN_2, PALETTE, 3),
-    kuromiJump: bakePixelArt(KUROMI_JUMP, PALETTE, 3),
-    kuromiDuck: bakePixelArt(KUROMI_DUCK, PALETTE, 3),
-    crystal: bakePixelArt(SPRITE_CRYSTAL, PALETTE, 3),
-    thorn: bakePixelArt(SPRITE_THORN, PALETTE, 3),
-    cauldron: bakePixelArt(SPRITE_CAULDRON, PALETTE, 3),
-    bat1: bakePixelArt(SPRITE_BAT_1, PALETTE, 3),
-    bat2: bakePixelArt(SPRITE_BAT_2, PALETTE, 3),
-    candle: bakePixelArt(SPRITE_CANDLE, PALETTE, 3),
-    heart: bakePixelArt(SPRITE_HEART, PALETTE, 3),
-    crown: bakePixelArt(SPRITE_CROWN, PALETTE, 3)
-};
-
-// ----------------------------------------------------------------------------
-// 3. 遊戲核心狀態與關卡主題設定
-// ----------------------------------------------------------------------------
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-ctx.imageSmoothingEnabled = false;
-
-const LOGIC_W = 960;
-const LOGIC_H = 420;
-const GROUND_Y = 352;
-
-const STAGE_THEMES = [
-    {
-        name: 'Lv.1 黃昏哥德花園',
-        skyTop: '#1b102c',
-        skyBottom: '#4a2159',
-        moonColor: '#ffeaa7',
-        hillColor: '#2a163d',
-        groundTop: '#ff69b4',
-        groundBody: '#1e1229',
-        tileAccent: '#8e44ad'
-    },
-    {
-        name: 'Lv.2 星光魔法森林',
-        skyTop: '#0d1b36',
-        skyBottom: '#233b6e',
-        moonColor: '#a29bfe',
-        hillColor: '#152647',
-        groundTop: '#7ed6df',
-        groundBody: '#131d33',
-        tileAccent: '#4834d4'
-    },
-    {
-        name: 'Lv.3 夢幻水晶洞窟',
-        skyTop: '#240b2c',
-        skyBottom: '#6c1d5f',
-        moonColor: '#ff9ff3',
-        hillColor: '#3b1145',
-        groundTop: '#e056fd',
-        groundBody: '#210c29',
-        tileAccent: '#be2edd'
-    },
-    {
-        name: 'Lv.4 無盡狂熱派對',
-        skyTop: '#190a1e',
-        skyBottom: '#5c1638',
-        moonColor: '#ffd700',
-        hillColor: '#330f26',
-        groundTop: '#ffd700',
-        groundBody: '#1c0d1f',
-        tileAccent: '#ff1493'
-    }
-];
-
-let gameState = 'START';
-let score = 0;
-let highScore = Number(localStorage.getItem('kuromi_star_hi') || 0);
-let stage = 1;
-let baseSpeed = 420;
-let currentSpeed = 420;
-let distanceTraveled = 0;
-let stageBannerTimer = 0;
-let screenShakeTimer = 0;
 
 const stars = Array.from({ length: 36 }, (_, i) => ({
     x: (i * 73) % LOGIC_W,
@@ -1285,6 +991,9 @@ const player = {
     jumpCount: 0,
     maxJumps: 2,
     isDucking: false,
+    hp: 3,
+    maxHp: 3,
+    hurtTimer: 0,
     invincibleTimer: 0,
     animTimer: 0,
     animFrame: 0,
@@ -1297,6 +1006,9 @@ const player = {
         this.y = GROUND_Y - this.h;
         this.vy = 0;
         this.jumpCount = 0;
+        this.hp = 3;
+        this.maxHp = 3;
+        this.hurtTimer = 0;
         this.invincibleTimer = 0;
         this.animTimer = 0;
         this.animFrame = 0;
@@ -1341,6 +1053,9 @@ const player = {
         if (this.invincibleTimer > 0) {
             this.invincibleTimer = Math.max(0, this.invincibleTimer - dt);
         }
+        if (this.hurtTimer > 0) {
+            this.hurtTimer = Math.max(0, this.hurtTimer - dt);
+        }
 
         this.vy += this.gravity * dt;
         this.y += this.vy * dt;
@@ -1371,6 +1086,11 @@ const player = {
         const drawX = Math.round(this.x);
         const drawY = Math.round(this.y);
 
+        // 受傷無敵期間閃爍提示
+        if (this.hurtTimer > 0 && Math.floor(this.hurtTimer * 16) % 2 === 0) {
+            return;
+        }
+
         if (this.invincibleTimer > 0) {
             const blink = this.invincibleTimer < 1.2 && Math.floor(this.invincibleTimer * 12) % 2 === 0;
             if (!blink) {
@@ -1398,6 +1118,23 @@ const player = {
         ctx.drawImage(sprite, drawX, drawY);
     }
 };
+
+function takePlayerDamage(hitX, hitY) {
+    if (player.hurtTimer > 0) return false;
+    player.hp = Math.max(0, player.hp - 1);
+    screenShakeTimer = 0.28;
+    spawnParticles(hitX, hitY, '#ff4757', 22);
+
+    if (player.hp <= 0) {
+        triggerGameOver();
+        return true;
+    }
+
+    player.hurtTimer = 1.5;
+    audio.playHurt();
+    spawnFloatingText(player.x + 25, player.y - 14, `💔 愛心 -1 (剩 ${player.hp} 顆)`, '#ff7675');
+    return false;
+}
 
 // ----------------------------------------------------------------------------
 // 4. 障礙物、加分寶石與粒子特效系統
@@ -1434,6 +1171,36 @@ function spawnFloatingText(x, y, text, color = '#ffd700') {
 }
 
 function spawnNextEntity() {
+    // 大魔王戰期間：專注生成「⭐ 星光魔法彈」與少量愛心/皇冠供玩家反擊魔王
+    if (boss.active) {
+        const isStarOrb = Math.random() < 0.78;
+        if (isStarOrb) {
+            const highPos = Math.random() < 0.5;
+            entities.push({
+                kind: 'starOrb',
+                isBonus: true,
+                x: LOGIC_W + 30,
+                y: highPos ? GROUND_Y - 135 : GROUND_Y - 62,
+                w: 42,
+                h: 36,
+                bobPhase: Math.random() * Math.PI * 2
+            });
+        } else {
+            const isCrown = Math.random() < 0.35;
+            entities.push({
+                kind: isCrown ? 'crown' : 'heart',
+                isBonus: true,
+                x: LOGIC_W + 30,
+                y: GROUND_Y - 115,
+                w: isCrown ? 48 : 42,
+                h: 39,
+                bobPhase: Math.random() * Math.PI * 2
+            });
+        }
+        spawnCooldown = 0.85 + Math.random() * 0.45;
+        return;
+    }
+
     const roll = Math.random();
 
     if (roll < 0.26) {
@@ -1509,106 +1276,159 @@ function resetGame() {
     entities = [];
     particles = [];
     floatingTexts = [];
+    bossShots = [];
+    nextBossScore = BOSS_SCORE_STEP;
+    bossCount = 0;
+    boss.active = false;
+    boss.hp = 0;
+    boss.x = LOGIC_W + 140;
     spawnCooldown = 0.85;
     player.reset();
 }
 
-function update(dt) {
-    const worldSpeed = gameState === 'PLAYING' ? currentSpeed : 95;
-    distanceTraveled += worldSpeed * dt;
+function triggerBossEncounter() {
+    bossCount++;
+    boss.active = true;
+    boss.maxHp = 100 + (bossCount - 1) * 40;
+    boss.hp = boss.maxHp;
+    boss.x = LOGIC_W + 140;
+    boss.y = 160;
+    boss.attackTimer = 1.9;
+    boss.hitFlashTimer = 0;
+    nextBossScore += BOSS_SCORE_STEP;
 
-    for (const s of stars) {
-        s.x -= worldSpeed * s.speedFactor * dt;
-        s.phase += dt * 3;
-        if (s.x < -10) s.x = LOGIC_W + 10;
+    // 清除一般障礙物，轉換為專注對決的魔王戰場
+    entities = entities.filter((e) => e.isBonus);
+    spawnCooldown = 0.55;
+    screenShakeTimer = 0.45;
+    audio.playBossAlert();
+    spawnFloatingText(LOGIC_W / 2, 130, `⚠️ 警告！${boss.name} 降臨！收集 ⭐ 反擊！`, '#ff4757');
+}
+
+function fireKuromiStarShot() {
+    bossShots.push({
+        fromPlayer: true,
+        kind: 'starBeam',
+        x: player.x + player.w,
+        y: player.y + player.h * 0.45,
+        vx: 760,
+        vy: 0,
+        w: 34,
+        h: 22,
+        damage: 20
+    });
+    audio.playStarShot();
+}
+
+function updateBoss(dt) {
+    if (!boss.active) return;
+
+    // 平滑進場到右側懸浮位置
+    boss.x += (boss.targetX - boss.x) * Math.min(1, dt * 3.2);
+    boss.floatPhase += dt * 3.1;
+    boss.y = 158 + Math.sin(boss.floatPhase) * 26;
+
+    if (boss.hitFlashTimer > 0) {
+        boss.hitFlashTimer = Math.max(0, boss.hitFlashTimer - dt);
     }
 
-    for (const c of clouds) {
-        c.x -= worldSpeed * 0.22 * dt;
-        if (c.x + c.w < -20) c.x = LOGIC_W + 40;
-    }
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += 520 * dt;
-        p.life -= dt;
-        if (p.life <= 0) particles.splice(i, 1);
-    }
-
-    for (let i = floatingTexts.length - 1; i >= 0; i--) {
-        const ft = floatingTexts[i];
-        ft.y -= 55 * dt;
-        ft.life -= dt;
-        if (ft.life <= 0) floatingTexts.splice(i, 1);
-    }
-
-    if (screenShakeTimer > 0) {
-        screenShakeTimer = Math.max(0, screenShakeTimer - dt);
-    }
-
-    if (gameState !== 'PLAYING') {
-        player.animTimer += dt * 0.7;
-        if (player.animTimer >= 0.25) {
-            player.animTimer = 0;
-            player.animFrame = (player.animFrame + 1) % 2;
+    // 魔王定期發射兩種可閃避的魔法攻擊（貼地暗黑烈焰波：跳躍閃避；高空幽靈火球：下蹲閃避）
+    boss.attackTimer -= dt;
+    if (boss.attackTimer <= 0 && boss.x <= boss.targetX + 20) {
+        const isHighAttack = Math.random() < 0.48;
+        if (isHighAttack) {
+            bossShots.push({
+                fromPlayer: false,
+                kind: 'highOrb',
+                x: boss.x - 10,
+                y: GROUND_Y - 86,
+                vx: -450 - Math.min(120, bossCount * 20),
+                vy: 0,
+                w: 38,
+                h: 34
+            });
+        } else {
+            bossShots.push({
+                fromPlayer: false,
+                kind: 'lowWave',
+                x: boss.x - 10,
+                y: GROUND_Y - 38,
+                vx: -470 - Math.min(120, bossCount * 20),
+                vy: 0,
+                w: 44,
+                h: 38
+            });
         }
-        return;
+        boss.attackTimer = Math.max(1.25, 2.05 - bossCount * 0.12);
     }
 
-    score += dt * 24 * (1 + (stage - 1) * 0.15);
-    const newStage = Math.floor(score / 500) + 1;
-    if (newStage > stage) {
-        stage = newStage;
-        stageBannerTimer = 2.4;
-        audio.playStageUp();
-        spawnParticles(player.x + 28, player.y + 20, '#ffd700', 18);
-    }
-
-    if (stageBannerTimer > 0) {
-        stageBannerTimer = Math.max(0, stageBannerTimer - dt);
-    }
-
-    currentSpeed = Math.min(880, baseSpeed + (stage - 1) * 58 + (score % 500) * 0.08);
-
-    player.update(dt);
-
-    spawnCooldown -= dt;
-    if (spawnCooldown <= 0) {
-        spawnNextEntity();
-    }
-
+    // 更新玩家星光反擊彈與魔王攻擊彈
     const pBox = player.getHitbox();
+    for (let i = bossShots.length - 1; i >= 0; i--) {
+        const shot = bossShots[i];
+        shot.x += shot.vx * dt;
+        shot.y += shot.vy * dt;
 
-    for (let i = entities.length - 1; i >= 0; i--) {
-        const ent = entities[i];
-        ent.x -= currentSpeed * dt;
+        if (shot.fromPlayer) {
+            const targetY = boss.y + boss.h * 0.45;
+            shot.y += (targetY - shot.y) * Math.min(1, dt * 8);
 
-        if (ent.isBonus) {
-            ent.bobPhase += dt * 5;
-        } else if (ent.kind === 'bat') {
-            ent.animTimer += dt;
-            if (ent.animTimer >= 0.14) {
-                ent.animTimer = 0;
-                ent.animFrame = (ent.animFrame + 1) % 2;
+            if (checkAABB(shot, boss)) {
+                boss.hp = Math.max(0, boss.hp - shot.damage);
+                boss.hitFlashTimer = 0.16;
+                screenShakeTimer = 0.18;
+                audio.playBossHit();
+                spawnParticles(boss.x + 35, boss.y + 45, '#ff69b4', 18);
+                spawnFloatingText(boss.x + 40, boss.y - 8, `-${shot.damage} 💥`, '#ffd700');
+                bossShots.splice(i, 1);
+
+                // 擊敗大魔王！
+                if (boss.hp <= 0) {
+                    boss.active = false;
+                    bossShots = [];
+                    const bonusScore = 1000 + (bossCount - 1) * 500;
+                    score += bonusScore;
+                    player.invincibleTimer = Math.max(player.invincibleTimer, 3.0);
+                    screenShakeTimer = 0.45;
+                    audio.playBossDefeat();
+                    spawnParticles(boss.x + 55, boss.y + 50, '#ffd700', 36);
+                    spawnFloatingText(boss.x + 20, boss.y, `👑 擊敗大魔王！+${bonusScore} 分！`, '#ffd700');
+                }
+                continue;
+            }
+        } else {
+            if (checkAABB(pBox, shot)) {
+                if (player.invincibleTimer > 0) {
+                    score += 40;
+                    audio.playSmash();
+                    spawnParticles(shot.x, shot.y, '#ffd700', 14);
+                    spawnFloatingText(shot.x, shot.y - 10, '護盾反彈 +40!', '#ffd700');
+                    bossShots.splice(i, 1);
+                    continue;
+                } else {
+                    bossShots.splice(i, 1);
+                    if (takePlayerDamage(player.x + 28, player.y + 30)) return;
+                    continue;
+                }
             }
         }
 
-        const eBox = {
-            x: ent.x + 6,
-            y: ent.y + 6 + (ent.isBonus ? Math.sin(ent.bobPhase) * 6 : 0),
-            w: ent.w - 12,
-            h: ent.h - 12
-        };
-
-        if (checkAABB(pBox, eBox)) {
-            if (ent.isBonus) {
-                if (ent.kind === 'heart') {
+        if (shot.x < -80 || shot.x > LOGIC_W + 80) {
+            bossShots.splice(i, 1);
+        }
+    }
+}
+// ... existing code ... -->
+                } else if (ent.kind === 'heart') {
                     score += 50;
                     audio.playGem();
                     spawnParticles(ent.x + 20, ent.y + 20, '#ff69b4', 14);
-                    spawnFloatingText(ent.x, ent.y - 10, '+50 💖', '#ff69b4');
+                    if (player.hp < player.maxHp) {
+                        player.hp++;
+                        spawnFloatingText(ent.x, ent.y - 10, '+50 💖 愛心回復!', '#ff69b4');
+                    } else {
+                        spawnFloatingText(ent.x, ent.y - 10, '+50 💖', '#ff69b4');
+                    }
                 } else if (ent.kind === 'crown') {
                     score += 100;
                     player.invincibleTimer = 5.0;
@@ -1628,10 +1448,9 @@ function update(dt) {
                     entities.splice(i, 1);
                     continue;
                 } else {
-                    screenShakeTimer = 0.3;
-                    spawnParticles(player.x + 28, player.y + 30, '#ff4757', 24);
-                    triggerGameOver();
-                    return;
+                    entities.splice(i, 1);
+                    if (takePlayerDamage(player.x + 28, player.y + 30)) return;
+                    continue;
                 }
             }
         }
@@ -1641,62 +1460,7 @@ function update(dt) {
         }
     }
 }
-
-function drawBackground(theme) {
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-    skyGrad.addColorStop(0, theme.skyTop);
-    skyGrad.addColorStop(1, theme.skyBottom);
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, LOGIC_W, GROUND_Y);
-
-    for (const s of stars) {
-        const alpha = 0.45 + 0.55 * Math.abs(Math.sin(s.phase));
-        ctx.fillStyle = `rgba(255, 250, 240, ${alpha.toFixed(2)})`;
-        ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
-    }
-
-    ctx.fillStyle = theme.moonColor;
-    ctx.beginPath();
-    ctx.arc(790, 82, 36, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = theme.skyTop;
-    ctx.beginPath();
-    ctx.arc(804, 74, 30, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
-    for (const c of clouds) {
-        const cx = Math.round(c.x);
-        const cy = Math.round(c.y);
-        ctx.fillRect(cx, cy, c.w, 14);
-        ctx.fillRect(cx + 12, cy - 10, c.w - 24, 10);
-    }
-
-    ctx.fillStyle = theme.hillColor;
-    const castleScroll = (distanceTraveled * 0.18) % 320;
-    for (let x = -castleScroll; x < LOGIC_W + 320; x += 320) {
-        const bx = Math.round(x);
-        ctx.fillRect(bx + 20, GROUND_Y - 75, 55, 75);
-        ctx.fillRect(bx + 35, GROUND_Y - 105, 25, 30);
-        ctx.fillRect(bx + 44, GROUND_Y - 125, 7, 20);
-        ctx.fillRect(bx + 140, GROUND_Y - 55, 95, 55);
-        ctx.fillRect(bx + 170, GROUND_Y - 82, 35, 27);
-    }
-
-    ctx.fillStyle = theme.groundBody;
-    ctx.fillRect(0, GROUND_Y, LOGIC_W, LOGIC_H - GROUND_Y);
-
-    ctx.fillStyle = theme.groundTop;
-    ctx.fillRect(0, GROUND_Y, LOGIC_W, 6);
-
-    ctx.fillStyle = theme.tileAccent;
-    const tileOffset = Math.round(distanceTraveled % 48);
-    for (let x = -tileOffset; x < LOGIC_W + 48; x += 48) {
-        ctx.fillRect(x, GROUND_Y + 14, 24, 6);
-        ctx.fillRect(x + 24, GROUND_Y + 30, 24, 6);
-    }
-}
-
+// ... existing code ... -->
 function drawHUD(theme) {
     ctx.fillStyle = 'rgba(17, 9, 24, 0.72)';
     ctx.fillRect(16, 14, 235, 38);
@@ -1709,15 +1473,30 @@ function drawHUD(theme) {
     ctx.textAlign = 'left';
     ctx.fillText(theme.name, 28, 39);
 
+    // 左上角 3 顆愛心血量顯示
+    ctx.fillStyle = 'rgba(17, 9, 24, 0.78)';
+    ctx.fillRect(16, 58, 152, 32);
+    ctx.strokeStyle = '#ff69b4';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(16, 58, 152, 32);
+
+    ctx.font = 'bold 18px "DotGothic16", monospace';
+    ctx.textAlign = 'left';
+    for (let i = 0; i < player.maxHp; i++) {
+        ctx.globalAlpha = i < player.hp ? 1.0 : 0.25;
+        ctx.fillText('❤️', 26 + i * 34, 81);
+    }
+    ctx.globalAlpha = 1.0;
+
     if (player.invincibleTimer > 0) {
         ctx.fillStyle = 'rgba(17, 9, 24, 0.8)';
-        ctx.fillRect(16, 60, 235, 22);
+        ctx.fillRect(16, 96, 235, 22);
         ctx.fillStyle = '#ffd700';
         const ratio = Math.min(1, player.invincibleTimer / 5.0);
-        ctx.fillRect(20, 64, Math.round(227 * ratio), 14);
+        ctx.fillRect(20, 100, Math.round(227 * ratio), 14);
         ctx.fillStyle = '#16121c';
         ctx.font = 'bold 12px "DotGothic16", monospace';
-        ctx.fillText(`👑 無敵護盾 ${player.invincibleTimer.toFixed(1)}s`, 26, 75);
+        ctx.fillText(`👑 無敵護盾 ${player.invincibleTimer.toFixed(1)}s`, 26, 111);
     }
 
     ctx.fillStyle = 'rgba(17, 9, 24, 0.72)';
@@ -1733,7 +1512,29 @@ function drawHUD(theme) {
     ctx.fillStyle = '#ffd700';
     ctx.fillText(`SCORE ${String(Math.floor(score)).padStart(5, '0')}`, LOGIC_W - 26, 39);
 
-    if (gameState === 'PLAYING' && stageBannerTimer > 0) {
+    // 大魔王專屬頂部 HP 血條
+    if (boss.active) {
+        const barW = 360;
+        const barX = LOGIC_W / 2 - barW / 2;
+        ctx.fillStyle = 'rgba(17, 9, 24, 0.88)';
+        ctx.fillRect(barX - 10, 58, barW + 20, 38);
+        ctx.strokeStyle = '#ff4757';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(barX - 10, 58, barW + 20, 38);
+
+        ctx.fillStyle = '#2c1226';
+        ctx.fillRect(barX, 74, barW, 14);
+        const hpRatio = Math.max(0, boss.hp / boss.maxHp);
+        ctx.fillStyle = hpRatio > 0.35 ? '#ff1493' : '#ff4757';
+        ctx.fillRect(barX, 74, Math.round(barW * hpRatio), 14);
+
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 13px "DotGothic16", monospace';
+        ctx.fillStyle = '#ffd700';
+        ctx.fillText(`😈 ${boss.name}  HP ${boss.hp} / ${boss.maxHp}（吃 ⭐ 發射反擊！）`, LOGIC_W / 2, 70);
+    }
+
+    if (gameState === 'PLAYING' && stageBannerTimer > 0 && !boss.active) {
         const alpha = Math.min(1, stageBannerTimer * 1.5);
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -1771,8 +1572,58 @@ function render() {
         else if (ent.kind === 'candle') spr = SPRITES.candle;
         else if (ent.kind === 'heart') spr = SPRITES.heart;
         else if (ent.kind === 'crown') spr = SPRITES.crown;
+        else if (ent.kind === 'starOrb') spr = SPRITES.starOrb;
 
         ctx.drawImage(spr, ex, ey);
+    }
+
+    // 繪製大魔王本體與發射的彈幕
+    if (boss.active) {
+        const bx = Math.round(boss.x);
+        const by = Math.round(boss.y);
+        ctx.save();
+        // 魔王暗紫魔法陣光環
+        ctx.strokeStyle = 'rgba(255, 20, 147, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(bx + boss.w / 2, by + boss.h / 2, 64 + Math.sin(boss.floatPhase * 2) * 5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (boss.hitFlashTimer > 0 && Math.floor(boss.hitFlashTimer * 30) % 2 === 0) {
+            ctx.filter = 'brightness(2.2)';
+        }
+        ctx.drawImage(SPRITES.boss, bx, by);
+        ctx.restore();
+    }
+
+    for (const shot of bossShots) {
+        const sx = Math.round(shot.x);
+        const sy = Math.round(shot.y);
+        if (shot.fromPlayer) {
+            // 酷洛米發射的粉金星光衝擊波
+            ctx.fillStyle = '#ffd700';
+            ctx.fillRect(sx, sy + 4, shot.w, shot.h - 8);
+            ctx.fillStyle = '#ff69b4';
+            ctx.fillRect(sx + 6, sy, shot.w - 8, shot.h);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(sx + 14, sy + 7, 14, 8);
+        } else if (shot.kind === 'highOrb') {
+            // 高空幽靈火球（按住下蹲閃避）
+            ctx.fillStyle = '#a55eea';
+            ctx.beginPath();
+            ctx.arc(sx + shot.w / 2, sy + shot.h / 2, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ff4757';
+            ctx.beginPath();
+            ctx.arc(sx + shot.w / 2, sy + shot.h / 2, 9, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            // 貼地暗黑烈焰波（跳躍閃避）
+            ctx.fillStyle = '#ff4757';
+            ctx.fillRect(sx + 4, sy + 6, shot.w - 8, shot.h - 6);
+            ctx.fillStyle = '#ffa502';
+            ctx.fillRect(sx + 10, sy + 14, shot.w - 20, shot.h - 14);
+        }
     }
 
     player.draw(ctx);
