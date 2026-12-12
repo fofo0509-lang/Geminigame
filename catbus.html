@@ -1,4 +1,3 @@
-<!-- Catbus Adventure v2 -->
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -19,6 +18,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      /* 護眼溫潤森林深綠背景，降低對比眩光 */
       background: #1a2c23;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
       color: #f4f1de;
@@ -51,6 +51,7 @@
       }
     }
 
+    /* 頂部狀態欄 */
     .top-bar {
       padding: 8px 14px;
       background: #1c2e25;
@@ -116,23 +117,15 @@
       border: 1.5px solid #c9a66b;
       background: #2d4639;
       color: #f6e3a1;
-      text-decoration: none;
       cursor: pointer;
       white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .pill-btn.home-btn {
-      background: #3d2b1a;
-      border-color: #deb878;
     }
 
     .pill-btn:active {
       transform: scale(0.96);
     }
 
+    /* 畫布舞台 */
     .stage-box {
       position: relative;
       flex: 1 1 auto;
@@ -148,6 +141,7 @@
       height: 100%;
     }
 
+    /* 遮罩層（開始 / 結束） */
     .overlay {
       position: absolute;
       inset: 0;
@@ -250,6 +244,7 @@
       box-shadow: 0 2px 0 #7a511b;
     }
 
+    /* 結算數據格 */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -349,6 +344,7 @@
       border: 1px solid #deb878;
     }
 
+    /* 底部雙控制大按鈕 */
     .bottom-deck {
       padding: 9px 12px;
       background: #1c2e25;
@@ -385,8 +381,10 @@
 <body>
 
   <div class="app-shell">
+    <!-- 頂部狀態列 -->
     <header class="top-bar">
       <div class="brand-group">
+        <!-- 龍貓公車迷你頭像 -->
         <svg width="34" height="34" viewBox="0 0 64 64" fill="none" style="flex-shrink:0;">
           <ellipse cx="32" cy="36" rx="25" ry="18" fill="#d98a2b" stroke="#4a2c11" stroke-width="2.5"/>
           <polygon points="14,22 18,8 26,20" fill="#d98a2b" stroke="#4a2c11" stroke-width="2.5"/>
@@ -404,16 +402,17 @@
       </div>
 
       <div class="hud-controls">
-        <a href="./index.html" class="pill-btn home-btn" title="回到遊戲大廳">🏠 大廳</a>
         <div id="hudLives" class="lives-badge" title="初始 3 條命，最高可累積至 5 條命">❤️❤️❤️</div>
         <button id="btnBgm" type="button" class="pill-btn">🎵 音樂: 開</button>
         <button id="btnSfx" type="button" class="pill-btn">🔊 音效: 開</button>
       </div>
     </header>
 
+    <!-- 中央遊戲畫布 -->
     <main class="stage-box" id="stageContainer">
       <canvas id="gameCanvas"></canvas>
 
+      <!-- 開始說明遮罩 -->
       <div id="startOverlay" class="overlay">
         <div class="modal-card">
           <div class="tag-pill">🌿 純淨護眼視野 • 靈活小巧龍貓公車 • 道具放大更清晰</div>
@@ -455,6 +454,7 @@
         </div>
       </div>
 
+      <!-- 遊戲結束結算遮罩 -->
       <div id="gameOverOverlay" class="overlay hidden">
         <div class="modal-card" style="max-width:460px;">
           <h2 class="modal-title" style="font-size:21px;">🌳 冒險告一段落 • 旅程結算 🚌</h2>
@@ -498,6 +498,7 @@
       </div>
     </main>
 
+    <!-- 底部操作按鈕 -->
     <footer class="bottom-deck">
       <button id="btnCrouch" type="button" class="wood-pad">
         <span>⬇</span>
@@ -511,6 +512,11 @@
   </div>
 
   <script>
+    /**
+     * =========================================================================
+     * 1. 輕量 Web Audio API 吉卜力療癒八音盒音樂與音效引擎
+     * =========================================================================
+     */
     class GhibliAudio {
       constructor() {
         this.ctx = null;
@@ -642,6 +648,11 @@
 
     const audio = new GhibliAudio();
 
+    /**
+     * =========================================================================
+     * 2. 遊戲核心狀態、護眼四時段主題與排行榜
+     * =========================================================================
+     */
     const STORAGE_KEY = 'catbus_ghibli_clean_v3';
 
     const TIME_THEMES = [
@@ -779,6 +790,12 @@
       }).join('');
     }
 
+    /**
+     * =========================================================================
+     * 3. 離屏快取（Offscreen Canvas Caching）與高效能 60fps 渲染準備
+     *    （移除無功能背景小龍貓與飄浮小白點，保持背景純淨不干擾判斷）
+     * =========================================================================
+     */
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d', { alpha: false });
     const stageContainer = document.getElementById('stageContainer');
@@ -796,6 +813,7 @@
     };
 
     function buildOffscreenSprites() {
+      // 1. 快取蓬鬆白雲精靈
       const cCan = document.createElement('canvas');
       cCan.width = 160;
       cCan.height = 80;
@@ -810,6 +828,7 @@
       cCtx.fill();
       spriteCache.cloud = cCan;
 
+      // 2. 快取神社大樟樹（白天版與夜晚版）
       const buildTree = (isNight) => {
         const tCan = document.createElement('canvas');
         tCan.width = 240;
@@ -827,6 +846,7 @@
         tCtx.closePath();
         tCtx.fill();
 
+        // 注連繩
         tCtx.strokeStyle = '#deb878';
         tCtx.lineWidth = 4;
         tCtx.beginPath();
@@ -852,6 +872,7 @@
       spriteCache.camphorDay = buildTree(false);
       spriteCache.camphorNight = buildTree(true);
 
+      // 3. 快取煤炭球路障精靈（僅供實際路障使用）
       const sCan = document.createElement('canvas');
       sCan.width = 48;
       sCan.height = 48;
@@ -909,6 +930,12 @@
       }
     }
 
+    /**
+     * 主角：龍貓公車（整體體積縮小 20% -> 原尺寸的 80%）
+     * 原 baseWidth: 112 -> 90 (112 * 0.8 = 89.6)
+     * 原 baseHeight: 62 -> 50 (62 * 0.8 = 49.6)
+     * 原 crouchHeight: 35 -> 28 (35 * 0.8 = 28)
+     */
     const CATBUS_SCALE = 0.8;
     const catbus = {
       x: 95,
@@ -1042,6 +1069,11 @@
       }
     }
 
+    /**
+     * =========================================================================
+     * 4. 生成路障與放大版加分道具（含「大龍貓撐傘」加命道具）
+     * =========================================================================
+     */
     function spawnObstacle() {
       const pool = ['fence', 'jizo', 'log', 'sootBall'];
       if (gameState.stageIndex >= 1 || gameState.score > 160) {
@@ -1071,6 +1103,7 @@
       const roll = Math.random();
 
       if (roll < 0.14) {
+        // 大龍貓拿著傘（吃到 +1 條命 +300 分）
         collectibles.push({
           type: 'bigTotoroUmbrella',
           x: spawnX,
@@ -1080,6 +1113,7 @@
           bob: 0
         });
       } else if (roll < 0.28) {
+        // 公車站牌旁的小女孩
         collectibles.push({
           type: 'girl',
           x: spawnX,
@@ -1089,6 +1123,7 @@
           bob: 0
         });
       } else if (roll < 0.38) {
+        // 大龍貓樹葉包袱（磁鐵）
         collectibles.push({
           type: 'bundle',
           x: spawnX,
@@ -1098,6 +1133,7 @@
           bob: Math.random() * 6
         });
       } else if (roll < 0.47) {
+        // 龍貓陀螺（無敵衝刺）
         collectibles.push({
           type: 'top',
           x: spawnX,
@@ -1107,6 +1143,7 @@
           bob: Math.random() * 6
         });
       } else if (roll < 0.56) {
+        // 幸運四葉草
         collectibles.push({
           type: 'clover',
           x: spawnX,
@@ -1116,6 +1153,7 @@
           bob: Math.random() * 6
         });
       } else if (roll < 0.76) {
+        // 新鮮玉米或荷葉雨傘
         const itemType = Math.random() < 0.5 ? 'corn' : 'umbrella';
         collectibles.push({
           type: itemType,
@@ -1126,6 +1164,7 @@
           bob: Math.random() * 6
         });
       } else {
+        // 弧線橡果串
         const count = 3 + Math.floor(Math.random() * 3);
         const arcH = 52 + Math.random() * 42;
         for (let i = 0; i < count; i++) {
@@ -1143,6 +1182,11 @@
       }
     }
 
+    /**
+     * =========================================================================
+     * 5. 輸入控制（跳躍、二段跳、按住壓低貓身）
+     * =========================================================================
+     */
     function triggerJump() {
       audio.init();
       if (gameState.status !== 'playing') return;
@@ -1227,7 +1271,13 @@
       }
     });
 
+    /**
+     * =========================================================================
+     * 6. 遊戲主邏輯更新（鉗制 dt <= 0.033s，純淨背景無干擾）
+     * =========================================================================
+     */
     function update(dt) {
+      // 柔和飄浮雲朵
       for (let i = 0; i < clouds.length; i++) {
         const c = clouds[i];
         c.x -= c.speed * dt;
@@ -1236,6 +1286,7 @@
 
       if (gameState.status !== 'playing') return;
 
+      // 關卡時段演進
       const newStage = Math.min(3, Math.floor(gameState.score / 750));
       if (newStage !== gameState.stageIndex) {
         gameState.stageIndex = newStage;
@@ -1243,6 +1294,7 @@
         audio.play('powerup');
       }
 
+      // 速度曲線
       const boost = gameState.starTimer > 0 ? 1.32 : 1.0;
       const targetSpd = BASE_RUN_SPEED + Math.min(MAX_EXTRA_SPEED, gameState.score * 0.095);
       gameState.speed = targetSpd * boost;
@@ -1258,6 +1310,7 @@
       if (gameState.starTimer > 0) gameState.starTimer = Math.max(0, gameState.starTimer - dt);
       if (gameState.shakeTimer > 0) gameState.shakeTimer = Math.max(0, gameState.shakeTimer - dt);
 
+      // 背景樟樹與房屋視差滾動
       for (let i = 0; i < camphorTrees.length; i++) {
         const t = camphorTrees[i];
         t.x -= gameState.speed * 0.25 * dt;
@@ -1269,6 +1322,7 @@
         if (h.x < -160) h.x = cw + 180 + Math.random() * 120;
       }
 
+      // 龍貓公車物理與下蹲高度調整（縮小 20% 後的比例）
       const targetH = catbus.isCrouching ? catbus.crouchHeight : catbus.baseHeight;
       const diffH = catbus.height - targetH;
       catbus.height = targetH;
@@ -1294,6 +1348,7 @@
         spawnParticles(catbus.x + 16, catbus.y + Math.random() * catbus.height, '#ffd166', 1, 0.45);
       }
 
+      // 生成路障與道具
       gameState.spawnTimer -= dt;
       if (gameState.spawnTimer <= 0) {
         spawnObstacle();
@@ -1307,6 +1362,7 @@
         gameState.collectSpawnTimer = 1.3 + Math.random() * 0.9;
       }
 
+      // 龍貓公車碰撞盒（隨體積縮小 20% 同步精準縮放，操作更靈活好閃避）
       const busBox = {
         x: catbus.x + 9,
         y: catbus.y + 6,
@@ -1314,6 +1370,7 @@
         h: catbus.height - 9
       };
 
+      // 路障更新與碰撞檢測
       for (let i = obstacles.length - 1; i >= 0; i--) {
         const ob = obstacles[i];
         if (ob.isSmashed) {
@@ -1366,6 +1423,7 @@
         if (ob.x + ob.w < -100) obstacles.splice(i, 1);
       }
 
+      // 加分道具更新與碰撞檢測（保持放大版判定框，輕鬆好吃到）
       for (let i = collectibles.length - 1; i >= 0; i--) {
         const item = collectibles[i];
         item.bob += dt * 4.5;
@@ -1402,6 +1460,7 @@
         if (item.x + item.w < -100) collectibles.splice(i, 1);
       }
 
+      // 更新短暫互動特效粒子與浮動文字
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx * dt;
@@ -1499,6 +1558,11 @@
       document.getElementById('gameOverOverlay').classList.remove('hidden');
     }
 
+    /**
+     * =========================================================================
+     * 7. 絲滑 60fps 繪製引擎（已完全移除背景小龍貓與飄浮小白點）
+     * =========================================================================
+     */
     function draw() {
       const theme = TIME_THEMES[gameState.stageIndex];
       ctx.save();
@@ -1509,9 +1573,11 @@
         ctx.translate(sx, sy);
       }
 
+      // 1. 快取的天空漸層
       ctx.fillStyle = spriteCache.skyGradients[gameState.stageIndex] || theme.skyTop;
       ctx.fillRect(0, 0, cw, ch);
 
+      // 溫潤太陽/月亮
       const sunX = cw * 0.82;
       const sunY = ch * 0.2;
       ctx.fillStyle = theme.sunHalo;
@@ -1524,6 +1590,7 @@
       ctx.arc(sunX, sunY, theme.isNight ? 20 : 24, 0, Math.PI * 2);
       ctx.fill();
 
+      // 2. 離屏快取白雲
       if (spriteCache.cloud) {
         for (let i = 0; i < clouds.length; i++) {
           const c = clouds[i];
@@ -1531,9 +1598,11 @@
         }
       }
 
+      // 3. 柔和遠山層
       drawMountainLayer(theme.farHill, 0.11, 62, 102);
       drawMountainLayer(theme.midHill, 0.20, 40, 70);
 
+      // 4. 離屏快取神社大樟樹
       const treeImg = theme.isNight ? spriteCache.camphorNight : spriteCache.camphorDay;
       if (treeImg) {
         for (let i = 0; i < camphorTrees.length; i++) {
@@ -1544,6 +1613,7 @@
         }
       }
 
+      // 5. 水稻田柔和波浪層
       ctx.fillStyle = theme.nearField;
       ctx.fillRect(0, groundY - 30, cw, 30);
 
@@ -1559,12 +1629,14 @@
         ctx.fill();
       }
 
+      // 6. 紅瓦農舍與鳥居
       for (let i = 0; i < backgroundHouses.length; i++) {
         const h = backgroundHouses[i];
         if (h.type === 'house') drawRuralHouse(h.x, groundY - 8, theme.isNight);
         else drawRuralTorii(h.x, groundY - 6);
       }
 
+      // 7. 田間泥土小徑
       ctx.fillStyle = theme.groundDirt;
       ctx.fillRect(0, groundY, cw, ch - groundY);
 
@@ -1581,16 +1653,20 @@
         ctx.fill();
       }
 
+      // 8. 繪製放大版加分道具（含撐傘大龍貓與站牌小女孩）
       for (let i = 0; i < collectibles.length; i++) {
         drawCollectible(collectibles[i]);
       }
 
+      // 9. 繪製路障
       for (let i = 0; i < obstacles.length; i++) {
         drawObstacle(obstacles[i]);
       }
 
+      // 10. 繪製縮小 20% 的靈活龍貓公車
       drawCatbus(theme.isNight);
 
+      // 11. 繪製短暫互動特效粒子與浮動得分文字
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -1615,6 +1691,7 @@
         ctx.restore();
       }
 
+      // 12. 畫布 HUD
       drawCanvasHUD(theme);
 
       ctx.restore();
@@ -1682,6 +1759,11 @@
       ctx.restore();
     }
 
+    /**
+     * =========================================================================
+     * 8. 主角：龍貓公車（Catbus）繪製 — 體積等比例縮小 20%（0.8 倍）
+     * =========================================================================
+     */
     function drawCatbus(isNight) {
       ctx.save();
       if (gameState.invulnTimer > 0 && Math.floor(gameState.invulnTimer * 14) % 2 === 0) {
@@ -1692,8 +1774,9 @@
       const by = catbus.y;
       const bw = catbus.width;
       const bh = catbus.height;
-      const s = CATBUS_SCALE;
+      const s = CATBUS_SCALE; // 0.8 比例尺
 
+      // 無敵衝刺或磁鐵光環（同步縮小 20%）
       if (gameState.starTimer > 0) {
         ctx.fillStyle = 'rgba(255, 209, 102, 0.28)';
         ctx.beginPath();
@@ -1707,6 +1790,7 @@
         ctx.stroke();
       }
 
+      // 地面陰影
       const distToGround = Math.max(0, groundY - (by + bh));
       const shadowScale = Math.max(0.35, 1 - distToGround / 220);
       ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
@@ -1714,6 +1798,7 @@
       ctx.ellipse(bx + bw * 0.5, groundY + 2, bw * 0.46 * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      // 虎斑大尾巴（縮小 20%）
       const tailWag = Math.sin(catbus.runCycle * 0.9) * (7 * s);
       ctx.fillStyle = '#c97a2b';
       ctx.strokeStyle = '#3d220a';
@@ -1729,6 +1814,7 @@
       ctx.fill();
       ctx.stroke();
 
+      // 奔跑小貓腳（精準踩在地面跑道上）
       const inAir = distToGround > 5;
       for (let i = 0; i < 6; i++) {
         const legX = bx + (14 + i * 11.2);
@@ -1745,6 +1831,7 @@
         ctx.stroke();
       }
 
+      // 主車身（縮小 20%）
       ctx.fillStyle = '#de8f35';
       ctx.strokeStyle = '#3d220a';
       ctx.lineWidth = 2.2;
@@ -1753,6 +1840,7 @@
       ctx.fill();
       ctx.stroke();
 
+      // 虎斑紋
       ctx.fillStyle = '#5c3310';
       [19, 34, 48].forEach(ox => {
         ctx.beginPath();
@@ -1760,6 +1848,7 @@
         ctx.fill();
       });
 
+      // 車頂小老鼠頭燈
       const mouseX = bx + bw - 21;
       const mouseY = by + 1.5;
       ctx.fillStyle = isNight ? 'rgba(255, 243, 176, 0.28)' : 'rgba(255, 243, 176, 0.14)';
@@ -1783,6 +1872,7 @@
       ctx.arc(mouseX + 5, mouseY - 0.8, 2.6, 0, Math.PI * 2);
       ctx.fill();
 
+      // 車窗與小女孩乘客剪影
       const winH = catbus.isCrouching ? 9 : 13.5;
       for (let w = 0; w < 3; w++) {
         const wx = bx + 12 + w * 15.2;
@@ -1807,6 +1897,7 @@
         }
       }
 
+      // 貓耳朵
       const headX = bx + bw - 22.5;
       ctx.fillStyle = '#de8f35';
       ctx.strokeStyle = '#3d220a';
@@ -1827,6 +1918,7 @@
       ctx.fill();
       ctx.stroke();
 
+      // 發光黃色大眼睛
       const eyeY = by + (catbus.isCrouching ? 12 : 16.8);
       if (catbus.isBlinking) {
         ctx.strokeStyle = '#3d220a';
@@ -1854,6 +1946,7 @@
         });
       }
 
+      // 露齒大微笑
       const smileY = by + (catbus.isCrouching ? 18.5 : 26.4);
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#3d220a';
@@ -1873,6 +1966,11 @@
       ctx.restore();
     }
 
+    /**
+     * =========================================================================
+     * 9. 繪製六種路障與「放大版」收集道具（含撐傘大龍貓 +1 命）
+     * =========================================================================
+     */
     function drawObstacle(ob) {
       ctx.save();
       if (ob.isSmashed) {
@@ -2012,6 +2110,7 @@
       const cy = y + item.h * 0.5;
 
       if (item.type === 'bigTotoroUmbrella') {
+        // 大龍貓拿著大傘（稀有生命道具，吃到 +1 條命 ❤️ +300 分）
         ctx.fillStyle = 'rgba(128, 237, 153, 0.25)';
         ctx.beginPath();
         ctx.arc(cx, cy + 4, 48, 0, Math.PI * 2);
@@ -2315,6 +2414,11 @@
       ctx.fillText(label, x + w / 2, y + 13);
     }
 
+    /**
+     * =========================================================================
+     * 10. 主迴圈與事件綁定
+     * =========================================================================
+     */
     let lastTime = 0;
     function gameLoop(now) {
       if (!lastTime) lastTime = now;
