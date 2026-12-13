@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>海賊王冒險 — 吉吉大陸 RPG v15</title>
+  <title>海賊王冒險 — 吉吉大陸 RPG v16</title>
   <style>
     * {
       box-sizing: border-box;
@@ -627,6 +627,7 @@
         <span id="chapter-badge" class="chapter-pill">第一章 · 19格六角大陸</span>
       </div>
       <div class="hud-controls">
+        <button onclick="openJobModal()" class="dq-btn hud-mini-btn" style="border-color:#c084fc; color:#f3e8ff; background:linear-gradient(180deg,#3b0764 0%,#1e1b4b 100%);">🎖️ 轉職 <span id="job-ready-badge" style="display:none;background:#f59e0b;color:#0f172a;border-radius:999px;padding:0 5px;font-size:10px;font-weight:900;">NEW</span></button>
         <button onclick="openBountyModal()" class="dq-btn hud-mini-btn gold-btn">📜 懸賞 <span id="bounty-badge" style="background:#dc2626;color:#fff;border-radius:999px;padding:0 5px;font-size:10px;">!</span></button>
         <button onclick="openCodexModal()" class="dq-btn hud-mini-btn blue-btn">📖 圖鑑</button>
         <button onclick="openGuideModal()" class="dq-btn hud-mini-btn">🧭 指南</button>
@@ -641,6 +642,7 @@
       <div class="hero-top-row">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span style="font-size:15px; font-weight:900; color:#fde68a;">🏴‍☠️ 海賊王 LV.<span id="hud-lv" class="pixel-num">1</span></span>
+          <span id="hud-job-badge" onclick="openJobModal()" style="cursor:pointer; font-size:12px; font-weight:900; padding:2px 9px; border-radius:999px; background:rgba(168,85,247,0.22); border:1px solid #c084fc; color:#f3e8ff;">🏴‍☠️ 見習海賊</span>
           <span style="font-size:12px; color:#94a3b8;">EXP <span id="hud-exp" class="pixel-num">0/30</span></span>
           <span style="font-size:13px; font-weight:800; color:#facc15;">💰 <span id="hud-gold" class="pixel-num">60</span> G</span>
           <span id="hud-partner-pill" style="font-size:12px; padding:2px 8px; border-radius:999px; background:rgba(56,189,248,0.16); border:1px solid #38bdf8; color:#bae6fd;">
@@ -747,8 +749,8 @@
       <!-- 2. 中置海賊王 & 夥伴狀態列 -->
       <div class="hero-battle-bar">
         <div class="combatant-row">
-          <div style="min-width:110px;">
-            <div style="font-size:13px; font-weight:900; color:#fde68a;">🏴‍☠️ 海賊王 LV.<span id="b-lv">1</span></div>
+          <div style="min-width:125px;">
+            <div style="font-size:13px; font-weight:900; color:#fde68a;"><span id="b-job-icon">🏴‍☠️</span> 海賊王 LV.<span id="b-lv">1</span> <span id="b-job-name" style="font-size:11px; color:#e9d5ff;">[見習海賊]</span></div>
             <div id="b-hero-status" style="font-size:11px; color:#fca5a5; min-height:14px;"></div>
           </div>
           <div class="mini-bars">
@@ -867,6 +869,24 @@
       <div id="codex-list" class="shop-list"></div>
       <div style="margin-top:10px; text-align:right;">
         <button onclick="closeCodexModal()" class="dq-btn" style="padding:6px 18px; font-size:13px;">關閉圖鑑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 職業轉職神殿視窗 -->
+  <div id="job-modal" class="modal-backdrop">
+    <div class="dq-window shop-box" style="max-width:560px; border-color:#c084fc;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #475569; padding-bottom:8px; margin-bottom:9px;">
+        <div>
+          <h3 style="margin:0; font-size:17px; color:#e9d5ff;">🎖️ 偉大航道轉職神殿 · 職業覺醒系統</h3>
+          <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">達到指定等級即可免費轉職，獲得職業被動加成與專屬必殺絕技！</div>
+        </div>
+        <span id="job-current-pill" style="font-size:12px; font-weight:900; padding:3px 9px; border-radius:999px; background:rgba(168,85,247,0.25); border:1px solid #c084fc; color:#f3e8ff;">目前：見習海賊</span>
+      </div>
+      <div id="job-list" class="shop-list" style="max-height:360px;"></div>
+      <div id="job-msg" style="font-size:12px; color:#6ee7b7; margin-top:8px; min-height:18px;">💡 達到 LV.3 可轉職為三大進階職業；達到 LV.6 可覺醒為傳說「海賊四皇」！</div>
+      <div style="margin-top:9px; text-align:right;">
+        <button onclick="closeJobModal()" class="dq-btn" style="padding:6px 18px; font-size:13px;">關閉</button>
       </div>
     </div>
   </div>
@@ -1233,6 +1253,99 @@
       }
     };
 
+    /* =========================================================================
+       3.5 職業轉職系統（見習海賊 -> 霸氣劍豪 / 炎雷魔導士 / 疾風遊俠 -> 傳說海賊四皇）
+       ========================================================================= */
+    const JOBS = {
+      pirate: {
+        id: 'pirate',
+        icon: '🏴‍☠️',
+        name: '見習海賊',
+        tier: '初始職業',
+        unlockLv: 1,
+        atkMult: 1.0,
+        defMult: 1.0,
+        mpBonus: 0,
+        critRate: 0.22,
+        rageMult: 1.0,
+        desc: '懷抱夢想踏上大海的冒險者，各項能力均衡。',
+        perkText: '基礎全能力平衡',
+        skillName: null
+      },
+      swordsman: {
+        id: 'swordsman',
+        icon: '⚔️',
+        name: '霸氣劍豪',
+        tier: '一轉進階（LV.3 解鎖）',
+        unlockLv: 3,
+        atkMult: 1.20,
+        defMult: 1.05,
+        mpBonus: 0,
+        critRate: 0.35,
+        rageMult: 1.15,
+        desc: '將武裝色霸氣纏繞於刀刃的狂暴劍士，暴擊率大幅提升至 35%！',
+        perkText: '攻擊力 +20%｜暴擊率 35%｜解鎖「⚔️ 三刀・龍捲風斬」',
+        skillId: 'job_tornado',
+        skillName: '⚔️ 三刀・龍捲風斬 (MP 8)',
+        skillCost: 8,
+        skillDesc: '重斬鎖定目標並捲起劍風波及全體敵人'
+      },
+      archmage: {
+        id: 'archmage',
+        icon: '🔮',
+        name: '炎雷魔導士',
+        tier: '一轉進階（LV.3 解鎖）',
+        unlockLv: 3,
+        atkMult: 1.05,
+        defMult: 1.0,
+        mpBonus: 18,
+        critRate: 0.22,
+        rageMult: 1.15,
+        desc: '精通四大元素奧秘的大魔導士，最大 MP 暴增且元素咒文威力 +35%！',
+        perkText: '最大 MP +18｜元素咒文傷害 +35%｜解鎖「☄️ 天災・元素大爆破」',
+        skillId: 'job_cataclysm',
+        skillName: '☄️ 天災・元素大爆破 (MP 11)',
+        skillCost: 11,
+        skillDesc: '召喚全屬性元素隕石轟炸全體敵人'
+      },
+      ranger: {
+        id: 'ranger',
+        icon: '🏹',
+        name: '疾風遊俠',
+        tier: '一轉進階（LV.3 解鎖）',
+        unlockLv: 3,
+        atkMult: 1.10,
+        defMult: 1.18,
+        mpBonus: 8,
+        critRate: 0.30,
+        rageMult: 1.45,
+        desc: '身手矯健的海上神射手，怒氣累積速度 +45%，每場戰鬥開場自動發射「先制箭雨」！',
+        perkText: '防禦 +18%｜怒氣累積 +45%｜開場先制箭雨｜解鎖「🏹 流星連射箭雨」',
+        skillId: 'job_arrowRain',
+        skillName: '🏹 流星連射箭雨 (MP 7)',
+        skillCost: 7,
+        skillDesc: '連續射出 3 發穿甲箭矢隨機狙擊敵人'
+      },
+      yonko: {
+        id: 'yonko',
+        icon: '👑',
+        name: '傳說海賊四皇',
+        tier: '二轉終極覺醒（LV.6 解鎖）',
+        unlockLv: 6,
+        atkMult: 1.32,
+        defMult: 1.25,
+        mpBonus: 25,
+        critRate: 0.40,
+        rageMult: 1.50,
+        desc: '君臨新世界的海上皇帝！全屬性大幅躍升，掌握毀天滅地的霸王色纏繞絕技！',
+        perkText: '攻 +32% / 防 +25% / MP +25｜暴擊 40%｜解鎖「👑 神避・霸王色纏繞」',
+        skillId: 'job_kamusari',
+        skillName: '👑 神避・霸王色纏繞 (MP 13)',
+        skillCost: 13,
+        skillDesc: '無視防禦超重擊全體並吸取生命回復 20% HP'
+      }
+    };
+
     const BOUNTIES = [
       { id: 'b_kills_5', title: '初試啼聲的賞金獵人', desc: '累計擊敗 5 隻魔物', type: 'kills', target: 5, rewardGold: 140, rewardStat: 'atk', rewardVal: 3, rewardText: '140 G ＋ 永久攻擊 +3' },
       { id: 'b_chests_3', title: '寶藏獵人直覺', desc: '累計開啟 3 個隱藏寶箱', type: 'chests', target: 3, rewardGold: 180, rewardStat: 'maxHp', rewardVal: 25, rewardText: '180 G ＋ 永久最大 HP +25' },
@@ -1400,6 +1513,7 @@
         baseAtk: 18,
         baseDef: 8,
         gold: 60,
+        jobId: 'pirate',
         weapon: null,
         armor: null,
         items: { herb: 2, hiHerb: 0, mpWater: 1, elixir: 0, ragePotion: 0 },
@@ -1448,14 +1562,24 @@
       }
     }
 
+    function getJob() {
+      return JOBS[state.jobId] || JOBS.pirate;
+    }
+
+    function getEffectiveMaxMp() {
+      return state.maxMp + (getJob().mpBonus || 0);
+    }
+
     function getAtk() {
       const w = SHOP_ITEMS.find(i => i.id === state.weapon);
-      return state.baseAtk + (w ? w.atk : 0);
+      const raw = state.baseAtk + (w ? w.atk : 0);
+      return Math.floor(raw * (getJob().atkMult || 1.0));
     }
 
     function getDef() {
       const a = SHOP_ITEMS.find(i => i.id === state.armor);
-      return state.baseDef + (a ? a.def : 0);
+      const raw = state.baseDef + (a ? a.def : 0);
+      return Math.floor(raw * (getJob().defMult || 1.0));
     }
 
     function getPartnerMaxStats() {
@@ -1493,8 +1617,9 @@
 
       document.getElementById('hud-hp').textContent = `${state.hp} / ${state.maxHp}`;
       document.getElementById('bar-hp').style.width = `${Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100))}%`;
-      document.getElementById('hud-mp').textContent = `${state.mp} / ${state.maxMp}`;
-      document.getElementById('bar-mp').style.width = `${Math.max(0, Math.min(100, (state.mp / state.maxMp) * 100))}%`;
+      const effMaxMp = getEffectiveMaxMp();
+      document.getElementById('hud-mp').textContent = `${state.mp} / ${effMaxMp}`;
+      document.getElementById('bar-mp').style.width = `${Math.max(0, Math.min(100, (state.mp / effMaxMp) * 100))}%`;
       document.getElementById('hud-rage').textContent = `${state.rage}%`;
       document.getElementById('bar-rage').style.width = `${state.rage}%`;
 
@@ -1519,6 +1644,14 @@
       } else {
         pPill.textContent = '🤝 夥伴：尚未招募（第二章解鎖）';
       }
+
+      // Update Job Badge
+      const curJob = getJob();
+      const jobBadge = document.getElementById('hud-job-badge');
+      if (jobBadge) jobBadge.textContent = `${curJob.icon} ${curJob.name}`;
+      const canAdvance = (state.jobId === 'pirate' && state.lv >= 3) || (state.jobId !== 'yonko' && state.lv >= 6);
+      const jobNew = document.getElementById('job-ready-badge');
+      if (jobNew) jobNew.style.display = canAdvance ? 'inline-block' : 'none';
 
       // Check claimable bounties badge
       const hasClaimable = BOUNTIES.some(b => !state.claimedBounties.includes(b.id) && getBountyProgress(b) >= b.target);
@@ -1704,6 +1837,7 @@
         actions.innerHTML += `<button onclick="restAtInn()" class="dq-btn green-btn">🛏️ 宿屋免費全回復</button>`;
         actions.innerHTML += `<button onclick="openShop()" class="dq-btn gold-btn">⚔️ 海賊武器防具店</button>`;
         actions.innerHTML += `<button onclick="openBountyModal()" class="dq-btn">📜 酒館懸賞任務</button>`;
+        actions.innerHTML += `<button onclick="openJobModal()" class="dq-btn" style="border-color:#c084fc; color:#f3e8ff;">🎖️ 轉職神殿</button>`;
         if (state.chapter === 2) {
           actions.innerHTML += `<button onclick="openPartnerModal()" class="dq-btn blue-btn">🤝 ${state.partnerId ? '更換作戰夥伴' : '招募夥伴加入'}</button>`;
         }
@@ -1723,7 +1857,7 @@
       ensureBgmRunning();
       Sound.heal();
       state.hp = state.maxHp;
-      state.mp = state.maxMp;
+      state.mp = getEffectiveMaxMp();
       syncPartnerVitals(true);
       updateHUD();
       saveGame(true);
@@ -1735,7 +1869,7 @@
       ensureBgmRunning();
       Sound.heal();
       state.hp = state.maxHp;
-      state.mp = state.maxMp;
+      state.mp = getEffectiveMaxMp();
       syncPartnerVitals(true);
       updateHUD();
       saveGame(true);
@@ -1810,10 +1944,19 @@
       updateBattleUI();
       document.getElementById('battle-modal').classList.add('open');
 
-      const intro = enemies.length > 1
-        ? `遭遇了 ${enemies.map(e => e.name).join('、')}！
-點擊上方怪物可切換鎖定目標！`
+      let intro = enemies.length > 1
+        ? `遭遇了 ${enemies.map(e => e.name).join('、')}！\n點擊上方怪物可切換鎖定目標！`
         : `${enemies[0].name} 擋住了去路！準備迎戰！`;
+
+      // 疾風遊俠職業被動：開場自動發射先制箭雨！
+      if (state.jobId === 'ranger') {
+        const volleyDmg = Math.max(10, Math.floor(getAtk() * 0.65));
+        enemies.forEach(e => {
+          e.hp = Math.max(1, e.hp - volleyDmg);
+        });
+        intro = `🏹 【疾風遊俠被動】開場發動「先制箭雨」，全體敵人先受 ${volleyDmg} 點傷害！\n` + intro;
+        updateBattleUI();
+      }
       document.getElementById('b-log').textContent = intro;
     }
 
@@ -1960,6 +2103,9 @@
       }).join('');
 
       // Hero bars
+      const bJob = getJob();
+      document.getElementById('b-job-icon').textContent = bJob.icon;
+      document.getElementById('b-job-name').textContent = `[${bJob.name}]`;
       document.getElementById('b-lv').textContent = state.lv;
       document.getElementById('b-hp').textContent = `${state.hp}/${state.maxHp}`;
       const hpPct = (state.hp / state.maxHp) * 100;
@@ -1967,8 +2113,9 @@
       hpBar.style.width = `${Math.max(0, hpPct)}%`;
       hpBar.style.background = hpPct < 30 ? '#ef4444' : '#22c55e';
 
-      document.getElementById('b-mp').textContent = `${state.mp}/${state.maxMp}`;
-      document.getElementById('b-hero-mpbar').style.width = `${Math.max(0, (state.mp / state.maxMp) * 100)}%`;
+      const bMaxMp = getEffectiveMaxMp();
+      document.getElementById('b-mp').textContent = `${state.mp}/${bMaxMp}`;
+      document.getElementById('b-hero-mpbar').style.width = `${Math.max(0, (state.mp / bMaxMp) * 100)}%`;
 
       document.getElementById('b-rage').textContent = `${state.rage}%`;
       document.getElementById('b-hero-ragebar').style.width = `${state.rage}%`;
@@ -2018,6 +2165,7 @@
       sub.innerHTML = '';
 
       if (kind === 'magic') {
+        const curJob = getJob();
         const spells = [
           { id: 'fire', name: '🔥 火焰咒文 (MP 5)', desc: '剋❄️寒冰 1.5x', cost: 5, minLv: 1 },
           { id: 'ice', name: '❄️ 冰霜咒文 (MP 6)', desc: '剋⚡雷電 1.5x', cost: 6, minLv: 1 },
@@ -2025,6 +2173,15 @@
           { id: 'water', name: '🌊 海嘯咒文 (MP 8)', desc: '剋🔥火焰 1.5x', cost: 8, minLv: 3 },
           { id: 'pirateSlash', name: '🏴‍☠️ 極限海賊斬 (MP 11)', desc: '無視部分防禦重擊', cost: 11, minLv: 4 }
         ];
+        if (curJob.skillId) {
+          spells.unshift({
+            id: curJob.skillId,
+            name: `【職業奧義】${curJob.skillName}`,
+            desc: curJob.skillDesc,
+            cost: curJob.skillCost,
+            minLv: 1
+          });
+        }
         spells.forEach(sp => {
           const locked = state.lv < sp.minLv;
           const noMp = state.mp < sp.cost;
@@ -2060,7 +2217,8 @@
     }
 
     function addRage(amount) {
-      state.rage = Math.min(100, state.rage + amount);
+      const mult = getJob().rageMult || 1.0;
+      state.rage = Math.min(100, state.rage + Math.round(amount * mult));
     }
 
     function getEffectiveHeroAtk() {
@@ -2207,7 +2365,7 @@
       const effAtk = getEffectiveHeroAtk();
 
       if (action === 'attack') {
-        const isCrit = Math.random() < 0.22;
+        const isCrit = Math.random() < (getJob().critRate || 0.22);
         const base = Math.max(6, effAtk - Math.floor(target.def * 0.42) + Math.floor(Math.random() * 6 - 2));
         const dmg = isCrit ? Math.floor(base * 1.6) : base;
         isCrit ? Sound.crit() : Sound.hit();
@@ -2223,7 +2381,7 @@
         });
       } else if (action === 'defend') {
         battle.defending = true;
-        state.mp = Math.min(state.maxMp, state.mp + 6);
+        state.mp = Math.min(getEffectiveMaxMp(), state.mp + 6);
         addRage(18);
         Sound.click();
         updateBattleUI();
@@ -2275,6 +2433,78 @@
       const target = getActiveEnemy();
       const effAtk = getEffectiveHeroAtk();
 
+      if (spellId === 'job_tornado') {
+        const mainDmg = Math.max(20, Math.floor(effAtk * 1.75 - target.def * 0.2));
+        const splashDmg = Math.max(10, Math.floor(effAtk * 0.85));
+        playAttackAnimation('crit', target.uid, () => {
+          let extra = 0;
+          battle.enemies.forEach(e => {
+            if (e.hp > 0) {
+              if (e.uid === target.uid) e.hp = Math.max(0, e.hp - mainDmg);
+              else { e.hp = Math.max(0, e.hp - splashDmg); extra += splashDmg; }
+            }
+          });
+          showDmgPopup(`⚔️龍捲 -${mainDmg}`, '#fbbf24', target.uid);
+          updateBattleUI();
+          afterHeroAction(`⚔️ 【霸氣劍豪奧義】三刀・龍捲風斬！重創 ${target.name} ${mainDmg} 點${extra > 0 ? `，劍氣旋風再波及周圍造成 ${extra} 點傷害` : ''}！`);
+        });
+        return;
+      }
+
+      if (spellId === 'job_cataclysm') {
+        playAttackAnimation('ultimate', target.uid, () => {
+          let sum = 0;
+          battle.enemies.forEach(e => {
+            if (e.hp > 0) {
+              const dmg = Math.max(24, Math.floor(effAtk * 1.85 + state.lv * 4 - e.def * 0.18));
+              e.hp = Math.max(0, e.hp - dmg);
+              sum += dmg;
+            }
+          });
+          showDmgPopup(`☄️大爆破 -${sum}`, '#f97316');
+          updateBattleUI();
+          afterHeroAction(`🔮 【炎雷魔導士奧義】天災・元素大爆破！元素隕石轟炸全場，合計造成 ${sum} 點毀滅傷害！`);
+        });
+        return;
+      }
+
+      if (spellId === 'job_arrowRain') {
+        playAttackAnimation('thunder', target.uid, () => {
+          let totalHits = 0;
+          for (let shot = 0; shot < 3; shot++) {
+            const alive = battle.enemies.filter(e => e.hp > 0);
+            if (alive.length === 0) break;
+            const pick = alive[Math.floor(Math.random() * alive.length)];
+            const hitDmg = Math.max(12, Math.floor(effAtk * 0.85 - pick.def * 0.15));
+            pick.hp = Math.max(0, pick.hp - hitDmg);
+            totalHits += hitDmg;
+          }
+          showDmgPopup(`🏹連射 -${totalHits}`, '#38bdf8', target.uid);
+          updateBattleUI();
+          afterHeroAction(`🏹 【疾風遊俠奧義】流星連射箭雨！三發穿甲箭矢連環命中，合計造成 ${totalHits} 點傷害！`);
+        });
+        return;
+      }
+
+      if (spellId === 'job_kamusari') {
+        playAttackAnimation('ultimate', target.uid, () => {
+          let sum = 0;
+          battle.enemies.forEach(e => {
+            if (e.hp > 0) {
+              const dmg = Math.max(35, Math.floor(effAtk * 2.25 - e.def * 0.1));
+              e.hp = Math.max(0, e.hp - dmg);
+              sum += dmg;
+            }
+          });
+          const healAmt = Math.floor(state.maxHp * 0.20);
+          state.hp = Math.min(state.maxHp, state.hp + healAmt);
+          showDmgPopup(`👑神避 -${sum}`, '#fde047');
+          updateBattleUI();
+          afterHeroAction(`👑 【四皇終極奧義】神避・霸王色纏繞！！黑紅閃電橫掃全場造成 ${sum} 點傷害，並回復 ${healAmt} HP！`);
+        });
+        return;
+      }
+
       if (spellId === 'pirateSlash') {
         const dmg = Math.max(18, Math.floor(effAtk * 1.85 - target.def * 0.22));
         playAttackAnimation('pirateSlash', target.uid, () => {
@@ -2287,7 +2517,8 @@
       }
 
       const mult = getElementMultiplier(spellId, target.element);
-      const base = Math.max(14, Math.floor(effAtk * 1.38 + state.lv * 3 - target.def * 0.25));
+      const mageMult = state.jobId === 'archmage' ? 1.35 : 1.0;
+      const base = Math.max(14, Math.floor((effAtk * 1.38 + state.lv * 3 - target.def * 0.25) * mageMult));
       const dmg = Math.floor(base * mult);
 
       playAttackAnimation(spellId, target.uid, () => {
@@ -2314,11 +2545,11 @@
         state.hp = Math.min(state.maxHp, state.hp + 120);
         msg = '🧪 使用高級秘藥草，恢復了 120 點 HP！';
       } else if (itemId === 'mpWater') {
-        state.mp = Math.min(state.maxMp, state.mp + 22);
+        state.mp = Math.min(getEffectiveMaxMp(), state.mp + 22);
         msg = '💧 飲用魔力聖水，恢復了 22 點 MP！';
       } else if (itemId === 'elixir') {
         state.hp = Math.min(state.maxHp, state.hp + 260);
-        state.mp = Math.min(state.maxMp, state.mp + 55);
+        state.mp = Math.min(getEffectiveMaxMp(), state.mp + 55);
         if (state.partnerId) syncPartnerVitals(true);
         msg = '✨ 飲用海王神聖秘藥，大幅回復 HP 與 MP！';
       } else if (itemId === 'ragePotion') {
@@ -2531,7 +2762,7 @@ ${partnerLog}`;
         state.baseAtk += 5;
         state.baseDef += 3;
         state.hp = state.maxHp;
-        state.mp = state.maxMp;
+        state.mp = getEffectiveMaxMp();
         syncPartnerVitals(true);
         Sound.levelUp();
         lvMsg = `
@@ -2752,6 +2983,49 @@ ${partnerLog}`;
       document.getElementById('codex-modal').classList.remove('open');
     }
 
+    function openJobModal() {
+      Sound.click();
+      const cur = getJob();
+      document.getElementById('job-current-pill').textContent = `目前：${cur.icon} ${cur.name}`;
+      const list = document.getElementById('job-list');
+      list.innerHTML = Object.values(JOBS).map(j => {
+        const isCurrent = state.jobId === j.id;
+        const unlocked = state.lv >= j.unlockLv;
+        return `
+          <div class="shop-item" style="border-color:${isCurrent ? '#c084fc' : (unlocked ? '#475569' : '#1e293b')}; opacity:${unlocked ? 1 : 0.6};">
+            <div style="flex:1;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span style="font-size:15px; font-weight:900; color:#f3e8ff;">${j.icon} ${j.name}</span>
+                <span style="font-size:11px; padding:1px 7px; border-radius:999px; background:#1e1b4b; border:1px solid #818cf8; color:#c7d2fe;">${j.tier}</span>
+              </div>
+              <div style="font-size:12px; color:#cbd5e1; margin-top:3px;">${j.desc}</div>
+              <div style="font-size:11.5px; color:#fde047; font-weight:700; margin-top:3px;">✨ 職業加成：${j.perkText}</div>
+            </div>
+            <button onclick="selectJob('${j.id}')" class="dq-btn ${isCurrent ? 'green-btn' : 'gold-btn'}" ${isCurrent || !unlocked ? 'disabled' : ''} style="padding:7px 12px; font-size:12px; white-space:nowrap;">
+              ${isCurrent ? '✓ 目前職業' : (unlocked ? '🎖️ 立即轉職' : `🔒 LV.${j.unlockLv}解鎖`)}
+            </button>
+          </div>`;
+      }).join('');
+      document.getElementById('job-modal').classList.add('open');
+    }
+
+    function closeJobModal() {
+      Sound.click();
+      document.getElementById('job-modal').classList.remove('open');
+    }
+
+    function selectJob(jobId) {
+      const j = JOBS[jobId];
+      if (!j || state.lv < j.unlockLv || state.jobId === jobId) return;
+      Sound.levelUp();
+      state.jobId = jobId;
+      state.mp = Math.min(getEffectiveMaxMp(), state.mp + (j.mpBonus || 0));
+      document.getElementById('job-msg').textContent = `🎉 轉職成功！海賊王正式覺醒為「${j.icon} ${j.name}」！`;
+      updateHUD();
+      saveGame(true);
+      openJobModal();
+    }
+
     function enterChapter2() {
       Sound.levelUp();
       document.getElementById('chapter2-modal').classList.remove('open');
@@ -2759,7 +3033,7 @@ ${partnerLog}`;
       state.q = 0;
       state.r = 0;
       state.hp = state.maxHp;
-      state.mp = state.maxMp;
+      state.mp = getEffectiveMaxMp();
       mapTiles = buildChapterTiles(2);
       updateHUD();
       renderMap();
