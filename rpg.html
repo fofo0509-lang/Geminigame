@@ -1994,8 +1994,7 @@ ${partnerLog}`;
       box.classList.remove('screen-shake'); void box.offsetWidth; box.classList.add('screen-shake');
       updateBattleUI();
 
-      document.getElementById('b-log').textContent = logs.join('
-');
+      document.getElementById('b-log').textContent = logs.join('\n');
       if (state.hp <= 0) {
         setTimeout(() => {
           endBattle(false);
