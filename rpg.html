@@ -193,6 +193,23 @@
     .battle-doll-box { width: 56px; height: 56px; border-radius: 10px; background: rgba(15, 23, 42, 0.95); border: 1.5px solid #fbbf24; flex-shrink: 0; overflow: hidden; }
     .hero-bars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 4px; }
     .mini-bar-bg { width: 100%; height: 9px; background: #1e293b; border-radius: 999px; border: 1px solid #475569; overflow: hidden; margin-top: 2px; }
+    .qi-bar-wrap { margin-top: 4px; }
+    .qi-bar-bg { width: 100%; height: 8px; background: #1e293b; border-radius: 999px; border: 1px solid #f59e0b; overflow: hidden; margin-top: 2px; }
+    .qi-bar-fill { height: 100%; background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%); transition: width 0.3s ease; }
+    @keyframes qiReadyGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(251, 191, 36, 0.55); border-color: #fde047; }
+      50% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.95); border-color: #fb7185; }
+    }
+    .qi-max-ready { animation: qiReadyGlow 0.85s ease-in-out infinite; }
+    .set-bonus-pill {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.25), rgba(147, 51, 234, 0.25));
+      border: 1px solid #fbbf24; color: #fef08a; font-weight: 800;
+    }
+    .rare-tag {
+      font-size: 10.5px; padding: 1px 6px; border-radius: 4px;
+      background: rgba(236, 72, 153, 0.24); border: 1px solid #f472b6; color: #fbcfe8; font-weight: 800;
+    }
 
     .battle-bottom { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 640px) { .battle-bottom { grid-template-columns: 5fr 7fr; } }
@@ -258,6 +275,7 @@
             <h1 class="hud-title">海賊王冒險 Grand</h1>
             <span id="chapter-badge" class="continent-tag">第一章 · 🗺️ 吉吉大陸</span>
             <span id="hud-job-badge" class="job-pill">見習海賊王</span>
+            <span id="hud-set-badge" class="set-bonus-pill hidden">✨ 套裝共鳴</span>
           </div>
           <div class="hud-loc">
             <span id="hud-location">吉吉大陸 · 黃金王城</span>
@@ -422,6 +440,8 @@
             <div style="font-size:16px; font-weight:900; color:#fef08a;">🏴‍☠️ 海賊王 · <span id="talent-job-title" style="color:#c084fc;">見習海賊王</span></div>
             <div>⚔️ 當前武器：<strong id="doll-weapon-name" style="color:#fbbf24;">初始短刀</strong>（鍛造 +<span id="doll-w-forge">0</span>）</div>
             <div>🛡️ 當前防具：<strong id="doll-armor-name" style="color:#38bdf8;">布製海賊服</strong>（鍛造 +<span id="doll-a-forge">0</span>）</div>
+            <div>💍 稀有秘寶：<strong id="doll-relic-name" style="color:#f472b6;">尚未獲得（擊敗強敵/開寶箱掉落）</strong></div>
+            <div>🔥 套裝共鳴：<strong id="doll-set-status" style="color:#fde047;">尚未啟動套裝共鳴</strong></div>
             <div>✨ 奧義進度：<strong id="doll-ult-status" style="color:#94a3b8;">LV.10 覺醒「極限海賊斬」</strong></div>
           </div>
         </div>
@@ -621,6 +641,13 @@
                 <div class="mini-bar-bg"><div id="b-hero-mpbar" style="height: 100%; background: #38bdf8; width: 100%; transition: width 0.3s;"></div></div>
               </div>
             </div>
+            <div class="qi-bar-wrap">
+              <div style="display: flex; justify-content: space-between; font-size: 10.5px;">
+                <span style="font-weight: 800; color: #fcd34d;">🔥 霸氣集氣（普攻蓄力 · 滿值全體奧義）</span>
+                <strong id="b-qi-text" style="color: #fef08a;" class="pixel-num">0/100</strong>
+              </div>
+              <div id="b-qi-bg" class="qi-bar-bg"><div id="b-hero-qibar" class="qi-bar-fill" style="width: 0%;"></div></div>
+            </div>
           </div>
         </div>
 
@@ -655,11 +682,17 @@
       <div class="battle-bottom">
         <div class="rpg-window" style="padding: 10px; display: flex; flex-direction: column; justify-content: center;">
           <div id="b-main-menu" class="main-cmd-grid">
-            <button onclick="battleAction('attack')" class="rpg-btn" style="padding: 8px; font-size: 14px;">⚔️ 攻擊</button>
-            <button onclick="openSubMenu('magic')" class="rpg-btn" style="padding: 8px; font-size: 14px;">✨ 咒文/奧義</button>
-            <button onclick="openSubMenu('item')" class="rpg-btn" style="padding: 8px; font-size: 14px;">🧪 道具</button>
-            <button onclick="battleAction('defend')" class="rpg-btn" style="padding: 8px; font-size: 14px; border-color: rgba(56,189,248,0.75);">🛡️ 防禦</button>
-            <button id="btn-run" onclick="battleAction('run')" class="rpg-btn" style="padding: 6px; font-size: 12px; grid-column: span 2; color: #cbd5e1;">🏃 逃跑</button>
+            <button onclick="battleAction('attack')" class="rpg-btn" style="padding: 7px 6px; font-size: 13.5px;">⚔️ 攻擊(+集氣)</button>
+            <button onclick="openSubMenu('magic')" class="rpg-btn" style="padding: 7px 6px; font-size: 13.5px;">✨ 咒文/奧義</button>
+            <button onclick="openSubMenu('item')" class="rpg-btn" style="padding: 7px 6px; font-size: 13.5px;">🧪 道具</button>
+            <button onclick="battleAction('defend')" class="rpg-btn" style="padding: 7px 6px; font-size: 13.5px; border-color: rgba(56,189,248,0.75);">🛡️ 防禦</button>
+            <button id="btn-qi-burst" onclick="castQiBurstAll()" disabled class="rpg-btn rpg-btn-gold" style="padding: 7px 6px; font-size: 12.5px; grid-column: span 2;">
+              🔥 霸王全體大爆發 (集氣 0/100)
+            </button>
+            <button id="btn-partner-combo" onclick="castPartnerCombo()" class="rpg-btn rpg-btn-purple hidden" style="padding: 7px 6px; font-size: 12.5px; grid-column: span 2;">
+              🤝 雙人合體奧義
+            </button>
+            <button id="btn-run" onclick="battleAction('run')" class="rpg-btn" style="padding: 5px; font-size: 12px; grid-column: span 2; color: #cbd5e1;">🏃 逃跑</button>
           </div>
           <div id="b-sub-menu" class="sub-cmd-list"></div>
         </div>
@@ -695,7 +728,8 @@
         <button id="tab-weapon" onclick="setShopFilter('weapon')" class="shop-tab">⚔️ 武器</button>
         <button id="tab-armor" onclick="setShopFilter('armor')" class="shop-tab">🛡️ 防具</button>
         <button id="tab-item" onclick="setShopFilter('item')" class="shop-tab">🧪 藥水</button>
-        <button id="tab-forge" onclick="setShopFilter('forge')" class="shop-tab" style="color:#fdba74;">⚒️ 鍛造強化</button>
+        <button id="tab-forge" onclick="setShopFilter('forge')" class="shop-tab" style="color:#fdba74;">⚒️ 鍛造</button>
+        <button id="tab-sets" onclick="setShopFilter('sets')" class="shop-tab" style="color:#f472b6;">👑 套裝/掉落</button>
       </div>
       <div id="shop-list" class="shop-list"></div>
       <div id="shop-msg" style="font-size: 12px; color: #6ee7b7; margin-top: 10px; min-height: 18px;">購買神兵改變紙娃娃外觀，或進入「⚒️ 鍛造強化」突破極限！</div>
@@ -1577,6 +1611,109 @@ let soundEnabled = true;
     
     
     /* =========================================================================
+       5.7 裝備套裝共鳴（Equipment Sets）與頭目稀有掉落物（Rare Drops）
+       ========================================================================= */
+    const EQUIPMENT_SETS = [
+      {
+        id: 'set_pirate_king',
+        name: '🏴‍☠️ 海王霸氣套裝',
+        reqWeapon: 'w3',
+        reqArmor: 'a2',
+        bonusText: '攻擊 +14、防禦 +10、普攻集氣額外 +10',
+        atkBonus: 14, defBonus: 10, qiBonus: 10, regenHpPct: 0, regenMp: 0, critBonus: 0.06
+      },
+      {
+        id: 'set_sea_god',
+        name: '🌊 深海海神套裝',
+        reqWeapon: 'w5',
+        reqArmor: 'a4',
+        bonusText: '攻擊 +28、防禦 +22、每回合自動回復 8% HP 與 6 MP',
+        atkBonus: 28, defBonus: 22, qiBonus: 12, regenHpPct: 0.08, regenMp: 6, critBonus: 0.08
+      },
+      {
+        id: 'set_star_creator',
+        name: '👑 創世星神聖套裝',
+        reqWeapon: 'w8',
+        reqArmor: 'a6',
+        bonusText: '攻擊 +55、防禦 +42、暴擊 +15%、每回合自動回復 12% HP 與 12 MP',
+        atkBonus: 55, defBonus: 42, qiBonus: 18, regenHpPct: 0.12, regenMp: 12, critBonus: 0.15
+      }
+    ];
+
+    const RARE_RELICS = {
+      relic_volcano_heart: {
+        id: 'relic_volcano_heart',
+        name: '🔥 炎魔熔岩之心',
+        source: '火山章魚王 / 煉獄火山海怪王稀有掉落',
+        desc: '攻擊 +12、火焰與全體奧義傷害 +18%',
+        atk: 12, def: 4, maxHp: 60, maxMp: 10, qiBonus: 8
+      },
+      relic_skull_crown: {
+        id: 'relic_skull_crown',
+        name: '💀 血色骷髏霸王戒',
+        source: '第一章大魔王「血色骷髏魔王」稀有掉落',
+        desc: '攻擊 +20、暴擊率 +10%、普攻集氣額外 +10',
+        atk: 20, def: 10, maxHp: 110, maxMp: 20, qiBonus: 10
+      },
+      relic_abyss_pearl: {
+        id: 'relic_abyss_pearl',
+        name: '🔮 深淵克蘇魯神珠',
+        source: '第二章大魔王「深淵海神・克蘇魯霸王」稀有掉落',
+        desc: '攻擊 +36、防禦 +28、最大HP +240、最大MP +45',
+        atk: 36, def: 28, maxHp: 240, maxMp: 45, qiBonus: 12
+      },
+      relic_valkyrie_wing: {
+        id: 'relic_valkyrie_wing',
+        name: '⚡ 天雷女武神羽翼',
+        source: '蒼穹頭目「天雷女武神」稀有掉落',
+        desc: '攻擊 +48、防禦 +34、暴擊率 +12%',
+        atk: 48, def: 34, maxHp: 300, maxMp: 55, qiBonus: 14
+      },
+      relic_star_core: {
+        id: 'relic_star_core',
+        name: '🌟 創世星神永恆星核',
+        source: '最終神祇「蒼穹創世星神・烏拉諾斯」稀有掉落',
+        desc: '攻擊 +75、防禦 +58、最大HP +520、最大MP +90、集氣 +20',
+        atk: 75, def: 58, maxHp: 520, maxMp: 90, qiBonus: 20
+      }
+    };
+
+    function getActiveSetBonus() {
+      const wid = getBestOwnedWeaponId();
+      const aid = getBestOwnedArmorId();
+      const wRank = { w0:0, w1:1, w2:2, w3:3, w4:4, w5:5, w6:6, w7:7, w8:8 }[wid] || 0;
+      const aRank = { a_base:0, a0:1, a1:2, a2:3, a3:4, a4:5, a5:6, a6:7 }[aid] || 0;
+      // 只要持有並裝備該套裝或更高階神裝，自動觸發最高階套裝共鳴！
+      for (let i = EQUIPMENT_SETS.length - 1; i >= 0; i--) {
+        const s = EQUIPMENT_SETS[i];
+        const reqWRank = { w3:3, w5:5, w8:8 }[s.reqWeapon];
+        const reqARank = { a2:3, a4:5, a6:7 }[s.reqArmor];
+        if (wRank >= reqWRank && aRank >= reqARank) return s;
+      }
+      return null;
+    }
+
+    function getBestOwnedRelic() {
+      const order = ['relic_star_core', 'relic_valkyrie_wing', 'relic_abyss_pearl', 'relic_skull_crown', 'relic_volcano_heart'];
+      for (const id of order) {
+        if (state.ownedRelics && state.ownedRelics.has(id)) return RARE_RELICS[id];
+      }
+      return null;
+    }
+
+    function getRelicTotalStats() {
+      let atk = 0, def = 0, maxHp = 0, maxMp = 0, qiBonus = 0;
+      if (!state.ownedRelics) return { atk, def, maxHp, maxMp, qiBonus };
+      for (const id of state.ownedRelics) {
+        const r = RARE_RELICS[id];
+        if (r) {
+          atk += r.atk; def += r.def; maxHp += r.maxHp; maxMp += r.maxMp; qiBonus += r.qiBonus;
+        }
+      }
+      return { atk, def, maxHp, maxMp, qiBonus };
+    }
+
+    /* =========================================================================
        5.8 裝備與夥伴動態紙娃娃立繪生成器 (Paper-Doll SVG Generator)
        ========================================================================= */
     function getBestOwnedWeaponId() {
@@ -1630,52 +1767,48 @@ let soundEnabled = true;
       const w = getWeaponVisualInfo();
       const a = getArmorVisualInfo();
       const job = state.job || 'novice';
+      const setBonus = getActiveSetBonus();
 
-      // 轉職光環顏色
       let auraSvg = '';
+      if (setBonus) {
+        auraSvg += `<circle cx="50" cy="54" r="46" fill="rgba(251,191,36,0.16)" stroke="#fde047" stroke-width="2" stroke-dasharray="4,3"/>`;
+      }
       if (job === 'swordmaster') {
-        auraSvg = `<circle cx="50" cy="54" r="44" fill="rgba(239,68,68,0.18)" stroke="#f87171" stroke-width="2" stroke-dasharray="6,4"/>`;
+        auraSvg += `<circle cx="50" cy="54" r="42" fill="rgba(239,68,68,0.18)" stroke="#f87171" stroke-width="2" stroke-dasharray="6,4"/>`;
       } else if (job === 'archmage') {
-        auraSvg = `<circle cx="50" cy="54" r="44" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>`;
+        auraSvg += `<circle cx="50" cy="54" r="42" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>`;
       } else if (job === 'juggernaut') {
-        auraSvg = `<circle cx="50" cy="54" r="44" fill="rgba(250,204,21,0.2)" stroke="#facc15" stroke-width="2.5"/>`;
+        auraSvg += `<circle cx="50" cy="54" r="42" fill="rgba(250,204,21,0.2)" stroke="#facc15" stroke-width="2.5"/>`;
       }
 
-      // 披風層
       const capeSvg = a.cape
         ? `<path d="M24 54 L14 96 L86 96 L76 54 Z" fill="${a.capeColor}" stroke="${a.trim}" stroke-width="1.5"/>`
         : '';
 
-      // 武器層（依武器等級進化外型與特效！）
       let weaponSvg = '';
       if (w.id === 'w5' || w.id === 'w7') {
-        // 三叉神戟 / 雷神天戟
         weaponSvg = `
           <line x1="84" y1="12" x2="84" y2="96" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
           <path d="M76 24 L76 12 M84 22 L84 8 M92 24 L92 12 M76 24 L92 24" stroke="${w.color}" stroke-width="3" fill="none" stroke-linecap="round"/>
           ${w.tier >= 7 ? `<circle cx="84" cy="16" r="11" fill="none" stroke="#c084fc" stroke-width="2" stroke-dasharray="3,3"/>` : ''}`;
       } else if (w.tier >= 6) {
-        // 霸王色創世帝劍 / 創世星神聖劍（超大光刃＋霸王色閃電）
         weaponSvg = `
           <polygon points="82,8 88,8 90,66 80,66" fill="${w.color}" stroke="#ffffff" stroke-width="1.5"/>
           <rect x="74" y="66" width="22" height="5" rx="2" fill="#facc15" stroke="#78350f" stroke-width="1.2"/>
           <rect x="82" y="71" width="6" height="16" fill="#451a03"/>
           <path d="M74 22 L94 34 L76 46 L94 56" stroke="${w.glow}" stroke-width="2.5" fill="none"/>`;
       } else if (w.tier >= 3) {
-        // 傳說海王劍 / 星辰破浪巨刃
         weaponSvg = `
           <polygon points="83,14 89,14 90,68 82,68" fill="${w.color}" stroke="#e0f2fe" stroke-width="1.5"/>
           <rect x="76" y="68" width="20" height="5" rx="2" fill="#fbbf24"/>
           <rect x="83" y="73" width="6" height="14" fill="#78350f"/>`;
       } else {
-        // 初始短刀 / 彎刀 / 鋼鐵巨劍
         weaponSvg = `
           <path d="M82 68 Q90 42 84 22 Q78 42 82 68 Z" fill="${w.color}" stroke="#475569" stroke-width="1.5"/>
           <rect x="77" y="68" width="16" height="4" rx="2" fill="#f59e0b"/>
           <rect x="82" y="72" width="5" height="12" fill="#78350f"/>`;
       }
 
-      // 職業頭飾徽記
       let hatEmblem = `<circle cx="50" cy="22" r="5" fill="#fff"/><rect x="47" y="26" width="6" height="3" fill="#fff"/>`;
       if (job === 'swordmaster') hatEmblem = `<polygon points="50,14 54,28 46,28" fill="#f87171"/>`;
       else if (job === 'archmage') hatEmblem = `<polygon points="50,14 55,22 50,29 45,22" fill="#38bdf8"/>`;
@@ -1684,19 +1817,15 @@ let soundEnabled = true;
       return `<svg viewBox="0 0 100 100" width="100%" height="100%">
         ${auraSvg}
         ${capeSvg}
-        <!-- 身體戰甲 -->
         <rect x="31" y="54" width="38" height="36" rx="10" fill="${a.coat}" stroke="${a.trim}" stroke-width="2.5"/>
         <line x1="50" y1="56" x2="50" y2="88" stroke="${a.trim}" stroke-width="2"/>
         <circle cx="43" cy="64" r="2.2" fill="${a.trim}"/><circle cx="57" cy="64" r="2.2" fill="${a.trim}"/>
-        <!-- 頭部與草帽海賊帽 -->
         <circle cx="50" cy="41" r="16" fill="#fed7aa" stroke="#7c2d12" stroke-width="2"/>
         <circle cx="44" cy="40" r="2.3" fill="#0f172a"/><circle cx="56" cy="40" r="2.3" fill="#0f172a"/>
         <path d="M44 47 Q50 52 56 47" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <!-- 海賊船長帽 -->
         <ellipse cx="50" cy="29" rx="26" ry="6" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
         <path d="M32 29 Q50 10 68 29 Z" fill="#0f172a" stroke="#fbbf24" stroke-width="2"/>
         ${hatEmblem}
-        <!-- 武器 -->
         ${weaponSvg}
       </svg>`;
     }
@@ -1769,7 +1898,7 @@ let soundEnabled = true;
       }
     };
 
-    const SAVE_KEY = 'pirate_king_grand_save_v1';
+    const SAVE_KEY = 'pirate_king_grand_save_v2';
 
     const QUEST_DEFS = [
       { id: 'q_kills_3', title: '初出茅廬的海賊王', desc: '擊敗任意 3 隻魔物', target: 3, getVal: () => state.kills, rewardText: '120 G + 藥草 x2', claim: () => { state.gold += 120; state.herbs += 2; } },
@@ -1797,9 +1926,10 @@ let soundEnabled = true;
         weaponAtk: 0, armorDef: 0,
         weaponForgeLv: 0, armorForgeLv: 0,
         ownedGear: new Set(),
+        ownedRelics: new Set(),
         talentPoints: 0,
         talents: { sword: 0, mage: 0, tank: 0 },
-        job: 'novice', // 'novice' | 'swordmaster' | 'archmage' | 'juggernaut'
+        job: 'novice',
         gold: 80, exp: 0, nextExp: 20,
         herbs: 3, hiHerbs: 1, water: 2, elixirs: 0, ambrosia: 0,
         blessed: false,
@@ -1822,7 +1952,7 @@ let soundEnabled = true;
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 2500);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
     function saveGame(silent = true) {
@@ -1835,6 +1965,7 @@ let soundEnabled = true;
           weaponAtk: state.weaponAtk, armorDef: state.armorDef,
           weaponForgeLv: state.weaponForgeLv, armorForgeLv: state.armorForgeLv,
           ownedGear: [...state.ownedGear],
+          ownedRelics: [...state.ownedRelics],
           talentPoints: state.talentPoints, talents: state.talents, job: state.job,
           gold: state.gold, exp: state.exp, nextExp: state.nextExp,
           herbs: state.herbs, hiHerbs: state.hiHerbs, water: state.water,
@@ -1854,7 +1985,7 @@ let soundEnabled = true;
 
     function checkExistingSave() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
+        const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('pirate_king_grand_save_v1');
         return raw ? JSON.parse(raw) : null;
       } catch (e) { return null; }
     }
@@ -1874,6 +2005,7 @@ let soundEnabled = true;
       state.weaponAtk = saved.weaponAtk || 0; state.armorDef = saved.armorDef || 0;
       state.weaponForgeLv = saved.weaponForgeLv || 0; state.armorForgeLv = saved.armorForgeLv || 0;
       state.ownedGear = new Set(saved.ownedGear || []);
+      state.ownedRelics = new Set(saved.ownedRelics || []);
       state.talentPoints = saved.talentPoints || 0;
       state.talents = saved.talents || { sword: 0, mage: 0, tank: 0 };
       state.job = saved.job || 'novice';
@@ -1925,13 +2057,30 @@ let soundEnabled = true;
       return state.conqueredCh3;
     }
 
-    // 總屬性計算（含裝備、鐵匠鍛造、天賦加點與轉職加成）
-    const getTotalMaxHp = () => state.maxHp + (state.talents.tank * 35);
-    const getTotalMaxMp = () => state.maxMp + (state.talents.mage * 10);
-    const getAtk = () => state.baseAtk + state.weaponAtk + (state.weaponForgeLv * 5) + (state.talents.sword * 5) + (state.blessed ? 6 : 0);
-    const getDef = () => state.baseDef + state.armorDef + (state.armorForgeLv * 4) + (state.talents.tank * 5);
-    const getCritChance = () => Math.min(0.75, 0.20 + state.talents.sword * 0.05);
-    const getSpellMultiplier = () => 1 + state.talents.mage * 0.14;
+    // 總屬性計算（含裝備、鐵匠鍛造、天賦加點、套裝共鳴與稀有掉落飾品！）
+    const getTotalMaxHp = () => state.maxHp + (state.talents.tank * 35) + getRelicTotalStats().maxHp;
+    const getTotalMaxMp = () => state.maxMp + (state.talents.mage * 10) + getRelicTotalStats().maxMp;
+    const getAtk = () => {
+      const setB = getActiveSetBonus();
+      const relB = getRelicTotalStats();
+      return state.baseAtk + state.weaponAtk + (state.weaponForgeLv * 5) + (state.talents.sword * 5) + (state.blessed ? 6 : 0) + (setB ? setB.atkBonus : 0) + relB.atk;
+    };
+    const getDef = () => {
+      const setB = getActiveSetBonus();
+      const relB = getRelicTotalStats();
+      return state.baseDef + state.armorDef + (state.armorForgeLv * 4) + (state.talents.tank * 5) + (setB ? setB.defBonus : 0) + relB.def;
+    };
+    const getCritChance = () => {
+      const setB = getActiveSetBonus();
+      let bonus = (setB ? setB.critBonus : 0);
+      if (state.ownedRelics && state.ownedRelics.has('relic_skull_crown')) bonus += 0.10;
+      if (state.ownedRelics && state.ownedRelics.has('relic_valkyrie_wing')) bonus += 0.12;
+      return Math.min(0.85, 0.20 + state.talents.sword * 0.05 + bonus);
+    };
+    const getSpellMultiplier = () => {
+      let bonus = (state.ownedRelics && state.ownedRelics.has('relic_volcano_heart')) ? 0.18 : 0;
+      return 1 + state.talents.mage * 0.14 + bonus;
+    };
     const getCounterChance = () => Math.min(0.65, state.talents.tank * 0.07);
 
     function getJobTitleText() {
@@ -1991,6 +2140,17 @@ let soundEnabled = true;
       document.getElementById('doll-armor-name').textContent = getArmorVisualInfo().name;
       document.getElementById('doll-w-forge').textContent = state.weaponForgeLv;
       document.getElementById('doll-a-forge').textContent = state.armorForgeLv;
+
+      const bestRelic = getBestOwnedRelic();
+      document.getElementById('doll-relic-name').textContent = bestRelic
+        ? `${bestRelic.name}（共持有 ${state.ownedRelics.size} 件秘寶）`
+        : '尚未獲得（擊敗強敵/開寶箱掉落）';
+
+      const setB = getActiveSetBonus();
+      document.getElementById('doll-set-status').textContent = setB
+        ? `${setB.name}（${setB.bonusText}）`
+        : '尚未啟動套裝共鳴（集齊特定武器+鎧甲自動啟動）';
+
       document.getElementById('doll-ult-status').textContent = state.lv >= 10
         ? '✅ 已覺醒「🏴‍☠️ 極限海賊斬」'
         : `目前 LV.${state.lv}（LV.10 解鎖「極限海賊斬」）`;
@@ -2504,9 +2664,17 @@ let soundEnabled = true;
       const tiles = getCurrentTiles();
       const conqueredSet = getConqueredSet();
 
-      // 更新紙娃娃頭像與職業稱號
       document.getElementById('hud-hero-doll').innerHTML = renderHeroPaperDollSVG();
       document.getElementById('hud-job-badge').textContent = getJobTitleText();
+
+      const setB = getActiveSetBonus();
+      const setPill = document.getElementById('hud-set-badge');
+      if (setB) {
+        setPill.classList.remove('hidden');
+        setPill.textContent = setB.name;
+      } else {
+        setPill.classList.add('hidden');
+      }
 
       const chBadge = document.getElementById('chapter-badge');
       const mapPill = document.getElementById('map-pill-title');
@@ -2648,6 +2816,11 @@ let soundEnabled = true;
       ensureBgmRunning(); Sound.click(); state.modalOpen = true;
       const container = document.getElementById('partner-choice-list');
       const estAtk = Math.max(10, Math.round(getAtk() * 0.7));
+      const comboPreviews = {
+        warrior: '🤝 合體技【雙龍破天・霸王斬】：全體超重擊＋全隊護盾減傷！',
+        mage: '🤝 合體技【星海雷炎・天罰砲】：全體元素毀滅砲＋全隊大回復！',
+        assassin: '🤝 合體技【暗影千刃・無雙亂舞】：全體必暴連斬＋全體敵軍降攻！'
+      };
       container.innerHTML = Object.values(PARTNER_DEFS).map(p => {
         const isSelected = state.partner && state.partner.id === p.id;
         const estHp = Math.max(45, Math.round(getTotalMaxHp() * p.hpRatio));
@@ -2665,6 +2838,7 @@ let soundEnabled = true;
               <p style="margin:0 0 8px 0; font-size:12px; color:#e2e8f0; line-height:1.45;">${p.desc}</p>
               <div style="background:#07070c; border:1px solid #334155; border-radius:6px; padding:6px 8px; font-size:11.5px; color:#cbd5e1; line-height:1.5;">
                 ${p.skills.map(s => `<div><strong style="color:#38bdf8;">${s.name}</strong> (MP ${s.mp})：${s.desc}</div>`).join('')}
+                <div style="margin-top:4px; padding-top:4px; border-top:1px dashed #334155; color:#f0abfc; font-weight:700;">${comboPreviews[p.id]}</div>
               </div>
             </div>
             <button class="rpg-btn ${isSelected ? 'rpg-btn-emerald' : 'rpg-btn-gold'}" style="width:100%; margin-top:10px; padding:6px; font-size:12.5px;">
@@ -2689,7 +2863,7 @@ let soundEnabled = true;
         hp: maxHp, maxHp: maxHp, mp: maxMp, maxMp: maxMp, def: def, skills: defn.skills
       };
       closePartnerModal(); updateHUD(); saveGame(true);
-      showToast(`🤝 「${defn.name}」加入隊伍（自動輔助作戰）！`);
+      showToast(`🤝 「${defn.name}」加入隊伍（解鎖專屬雙人合體技！）`);
     }
 
     function openHelpModal() {
@@ -2750,6 +2924,37 @@ let soundEnabled = true;
       showToast('💎 獲得秘境祝福！全隊回滿且攻擊力 +6！');
     }
 
+    function tryGrantRareRelic(sourceType, bossKey = null) {
+      let dropId = null;
+      if (sourceType === 'boss' && bossKey) {
+        const bossDropMap = {
+          volcanoOctopus: 'relic_volcano_heart',
+          lavaKraken: 'relic_volcano_heart',
+          skeletonLord: 'relic_skull_crown',
+          abyssSeaGod: 'relic_abyss_pearl',
+          thunderValkyrie: 'relic_valkyrie_wing',
+          celestialStarGod: 'relic_star_core'
+        };
+        const candidate = bossDropMap[bossKey];
+        if (candidate && !state.ownedRelics.has(candidate)) {
+          dropId = candidate; // 擊敗區域/章節頭目必掉專屬稀有秘寶！
+        }
+      } else if (sourceType === 'chest') {
+        const pool = state.chapter === 1
+          ? ['relic_volcano_heart', 'relic_skull_crown']
+          : (state.chapter === 2 ? ['relic_abyss_pearl', 'relic_skull_crown'] : ['relic_valkyrie_wing', 'relic_star_core']);
+        const unowned = pool.filter(id => !state.ownedRelics.has(id));
+        if (unowned.length > 0 && Math.random() < 0.25) {
+          dropId = unowned[Math.floor(Math.random() * unowned.length)];
+        }
+      }
+      if (dropId && RARE_RELICS[dropId]) {
+        state.ownedRelics.add(dropId);
+        return RARE_RELICS[dropId];
+      }
+      return null;
+    }
+
     function openRandomChest(areaName) {
       state.modalOpen = true; state.chestsFound++; Sound.chest();
       const chMult = state.chapter === 3 ? 4.2 : (state.chapter === 2 ? 2.2 : 1);
@@ -2777,6 +2982,11 @@ let soundEnabled = true;
         lootLines.push('💧 魔力水：+2');
       }
 
+      const rareRelic = tryGrantRareRelic('chest');
+      if (rareRelic) {
+        lootLines.push(`✨ 【稀有裝備掉落】${rareRelic.name}！（${rareRelic.desc}）`);
+      }
+
       document.getElementById('chest-subtitle').textContent = `在「${areaName}」探索時發現了閃亮寶箱！`;
       document.getElementById('chest-loot').innerHTML = lootLines.map(l => `<div>${l}</div>`).join('');
       document.getElementById('chest-modal').classList.add('open');
@@ -2785,7 +2995,7 @@ let soundEnabled = true;
 
     function closeChestModal() { Sound.click(); state.modalOpen = false; document.getElementById('chest-modal').classList.remove('open'); }
 
-    /* 商店與鐵匠鋪鍛造（第三章上限提升至 +10！） */
+    /* 商店、鐵匠鋪鍛造、套裝圖鑑與稀有掉落裝備 */
     function openShop(tab = 'all') {
       ensureBgmRunning(); Sound.click(); state.modalOpen = true;
       const titles = { 1: '🏰 黃金王城 · 神兵與鐵匠鋪', 2: '⚓ 星辰海賊王港 · 新世界神兵鋪', 3: '☁️ 雲端聖殿王都 · 天界創世鍛造鋪' };
@@ -2798,7 +3008,7 @@ let soundEnabled = true;
 
     function setShopFilter(filter) {
       shopFilter = filter;
-      ['all', 'weapon', 'armor', 'item', 'forge'].forEach(k => {
+      ['all', 'weapon', 'armor', 'item', 'forge', 'sets'].forEach(k => {
         const el = document.getElementById(`tab-${k}`);
         if (el) el.className = k === filter ? 'shop-tab active' : 'shop-tab';
       });
@@ -2809,6 +3019,44 @@ let soundEnabled = true;
       document.getElementById('shop-gold').textContent = state.gold;
       const list = document.getElementById('shop-list');
       const maxForge = state.maxUnlockedChapter >= 3 ? 10 : 5;
+
+      if (shopFilter === 'sets') {
+        const activeSet = getActiveSetBonus();
+        const setHtml = EQUIPMENT_SETS.map(s => {
+          const isUnlocked = activeSet && (activeSet.id === s.id || EQUIPMENT_SETS.indexOf(activeSet) > EQUIPMENT_SETS.indexOf(s));
+          const wName = SHOP_ITEMS.find(x => x.id === s.reqWeapon)?.name || '';
+          const aName = SHOP_ITEMS.find(x => x.id === s.reqArmor)?.name || '';
+          return `
+            <div class="shop-row" style="${isUnlocked ? 'border-color:#fbbf24; background:rgba(120,53,15,0.28);' : ''}">
+              <div>
+                <div style="font-weight:900; font-size:13.5px; color:${isUnlocked ? '#fde68a' : '#94a3b8'};">
+                  ${isUnlocked ? '✅' : '🔒'} ${s.name}
+                </div>
+                <div style="font-size:11.5px; color:#7dd3fc;">條件：持有「${wName}」＋「${aName}」或更高階神裝</div>
+                <div style="font-size:11.5px; color:#6ee7b7; margin-top:2px;">共鳴效果：${s.bonusText}</div>
+              </div>
+              <span style="font-size:11.5px; font-weight:900; color:${isUnlocked ? '#4ade80' : '#64748b'};">${isUnlocked ? '已啟動' : '未達成'}</span>
+            </div>`;
+        }).join('');
+
+        const relicHtml = Object.values(RARE_RELICS).map(r => {
+          const owned = state.ownedRelics && state.ownedRelics.has(r.id);
+          return `
+            <div class="shop-row" style="${owned ? 'border-color:#f472b6; background:rgba(131,24,67,0.25);' : 'opacity:0.65;'}">
+              <div>
+                <div style="font-weight:900; font-size:13.5px; color:${owned ? '#fbcfe8' : '#94a3b8'};">
+                  ${owned ? '💍' : '❓'} ${r.name} <span class="rare-tag">稀有掉落</span>
+                </div>
+                <div style="font-size:11.5px; color:#cbd5e1;">來源：${r.source}</div>
+                <div style="font-size:11.5px; color:#fde047;">屬性加成：${r.desc}</div>
+              </div>
+              <span style="font-size:11.5px; font-weight:900; color:${owned ? '#f472b6' : '#64748b'};">${owned ? '已持有' : '未掉落'}</span>
+            </div>`;
+        }).join('');
+
+        list.innerHTML = `<div style="font-size:12px; font-weight:900; color:#fde68a; margin-bottom:2px;">✨ 傳說裝備套裝共鳴（自動生效）</div>${setHtml}<div style="font-size:12px; font-weight:900; color:#f472b6; margin:6px 0 2px;">💍 頭目與寶箱稀有掉落裝備（可同時疊加生效）</div>${relicHtml}`;
+        return;
+      }
 
       if (shopFilter === 'forge') {
         const wCost = 180 + state.weaponForgeLv * 240;
@@ -2878,6 +3126,7 @@ let soundEnabled = true;
       const item = SHOP_ITEMS.find(i => i.id === id);
       if (!item || state.gold < item.price) return;
       Sound.heal(); state.gold -= item.price;
+      const prevSet = getActiveSetBonus();
       if (item.id === 'herb') state.herbs++;
       else if (item.id === 'hiHerb') state.hiHerbs++;
       else if (item.id === 'water') state.water++;
@@ -2892,21 +3141,23 @@ let soundEnabled = true;
         if (item.def > state.armorDef) state.armorDef = item.def;
         showToast(`🛡️ 紙娃娃戰甲進化！穿上了「${item.name}」！`);
       }
+      const newSet = getActiveSetBonus();
+      if (newSet && (!prevSet || newSet.id !== prevSet.id)) {
+        setTimeout(() => showToast(`✨ 啟動套裝共鳴：【${newSet.name}】！`), 400);
+      }
       syncPartnerStats(false);
       document.getElementById('shop-msg').textContent = `✅ 成功購買並裝備了「${item.name}」！`;
       renderShop(); updateHUD(); saveGame(true);
     }
 
     /* =========================================================================
-       10. 無盡試煉之塔（Endless Trial Tower）+ 三章節戰鬥引擎
+       10. 主角集氣系統、夥伴合體技、無盡試煉之塔與戰鬥引擎
        ========================================================================= */
     let battle = null;
     let typingTimer = null;
 
     function resetTowerFloor() {
-      Sound.click();
-      state.towerFloor = 1;
-      updateHUD(); saveGame(true);
+      Sound.click(); state.towerFloor = 1; updateHUD(); saveGame(true);
       showToast('🗼 試煉之塔進度已重置為第 1 層！');
     }
 
@@ -2918,7 +3169,6 @@ let soundEnabled = true;
       const baseKey = isMilestoneBoss
         ? bossPool[Math.floor((fl / 5 - 1) % bossPool.length)]
         : pool[Math.floor(Math.random() * pool.length)];
-
       const scale = 1 + (fl - 1) * 0.16;
       startBattle(baseKey, 'c3_tower', { isTower: true, towerFloor: fl, scale });
     }
@@ -2952,7 +3202,6 @@ let soundEnabled = true;
       const div = document.createElement('div');
       div.className = 'slash-fx';
       if (wInfo.tier >= 6) {
-        // 高階神兵雙重交叉霸王斩光效
         div.innerHTML = `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M14 102 Q58 55 106 14" stroke="${fxColor}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M18 20 Q60 60 102 100" stroke="${fxColor}" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M24 96 Q60 60 98 22" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
       } else {
         div.innerHTML = `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M18 98 Q58 55 104 18" stroke="${fxColor}" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M26 104 Q62 62 98 28" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
@@ -2995,6 +3244,43 @@ let soundEnabled = true;
       return battle;
     }
 
+    function addHeroQi(amount) {
+      if (!battle) return;
+      const setB = getActiveSetBonus();
+      const relB = getRelicTotalStats();
+      const totalGain = amount + (setB ? setB.qiBonus : 0) + relB.qiBonus;
+      battle.qi = Math.min(100, (battle.qi || 0) + totalGain);
+      return totalGain;
+    }
+
+    function getPartnerComboInfo(partnerId) {
+      if (partnerId === 'warrior') {
+        return {
+          name: '雙龍破天・霸王斬',
+          icon: '⚔️🐉',
+          heroMpCost: 10,
+          partnerMpCost: 10,
+          desc: '全體物理毀滅斬擊＋全隊護盾減傷！'
+        };
+      }
+      if (partnerId === 'mage') {
+        return {
+          name: '星海雷炎・天罰砲',
+          icon: '☄️⚡',
+          heroMpCost: 12,
+          partnerMpCost: 12,
+          desc: '全體元素星辰轟炸＋全隊生命大回復！'
+        };
+      }
+      return {
+        name: '暗影千刃・無雙亂舞',
+        icon: '🗡️🌑',
+        heroMpCost: 10,
+        partnerMpCost: 10,
+        desc: '全體必暴擊連斬＋全體敵軍降攻 40%！'
+      };
+    }
+
     function startBattle(monsterKey, tileId, towerOpts = null) {
       const m = MONSTERS[monsterKey];
       const tileObj = getCurrentTiles().find(t => t.id === tileId);
@@ -3021,12 +3307,12 @@ let soundEnabled = true;
         towerFloor: towerOpts ? towerOpts.towerFloor : 0,
         bossCharged: false, summoned: false,
         minions: [], targetIdx: -1, weakenTurns: 0,
+        qi: 0, // 主角霸氣集氣值（0 ~ 100，滿 100 可釋放全體絕招！）
         defending: false, counterBarrierTurns: 0,
         partnerShieldTurns: 0, enemyAtkDebuffTurns: 0,
         turnActor: 'hero', busy: true
       };
 
-      // 第二章與第三章一般海域（或試煉塔非5倍數層）：隨機出現 1 ~ 3 隻怪物！
       if ((state.chapter >= 2 || battle.isTower) && !battle.isBoss && tileObj && tileObj.monsters) {
         const extraCount = Math.floor(Math.random() * 3);
         for (let i = 0; i < extraCount; i++) {
@@ -3069,7 +3355,6 @@ let soundEnabled = true;
       artEl.innerHTML = m.art();
       document.getElementById('b-monster-hptrail').style.width = '100%';
 
-      // 戰鬥中央海賊王與夥伴動態紙娃娃立繪
       document.getElementById('b-hero-doll').innerHTML = renderHeroPaperDollSVG();
       if (state.partner) {
         document.getElementById('b-partner-doll').innerHTML = renderPartnerPaperDollSVG(state.partner.id);
@@ -3092,7 +3377,7 @@ let soundEnabled = true;
         const packIntro = battle.minions.length > 0
           ? `⚠️ 遭遇 ${1 + battle.minions.length} 隻敵群圍攻！（點擊敵人可切換目標）`
           : (battle.element === 'ice' ? '（❄️ 冰屬性：弱點是火焰咒文！）' : '');
-        typeLog(`${battle.name} 出現了！\n${packIntro || '請選擇海賊王的行動指令！'}`, () => { battle.busy = false; });
+        typeLog(`${battle.name} 出現了！\n${packIntro || '發動攻擊可累積「🔥 霸氣集氣」，集滿即可釋放全體絕招！'}`, () => { battle.busy = false; });
       }
     }
 
@@ -3108,6 +3393,36 @@ let soundEnabled = true;
       heroHpBar.style.width = `${heroHpPct}%`;
       heroHpBar.style.background = heroHpPct <= 30 ? '#f43f5e' : (heroHpPct <= 60 ? '#fbbf24' : '#10b981');
       document.getElementById('b-hero-mpbar').style.width = `${heroMpPct}%`;
+
+      // 更新集氣條與全體爆發按鈕狀態
+      const qiVal = Math.min(100, Math.max(0, battle.qi || 0));
+      document.getElementById('b-qi-text').textContent = `${qiVal}/100`;
+      document.getElementById('b-hero-qibar').style.width = `${qiVal}%`;
+      const qiBg = document.getElementById('b-qi-bg');
+      const qiBtn = document.getElementById('btn-qi-burst');
+      if (qiVal >= 100) {
+        qiBg.classList.add('qi-max-ready');
+        qiBtn.disabled = false;
+        qiBtn.classList.add('qi-max-ready');
+        qiBtn.textContent = '🔥 釋放【霸王全體滅世轟】！(集氣 MAX!)';
+      } else {
+        qiBg.classList.remove('qi-max-ready');
+        qiBtn.disabled = true;
+        qiBtn.classList.remove('qi-max-ready');
+        qiBtn.textContent = `🔥 霸王全體滅世轟 (集氣 ${qiVal}/100)`;
+      }
+
+      // 更新雙人合體奧義按鈕（依目前攜帶夥伴動態顯示專屬合體技！）
+      const comboBtn = document.getElementById('btn-partner-combo');
+      if (state.partner && state.partner.hp > 0) {
+        const cInfo = getPartnerComboInfo(state.partner.id);
+        const canCombo = state.mp >= cInfo.heroMpCost && state.partner.mp >= cInfo.partnerMpCost;
+        comboBtn.classList.remove('hidden');
+        comboBtn.disabled = !canCombo;
+        comboBtn.textContent = `${cInfo.icon} 合體技【${cInfo.name}】(雙人MP ${cInfo.heroMpCost})`;
+      } else {
+        comboBtn.classList.add('hidden');
+      }
 
       document.getElementById('b-guard-tag').classList.toggle('hidden', !battle.defending);
       document.getElementById('b-counter-tag').classList.toggle('hidden', battle.counterBarrierTurns <= 0);
@@ -3203,10 +3518,9 @@ let soundEnabled = true;
       if (type === 'magic') {
         const canSlash = state.lv >= 2;
         const canThunder = state.lv >= 4;
-        const canPirateUlt = state.lv >= 10; // 極限海賊斬改為 LV.10 才學會！
+        const canPirateUlt = state.lv >= 10;
         const activeTarget = getActiveTargetObj();
 
-        // 轉職專屬新技能按鈕！
         let jobSkillHtml = '';
         if (state.job === 'swordmaster') {
           jobSkillHtml = `
@@ -3282,25 +3596,25 @@ let soundEnabled = true;
       popDamage(label, color);
     }
 
-    function proceedAfterAllyAction() {
+    function proceedAfterAllyAction(skipPartnerTurn = false) {
       if (getAllAliveEnemies().length === 0) { handleBattleVictory(); return; }
       getActiveTargetObj();
       updateBattleUI();
-      if (battle.turnActor === 'hero' && state.partner && state.partner.hp > 0) {
+      if (!skipPartnerTurn && battle.turnActor === 'hero' && state.partner && state.partner.hp > 0) {
         setTimeout(runPartnerAutoTurn, 480);
       } else {
         setTimeout(enemyTurn, 480);
       }
     }
 
-    function afterPlayerAttack(targetObj, msg) {
+    function afterPlayerAttack(targetObj, msg, skipPartnerTurn = false) {
       let extra = '';
-      if (targetObj.hp <= 0) {
+      if (targetObj && targetObj.hp <= 0) {
         extra = `\n💥 擊倒了「${targetObj.name}」！`;
         getActiveTargetObj();
       }
       updateBattleUI();
-      typeLog(msg + extra, () => proceedAfterAllyAction());
+      typeLog(msg + extra, () => proceedAfterAllyAction(skipPartnerTurn));
     }
 
     function battleAction(action) {
@@ -3317,23 +3631,119 @@ let soundEnabled = true;
         const base = Math.max(6, effAtk - Math.floor(targetObj.def * 0.45) + Math.floor(Math.random() * 6 - 2));
         const dmg = isCrit ? Math.floor(base * 1.85) : base;
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
+        const gainedQi = addHeroQi(isCrit ? 45 : 34); // 普通攻擊大幅集氣！
         isCrit ? Sound.crit() : Sound.attack();
         hitSpecificTargetVisual(targetObj, isCrit ? `會心 ${dmg}!` : `-${dmg}`, isCrit ? '#fb923c' : '#fde047');
         const weakNote = battle.weakenTurns > 0 ? '（虛弱減半）' : '';
-        afterPlayerAttack(targetObj, isCrit
+        const qiReadyNote = battle.qi >= 100 ? '\n🔥【霸氣集氣 100% 滿載！下回合可釋放全體絕招！】' : `\n⚡ 霸氣集氣 +${gainedQi}（目前 ${battle.qi}/100）`;
+        afterPlayerAttack(targetObj, (isCrit
           ? `海賊王的斬擊！${weakNote}\n會心一擊！！對 ${targetObj.name} 造成 ${dmg} 點傷害！`
-          : `海賊王的攻擊！${weakNote}\n對 ${targetObj.name} 造成 ${dmg} 點傷害！`);
+          : `海賊王的攻擊！${weakNote}\n對 ${targetObj.name} 造成 ${dmg} 點傷害！`) + qiReadyNote);
       } else if (action === 'defend') {
         battle.defending = true;
         state.mp = Math.min(getTotalMaxMp(), state.mp + 6);
+        const gainedQi = addHeroQi(20);
         Sound.defend();
-        popDamage('防禦! +6 MP', '#38bdf8');
+        popDamage(`防禦! +6 MP / +${gainedQi} 集氣`, '#38bdf8');
         updateBattleUI();
-        typeLog('海賊王擺出防禦架勢！\n本回合受到傷害減半，並回復了 6 點 MP！', () => proceedAfterAllyAction());
+        typeLog(`海賊王擺出防禦架勢！\n本回合傷害減半，回復 6 MP 並凝聚 ${gainedQi} 點集氣！`, () => proceedAfterAllyAction());
       } else if (action === 'run') {
         Sound.step();
         if (Math.random() < 0.72) typeLog('成功逃離了戰鬥！', () => setTimeout(() => endBattleClean(false), 620));
         else typeLog('逃跑失敗！被怪物攔住了去路！', () => proceedAfterAllyAction());
+      }
+    }
+
+    /* 集氣滿 100 釋放的全體敵人絕招：【霸王全體滅世轟】 */
+    function castQiBurstAll() {
+      if (battle.busy || battle.turnActor !== 'hero' || (battle.qi || 0) < 100) return;
+      battle.busy = true;
+      battle.defending = false;
+      battle.qi = 0;
+      closeSubMenu();
+
+      const effAtk = getEffectiveHeroAtk();
+      const alive = getAllAliveEnemies();
+      let totalDealt = 0;
+
+      for (const en of alive) {
+        const dmg = Math.max(55, Math.floor(effAtk * 2.45) + state.lv * 14 - Math.floor(en.def * 0.25));
+        en.hp = Math.max(0, en.hp - dmg);
+        totalDealt += dmg;
+        hitSpecificTargetVisual(en, `霸王滅世 -${dmg}`, '#fbbf24');
+      }
+
+      Sound.ultimate();
+      updateBattleUI();
+      typeLog(`🔥海賊王釋放 100% 滿集氣絕招「霸王全體滅世轟」！！💥\n霸王色雷炎橫掃全體敵軍，總計造成 ${totalDealt} 點毀滅傷害！`, () => {
+        proceedAfterAllyAction(false);
+      });
+    }
+
+    /* 雙人合體技（依同行夥伴：索隆 / 娜美 / 羅賓各自觸發不同合體奧義！） */
+    function castPartnerCombo() {
+      if (battle.busy || battle.turnActor !== 'hero' || !state.partner || state.partner.hp <= 0) return;
+      const p = state.partner;
+      const cInfo = getPartnerComboInfo(p.id);
+      if (state.mp < cInfo.heroMpCost || p.mp < cInfo.partnerMpCost) return;
+
+      battle.busy = true;
+      battle.defending = false;
+      closeSubMenu();
+
+      state.mp -= cInfo.heroMpCost;
+      p.mp -= cInfo.partnerMpCost;
+
+      const combinedAtk = getEffectiveHeroAtk() + getPartnerAtk();
+      const alive = getAllAliveEnemies();
+      let totalDealt = 0;
+
+      if (p.id === 'warrior') {
+        // 海賊王 × 索隆：雙龍破天・霸王斬（全體重創 + 全隊減傷護盾）
+        for (const en of alive) {
+          const dmg = Math.max(50, Math.floor(combinedAtk * 1.65) - Math.floor(en.def * 0.25));
+          en.hp = Math.max(0, en.hp - dmg);
+          totalDealt += dmg;
+          hitSpecificTargetVisual(en, `雙龍破天 -${dmg}`, '#4ade80');
+        }
+        battle.partnerShieldTurns = 1;
+        Sound.ultimate();
+        updateBattleUI();
+        typeLog(`⚔️🐉【雙人合體奧義】海賊王 × ${p.name} 發動「雙龍破天・霸王斬」！！\n全體敵軍承受 ${totalDealt} 點斬擊重創，且全隊獲得 45% 鐵壁減傷！`, () => {
+          proceedAfterAllyAction(true); // 合體技已消耗夥伴本回合行動
+        });
+      } else if (p.id === 'mage') {
+        // 海賊王 × 娜美：星海雷炎・天罰砲（全體元素轟炸 + 全隊大回復）
+        for (const en of alive) {
+          let dmg = Math.max(48, Math.floor(combinedAtk * 1.55) - Math.floor(en.def * 0.2));
+          if (en.element === 'ice') dmg = Math.floor(dmg * 1.5);
+          en.hp = Math.max(0, en.hp - dmg);
+          totalDealt += dmg;
+          hitSpecificTargetVisual(en, `星海天罰 -${dmg}`, '#38bdf8');
+        }
+        const heroHeal = 110 + state.lv * 16;
+        const partHeal = 85 + state.lv * 12;
+        state.hp = Math.min(getTotalMaxHp(), state.hp + heroHeal);
+        p.hp = Math.min(p.maxHp, p.hp + partHeal);
+        Sound.ultimate();
+        updateBattleUI();
+        typeLog(`☄️⚡【雙人合體奧義】海賊王 × ${p.name} 發動「星海雷炎・天罰砲」！！\n轟炸全體敵人造成 ${totalDealt} 點傷害，並回復全隊 ${heroHeal} HP！`, () => {
+          proceedAfterAllyAction(true);
+        });
+      } else {
+        // 海賊王 × 羅賓：暗影千刃・無雙亂舞（全體必暴連斬 + 敵全體降攻）
+        for (const en of alive) {
+          const dmg = Math.max(52, Math.floor(combinedAtk * 1.72) - Math.floor(en.def * 0.15));
+          en.hp = Math.max(0, en.hp - dmg);
+          totalDealt += dmg;
+          hitSpecificTargetVisual(en, `無雙亂舞 -${dmg}`, '#e879f9');
+        }
+        battle.enemyAtkDebuffTurns = 1;
+        Sound.ultimate();
+        updateBattleUI();
+        typeLog(`🗡️🌑【雙人合體奧義】海賊王 × ${p.name} 發動「暗影千刃・無雙亂舞」！！\n必暴影刃橫掃全軍造成 ${totalDealt} 點傷害，並使敵軍攻擊力大幅下降！`, () => {
+          proceedAfterAllyAction(true);
+        });
       }
     }
 
@@ -3376,14 +3786,12 @@ let soundEnabled = true;
         Sound.thunder(); hitSpecificTargetVisual(targetObj, `雷擊 ${dmg}!`, '#38bdf8');
         afterPlayerAttack(targetObj, `海賊王召喚「雷擊咒文」！${weakNote}\n天降落雷造成 ${dmg} 點巨大傷害！`);
       } else if (spell === 'jobSword') {
-        // 轉職【無雙劍豪】專屬技能：三刀流・奧義千鳥斬（無視 50% 防禦 + 必暴擊！）
         state.mp -= 14;
         const dmg = Math.max(45, Math.floor(effAtk * 2.45) - Math.floor(targetObj.def * 0.35) + state.lv * 10);
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
         Sound.ultimate(); hitSpecificTargetVisual(targetObj, `千鳥斬暴擊 ${dmg}!`, '#f43f5e');
         afterPlayerAttack(targetObj, `【無雙劍豪】海賊王施展「三刀流・奧義千鳥斬」！！🌪️⚔️\n三道暴擊劍氣撕裂護甲，造成 ${dmg} 點毀滅傷害！`);
       } else if (spell === 'jobMage') {
-        // 轉職【星辰魔導王】專屬技能：天星隕石群（全體毀滅魔法！）
         state.mp -= 16;
         let totalDealt = 0;
         for (const en of getAllAliveEnemies()) {
@@ -3396,14 +3804,12 @@ let soundEnabled = true;
         Sound.ultimate(); updateBattleUI();
         typeLog(`【星辰魔導王】海賊王詠唱禁咒「天星隕石群」！！☄️✨\n無數星隕墜落轟炸全體敵軍，總計造成 ${totalDealt} 點傷害！`, () => proceedAfterAllyAction());
       } else if (spell === 'jobTank') {
-        // 轉職【鋼鐵霸王坦】專屬技能：霸王反擊壁壘（減傷 60% ＋ 必反擊！）
         state.mp -= 10;
         battle.counterBarrierTurns = 1;
         battle.defending = true;
         Sound.defend(); popDamage('🔰 霸王反擊壁壘!', '#facc15'); updateBattleUI();
         typeLog('【鋼鐵霸王坦】海賊王開啟「霸王反擊壁壘」！！🔰\n本回合傷害大幅減免，並準備將敵方攻勢雙倍反震回去！', () => proceedAfterAllyAction());
       } else if (spell === 'pirateUlt') {
-        // LV.10 終極奧義：極限海賊斬
         state.mp -= 15;
         const dmg = Math.max(55, Math.floor(effAtk * 2.8) - Math.floor(targetObj.def * 0.6) + Math.floor((state.lv * 14) * weakMod));
         targetObj.hp = Math.max(0, targetObj.hp - dmg);
@@ -3449,7 +3855,6 @@ let soundEnabled = true;
       }
     }
 
-    /* 夥伴自動戰鬥 AI */
     function choosePartnerAutoMove() {
       const p = state.partner;
       const alive = getAllAliveEnemies();
@@ -3545,6 +3950,21 @@ let soundEnabled = true;
       }
     }
 
+    function applyEndOfTurnSetRegen() {
+      const setB = getActiveSetBonus();
+      if (!setB || (setB.regenHpPct <= 0 && setB.regenMp <= 0)) return '';
+      const maxHp = getTotalMaxHp(), maxMp = getTotalMaxMp();
+      const hpGain = Math.floor(maxHp * setB.regenHpPct);
+      const mpGain = setB.regenMp;
+      state.hp = Math.min(maxHp, state.hp + hpGain);
+      state.mp = Math.min(maxMp, state.mp + mpGain);
+      if (state.partner && state.partner.hp > 0) {
+        state.partner.hp = Math.min(state.partner.maxHp, state.partner.hp + Math.floor(hpGain * 0.6));
+        state.partner.mp = Math.min(state.partner.maxMp, state.partner.mp + Math.floor(mpGain * 0.6));
+      }
+      return `\n✨【${setB.name}】共鳴回復 +${hpGain} HP / +${mpGain} MP！`;
+    }
+
     function handleBattleVictory() {
       Sound.victory();
       let totalExp = battle.exp, totalGold = battle.gold;
@@ -3562,7 +3982,15 @@ let soundEnabled = true;
       state.exp += totalExp; state.gold += totalGold;
       if (!battle.isTower) getConqueredSet().add(battle.tileId);
 
-      // 試煉之塔樓層推進與紀錄更新
+      // 頭目稀有掉落判定！
+      let rareDropMsg = '';
+      if (battle.isBoss || battle.isChapter1Boss || battle.isChapter2Boss || battle.isChapter3Boss) {
+        const dropped = tryGrantRareRelic('boss', battle.key);
+        if (dropped) {
+          rareDropMsg = `\n💍【稀有秘寶掉落】獲得「${dropped.name}」（${dropped.desc}）！`;
+        }
+      }
+
       let towerMsg = '';
       if (battle.isTower) {
         if (battle.towerFloor > state.towerBestFloor) state.towerBestFloor = battle.towerFloor;
@@ -3580,7 +4008,7 @@ let soundEnabled = true;
       while (state.exp >= state.nextExp) {
         state.exp -= state.nextExp;
         state.lv++;
-        state.talentPoints++; // 每升 1 級獲得 1 點天賦點！
+        state.talentPoints++;
         state.nextExp = Math.floor(state.nextExp * 1.38);
         state.maxHp += 18; state.maxMp += 8; state.baseAtk += 5; state.baseDef += 3;
         state.hp = getTotalMaxHp(); state.mp = getTotalMaxMp();
@@ -3596,7 +4024,7 @@ let soundEnabled = true;
       updateBattleUI();
       saveGame(true);
       const enemyTitle = battle.minions.length > 0 ? `${battle.name} 等魔物群` : battle.name;
-      typeLog(`打倒了 ${enemyTitle}！\n獲得 ${totalExp} EXP 與 ${totalGold} G！${towerMsg}${levelMsg}${partnerReviveMsg}`, () => {
+      typeLog(`打倒了 ${enemyTitle}！\n獲得 ${totalExp} EXP 與 ${totalGold} G！${rareDropMsg}${towerMsg}${levelMsg}${partnerReviveMsg}`, () => {
         setTimeout(() => {
           if (battle.isChapter1Boss) {
             endBattleClean(false);
@@ -3612,7 +4040,7 @@ let soundEnabled = true;
           } else {
             endBattleClean(!battle.isTower);
           }
-        }, 1200);
+        }, 1250);
       });
     }
 
@@ -3625,7 +4053,6 @@ let soundEnabled = true;
       const shieldMod = battle.partnerShieldTurns > 0 ? 0.55 : 1;
 
       if (isEpicBoss) {
-        // 第二章與第三章大魔王：召喚兩名強大守衛助陣
         const summonTriggerHp = battle.isChapter3Boss ? 4300 : 2200;
         if ((battle.isChapter2Boss || battle.isChapter3Boss) && !battle.summoned && battle.hp <= summonTriggerHp) {
           battle.summoned = true;
@@ -3673,7 +4100,6 @@ let soundEnabled = true;
           weakAppliedMsg = `\n💫 受到神威震懾，海賊王陷入 ${turns} 回合「攻擊力減半」虛弱！`;
         }
 
-        // 坦克反擊壁壘或天賦反擊判定！
         let counterMsg = '';
         if (battle.counterBarrierTurns > 0 || Math.random() < getCounterChance()) {
           const counterDmg = Math.max(25, Math.floor(getAtk() * (battle.counterBarrierTurns > 0 ? 1.5 : 0.85)));
@@ -3697,6 +4123,7 @@ let soundEnabled = true;
 
         state.hp = Math.max(0, state.hp - heroDmg);
         if (state.partner && partnerDmg > 0) state.partner.hp = Math.max(0, state.partner.hp - partnerDmg);
+        const setRegenNote = state.hp > 0 ? applyEndOfTurnSetRegen() : '';
 
         isSpecial ? Sound.darkFlame() : Sound.hurt();
         box.classList.remove('screen-shake'); void box.offsetWidth; box.classList.add('screen-shake');
@@ -3710,8 +4137,8 @@ let soundEnabled = true;
           : (aliveMinions.length > 0 ? '\n🛡️ 兩名守衛協同追擊海賊王！' : '');
 
         const skillLabel = wasCharged
-          ? `${battle.name} 釋放蓄力終極奧義！！💥⚡\n海賊王承受了 ${heroDmg} 點毀滅傷害！${guardNote}${partnerHitNote}${weakAppliedMsg}${counterMsg}`
-          : `${battle.name} 發動神級猛攻！\n海賊王受到了 ${heroDmg} 點傷害！${guardNote}${partnerHitNote}${counterMsg}`;
+          ? `${battle.name} 釋放蓄力終極奧義！！💥⚡\n海賊王承受了 ${heroDmg} 點毀滅傷害！${guardNote}${partnerHitNote}${weakAppliedMsg}${counterMsg}${setRegenNote}`
+          : `${battle.name} 發動神級猛攻！\n海賊王受到了 ${heroDmg} 點傷害！${guardNote}${partnerHitNote}${counterMsg}${setRegenNote}`;
 
         typeLog(skillLabel, () => {
           if (battle.hp <= 0) handleBattleVictory();
@@ -3741,18 +4168,18 @@ let soundEnabled = true;
         }
       }
 
-      // 坦克反擊判定
       let counterMsg = '';
       if (totalHeroDmg > 0 && (battle.counterBarrierTurns > 0 || Math.random() < getCounterChance())) {
         const targetObj = getActiveTargetObj();
         const counterDmg = Math.max(18, Math.floor(getAtk() * (battle.counterBarrierTurns > 0 ? 1.4 : 0.8)));
         targetObj.hp = Math.max(0, targetObj.hp - counterDmg);
         hitSpecificTargetVisual(targetObj, `反擊 ${counterDmg}!`, '#facc15');
-        counterMsg = `\n⚡ 海賊王順勢反擊，對 ${targetObj.name} 造成 ${counterDmg} 點傷害！`;
+        counterMsg = `⚡ 海賊王順勢反擊，對 ${targetObj.name} 造成 ${counterDmg} 點傷害！`;
       }
 
       state.hp = Math.max(0, state.hp - totalHeroDmg);
       if (state.partner && totalPartnerDmg > 0) state.partner.hp = Math.max(0, state.partner.hp - totalPartnerDmg);
+      const setRegenNote = state.hp > 0 ? applyEndOfTurnSetRegen() : '';
 
       skillUsedName ? Sound.ice() : Sound.hurt();
       box.classList.remove('screen-shake'); void box.offsetWidth; box.classList.add('screen-shake');
@@ -3766,7 +4193,8 @@ let soundEnabled = true;
       else lines.push(skillUsedName ? `${skillUsedName} 襲來！❄️` : `${aliveEnemies[0].name} 發動攻擊！`);
       if (totalHeroDmg > 0) lines.push(`🏴‍☠️ 海賊王受到了 ${totalHeroDmg} 點傷害！${guardNote}`);
       if (totalPartnerDmg > 0) lines.push(`${state.partner.icon} 夥伴「${state.partner.name}」受到了 ${totalPartnerDmg} 點傷害！${state.partner.hp <= 0 ? '（昏迷！）' : ''}`);
-      if (counterMsg) lines.push(counterMsg.trim());
+      if (counterMsg) lines.push(counterMsg);
+      if (setRegenNote) lines.push(setRegenNote.trim());
 
       typeLog(lines.join('\n'), () => {
         if (getAllAliveEnemies().length === 0) handleBattleVictory();
@@ -3799,12 +4227,13 @@ let soundEnabled = true;
         : '別氣餒！回王城強化神兵、分配天賦點轉職，再來挑戰強敵與無盡試煉之塔吧！';
       document.getElementById('btn-postgame-explore').classList.toggle('hidden', !victory);
       const partnerSummary = state.partner ? `${state.partner.icon} ${state.partner.name}` : '無';
+      const setSummary = getActiveSetBonus()?.name || '無';
       document.getElementById('end-stats').innerHTML = `
         <div>🏅 最終等級與職業：<strong style="color:#fcd34d;">LV.${state.lv} · ${getJobTitleText()}</strong></div>
         <div>⚔️ 攻擊 / 防禦：<strong style="color:#fdba74;">${getAtk()} / ${getDef()}</strong>（鍛造 +${state.weaponForgeLv} / +${state.armorForgeLv}）</div>
+        <div>✨ 套裝共鳴 / 稀有秘寶：<strong style="color:#f472b6;">${setSummary}（秘寶 ${state.ownedRelics.size}/5）</strong></div>
         <div>🤝 同行夥伴：<strong style="color:#7dd3fc;">${partnerSummary}</strong></div>
-        <div>🗼 無盡試煉之塔最高紀錄：<strong style="color:#c084fc;">第 ${state.towerBestFloor} 層</strong></div>
-        <div>🗺️ 三界征服：<strong style="color:#6ee7b7;">第一章 ${state.conqueredCh1.size}/19 · 第二章 ${state.conqueredCh2.size}/37 · 第三章 ${state.conqueredCh3.size}/37</strong></div>`;
+        <div>🗼 無盡試煉之塔最高紀錄：<strong style="color:#c084fc;">第 ${state.towerBestFloor} 層</strong></div>`;
       document.getElementById('end-modal').classList.add('open');
     }
 
@@ -3820,7 +4249,6 @@ let soundEnabled = true;
       Sound.click();
       state.modalOpen = false;
       setBgmMode('field');
-      applyChapterBodyClass();
       document.getElementById('end-modal').classList.remove('open');
       initState();
       applyChapterBodyClass();
