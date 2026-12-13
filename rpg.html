@@ -855,44 +855,188 @@
       levelUp: () => { [523, 523, 523, 659, 587, 659, 784].forEach((f, i) => playTone(f, 0.14, 'square', 0.08, i * 0.09)); }
     };
 
-    const BGM_PATTERNS = {
-      field: [392, 523, 659, 587, 523, 659, 784, 659, 587, 494, 523, 659, 587, 523, 494, 440],
-      battle: [330, 330, 440, 330, 494, 440, 392, 330, 349, 349, 466, 349, 523, 466, 440, 392],
-      boss: [196, 208, 196, 175, 196, 233, 220, 196, 165, 175, 165, 147, 165, 196, 185, 165]
+    /* 原版勇者鬥惡龍風格交響進行曲旋律序列（大地圖主旋律＋低音伴奏＋銅管和聲層次） */
+    const BGM_TRACKS = {
+      // 大地圖：原本宏偉明亮的冒險者序曲進行曲（64拍循環）
+      field: {
+        tempo: 190,
+        leadType: 'triangle',
+        leadVol: 0.055,
+        lead: [
+          392.00, 0,      523.25, 0,      659.25, 587.33, 523.25, 659.25,
+          783.99, 0,      0,      659.25, 587.33, 0,      493.88, 0,
+          523.25, 0,      587.33, 659.25, 698.46, 0,      659.25, 587.33,
+          523.25, 0,      493.88, 440.00, 392.00, 0,      0,      0,
+          440.00, 0,      523.25, 659.25, 587.33, 0,      523.25, 493.88,
+          523.25, 587.33, 659.25, 783.99, 880.00, 0,      783.99, 0,
+          698.46, 659.25, 587.33, 523.25, 587.33, 0,      659.25, 587.33,
+          523.25, 0,      0,      0,      523.25, 0,      0,      0
+        ],
+        bass: [
+          130.81, 0,      196.00, 0,      130.81, 0,      196.00, 0,
+          130.81, 0,      196.00, 0,      196.00, 0,      146.83, 0,
+          130.81, 0,      164.81, 0,      174.61, 0,      130.81, 0,
+          130.81, 0,      146.83, 0,      196.00, 0,      196.00, 0,
+          110.00, 0,      164.81, 0,      146.83, 0,      196.00, 0,
+          130.81, 0,      196.00, 0,      174.61, 0,      130.81, 0,
+          146.83, 0,      196.00, 0,      196.00, 0,      196.00, 0,
+          130.81, 0,      196.00, 0,      130.81, 0,      0,      0
+        ]
+      },
+      // 內圈戰鬥曲：輕快悠揚的冒險小調圓舞進行曲
+      battleInner: {
+        tempo: 168,
+        leadType: 'triangle',
+        leadVol: 0.056,
+        lead: [
+          440.00, 0,      523.25, 659.25, 587.33, 0,      523.25, 493.88,
+          523.25, 0,      392.00, 0,      440.00, 0,      0,      0,
+          349.23, 0,      440.00, 523.25, 493.88, 0,      440.00, 392.00,
+          440.00, 0,      493.88, 0,      523.25, 0,      0,      0,
+          659.25, 0,      587.33, 659.25, 783.99, 0,      659.25, 587.33,
+          523.25, 0,      587.33, 659.25, 587.33, 0,      0,      0,
+          440.00, 523.25, 659.25, 587.33, 523.25, 0,      493.88, 0,
+          440.00, 0,      0,      0,      440.00, 0,      0,      0
+        ],
+        bass: [
+          110.00, 0,      164.81, 0,      146.83, 0,      196.00, 0,
+          130.81, 0,      196.00, 0,      110.00, 0,      164.81, 0,
+          174.61, 0,      130.81, 0,      196.00, 0,      146.83, 0,
+          110.00, 0,      196.00, 0,      130.81, 0,      196.00, 0,
+          130.81, 0,      196.00, 0,      196.00, 0,      146.83, 0,
+          110.00, 0,      164.81, 0,      146.83, 0,      196.00, 0,
+          174.61, 0,      130.81, 0,      146.83, 0,      196.00, 0,
+          110.00, 0,      164.81, 0,      110.00, 0,      0,      0
+        ]
+      },
+      // 外圈強敵戰鬥曲：緊張對峙疾走曲
+      battleOuter: {
+        tempo: 142,
+        leadType: 'square',
+        leadVol: 0.036,
+        lead: [
+          329.63, 0,      329.63, 349.23, 392.00, 0,      349.23, 329.63,
+          293.66, 0,      329.63, 349.23, 329.63, 0,      246.94, 0,
+          329.63, 0,      392.00, 440.00, 493.88, 0,      440.00, 392.00,
+          415.30, 0,      329.63, 0,      493.88, 0,      0,      0,
+          523.25, 0,      493.88, 440.00, 493.88, 0,      392.00, 0,
+          440.00, 0,      392.00, 349.23, 392.00, 0,      329.63, 0,
+          349.23, 329.63, 293.66, 329.63, 392.00, 0,      493.88, 0,
+          659.25, 0,      0,      0,      329.63, 0,      0,      0
+        ],
+        bass: [
+          164.81, 164.81, 0,      164.81, 164.81, 164.81, 0,      164.81,
+          146.83, 146.83, 0,      146.83, 164.81, 164.81, 123.47, 0,
+          130.81, 130.81, 0,      130.81, 196.00, 196.00, 0,      196.00,
+          207.65, 207.65, 0,      207.65, 196.00, 196.00, 123.47, 0,
+          110.00, 110.00, 0,      110.00, 196.00, 196.00, 0,      196.00,
+          174.61, 174.61, 0,      174.61, 164.81, 164.81, 0,      164.81,
+          146.83, 146.83, 146.83, 146.83, 196.00, 196.00, 196.00, 196.00,
+          164.81, 164.81, 0,      164.81, 164.81, 0,      0,      0
+        ]
+      },
+      // 魔王決戰曲：低沉威壓的半音階交響曲
+      boss: {
+        tempo: 145,
+        leadType: 'square',
+        leadVol: 0.042,
+        lead: [
+          220.00, 0,      233.08, 220.00, 261.63, 0,      246.94, 220.00,
+          329.63, 0,      349.23, 329.63, 293.66, 261.63, 246.94, 0,
+          220.00, 261.63, 329.63, 440.00, 415.30, 0,      349.23, 329.63,
+          293.66, 246.94, 233.08, 207.65, 220.00, 0,      0,      0
+        ],
+        bass: [
+          110.00, 110.00, 116.54, 110.00, 130.81, 130.81, 123.47, 110.00,
+          164.81, 164.81, 174.61, 164.81, 146.83, 130.81, 123.47, 110.00,
+          110.00, 130.81, 164.81, 110.00, 103.83, 103.83, 174.61, 164.81,
+          146.83, 123.47, 116.54, 103.83, 110.00, 110.00, 110.00, 0
+        ]
+      }
     };
 
+    function playBgmStep() {
+      if (!bgmEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const track = BGM_TRACKS[bgmMode] || BGM_TRACKS.field;
+      const len = track.lead.length;
+      const idx = bgmStep % len;
+      const leadFreq = track.lead[idx];
+      const bassFreq = track.bass[idx];
+      const dur = (track.tempo / 1000) * 0.92;
+      bgmStep++;
+
+      if (leadFreq > 0) {
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = track.leadType || 'triangle';
+        osc1.frequency.setValueAtTime(leadFreq, ctx.currentTime);
+        gain1.gain.setValueAtTime(track.leadVol || 0.045, ctx.currentTime);
+        gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start();
+        osc1.stop(ctx.currentTime + dur);
+
+        // 大地圖進行曲與內圈戰鬥曲加入低八度銅管／弦樂和聲層次
+        if ((bgmMode === 'field' || bgmMode === 'battleInner') && idx % 4 === 0) {
+          const oscHarm = ctx.createOscillator();
+          const gainHarm = ctx.createGain();
+          oscHarm.type = 'sine';
+          oscHarm.frequency.setValueAtTime(leadFreq * 0.5, ctx.currentTime);
+          gainHarm.gain.setValueAtTime(0.028, ctx.currentTime);
+          gainHarm.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur * 1.45);
+          oscHarm.connect(gainHarm);
+          gainHarm.connect(ctx.destination);
+          oscHarm.start();
+          oscHarm.stop(ctx.currentTime + dur * 1.45);
+        }
+      }
+
+      if (bassFreq > 0) {
+        const oscBass = ctx.createOscillator();
+        const gainBass = ctx.createGain();
+        oscBass.type = 'triangle';
+        oscBass.frequency.setValueAtTime(bassFreq, ctx.currentTime);
+        gainBass.gain.setValueAtTime(bgmMode === 'field' ? 0.042 : 0.036, ctx.currentTime);
+        gainBass.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur * 1.1);
+        oscBass.connect(gainBass);
+        gainBass.connect(ctx.destination);
+        oscBass.start();
+        oscBass.stop(ctx.currentTime + dur * 1.1);
+      }
+    }
+
+    function stopBgmTimer() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
     function ensureBgmRunning() {
-      if (!bgmEnabled || bgmTimer) return;
-      bgmTimer = setInterval(() => {
-        if (!bgmEnabled) return;
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const seq = BGM_PATTERNS[bgmMode] || BGM_PATTERNS.field;
-        const freq = seq[bgmStep % seq.length];
-        bgmStep++;
-        const t = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = bgmMode === 'boss' ? 'sawtooth' : 'triangle';
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(bgmMode === 'field' ? 0.025 : 0.032, t);
-        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.25);
-      }, 280);
+      if (!bgmEnabled) return;
+      if (!bgmTimer) {
+        const track = BGM_TRACKS[bgmMode] || BGM_TRACKS.field;
+        playBgmStep();
+        bgmTimer = setInterval(playBgmStep, track.tempo);
+      }
     }
 
     function setBgmMode(mode) {
+      if (bgmMode === mode && bgmTimer) return;
       bgmMode = mode;
       bgmStep = 0;
+      stopBgmTimer();
+      if (bgmEnabled) ensureBgmRunning();
     }
 
     function toggleBgm() {
       bgmEnabled = !bgmEnabled;
       document.getElementById('btn-bgm').textContent = bgmEnabled ? '🎵 配樂:開' : '🎵 配樂:關';
       if (bgmEnabled) ensureBgmRunning();
+      else stopBgmTimer();
     }
 
     function toggleSound() {
@@ -1522,7 +1666,8 @@
       });
 
       const isBoss = enemies.some(e => e.isChapter1Boss || e.isFinal);
-      setBgmMode(isBoss ? 'boss' : 'battle');
+      const isOuter = tile && (tile.type === 'outer' || tile.dist >= 2);
+      setBgmMode(isBoss ? 'boss' : (isOuter ? 'battleOuter' : 'battleInner'));
 
       battle = {
         tile,
