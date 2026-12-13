@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>海賊王冒險 — 吉吉大陸 RPG v12</title>
+  <title>海賊王冒險 — 吉吉大陸 RPG v15</title>
   <style>
     * {
       box-sizing: border-box;
@@ -285,7 +285,7 @@
     /* Battle Modal */
     .battle-box {
       width: 100%;
-      max-width: 660px;
+      max-width: 680px;
       overflow: hidden;
     }
     .battle-stage {
@@ -294,53 +294,171 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 14px;
-      min-height: 235px;
+      padding: 14px 14px 16px;
+      min-height: 278px;
       overflow: hidden;
-      background: radial-gradient(circle at center, #1e2242 0%, #060812 85%);
+      background:
+        radial-gradient(ellipse at 50% 88%, rgba(56, 189, 248, 0.18) 0%, transparent 55%),
+        radial-gradient(circle at 50% 35%, #232852 0%, #090d1c 75%, #04060e 100%);
+    }
+    .battle-stage::after {
+      content: "";
+      position: absolute;
+      bottom: 8px;
+      left: 8%;
+      right: 8%;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(148, 163, 184, 0.18) 0%, transparent 72%);
+      pointer-events: none;
     }
     .enemies-row {
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      gap: 12px;
+      gap: 14px;
       width: 100%;
-      margin-top: 8px;
+      margin-top: 10px;
       flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
     }
+    /* 精緻化怪獸舞台卡：去除生硬灰框，改為半透明星輝光暈底座＋大比例專屬怪獸立繪 */
     .enemy-slot {
-      background: rgba(15, 23, 42, 0.82);
-      border: 2px solid #475569;
-      border-radius: 10px;
-      padding: 8px 10px;
-      min-width: 145px;
-      max-width: 195px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.42) 0%, rgba(15, 23, 42, 0.78) 100%);
+      backdrop-filter: blur(4px);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 16px;
+      padding: 10px 12px 10px;
+      min-width: 168px;
+      max-width: 230px;
+      flex: 1 1 175px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
       position: relative;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .enemy-slot.single-enemy {
+      min-width: 235px;
+      max-width: 280px;
+      padding: 12px 16px;
     }
     .enemy-slot.targeted {
       border-color: #fbbf24;
-      box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
-      transform: translateY(-3px);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.16) 0%, rgba(15, 23, 42, 0.88) 100%);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.42), inset 0 0 12px rgba(251, 191, 36, 0.18);
+      transform: translateY(-4px);
     }
     .enemy-slot.dead {
-      opacity: 0.32;
-      filter: grayscale(1);
+      opacity: 0.25;
+      filter: grayscale(1) blur(1px);
+      transform: scale(0.92);
       pointer-events: none;
     }
     .target-badge {
       position: absolute;
-      top: -10px;
+      top: -11px;
       left: 50%;
       transform: translateX(-50%);
-      background: #f59e0b;
+      background: linear-gradient(90deg, #f59e0b, #fde047);
       color: #0f172a;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 900;
-      padding: 1px 7px;
+      padding: 2px 10px;
       border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.65);
+      white-space: nowrap;
+    }
+    .monster-art-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 4px auto 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.65));
+      animation: monsterFloat 2.1s ease-in-out infinite;
+    }
+    .single-enemy .monster-art-wrap {
+      width: 126px;
+      height: 126px;
+    }
+    .boss-enemy .monster-art-wrap {
+      width: 142px;
+      height: 142px;
+      filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.65));
+    }
+    @keyframes monsterFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.03); }
+    }
+    @keyframes enemyHitFlash {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(-10px); filter: brightness(2.5) saturate(0.3); }
+      45% { transform: translateX(10px); filter: brightness(0.7); }
+      70% { transform: translateX(-6px); filter: brightness(2.0); }
+    }
+    .enemy-hit {
+      animation: enemyHitFlash 0.42s ease;
+    }
+
+    /* 攻擊揮砍與咒文投射特效層 */
+    .fx-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+    @keyframes slashSweep {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55) rotate(-18deg); }
+      25% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(0deg); }
+      75% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.15) rotate(8deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.22) rotate(14deg); }
+    }
+    .slash-fx {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      animation: slashSweep 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes spellFly {
+      0% {
+        opacity: 0.2;
+        left: 50%;
+        top: 94%;
+        transform: translate(-50%, -50%) scale(0.55);
+      }
+      72% {
+        opacity: 1;
+        left: var(--tx, 50%);
+        top: var(--ty, 42%);
+        transform: translate(-50%, -50%) scale(1.15);
+      }
+      100% {
+        opacity: 0;
+        left: var(--tx, 50%);
+        top: var(--ty, 42%);
+        transform: translate(-50%, -50%) scale(1.85);
+      }
+    }
+    .spell-projectile {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      animation: spellFly 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes burstRing {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.2); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+    }
+    .impact-burst {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      animation: burstRing 0.52s ease-out forwards;
     }
 
     /* Middle Hero & Partner Bar */
@@ -617,12 +735,13 @@
   <div id="battle-modal" class="modal-backdrop top-z">
     <div id="battle-container" class="dq-window battle-box">
       <!-- 1. 怪物舞台 -->
-      <div class="battle-stage">
-        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#cbd5e1;">
-          <span id="b-zone-title">⚔️ 遭遇強敵！</span>
+      <div id="b-stage" class="battle-stage">
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#cbd5e1; position:relative; z-index:5;">
+          <span id="b-zone-title" style="font-weight:800;">⚔️ 遭遇強敵！</span>
           <span id="b-tip" style="color:#fde68a;">點擊怪物可切換鎖定目標</span>
         </div>
         <div id="b-enemies" class="enemies-row"></div>
+        <div id="b-fx-layer" class="fx-overlay"></div>
       </div>
 
       <!-- 2. 中置海賊王 & 夥伴狀態列 -->
@@ -1717,27 +1836,126 @@
       return t;
     }
 
+    /* 精緻怪獸矢量立繪工廠（依屬性與頭目階級繪製高辨識度怪獸插畫） */
+    function getMonsterArtSVG(e) {
+      const uid = `${e.key}_${e.uid}`;
+      if (e.isChapter1Boss) {
+        return `<svg viewBox="0 0 120 120" width="100%" height="100%">
+          <defs>
+            <radialGradient id="bossGlow_${uid}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ef4444" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="url(#bossGlow_${uid})"/>
+          <!-- 王冠 -->
+          <polygon points="34,26 44,10 60,22 76,10 86,26" fill="#fbbf24" stroke="#78350f" stroke-width="2.5"/>
+          <circle cx="60" cy="18" r="3.5" fill="#ef4444"/>
+          <!-- 血色披風 -->
+          <path d="M22,58 Q14,96 28,110 L92,110 Q106,96 98,58 Z" fill="#7f1d1d" stroke="#fca5a5" stroke-width="2"/>
+          <!-- 骷髏頭 -->
+          <path d="M35,48 C35,28 85,28 85,48 C85,64 76,72 72,76 L72,88 L48,88 L48,76 C44,72 35,64 35,48 Z" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+          <!-- 燃燒雙眼 -->
+          <circle cx="48" cy="52" r="7.5" fill="#0f172a"/>
+          <circle cx="72" cy="52" r="7.5" fill="#0f172a"/>
+          <circle cx="48" cy="52" r="4" fill="#ef4444"/>
+          <circle cx="72" cy="52" r="4" fill="#ef4444"/>
+          <!-- 牙齒 -->
+          <line x1="54" y1="78" x2="54" y2="88" stroke="#334155" stroke-width="2.5"/>
+          <line x1="60" y1="78" x2="60" y2="88" stroke="#334155" stroke-width="2.5"/>
+          <line x1="66" y1="78" x2="66" y2="88" stroke="#334155" stroke-width="2.5"/>
+          <!-- 暗黑大劍 -->
+          <polygon points="96,20 104,24 92,98 86,96" fill="#e2e8f0" stroke="#ef4444" stroke-width="2"/>
+          <rect x="82" y="84" width="22" height="5" rx="2" fill="#f59e0b"/>
+        </svg>`;
+      }
+      if (e.isFinal) {
+        return `<svg viewBox="0 0 120 120" width="100%" height="100%">
+          <defs>
+            <radialGradient id="cth_${uid}" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#312e81" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="57" fill="url(#cth_${uid})"/>
+          <!-- 背後翼膜 -->
+          <path d="M26,48 Q4,26 12,68 Q24,72 34,64 Z" fill="#1e1b4b" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M94,48 Q116,26 108,68 Q96,72 86,64 Z" fill="#1e1b4b" stroke="#38bdf8" stroke-width="2"/>
+          <!-- 海神章魚巨首 -->
+          <path d="M32,48 C32,18 88,18 88,48 C88,68 78,76 60,76 C42,76 32,68 32,48 Z" fill="#0f766e" stroke="#5eead4" stroke-width="2.5"/>
+          <!-- 六眼邪光 -->
+          <circle cx="46" cy="48" r="6" fill="#fef08a"/><circle cx="46" cy="48" r="2.5" fill="#dc2626"/>
+          <circle cx="74" cy="48" r="6" fill="#fef08a"/><circle cx="74" cy="48" r="2.5" fill="#dc2626"/>
+          <circle cx="60" cy="36" r="4.5" fill="#38bdf8"/>
+          <!-- 觸手群 -->
+          <path d="M38,72 Q26,94 34,110" fill="none" stroke="#14b8a6" stroke-width="6" stroke-linecap="round"/>
+          <path d="M50,74 Q46,98 52,112" fill="none" stroke="#0d9488" stroke-width="6" stroke-linecap="round"/>
+          <path d="M70,74 Q74,98 68,112" fill="none" stroke="#0d9488" stroke-width="6" stroke-linecap="round"/>
+          <path d="M82,72 Q94,94 86,110" fill="none" stroke="#14b8a6" stroke-width="6" stroke-linecap="round"/>
+          <!-- 黃金三叉戟 -->
+          <line x1="102" y1="16" x2="102" y2="112" stroke="#fbbf24" stroke-width="3.5"/>
+          <path d="M93,28 L93,14 M102,26 L102,10 M111,28 L111,14 M93,28 L111,28" stroke="#fde047" stroke-width="3" fill="none"/>
+        </svg>`;
+      }
+
+      const theme = {
+        fire: { c1: '#ef4444', c2: '#7f1d1d', rim: '#fca5a5', aura: 'rgba(239,68,68,0.28)' },
+        ice: { c1: '#38bdf8', c2: '#0c4a6e', rim: '#bae6fd', aura: 'rgba(56,189,248,0.28)' },
+        thunder: { c1: '#facc15', c2: '#713f12', rim: '#fef08a', aura: 'rgba(250,204,21,0.28)' },
+        water: { c1: '#14b8a6', c2: '#115e59', rim: '#99f6e4', aura: 'rgba(20,184,166,0.28)' },
+        none: { c1: '#4ade80', c2: '#14532d', rim: '#bbf7d0', aura: 'rgba(74,222,128,0.24)' }
+      }[e.element || 'none'];
+
+      return `<svg viewBox="0 0 110 110" width="100%" height="100%">
+        <circle cx="55" cy="58" r="46" fill="${theme.aura}"/>
+        <!-- 怪獸雙角/背鰭 -->
+        <polygon points="28,36 20,16 40,28" fill="${theme.rim}" stroke="${theme.c2}" stroke-width="2"/>
+        <polygon points="82,36 90,16 70,28" fill="${theme.rim}" stroke="${theme.c2}" stroke-width="2"/>
+        <!-- 怪獸主軀體 -->
+        <path d="M24,62 C24,30 86,30 86,62 C86,84 74,94 55,94 C36,94 24,84 24,62 Z" fill="${theme.c1}" stroke="${theme.rim}" stroke-width="2.5"/>
+        <path d="M34,68 C34,50 76,50 76,68 C76,82 66,88 55,88 C44,88 34,82 34,68 Z" fill="${theme.c2}" opacity="0.55"/>
+        <!-- 銳利雙眼 -->
+        <polygon points="34,50 48,55 36,60" fill="#fef08a"/>
+        <polygon points="76,50 62,55 74,60" fill="#fef08a"/>
+        <!-- 獠牙大嘴 -->
+        <path d="M40,72 Q55,82 70,72" fill="none" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+        <polygon points="43,72 46,79 49,73" fill="#fff"/>
+        <polygon points="67,72 64,79 61,73" fill="#fff"/>
+        <!-- 中央大型核心表情徽記 -->
+        <text x="55" y="45" text-anchor="middle" font-size="28" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,0.65));">${e.icon}</text>
+      </svg>`;
+    }
+
     function updateBattleUI() {
       if (!battle) return;
       getActiveEnemy();
 
-      // Render enemies
+      const aliveCount = battle.enemies.filter(e => e.hp > 0).length;
+      const isSingle = battle.enemies.length === 1;
+
+      // Render enemies with larger custom illustrated portraits & sleek glass pedestal
       const row = document.getElementById('b-enemies');
       row.innerHTML = battle.enemies.map(e => {
         const alive = e.hp > 0;
         const isTarget = alive && e.uid === battle.targetIdx;
+        const isBoss = e.isFinal || e.isChapter1Boss;
         const pct = Math.max(0, Math.min(100, (e.hp / e.maxHp) * 100));
         const elemBadge = e.element && ELEM_META[e.element]
-          ? `<span style="font-size:10px; padding:1px 5px; border-radius:4px; background:rgba(15,23,42,0.9); color:${ELEM_META[e.element].color}; border:1px solid ${ELEM_META[e.element].color};">${ELEM_META[e.element].icon}${ELEM_META[e.element].name}</span>`
-          : '';
+          ? `<span style="font-size:11px; padding:1px 7px; border-radius:999px; background:rgba(15,23,42,0.88); color:${ELEM_META[e.element].color}; border:1px solid ${ELEM_META[e.element].color}; font-weight:800;">${ELEM_META[e.element].icon} ${ELEM_META[e.element].name}</span>`
+          : `<span style="font-size:11px; padding:1px 7px; border-radius:999px; background:rgba(15,23,42,0.75); color:#94a3b8; border:1px solid #475569;">無屬性</span>`;
         return `
-          <div onclick="selectTarget(${e.uid})" class="enemy-slot ${isTarget ? 'targeted' : ''} ${alive ? '' : 'dead'}">
-            ${isTarget ? '<span class="target-badge">🎯 鎖定中</span>' : ''}
-            <div style="font-size:34px; line-height:1.15; margin-top:2px;">${e.icon}</div>
-            <div style="font-size:12px; font-weight:800; color:#f8fafc; margin:2px 0;">${e.name}</div>
-            <div style="margin-bottom:4px;">${elemBadge}</div>
-            <div style="font-size:11px; color:#fda4af;" class="pixel-num">HP ${e.hp}/${e.maxHp}</div>
-            <div class="mini-bar-bg"><div style="height:100%; width:${pct}%; background:${e.isFinal || e.isChapter1Boss ? '#ef4444' : '#f97316'}; transition:width 0.25s;"></div></div>
+          <div id="enemy-slot-${e.uid}" onclick="selectTarget(${e.uid})" class="enemy-slot ${isSingle ? 'single-enemy' : ''} ${isBoss ? 'boss-enemy' : ''} ${isTarget ? 'targeted' : ''} ${alive ? '' : 'dead'}">
+            ${isTarget ? '<span class="target-badge">🎯 鎖定目標</span>' : ''}
+            <div class="monster-art-wrap">${getMonsterArtSVG(e)}</div>
+            <div style="font-size:${isSingle ? '14px' : '13px'}; font-weight:900; color:#f8fafc; margin:2px 0 4px; text-shadow:0 1px 4px #000;">${e.name}</div>
+            <div style="margin-bottom:6px;">${elemBadge}</div>
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#fda4af; margin-bottom:2px;" class="pixel-num">
+              <span>HP</span>
+              <strong>${e.hp} / ${e.maxHp}</strong>
+            </div>
+            <div class="mini-bar-bg" style="height:8px; border:1px solid rgba(255,255,255,0.18);">
+              <div style="height:100%; width:${pct}%; background:${isBoss ? 'linear-gradient(90deg,#dc2626,#f59e0b)' : 'linear-gradient(90deg,#f97316,#fb7185)'}; transition:width 0.25s;"></div>
+            </div>
           </div>`;
       }).join('');
 
@@ -1851,11 +2069,129 @@
       return atk;
     }
 
-    function showDmgPopup(text, color = '#fde047') {
-      const stage = document.querySelector('.battle-stage');
+    function getTargetCoords(uid) {
+      const stage = document.getElementById('b-stage');
+      const slot = document.getElementById(`enemy-slot-${uid}`);
+      if (!stage || !slot) return { xPct: 50, yPct: 42 };
+      const sr = stage.getBoundingClientRect();
+      const er = slot.getBoundingClientRect();
+      const xPct = ((er.left + er.width / 2 - sr.left) / sr.width) * 100;
+      const yPct = ((er.top + er.height * 0.42 - sr.top) / sr.height) * 100;
+      return { xPct, yPct };
+    }
+
+    function triggerEnemyHitAnim(uid) {
+      const slot = document.getElementById(`enemy-slot-${uid}`);
+      if (!slot) return;
+      slot.classList.remove('enemy-hit');
+      void slot.offsetWidth;
+      slot.classList.add('enemy-hit');
+    }
+
+    /* 揮砍劍光與咒文投射動畫 */
+    function playAttackAnimation(kind, targetUid, onImpact) {
+      const fxLayer = document.getElementById('b-fx-layer');
+      const { xPct, yPct } = getTargetCoords(targetUid);
+
+      if (kind === 'slash' || kind === 'crit' || kind === 'pirateSlash') {
+        const isCrit = kind !== 'slash';
+        const colorMain = kind === 'pirateSlash' ? '#f87171' : (isCrit ? '#fbbf24' : '#38bdf8');
+        const slash = document.createElement('div');
+        slash.className = 'slash-fx';
+        slash.style.left = `${xPct}%`;
+        slash.style.top = `${yPct}%`;
+        slash.innerHTML = `<svg viewBox="0 0 160 160" width="100%" height="100%">
+          <path d="M18,132 Q72,18 144,24 Q92,58 34,142 Z" fill="${colorMain}" opacity="0.92"/>
+          <path d="M28,124 Q76,30 136,30" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+          ${isCrit ? '<path d="M138,26 Q98,94 26,140" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>' : ''}
+        </svg>`;
+        fxLayer.appendChild(slash);
+        setTimeout(() => {
+          triggerEnemyHitAnim(targetUid);
+          if (onImpact) onImpact();
+        }, 160);
+        setTimeout(() => slash.remove(), 520);
+        return;
+      }
+
+      if (kind === 'ultimate') {
+        // 全體金紅霸氣斬擊波
+        battle.enemies.forEach(e => {
+          if (e.hp > 0) {
+            const pos = getTargetCoords(e.uid);
+            const burst = document.createElement('div');
+            burst.className = 'impact-burst';
+            burst.style.left = `${pos.xPct}%`;
+            burst.style.top = `${pos.yPct}%`;
+            burst.style.background = 'radial-gradient(circle, rgba(254,240,138,0.95) 0%, rgba(239,68,68,0.6) 55%, transparent 75%)';
+            fxLayer.appendChild(burst);
+            triggerEnemyHitAnim(e.uid);
+            setTimeout(() => burst.remove(), 550);
+          }
+        });
+        if (onImpact) onImpact();
+        return;
+      }
+
+      // 四大元素咒文投射球飛向目標
+      const proj = document.createElement('div');
+      proj.className = 'spell-projectile';
+      proj.style.setProperty('--tx', `${xPct}%`);
+      proj.style.setProperty('--ty', `${yPct}%`);
+
+      const spellSvg = {
+        fire: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+          <circle cx="40" cy="40" r="28" fill="#ef4444" opacity="0.7"/>
+          <path d="M40,10 C55,26 62,42 40,68 C18,42 25,26 40,10 Z" fill="#f97316"/>
+          <path d="M40,22 C49,33 52,44 40,60 C28,44 31,33 40,22 Z" fill="#fef08a"/>
+        </svg>`,
+        ice: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+          <polygon points="40,6 52,28 74,40 52,52 40,74 28,52 6,40 28,28" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3"/>
+          <circle cx="40" cy="40" r="12" fill="#ffffff" opacity="0.9"/>
+        </svg>`,
+        thunder: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+          <circle cx="40" cy="40" r="30" fill="#facc15" opacity="0.45"/>
+          <polygon points="46,6 20,44 38,44 30,74 60,34 42,34" fill="#fef08a" stroke="#eab308" stroke-width="2.5"/>
+        </svg>`,
+        water: `<svg viewBox="0 0 80 80" width="100%" height="100%">
+          <circle cx="40" cy="40" r="28" fill="#06b6d4" opacity="0.78" stroke="#a5f3fc" stroke-width="3"/>
+          <path d="M22,42 Q32,26 44,42 T62,38" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      }[kind] || '';
+
+      proj.innerHTML = spellSvg;
+      fxLayer.appendChild(proj);
+
+      setTimeout(() => {
+        proj.remove();
+        const burst = document.createElement('div');
+        burst.className = 'impact-burst';
+        burst.style.left = `${xPct}%`;
+        burst.style.top = `${yPct}%`;
+        const burstColor = {
+          fire: 'rgba(249,115,22,0.85)',
+          ice: 'rgba(56,189,248,0.85)',
+          thunder: 'rgba(250,204,21,0.9)',
+          water: 'rgba(20,184,166,0.85)'
+        }[kind] || 'rgba(255,255,255,0.8)';
+        burst.style.background = `radial-gradient(circle, #fff 0%, ${burstColor} 50%, transparent 75%)`;
+        fxLayer.appendChild(burst);
+        triggerEnemyHitAnim(targetUid);
+        if (onImpact) onImpact();
+        setTimeout(() => burst.remove(), 520);
+      }, 420);
+    }
+
+    function showDmgPopup(text, color = '#fde047', uid = null) {
+      const stage = document.getElementById('b-stage');
       const div = document.createElement('div');
       div.className = 'dmg-popup';
       div.style.color = color;
+      if (uid !== null) {
+        const { xPct, yPct } = getTargetCoords(uid);
+        div.style.left = `${xPct}%`;
+        div.style.top = `${Math.max(14, yPct - 12)}%`;
+      }
       div.textContent = text;
       stage.appendChild(div);
       setTimeout(() => div.remove(), 860);
@@ -1874,15 +2210,17 @@
         const isCrit = Math.random() < 0.22;
         const base = Math.max(6, effAtk - Math.floor(target.def * 0.42) + Math.floor(Math.random() * 6 - 2));
         const dmg = isCrit ? Math.floor(base * 1.6) : base;
-        target.hp = Math.max(0, target.hp - dmg);
-        addRage(isCrit ? 28 : 20);
         isCrit ? Sound.crit() : Sound.hit();
-        showDmgPopup(`${isCrit ? '💥暴擊 ' : ''}-${dmg}`, isCrit ? '#fbbf24' : '#fff');
-        updateBattleUI();
-        const msg = isCrit
-          ? `⚡ 會心一擊！海賊王斬出 ${dmg} 點暴擊傷害！`
-          : `⚔️ 海賊王揮刀攻擊 ${target.name}，造成 ${dmg} 點傷害！`;
-        afterHeroAction(msg);
+        playAttackAnimation(isCrit ? 'crit' : 'slash', target.uid, () => {
+          target.hp = Math.max(0, target.hp - dmg);
+          addRage(isCrit ? 28 : 20);
+          showDmgPopup(`${isCrit ? '💥暴擊 ' : ''}-${dmg}`, isCrit ? '#fbbf24' : '#fff', target.uid);
+          updateBattleUI();
+          const msg = isCrit
+            ? `⚡ 會心一擊！海賊王揮出金色劍氣斬出 ${dmg} 點暴擊傷害！`
+            : `⚔️ 海賊王揮刀劈向 ${target.name}，造成 ${dmg} 點傷害！`;
+          afterHeroAction(msg);
+        });
       } else if (action === 'defend') {
         battle.defending = true;
         state.mp = Math.min(state.maxMp, state.mp + 6);
@@ -1907,10 +2245,12 @@
             total += dmg;
           }
         });
-        showDmgPopup(`🔥奧義全體 -${total}!!`, '#fbbf24');
-        updateBattleUI();
-        const title = isDual ? PARTNERS[state.partnerId].comboName : '🏴‍☠️ 霸王色・極限海賊奧義';
-        afterHeroAction(`🔥 ${title}爆發！！金色衝擊波席捲全場，合計造成 ${total} 點毀滅傷害！`);
+        playAttackAnimation('ultimate', target.uid, () => {
+          showDmgPopup(`🔥奧義全體 -${total}!!`, '#fbbf24');
+          updateBattleUI();
+          const title = isDual ? PARTNERS[state.partnerId].comboName : '🏴‍☠️ 霸王色・極限海賊奧義';
+          afterHeroAction(`🔥 ${title}爆發！！金色衝擊波席捲全場，合計造成 ${total} 點毀滅傷害！`);
+        });
       } else if (action === 'run') {
         if (Math.random() < 0.65) {
           Sound.step();
@@ -1937,22 +2277,26 @@
 
       if (spellId === 'pirateSlash') {
         const dmg = Math.max(18, Math.floor(effAtk * 1.85 - target.def * 0.22));
-        target.hp = Math.max(0, target.hp - dmg);
-        showDmgPopup(`🏴‍☠️ -${dmg}`, '#f87171');
-        updateBattleUI();
-        afterHeroAction(`🏴‍☠️ 海賊王使出「極限海賊斬」！貫穿護甲對 ${target.name} 造成 ${dmg} 點重創！`);
+        playAttackAnimation('pirateSlash', target.uid, () => {
+          target.hp = Math.max(0, target.hp - dmg);
+          showDmgPopup(`🏴‍☠️ -${dmg}`, '#f87171', target.uid);
+          updateBattleUI();
+          afterHeroAction(`🏴‍☠️ 海賊王使出「極限海賊斬」！烈紅雙重劍氣貫穿護甲，對 ${target.name} 造成 ${dmg} 點重創！`);
+        });
         return;
       }
 
       const mult = getElementMultiplier(spellId, target.element);
       const base = Math.max(14, Math.floor(effAtk * 1.38 + state.lv * 3 - target.def * 0.25));
       const dmg = Math.floor(base * mult);
-      target.hp = Math.max(0, target.hp - dmg);
 
-      const weakText = mult > 1 ? '（🔥屬性弱點 1.5 倍暴擊！）' : (mult < 1 ? '（屬性抵抗 0.75 倍）' : '');
-      showDmgPopup(`${ELEM_META[spellId].icon} -${dmg}${mult > 1 ? ' 弱點!' : ''}`, mult > 1 ? '#fde047' : '#7dd3fc');
-      updateBattleUI();
-      afterHeroAction(`${ELEM_META[spellId].icon} 海賊王詠唱「${ELEM_META[spellId].name}咒文」轟擊 ${target.name}，造成 ${dmg} 點傷害！${weakText}`);
+      playAttackAnimation(spellId, target.uid, () => {
+        target.hp = Math.max(0, target.hp - dmg);
+        const weakText = mult > 1 ? '（🔥屬性弱點 1.5 倍暴擊！）' : (mult < 1 ? '（屬性抵抗 0.75 倍）' : '');
+        showDmgPopup(`${ELEM_META[spellId].icon} -${dmg}${mult > 1 ? ' 弱點!' : ''}`, mult > 1 ? '#fde047' : '#7dd3fc', target.uid);
+        updateBattleUI();
+        afterHeroAction(`${ELEM_META[spellId].icon} 海賊王投射「${ELEM_META[spellId].name}咒文」命中 ${target.name}，造成 ${dmg} 點傷害！${weakText}`);
+      });
     }
 
     function useBattleItem(itemId) {
