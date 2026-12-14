@@ -2139,25 +2139,29 @@ let soundEnabled = true;
     }
 
     function applyChapterBodyClass() {
-      document.body.classList.remove('chapter-2', 'chapter-3');
+      document.body.classList.remove('chapter-2', 'chapter-3', 'chapter-4');
       if (state.chapter === 2) document.body.classList.add('chapter-2');
       else if (state.chapter === 3) document.body.classList.add('chapter-3');
+      else if (state.chapter === 4) document.body.classList.add('chapter-4');
     }
 
     function getCurrentTiles() {
       if (state.chapter === 1) return CHAPTER_1_TILES;
       if (state.chapter === 2) return CHAPTER_2_TILES;
-      return CHAPTER_3_TILES;
+      if (state.chapter === 3) return CHAPTER_3_TILES;
+      return CHAPTER_4_TILES;
     }
     function getVisitedSet() {
       if (state.chapter === 1) return state.visitedCh1;
       if (state.chapter === 2) return state.visitedCh2;
-      return state.visitedCh3;
+      if (state.chapter === 3) return state.visitedCh3;
+      return state.visitedCh4;
     }
     function getConqueredSet() {
       if (state.chapter === 1) return state.conqueredCh1;
       if (state.chapter === 2) return state.conqueredCh2;
-      return state.conqueredCh3;
+      if (state.chapter === 3) return state.conqueredCh3;
+      return state.conqueredCh4;
     }
 
     // 總屬性計算（含裝備、鐵匠鍛造、天賦加點、套裝共鳴與稀有掉落飾品！）
@@ -2415,6 +2419,9 @@ let soundEnabled = true;
         </button>
         <button onclick="switchToChapter(3)" ${state.maxUnlockedChapter < 3 ? 'disabled' : ''} class="rpg-btn ${state.chapter === 3 ? 'rpg-btn-purple' : ''}" style="padding:10px; font-size:14px;">
           ☁️ 第三章：蒼穹天空浮島（37 格＋無盡試煉之塔）${state.chapter === 3 ? '【目前所在】' : ''}
+        </button>
+        <button onclick="switchToChapter(4)" ${state.maxUnlockedChapter < 4 ? 'disabled' : ''} class="rpg-btn ${state.chapter === 4 ? 'rpg-btn-rose' : ''}" style="padding:10px; font-size:14px;">
+          🌌 第四章：混沌星淵・萬象神域（37 格超廣闊星圖）${state.chapter === 4 ? '【目前所在】' : ''}
         </button>`;
       document.getElementById('world-modal').classList.add('open');
     }
@@ -2795,12 +2802,18 @@ let soundEnabled = true;
         mapPill.textContent = '🧭 第二章：幻海星辰新世界（37格）';
         document.getElementById('hud-location').textContent = `幻海星辰新世界 · ${tile.name}`;
         legend.innerHTML = `<span>🤝 自動輔助夥伴</span><span>⚔️ 每格 1~3 隻強敵</span><span>❄️ 冰域弱火</span><span>👑 北方神殿（ 海神）</span>`;
-      } else {
+      } else if (state.chapter === 3) {
         chBadge.textContent = '第三章 · ☁️ 蒼穹天空浮島';
         chBadge.className = 'continent-tag ch3';
         mapPill.textContent = '🧭 第三章：蒼穹天空浮島（37格）';
         document.getElementById('hud-location').textContent = `蒼穹天空浮島 · ${tile.name}`;
         legend.innerHTML = `<span>🗼 無盡試煉之塔</span><span>⚔️ 每格 1~3 隻天界強敵</span><span>❄️ 冰雲域弱火</span><span>👑 北方星神殿（ 創世星神）</span>`;
+      } else {
+        chBadge.textContent = '第四章 · 🌌 混沌星淵';
+        chBadge.className = 'continent-tag ch4';
+        mapPill.textContent = '🧭 第四章：混沌星淵（37格）';
+        document.getElementById('hud-location').textContent = `混沌星淵 · ${tile.name}`;
+        legend.innerHTML = `<span>🌌 超廣闊星淵地圖</span><span>⚔️ 每格 1~3 隻混沌強敵</span><span>👑 北方神皇殿（混沌萬象神皇）</span>`;
       }
 
       document.getElementById('btn-switch-world').classList.toggle('hidden', state.maxUnlockedChapter < 2);
@@ -2874,6 +2887,7 @@ let soundEnabled = true;
         if (tile.id === 'labyrinth') label = '💀 挑戰  大魔王！';
         else if (tile.id === 'c2_r3_1') label = '👑 決戰  深淵海神！';
         else if (tile.id === 'c3_r3_1') label = '🌟 決戰  創世星神！';
+        else if (tile.id === 'c4_throne') label = '🌌 決戰混沌萬象神皇！';
         else if (tile.type === 'boss') label = '🔥 挑戰區域霸主！';
 
         actions.innerHTML = `
@@ -3052,7 +3066,9 @@ let soundEnabled = true;
           skeletonLord: 'relic_skull_crown',
           abyssSeaGod: 'relic_abyss_pearl',
           thunderValkyrie: 'relic_valkyrie_wing',
-          celestialStarGod: 'relic_star_core'
+          celestialStarGod: 'relic_star_core',
+          chaosOmnipotentGod: 'relic_star_core',
+          chaosDragonLord: 'relic_valkyrie_wing'
         };
         const candidate = bossDropMap[bossKey];
         if (candidate && !state.ownedRelics.has(candidate)) {
@@ -4104,7 +4120,7 @@ let soundEnabled = true;
 
       // 頭目稀有掉落判定！
       let rareDropMsg = '';
-      if (battle.isBoss || battle.isChapter1Boss || battle.isChapter2Boss || battle.isChapter3Boss) {
+      if (battle.isBoss || battle.isChapter1Boss || battle.isChapter2Boss || battle.isChapter3Boss || battle.isChapter4Boss) {
         const dropped = tryGrantRareRelic('boss', battle.key);
         if (dropped) {
           rareDropMsg = `\n💍【稀有秘寶掉落】獲得「${dropped.name}」（${dropped.desc}）！`;
@@ -4155,6 +4171,10 @@ let soundEnabled = true;
             state.modalOpen = true; Sound.newChapter();
             document.getElementById('chapter3-modal').classList.add('open');
           } else if (battle.isChapter3Boss) {
+            endBattleClean(false);
+            state.modalOpen = true; Sound.newChapter();
+            document.getElementById('chapter4-modal').classList.add('open');
+          } else if (battle.isChapter4Boss) {
             endBattleClean(false);
             showEndModal(true);
           } else {
