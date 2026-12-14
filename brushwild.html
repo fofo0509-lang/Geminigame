@@ -1,3 +1,4 @@
+<!-- Brushwild v3 (BGM B + Boss D) -->
 <!-- Brushwild v2 -->
 <!DOCTYPE html>
 <html lang="zh-Hant">
@@ -76,6 +77,8 @@
     #lobby-btn { background: #e9ecef; }
     #class-switch-btn { background: #dceef2; }
     #forge-open-btn { background: #f5d0a9; }
+    #bgm-toggle-btn { background: #e8f5e9; }
+    #bgm-toggle-btn.muted { background: #eceff1; color: #64748b; }
 
     .stats-bar {
       font-size: 11.5px;
@@ -299,7 +302,8 @@
       <button id="lobby-btn" class="hud-mini-btn">🏠 大廳</button>
       <span id="region-name">第 1 國：手繪蘑菇林</span>
       <div style="display:flex; gap:4px;">
-        <button id="class-switch-btn" class="hud-mini-btn">🎭 職業</button>
+<button id="bgm-toggle-btn" class="hud-mini-btn">🎵 BGM</button>
+                <button id="class-switch-btn" class="hud-mini-btn">🎭 職業</button>
         <button id="forge-open-btn" class="hud-mini-btn">🔨 鍛造</button>
         <button id="new-seed-btn" class="hud-mini-btn">重骰</button>
       </div>
@@ -1125,7 +1129,8 @@
         const spawnX = player.x + (player.x / dist) * 270;
         const spawnY = player.y + (player.y / dist) * 270;
         const tier = kNum / 3;
-        const maxHp = 220 + (tier - 1) * 180;
+        // 魔王血量大幅提升（基礎 420，每 3 國階層再加 320）
+        const maxHp = 420 + (tier - 1) * 320;
 
         activeBoss = {
           type: 'boss',
@@ -1135,12 +1140,14 @@
           y: spawnY,
           hp: maxHp,
           maxHp,
-          atk: 14 + tier * 5,
+          atk: 16 + tier * 6,
+          moveSpeed: 98 + Math.min(tier * 10, 40), // 走路速度加快
           color: biome.slimeColor,
           animTime: 0,
           hurtTimer: 0,
-          aiTimer: 2.0,
-          state: 'chase',
+          aiTimer: 1.65,
+          patternStep: 0,
+          state: 'chase', // chase | telegraph | leap | nova
           targetX: spawnX,
           targetY: spawnY,
           startX: spawnX,
@@ -1149,7 +1156,7 @@
           seed: kNum * 77
         };
         bossHud.style.display = 'block';
-        spawnFloatText(player.x, player.y - 55, `⚠️ 守關頭目現身！`, '#d62828');
+        spawnFloatText(player.x, player.y - 55, `⚠️ 強化守關頭目現身！`, '#d62828');
       }
     }
 
@@ -1182,6 +1189,7 @@
     classSwitchBtn.addEventListener('click', () => {
       isPaused = true;
       releaseJoystick();
+      stopWaltzBgm();
       renderClassList();
       classModal.classList.add('open');
     });
@@ -1189,6 +1197,7 @@
       classModal.classList.remove('open');
       isPaused = false;
       lastTime = performance.now();
+      ensureWaltzBgmStarted();
     });
 
     function getStaffCost() { return { coins: 10 + player.staffLv * 8, mushrooms: 2 + player.staffLv }; }
@@ -1213,6 +1222,7 @@
     function openForge() {
       isPaused = true;
       releaseJoystick();
+      stopWaltzBgm();
       refreshForgeUI();
       forgeModal.classList.add('open');
     }
@@ -1220,6 +1230,7 @@
       forgeModal.classList.remove('open');
       isPaused = false;
       lastTime = performance.now();
+      ensureWaltzBgmStarted();
     }
 
     forgeOpenBtn.addEventListener('click', openForge);
@@ -1347,6 +1358,7 @@
             activeBoss = null;
             bossProjectiles.length = 0;
             bossHud.style.display = 'none';
+            updateBgmBtnUI();
 
             const rewardCoins = 20 + (kNum / 3) * 15;
             const rewardMush = 3 + (kNum / 3);
@@ -1441,34 +1453,65 @@
     function updateBoss(dt) {
       if (!activeBoss) return;
       const b = activeBoss;
-      b.animTime += dt;
+      b.animTime += dt * 1.25;
       if (b.hurtTimer > 0) b.hurtTimer -= dt;
 
       const dx = player.x - b.x;
       const dy = player.y - b.y;
       const dist = Math.hypot(dx, dy) || 1;
+      const enraged = b.hp <= b.maxHp * 0.5;
+      const spd = (b.moveSpeed || 98) * (enraged ? 1.2 : 1.0);
 
       if (b.state === 'chase') {
-        b.x += (dx / dist) * 65 * dt;
-        b.y += (dy / dist) * 65 * dt;
+        b.x += (dx / dist) * spd * dt;
+        b.y += (dy / dist) * spd * dt;
         b.aiTimer -= dt;
+
         if (b.aiTimer <= 0) {
-          if (Math.random() < 0.5 && dist < 340) {
-            b.state = 'telegraph';
-            b.aiTimer = 0.95;
-            b.targetX = player.x;
-            b.targetY = player.y;
-          } else {
+          const mode = b.patternStep % 3;
+          b.patternStep += 1;
+
+          if (mode === 0) {
+            // 模式一：扇形五連彈幕（狂暴半血後改為八向環形彈幕）
+            const count = enraged ? 8 : 5;
             const baseAng = Math.atan2(dy, dx);
-            for (let spread = -0.32; spread <= 0.32; spread += 0.32) {
+            for (let i = 0; i < count; i++) {
+              const ang = enraged
+                ? (Math.PI * 2 * i) / count + b.animTime * 0.3
+                : baseAng + (i - 2) * 0.24;
               bossProjectiles.push({
                 x: b.x, y: b.y - 24,
-                vx: Math.cos(baseAng + spread) * 195,
-                vy: Math.sin(baseAng + spread) * 195,
-                atk: b.atk, life: 2.6
+                vx: Math.cos(ang) * 225,
+                vy: Math.sin(ang) * 225,
+                atk: b.atk, life: 2.8
               });
             }
-            b.aiTimer = 2.4;
+            spawnFloatText(b.x, b.y - 68, enraged ? '💥 狂暴環形彈！' : '🌑 五連孢子彈！', '#e63946');
+            b.aiTimer = enraged ? 1.55 : 1.9;
+          } else if (mode === 1 && dist < 380) {
+            // 模式二：鎖定地面猛撲衝擊
+            b.state = 'telegraph';
+            b.aiTimer = 0.8;
+            b.targetX = player.x;
+            b.targetY = player.y;
+            spawnFloatText(b.x, b.y - 68, '🎯 猛撲鎖定！', '#d62828');
+          } else {
+            // 模式三：雙波交錯彈幕
+            const baseAng = Math.atan2(dy, dx);
+            for (let wave = 0; wave < 2; wave++) {
+              const offset = wave * 0.16;
+              for (let s = -1; s <= 1; s++) {
+                const ang = baseAng + s * 0.32 + offset;
+                bossProjectiles.push({
+                  x: b.x, y: b.y - 24,
+                  vx: Math.cos(ang) * (205 + wave * 35),
+                  vy: Math.sin(ang) * (205 + wave * 35),
+                  atk: Math.round(b.atk * 0.9), life: 2.7
+                });
+              }
+            }
+            spawnFloatText(b.x, b.y - 68, '🌪️ 雙重追擊波！', '#c84b31');
+            b.aiTimer = enraged ? 1.65 : 2.05;
           }
         }
       } else if (b.state === 'telegraph') {
@@ -1479,13 +1522,13 @@
           b.leapProgress = 0;
         }
       } else if (b.state === 'leap') {
-        b.leapProgress += dt * 2.4;
+        b.leapProgress += dt * 3.0;
         if (b.leapProgress >= 1) {
           b.x = b.targetX; b.y = b.targetY;
           b.state = 'chase';
-          b.aiTimer = 2.2;
-          if (Math.hypot(player.x - b.x, player.y - b.y) < 62 && player.invulnTimer <= 0) {
-            damagePlayer(Math.round(b.atk * 1.25));
+          b.aiTimer = enraged ? 1.45 : 1.85;
+          if (Math.hypot(player.x - b.x, player.y - b.y) < 66 && player.invulnTimer <= 0) {
+            damagePlayer(Math.round(b.atk * 1.35));
           }
         } else {
           b.x = b.startX + (b.targetX - b.startX) * b.leapProgress;
@@ -1493,8 +1536,8 @@
         }
       }
 
-      if (b.state !== 'leap' && dist < 46 && player.invulnTimer <= 0) damagePlayer(b.atk);
-      bossNameEl.textContent = `👑 ${b.name}`;
+      if (b.state !== 'leap' && dist < 48 && player.invulnTimer <= 0) damagePlayer(b.atk);
+      bossNameEl.textContent = `👑 ${b.name}${enraged ? ' [狂暴]' : ''}`;
       bossHpNumEl.textContent = `${Math.max(0, b.hp)} / ${b.maxHp}`;
       bossHpFillEl.style.width = `${Math.max(0, (b.hp / b.maxHp) * 100)}%`;
     }
@@ -1510,6 +1553,8 @@
         activeBoss = null;
         bossProjectiles.length = 0;
         bossHud.style.display = 'none';
+        updateBgmBtnUI();
+        if (bgmEnabled) { stopWaltzBgm(); scheduleBgmLoop(); }
         saveGame();
         spawnFloatText(0, -40, '力盡返回起點營地！', '#2b2118');
       }
@@ -1727,10 +1772,194 @@
       }
     }
 
+    // ==========================================
+    // 勇者鬥惡龍風格雙曲目引擎：平時【B】蘑菇森林圓舞曲 ／ 頭目戰【D】七國巡禮凱旋曲
+    // ==========================================
+    const DQ_NOTES = {
+      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+      C6: 1046.50, R: 0
+    };
+
+    const DQ_BGM_TRACKS = {
+      B: {
+        bpm: 138,
+        leadType: 'triangle',
+        leadVol: 0.052,
+        bassType: 'triangle',
+        bassVol: 0.036,
+        lead: [
+          ['E5',2],['C5',1],['D5',2],['B4',1],['C5',2],['A4',1],['G4',3],
+          ['A4',1],['B4',1],['C5',1],['D5',2],['E5',1],['D5',3],['R',3],
+          ['E5',2],['G5',1],['F5',2],['D5',1],['E5',2],['C5',1],['A4',3],
+          ['B4',1],['C5',1],['D5',1],['E5',2],['D5',1],['C5',3],['R',3]
+        ],
+        bass: [
+          ['C3',1],['E4',1],['G4',1],['G3',1],['D4',1],['F4',1],['A3',1],['C4',1],['E4',1],['E3',1],['B3',1],['E4',1],
+          ['F3',1],['A3',1],['C4',1],['G3',1],['B3',1],['D4',1],['G3',1],['B3',1],['D4',1],['G3',1],['R',2],
+          ['C3',1],['E4',1],['G4',1],['D3',1],['A3',1],['D4',1],['A3',1],['C4',1],['E4',1],['F3',1],['A3',1],['C4',1],
+          ['G3',1],['B3',1],['D4',1],['G3',1],['B3',1],['F4',1],['C3',1],['E4',1],['G4',1],['C3',1],['R',2]
+        ]
+      },
+      D: {
+        bpm: 134,
+        leadType: 'square',
+        leadVol: 0.042,
+        bassType: 'triangle',
+        bassVol: 0.044,
+        lead: [
+          ['C5',0.5],['D5',0.5],['E5',1],['G5',1],['E5',1],
+          ['F5',0.5],['G5',0.5],['A5',1],['G5',1],['E5',1],
+          ['D5',0.5],['E5',0.5],['F5',1],['E5',0.5],['D5',0.5],['C5',1],
+          ['D5',1],['G4',1],['G4',2],
+          ['E5',0.5],['F5',0.5],['G5',1],['C6',1],['B5',1],
+          ['A5',0.5],['G5',0.5],['F5',1],['A5',1],['G5',1],
+          ['F5',0.5],['E5',0.5],['D5',1],['G5',1],['B4',1],
+          ['C5',3],['R',1]
+        ],
+        bass: [
+          ['C3',1],['G3',1],['C3',1],['G3',1],
+          ['F3',1],['C4',1],['C3',1],['G3',1],
+          ['D3',1],['A3',1],['A3',1],['E3',1],
+          ['G3',1],['D3',1],['G3',2],
+          ['C3',1],['G3',1],['E3',1],['G3',1],
+          ['F3',1],['C4',1],['C3',1],['G3',1],
+          ['D3',1],['A3',1],['G3',1],['G3',1],
+          ['C3',2],['G3',1],['C3',1]
+        ]
+      }
+    };
+
+    const bgmToggleBtn = document.getElementById('bgm-toggle-btn');
+    let bgmEnabled = true;
+    let bgmAudioCtx = null;
+    let bgmLoopTimer = null;
+    let bgmPlaying = false;
+    let currentBgmTrackKey = 'B';
+    let activeOscillators = [];
+
+    function playBgmNote(freq, startTime, duration, oscType, vol) {
+      if (!freq || freq <= 0 || !bgmAudioCtx) return;
+      const osc = bgmAudioCtx.createOscillator();
+      const gain = bgmAudioCtx.createGain();
+      osc.type = oscType;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(vol, startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.92);
+
+      osc.connect(gain);
+      gain.connect(bgmAudioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+
+      activeOscillators.push(osc);
+      osc.onended = () => {
+        const idx = activeOscillators.indexOf(osc);
+        if (idx !== -1) activeOscillators.splice(idx, 1);
+      };
+    }
+
+    function stopWaltzBgm() {
+      bgmPlaying = false;
+      if (bgmLoopTimer) {
+        clearTimeout(bgmLoopTimer);
+        bgmLoopTimer = null;
+      }
+      activeOscillators.forEach(osc => {
+        try { osc.stop(); } catch (_) {}
+      });
+      activeOscillators = [];
+    }
+
+    function scheduleBgmLoop() {
+      if (!bgmEnabled || isPaused || !bgmAudioCtx) {
+        bgmPlaying = false;
+        return;
+      }
+      const desiredKey = activeBoss ? 'D' : 'B';
+      currentBgmTrackKey = desiredKey;
+      const track = DQ_BGM_TRACKS[desiredKey];
+      bgmPlaying = true;
+
+      const beatSec = 60 / track.bpm;
+      const now = bgmAudioCtx.currentTime + 0.04;
+
+      let leadOff = 0;
+      track.lead.forEach(([note, beats]) => {
+        const dur = beats * beatSec;
+        playBgmNote(DQ_NOTES[note], now + leadOff, dur, track.leadType, track.leadVol);
+        leadOff += dur;
+      });
+
+      let bassOff = 0;
+      track.bass.forEach(([note, beats]) => {
+        const dur = beats * beatSec;
+        playBgmNote(DQ_NOTES[note], now + bassOff, dur, track.bassType, track.bassVol);
+        bassOff += dur;
+      });
+
+      const totalMs = Math.max(leadOff, bassOff) * 1000;
+      bgmLoopTimer = setTimeout(() => scheduleBgmLoop(), Math.max(80, totalMs - 25));
+    }
+
+    function ensureWaltzBgmStarted() {
+      if (!bgmEnabled || isPaused) return;
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return;
+      if (!bgmAudioCtx) bgmAudioCtx = new AudioCtor();
+      if (bgmAudioCtx.state === 'suspended') {
+        bgmAudioCtx.resume().catch(() => {});
+      }
+      const desiredKey = activeBoss ? 'D' : 'B';
+      if (bgmPlaying && currentBgmTrackKey !== desiredKey) {
+        stopWaltzBgm();
+      }
+      if (!bgmPlaying) scheduleBgmLoop();
+    }
+
+    function updateBgmBtnUI() {
+      if (bgmEnabled) {
+        bgmToggleBtn.textContent = activeBoss ? '🔥 頭目曲' : '🎵 BGM';
+        bgmToggleBtn.classList.remove('muted');
+      } else {
+        bgmToggleBtn.textContent = '🔇 靜音';
+        bgmToggleBtn.classList.add('muted');
+      }
+    }
+
+    bgmToggleBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      bgmEnabled = !bgmEnabled;
+      updateBgmBtnUI();
+      if (bgmEnabled) {
+        ensureWaltzBgmStarted();
+      } else {
+        stopWaltzBgm();
+      }
+    });
+
+    window.addEventListener('pointerdown', () => {
+      if (bgmEnabled && !isPaused) ensureWaltzBgmStarted();
+    }, { passive: true });
+
     function loop(now) {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
-      if (!isPaused) update(dt);
+      if (!isPaused) {
+        update(dt);
+        // 偵測一般探索(B) 與 守關頭目戰(D) 狀態變化並即時切換配樂
+        if (bgmEnabled && bgmAudioCtx) {
+          const desiredKey = activeBoss ? 'D' : 'B';
+          if (bgmPlaying && currentBgmTrackKey !== desiredKey) {
+            stopWaltzBgm();
+            scheduleBgmLoop();
+            updateBgmBtnUI();
+          }
+        }
+      }
       render(dt);
       requestAnimationFrame(loop);
     }
