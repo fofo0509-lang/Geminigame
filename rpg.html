@@ -172,7 +172,208 @@
     .partner-card { background: #0f172a; border: 2px solid #475569; border-radius: 10px; padding: 12px; cursor: pointer; transition: all 0.15s ease; display: flex; flex-direction: column; justify-content: space-between; }
     .partner-card:hover, .partner-card.active-partner { border-color: #fbbf24; background: #1e293b; box-shadow: 0 0 16px rgba(251, 191, 36, 0.35); }
 
-    .battle-box { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* =========================================================================
+       HD-2D 16-Bit 橫向對決戰鬥舞台樣式（Left Party vs Right Enemies）
+       ========================================================================= */
+    .battle-box { width: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 8px; }
+    .hd2d-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 14px 14px;
+      min-height: 295px;
+      overflow: hidden;
+      border-radius: 12px;
+      image-rendering: pixelated;
+    }
+    .hd2d-stage.bg-ch1 {
+      background:
+        radial-gradient(ellipse at 50% 28%, rgba(251, 191, 36, 0.24) 0%, transparent 55%),
+        linear-gradient(180deg, #1e1b4b 0%, #312e81 36%, #1e293b 58%, #334155 60%, #1e293b 100%);
+    }
+    .hd2d-stage.bg-ch2 {
+      background:
+        radial-gradient(ellipse at 50% 28%, rgba(56, 189, 248, 0.28) 0%, transparent 55%),
+        linear-gradient(180deg, #082f49 0%, #0369a1 38%, #0f172a 58%, #1e3a5f 60%, #091322 100%);
+    }
+    .hd2d-stage.bg-ch3 {
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(250, 204, 21, 0.32) 0%, transparent 58%),
+        linear-gradient(180deg, #312e81 0%, #6d28d9 36%, #bae6fd 57%, #e0f2fe 59%, #3b0764 100%);
+    }
+    .hd2d-stage.bg-ch4 {
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(244, 63, 94, 0.32) 0%, transparent 58%),
+        linear-gradient(180deg, #1e092b 0%, #581c87 38%, #180822 58%, #3b0764 60%, #090310 100%);
+    }
+    .hd2d-backdrop-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .hd2d-top-hud {
+      position: relative;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(7, 10, 20, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 8px;
+      padding: 5px 10px;
+      backdrop-filter: blur(2px);
+    }
+    .hd2d-arena-field {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      min-height: 205px;
+      padding: 12px 10px 6px;
+      gap: 8px;
+    }
+    .hd2d-ally-side {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      position: relative;
+      z-index: 6;
+      min-width: 155px;
+    }
+    .hd2d-enemy-side {
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      gap: 8px;
+      position: relative;
+      z-index: 6;
+      flex: 1;
+    }
+    .hd2d-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+    }
+    .hd2d-sprite-box {
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.78));
+      image-rendering: pixelated;
+    }
+    .hd2d-sprite-box.partner-size {
+      width: 98px;
+      height: 98px;
+    }
+    .hd2d-sprite-box.boss-size {
+      width: 148px;
+      height: 148px;
+    }
+    .hd2d-sprite-box.minion-size {
+      width: 82px;
+      height: 82px;
+    }
+    .hd2d-ground-shadow {
+      width: 72px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 72%);
+      margin-top: -10px;
+      pointer-events: none;
+    }
+    .hd2d-nameplate {
+      background: rgba(9, 13, 24, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 900;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
+    .hd2d-mini-hp {
+      width: 84px;
+      height: 6px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 2px auto 0;
+    }
+    .hd2d-mini-hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e11d48, #fb7185);
+      transition: width 0.25s ease;
+    }
+    @keyframes hd2dStanceBob {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-4px) scaleY(1.02); }
+    }
+    .hd2d-idle {
+      animation: hd2dStanceBob 1.35s steps(3, end) infinite;
+    }
+    @keyframes hd2dAllyLunge {
+      0% { transform: translateX(0) translateY(0) scale(1); }
+      35% { transform: translateX(95px) translateY(-18px) scale(1.14); }
+      65% { transform: translateX(115px) translateY(0px) scale(1.18); }
+      100% { transform: translateX(0) translateY(0) scale(1); }
+    }
+    .hd2d-lunge-right {
+      animation: hd2dAllyLunge 0.52s cubic-bezier(0.2, 0.9, 0.3, 1);
+      z-index: 25 !important;
+    }
+    @keyframes hd2dEnemyLunge {
+      0% { transform: translateX(0) translateY(0) scale(1); }
+      35% { transform: translateX(-95px) translateY(-14px) scale(1.12); }
+      65% { transform: translateX(-110px) translateY(0px) scale(1.15); }
+      100% { transform: translateX(0) translateY(0) scale(1); }
+    }
+    .hd2d-lunge-left {
+      animation: hd2dEnemyLunge 0.52s cubic-bezier(0.2, 0.9, 0.3, 1);
+      z-index: 25 !important;
+    }
+    .hd2d-enemy-selectable {
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .hd2d-enemy-selectable.selected-target {
+      border-color: #facc15 !important;
+      background: rgba(250, 204, 21, 0.14);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
+    }
+    .hd2d-enemy-selectable.dead {
+      opacity: 0.28;
+      filter: grayscale(1);
+      pointer-events: none;
+    }
+    .hd2d-turn-indicator {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      color: #fde047;
+      text-shadow: 0 2px 4px #000;
+      animation: hd2dStanceBob 0.8s ease-in-out infinite;
+    }
+
     .battle-stage {
       position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 12px 14px; min-height: 220px; overflow: hidden;
@@ -600,51 +801,135 @@
   <div id="battle-modal" class="modal-backdrop">
     <div id="battle-container" class="battle-box">
 
-      <div id="b-stage" class="rpg-window battle-stage">
-        <div class="monster-title-row">
-          <span id="b-monster-name" style="font-size: 18px; font-weight: 900; color: #fde68a;">怪物名稱</span>
-          <span id="b-monster-tier" class="hidden" style="font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: rgba(168,85,247,0.35); border: 1px solid #d8b4fe; color: #f3e8ff;">⚔️ 強敵</span>
-          <span id="b-monster-attr" class="hidden" style="font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: rgba(14,165,233,0.3); border: 1px solid #7dd3fc; color: #bae6fd;">❄️ 冰屬性</span>
-          <span id="b-boss-badge" class="hidden" style="font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: rgba(225,29,72,0.4); border: 1px solid #fbbf24; color: #fde68a;">👑 史詩大魔王</span>
-          <span id="b-charge-badge" class="hidden" style="font-size: 12px; font-weight: 900; padding: 2px 8px; border-radius: 4px; background: #ea580c; color: #fef9c3;">🔥 蓄力爆發中！</span>
+      <div id="b-stage" class="rpg-window hd2d-stage bg-ch1">
+        <!-- HD-2D 景深城鎮港灣／天界／星淵背景圖層 -->
+        <svg id="hd2d-bg-svg" class="hd2d-backdrop-svg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="hd2dGroundGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#334155"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <pattern id="cobblePattern" width="36" height="18" patternUnits="userSpaceOnUse">
+              <rect width="36" height="18" fill="none" stroke="rgba(15,23,42,0.55)" stroke-width="1.5"/>
+              <line x1="18" y1="0" x2="18" y2="9" stroke="rgba(15,23,42,0.55)" stroke-width="1.5"/>
+              <line x1="0" y1="9" x2="36" y2="9" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <!-- 遠景建築剪影與暖黃窗燈 -->
+          <g opacity="0.88">
+            <rect x="20" y="22" width="135" height="135" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="14,22 87,2 162,22" fill="#0f172a"/>
+            <rect x="44" y="42" width="22" height="32" fill="#f59e0b"/><rect x="46" y="44" width="18" height="28" fill="#fef08a"/>
+            <rect x="98" y="42" width="22" height="32" fill="#f59e0b"/><rect x="100" y="44" width="18" height="28" fill="#fef08a"/>
+
+            <rect x="210" y="14" width="165" height="145" fill="#263244" stroke="#0f172a" stroke-width="2"/>
+            <rect x="242" y="36" width="24" height="38" fill="#f59e0b"/><rect x="245" y="39" width="18" height="32" fill="#fef08a"/>
+            <rect x="312" y="36" width="24" height="38" fill="#f59e0b"/><rect x="315" y="39" width="18" height="32" fill="#fef08a"/>
+
+            <rect x="445" y="18" width="150" height="140" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <rect x="475" y="40" width="24" height="36" fill="#f59e0b"/><rect x="478" y="43" width="18" height="30" fill="#fef08a"/>
+            <rect x="538" y="40" width="24" height="36" fill="#f59e0b"/><rect x="541" y="43" width="18" height="30" fill="#fef08a"/>
+
+            <rect x="635" y="10" width="150" height="150" fill="#263244" stroke="#0f172a" stroke-width="2"/>
+            <polygon points="628,10 710,-8 792,10" fill="#0f172a"/>
+            <rect x="668" y="34" width="24" height="40" fill="#f59e0b"/><rect x="671" y="37" width="18" height="34" fill="#fef08a"/>
+            <rect x="728" y="34" width="24" height="40" fill="#f59e0b"/><rect x="731" y="37" width="18" height="34" fill="#fef08a"/>
+          </g>
+          <!-- 石砌欄杆與金色球柱 -->
+          <rect x="0" y="142" width="800" height="26" fill="#1e293b" stroke="#090d16" stroke-width="2"/>
+          <g fill="#fbbf24" stroke="#78350f" stroke-width="1.5">
+            <circle cx="90" cy="138" r="7"/><circle cx="240" cy="138" r="7"/><circle cx="400" cy="138" r="7"/><circle cx="560" cy="138" r="7"/><circle cx="710" cy="138" r="7"/>
+          </g>
+          <!-- 石板地面與火盆光暈 -->
+          <rect x="0" y="168" width="800" height="132" fill="url(#hd2dGroundGrad)"/>
+          <rect x="0" y="168" width="800" height="132" fill="url(#cobblePattern)"/>
+          <ellipse cx="220" cy="178" rx="46" ry="14" fill="rgba(251, 146, 60, 0.28)"/>
+          <!-- 前景木桶與木箱 -->
+          <g opacity="0.9">
+            <rect x="18" y="232" width="38" height="34" rx="3" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+            <line x1="18" y1="244" x2="56" y2="244" stroke="#451a03" stroke-width="2"/>
+            <rect x="736" y="236" width="44" height="38" rx="3" fill="#78350f" stroke="#451a03" stroke-width="2"/>
+            <line x1="736" y1="250" x2="780" y2="250" stroke="#451a03" stroke-width="2"/>
+          </g>
+        </svg>
+
+        <!-- 頂部狀態與目標資訊列 -->
+        <div class="hd2d-top-hud">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span style="font-size:11px; font-weight:900; color:#7dd3fc;">⚔️ 我方戰陣</span>
+            <span style="color:#64748b;">VS</span>
+            <span id="b-monster-name" style="font-size: 15px; font-weight: 900; color: #fde68a;">怪物名稱</span>
+            <span id="b-monster-tier" class="hidden" style="font-size: 10.5px; font-weight: 900; padding: 1px 6px; border-radius: 4px; background: rgba(168,85,247,0.35); border: 1px solid #d8b4fe; color: #f3e8ff;">⚔️ 強敵</span>
+            <span id="b-monster-attr" class="hidden" style="font-size: 10.5px; font-weight: 900; padding: 1px 6px; border-radius: 4px; background: rgba(14,165,233,0.3); border: 1px solid #7dd3fc; color: #bae6fd;">❄️ 冰屬性</span>
+            <span id="b-boss-badge" class="hidden" style="font-size: 10.5px; font-weight: 900; padding: 1px 6px; border-radius: 4px; background: rgba(225,29,72,0.4); border: 1px solid #fbbf24; color: #fde68a;">👑 史詩大魔王</span>
+            <span id="b-charge-badge" class="hidden" style="font-size: 10.5px; font-weight: 900; padding: 1px 6px; border-radius: 4px; background: #ea580c; color: #fef9c3;">🔥 蓄力爆發中！</span>
+          </div>
+          <div id="b-target-hint" class="hidden" style="font-size: 11px; color: #fde047; font-weight: 800;">
+            🎯 點擊右側敵人切換目標（鎖定：<span id="b-target-label">目標</span>）
+          </div>
         </div>
 
-        <div id="b-target-hint" class="hidden" style="font-size: 11px; color: #fde047; margin-bottom: 4px; font-weight: 700;">
-          🎯 點擊敵人可切換攻擊目標（當前鎖定：<span id="b-target-label">目標</span>）
-        </div>
-
-        <div class="boss-arena-row">
-          <div id="b-minion-0" onclick="selectBattleTarget(0)" class="minion-card hidden">
-            <div style="font-size: 11px; font-weight: 900; color: #7dd3fc; margin-bottom: 2px;" id="m0-name">守衛</div>
-            <div style="width: 100%; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-bottom: 2px;">
-              <div id="m0-hpbar" style="height: 100%; background: #38bdf8; width: 100%; transition: width 0.25s;"></div>
+        <!-- 中央 HD-2D 橫向對峙戰場：左側我方（海賊王 + 夥伴） vs 右側敵軍 -->
+        <div class="hd2d-arena-field">
+          <!-- 左側：我方陣營 -->
+          <div class="hd2d-ally-side">
+            <!-- 主角：16-bit 動態揮刀海賊王 -->
+            <div id="hd2d-hero-unit" class="hd2d-unit">
+              <div id="hd2d-hero-turn-arrow" class="hd2d-turn-indicator">▼</div>
+              <div class="hd2d-nameplate" style="border-color:#fbbf24; color:#fef08a;">🏴‍☠️ 海賊王</div>
+              <div id="hd2d-hero-sprite" class="hd2d-sprite-box hd2d-idle"></div>
+              <div class="hd2d-ground-shadow"></div>
             </div>
-            <div id="m0-hptext" style="font-size: 10px; color: #bae6fd; font-weight: 700;" class="pixel-num">850/850</div>
-            <div id="m0-art" style="width: 56px; height: 56px; margin: 2px auto 0;"></div>
+
+            <!-- 同行夥伴：16-bit 動態戰鬥姿態 -->
+            <div id="hd2d-partner-unit" class="hd2d-unit hidden" style="margin-left:-12px;">
+              <div id="hd2d-partner-turn-arrow" class="hd2d-turn-indicator hidden" style="color:#38bdf8;">▼</div>
+              <div id="hd2d-partner-plate" class="hd2d-nameplate" style="border-color:#38bdf8; color:#bae6fd;">夥伴</div>
+              <div id="hd2d-partner-sprite" class="hd2d-sprite-box partner-size hd2d-idle"></div>
+              <div class="hd2d-ground-shadow" style="width:60px;"></div>
+            </div>
           </div>
 
-          <div id="b-boss-target" onclick="selectBattleTarget(-1)" class="boss-target-box" style="display: flex; flex-direction: column; align-items: center;">
-            <div class="monster-hp-row">
-              <div id="b-hpbar-wrap" class="hp-bar-bg">
-                <div id="b-monster-hptrail" class="hp-bar-trail" style="width: 100%;"></div>
-                <div id="b-monster-hpbar" class="hp-bar-fill" style="width: 100%;"></div>
+          <!-- 右側：敵方陣營 -->
+          <div class="hd2d-enemy-side">
+            <!-- 副敵 0 -->
+            <div id="b-minion-0" onclick="selectBattleTarget(0)" class="hd2d-unit hd2d-enemy-selectable hidden">
+              <div class="hd2d-nameplate" style="border-color:#38bdf8; color:#bae6fd;">
+                <div id="m0-name">守衛</div>
+                <div class="hd2d-mini-hp"><div id="m0-hpbar" class="hd2d-mini-hp-fill" style="background:#38bdf8; width:100%;"></div></div>
+                <div id="m0-hptext" style="font-size:9.5px; color:#7dd3fc;" class="pixel-num">850/850</div>
               </div>
-              <span id="b-monster-hptext" style="font-size: 13px; font-weight: 900; color: #fda4af; white-space: nowrap;" class="pixel-num">HP: 999 / 999</span>
+              <div id="m0-art" class="hd2d-sprite-box minion-size hd2d-idle"></div>
+              <div class="hd2d-ground-shadow" style="width:54px;"></div>
             </div>
-            <div id="b-monster-art" class="monster-art monster-idle"></div>
-          </div>
 
-          <div id="b-minion-1" onclick="selectBattleTarget(1)" class="minion-card hidden">
-            <div style="font-size: 11px; font-weight: 900; color: #c084fc; margin-bottom: 2px;" id="m1-name">守衛</div>
-            <div style="width: 100%; height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-bottom: 2px;">
-              <div id="m1-hpbar" style="height: 100%; background: #a855f7; width: 100%; transition: width 0.25s;"></div>
+            <!-- 主目標怪物／大魔王 -->
+            <div id="b-boss-target" onclick="selectBattleTarget(-1)" class="hd2d-unit hd2d-enemy-selectable">
+              <div class="hd2d-nameplate" style="border-color:#fb7185; color:#fda4af; min-width:128px;">
+                <div id="b-monster-hptext" style="font-size:11px; font-weight:900;" class="pixel-num">HP: 999 / 999</div>
+                <div id="b-hpbar-wrap" class="hp-bar-bg" style="width:120px; height:8px; margin:2px auto 0;">
+                  <div id="b-monster-hptrail" class="hp-bar-trail" style="width: 100%;"></div>
+                  <div id="b-monster-hpbar" class="hp-bar-fill" style="width: 100%;"></div>
+                </div>
+              </div>
+              <div id="b-monster-art" class="hd2d-sprite-box hd2d-idle"></div>
+              <div class="hd2d-ground-shadow" style="width:88px;"></div>
             </div>
-            <div id="m1-hptext" style="font-size: 10px; color: #e9d5ff; font-weight: 700;" class="pixel-num">880/880</div>
-            <div id="m1-art" style="width: 56px; height: 56px; margin: 2px auto 0;"></div>
+
+            <!-- 副敵 1 -->
+            <div id="b-minion-1" onclick="selectBattleTarget(1)" class="hd2d-unit hd2d-enemy-selectable hidden">
+              <div class="hd2d-nameplate" style="border-color:#c084fc; color:#e9d5ff;">
+                <div id="m1-name">守衛</div>
+                <div class="hd2d-mini-hp"><div id="m1-hpbar" class="hd2d-mini-hp-fill" style="background:#a855f7; width:100%;"></div></div>
+                <div id="m1-hptext" style="font-size:9.5px; color:#d8b4fe;" class="pixel-num">880/880</div>
+              </div>
+              <div id="m1-art" class="hd2d-sprite-box minion-size hd2d-idle"></div>
+              <div class="hd2d-ground-shadow" style="width:54px;"></div>
+            </div>
           </div>
         </div>
 
-        <div id="b-fx-layer" style="position: absolute; inset: 0; pointer-events: none;"></div>
+        <div id="b-fx-layer" style="position: absolute; inset: 0; pointer-events: none; z-index: 20;"></div>
       </div>
 
       <div id="b-party-grid" class="party-battle-grid">
@@ -1473,164 +1758,164 @@ let soundEnabled = true;
     const MONSTERS = {
       /* --- 第一章內圈魔物 --- */
       snake: {
-        name: '森林小蛇怪', hp: 60, atk: 14, def: 5, exp: 18, gold: 31,
+        name: '森林小蛇怪', hp: 69, atk: 16, def: 6, exp: 21, gold: 36,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="65" r="36" fill="#166534"/><path d="M35 82 Q60 40 85 82 Q70 95 45 85 Z" fill="#84cc16" stroke="#14532d" stroke-width="3"/><circle cx="62" cy="48" r="18" fill="#a3e635" stroke="#14532d" stroke-width="3"/><circle cx="55" cy="44" r="4" fill="#fff"/><circle cx="55" cy="44" r="2" fill="#000"/><circle cx="70" cy="44" r="4" fill="#fff"/><circle cx="70" cy="44" r="2" fill="#000"/><path d="M62 56 L62 66 L58 70 M62 66 L66 70" stroke="#ef4444" stroke-width="2.5" fill="none"/></svg>`
       },
       frog: {
-        name: '橘色青蛙劍士', hp: 98, atk: 22, def: 7, exp: 29, gold: 50,
+        name: '橘色青蛙劍士', hp: 113, atk: 25, def: 8, exp: 33, gold: 57,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="60" cy="70" rx="34" ry="28" fill="#ea580c" stroke="#7c2d12" stroke-width="3"/><circle cx="45" cy="42" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="3"/><circle cx="75" cy="42" r="11" fill="#f97316" stroke="#7c2d12" stroke-width="3"/><circle cx="45" cy="42" r="5" fill="#fef08a"/><circle cx="45" cy="42" r="2.5" fill="#000"/><circle cx="75" cy="42" r="5" fill="#fef08a"/><circle cx="75" cy="42" r="2.5" fill="#000"/><path d="M42 64 Q60 72 78 64" stroke="#7c2d12" stroke-width="3" fill="none"/><rect x="24" y="76" width="72" height="7" rx="3" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><rect x="82" y="70" width="6" height="19" rx="2" fill="#eab308"/></svg>`
       },
       riverCroc: {
-        name: '鐵甲河鱷', hp: 126, atk: 26, def: 11, exp: 36, gold: 62,
+        name: '鐵甲河鱷', hp: 145, atk: 30, def: 13, exp: 41, gold: 71,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="60" cy="68" rx="40" ry="22" fill="#3f6212" stroke="#1a2e05" stroke-width="3"/><circle cx="44" cy="46" r="8" fill="#a3e635" stroke="#1a2e05" stroke-width="2.5"/><circle cx="76" cy="46" r="8" fill="#a3e635" stroke="#1a2e05" stroke-width="2.5"/><circle cx="44" cy="46" r="3" fill="#000"/><circle cx="76" cy="46" r="3" fill="#000"/><path d="M26 70 L94 70" stroke="#fef08a" stroke-width="4" stroke-dasharray="6,4"/></svg>`
       },
       iceSlime: {
-        name: '冰晶史萊姆', element: 'ice', skillName: '冰霜吐息', hp: 86, atk: 22, def: 6, exp: 26, gold: 46,
+        name: '冰晶史萊姆', element: 'ice', skillName: '冰霜吐息', hp: 99, atk: 25, def: 7, exp: 30, gold: 53,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M60 22 C66 36 96 52 96 78 C96 94 80 102 60 102 C40 102 24 94 24 78 C24 52 54 36 60 22 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3"/><polygon points="34,42 40,26 46,42" fill="#bae6fd"/><polygon points="74,42 80,24 86,42" fill="#bae6fd"/><circle cx="47" cy="72" r="6" fill="#fff"/><circle cx="47" cy="72" r="3" fill="#0c4a6e"/><circle cx="73" cy="72" r="6" fill="#fff"/><circle cx="73" cy="72" r="3" fill="#0c4a6e"/><path d="M48 86 Q60 94 72 86" stroke="#0c4a6e" stroke-width="3" fill="none"/></svg>`
       },
       snowOwl: {
-        name: '雪原貓頭鷹', element: 'ice', skillName: '寒冰之刃', hp: 134, atk: 29, def: 10, exp: 42, gold: 72,
+        name: '雪原貓頭鷹', element: 'ice', skillName: '寒冰之刃', hp: 154, atk: 33, def: 12, exp: 48, gold: 83,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="60" cy="66" rx="32" ry="36" fill="#e2e8f0" stroke="#0284c7" stroke-width="3"/><polygon points="36,36 46,24 52,38" fill="#94a3b8"/><polygon points="84,36 74,24 68,38" fill="#94a3b8"/><circle cx="48" cy="52" r="10" fill="#38bdf8"/><circle cx="48" cy="52" r="4" fill="#000"/><circle cx="72" cy="52" r="10" fill="#38bdf8"/><circle cx="72" cy="52" r="4" fill="#000"/><polygon points="55,62 65,62 60,72" fill="#f59e0b"/><path d="M24 62 Q16 78 30 84 M96 62 Q104 78 90 84" stroke="#0284c7" stroke-width="4" fill="none"/></svg>`
       },
 
       /* --- 第一章外圈強化強敵 --- */
       frostGolem: {
-        name: '極寒雪魔將軍', isOuter: true, element: 'ice', skillName: '絕對零度衝擊', hp: 282, atk: 48, def: 26, exp: 94, gold: 162,
+        name: '極寒雪魔將軍', isOuter: true, element: 'ice', skillName: '絕對零度衝擊', hp: 324, atk: 55, def: 30, exp: 108, gold: 186,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,16 92,40 86,96 34,96 28,40" fill="#0284c7" stroke="#e0f2fe" stroke-width="3"/><polygon points="40,24 48,10 56,24" fill="#7dd3fc"/><polygon points="64,24 72,10 80,24" fill="#7dd3fc"/><rect x="40" y="48" width="14" height="8" rx="2" fill="#fef08a"/><rect x="66" y="48" width="14" height="8" rx="2" fill="#fef08a"/><path d="M44 74 L52 68 L60 74 L68 68 L76 74" stroke="#e0f2fe" stroke-width="3" fill="none"/></svg>`
       },
       mummy: {
-        name: '咒縛木乃伊王', isOuter: true, hp: 234, atk: 41, def: 22, exp: 77, gold: 138,
+        name: '咒縛木乃伊王', isOuter: true, hp: 269, atk: 47, def: 25, exp: 89, gold: 159,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><rect x="38" y="24" width="44" height="76" rx="18" fill="#d6d3d1" stroke="#57534e" stroke-width="3"/><path d="M38 42 L82 48 M38 58 L82 52 M38 74 L82 80 M38 88 L82 84" stroke="#78716c" stroke-width="4"/><circle cx="50" cy="40" r="4" fill="#ef4444"/><circle cx="70" cy="40" r="4" fill="#ef4444"/><path d="M22 60 L38 56 M82 56 L98 60" stroke="#d6d3d1" stroke-width="7" stroke-linecap="round"/></svg>`
       },
       sandRex: {
-        name: '暴龍骸骨巨獸', isOuter: true, hp: 270, atk: 46, def: 25, exp: 89, gold: 156,
+        name: '暴龍骸骨巨獸', isOuter: true, hp: 310, atk: 53, def: 29, exp: 102, gold: 179,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="62" cy="56" rx="34" ry="26" fill="#fef3c7" stroke="#78350f" stroke-width="3.5"/><circle cx="74" cy="50" r="8" fill="#451a03"/><circle cx="74" cy="50" r="3" fill="#ef4444"/><path d="M30 66 L76 74" stroke="#991b1b" stroke-width="5"/><polygon points="36,66 42,76 48,68 54,78 60,70" fill="#fff"/></svg>`
       },
       twinJaw: {
-        name: '深淵雙顎巨怪', isOuter: true, hp: 258, atk: 46, def: 24, exp: 84, gold: 150,
+        name: '深淵雙顎巨怪', isOuter: true, hp: 297, atk: 53, def: 28, exp: 97, gold: 172,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M24 78 C24 38 72 28 84 54 C62 56 56 72 88 76 C84 98 34 102 24 78 Z" fill="#dc2626" stroke="#450a0a" stroke-width="3"/><circle cx="64" cy="44" r="6" fill="#fef08a"/><circle cx="64" cy="44" r="3" fill="#000"/><polygon points="56,56 61,66 66,56 71,66 76,56" fill="#fff"/><polygon points="58,76 63,68 68,76 73,68 78,76" fill="#fff"/></svg>`
       },
       magmaBehemoth: {
-        name: '熔岩黑曜巨像', isOuter: true, hp: 300, atk: 50, def: 30, exp: 101, gold: 178,
+        name: '熔岩黑曜巨像', isOuter: true, hp: 345, atk: 57, def: 34, exp: 116, gold: 205,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,14 96,42 88,100 32,100 24,42" fill="#292524" stroke="#f97316" stroke-width="3.5"/><rect x="40" y="46" width="14" height="8" fill="#facc15"/><rect x="66" y="46" width="14" height="8" fill="#facc15"/><path d="M40 74 L60 66 L80 74" stroke="#f97316" stroke-width="4" fill="none"/></svg>`
       },
       twinShark: {
-        name: '雙頭深海狂鯊', isOuter: true, hp: 294, atk: 50, def: 26, exp: 98, gold: 174,
+        name: '雙頭深海狂鯊', isOuter: true, hp: 338, atk: 57, def: 30, exp: 113, gold: 200,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M18 64 L44 46 L94 34 L82 56 L98 76 L46 78 Z" fill="#0f766e" stroke="#042f2e" stroke-width="3"/><polygon points="48,46 58,24 68,42" fill="#14b8a6" stroke="#042f2e" stroke-width="2.5"/><circle cx="76" cy="44" r="4.5" fill="#fef08a"/><circle cx="76" cy="44" r="2" fill="#000"/><circle cx="78" cy="68" r="4.5" fill="#fef08a"/><circle cx="78" cy="68" r="2" fill="#000"/><path d="M72 52 L92 48 M74 74 L94 74" stroke="#fff" stroke-width="3" stroke-dasharray="3,2"/></svg>`
       },
       abyssHydra: {
-        name: '珊瑚海淵九頭蛇', isOuter: true, hp: 324, atk: 53, def: 29, exp: 110, gold: 198,
+        name: '珊瑚海淵九頭蛇', isOuter: true, hp: 373, atk: 61, def: 33, exp: 126, gold: 228,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="40" cy="44" r="14" fill="#0d9488" stroke="#fef08a" stroke-width="2.5"/><circle cx="80" cy="44" r="14" fill="#0d9488" stroke="#fef08a" stroke-width="2.5"/><circle cx="60" cy="30" r="16" fill="#14b8a6" stroke="#fef08a" stroke-width="2.5"/><path d="M36 58 Q60 96 84 58" stroke="#0f766e" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="60" cy="28" r="4" fill="#ef4444"/></svg>`
       },
       volcanoOctopus: {
-        name: '火山章魚王', isBoss: true, isOuter: true, hp: 504, atk: 59, def: 29, exp: 252, gold: 456,
+        name: '火山章魚王', isBoss: true, isOuter: true, hp: 580, atk: 68, def: 33, exp: 290, gold: 524,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="42,40 60,12 78,40" fill="#57534e"/><polygon points="54,18 60,6 66,18" fill="#f97316"/><circle cx="60" cy="56" r="26" fill="#dc2626" stroke="#450a0a" stroke-width="3"/><circle cx="50" cy="50" r="6" fill="#fef08a"/><circle cx="50" cy="50" r="3" fill="#000"/><circle cx="70" cy="50" r="6" fill="#fef08a"/><circle cx="70" cy="50" r="3" fill="#000"/><ellipse cx="60" cy="66" rx="10" ry="8" fill="#450a0a"/><path d="M36 74 Q22 88 28 98 M48 78 Q42 96 48 104 M60 80 L60 106 M72 78 Q78 96 72 104 M84 74 Q98 88 92 98" stroke="#dc2626" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`
       },
       skeletonLord: {
-        name: '血色骷髏魔王', isBoss: true, isChapter1Boss: true, hp: 1199, maxHp: 1199, atk: 70, def: 82, exp: 1199, gold: 1199,
+        name: '血色骷髏魔王', isBoss: true, isChapter1Boss: true, hp: 1379, maxHp: 1379, atk: 80, def: 94, exp: 1379, gold: 1379,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="46" fill="rgba(220,38,38,0.2)"/><path d="M30 42 Q20 18 42 26 Q38 36 44 42 Z" fill="#fef08a" stroke="#7f1d1d" stroke-width="2.5"/><path d="M90 42 Q100 18 78 26 Q82 36 76 42 Z" fill="#fef08a" stroke="#7f1d1d" stroke-width="2.5"/><path d="M36 56 C36 32 84 32 84 56 C84 70 74 76 74 88 L46 88 C46 76 36 70 36 56 Z" fill="#f5f5f4" stroke="#7f1d1d" stroke-width="3.5"/><circle cx="48" cy="56" r="8" fill="#1c1917"/><circle cx="48" cy="56" r="3.5" fill="#ef4444"/><circle cx="72" cy="56" r="8" fill="#1c1917"/><circle cx="72" cy="56" r="3.5" fill="#ef4444"/><polygon points="60,62 56,70 64,70" fill="#1c1917"/><path d="M50 78 L50 88 M56 78 L56 88 M64 78 L64 88 M70 78 L70 88" stroke="#1c1917" stroke-width="3"/></svg>`
       },
 
       /* --- 第二章（新世界）強化魔物群 --- */
       triEyeOctopus: {
-        name: '深海三眼巨章', isOuter: true, hp: 540, atk: 65, def: 50, exp: 174, gold: 312,
+        name: '深海三眼巨章', isOuter: true, hp: 621, atk: 75, def: 57, exp: 200, gold: 359,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="48" r="28" fill="#ea580c" stroke="#450a0a" stroke-width="3"/><circle cx="48" cy="50" r="6" fill="#fff"/><circle cx="48" cy="50" r="2.8" fill="#000"/><circle cx="60" cy="38" r="6" fill="#fff"/><circle cx="60" cy="38" r="2.8" fill="#000"/><circle cx="72" cy="50" r="6" fill="#fff"/><circle cx="72" cy="50" r="2.8" fill="#000"/><path d="M34 72 Q22 90 30 100 M48 76 Q44 96 50 104 M60 76 L60 106 M72 76 Q76 96 70 104 M86 72 Q98 90 90 100" stroke="#ea580c" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`
       },
       twinHeadSharkEx: {
-        name: '双顎暴走狂鯊皇', isOuter: true, hp: 624, atk: 72, def: 58, exp: 210, gold: 372,
+        name: '双顎暴走狂鯊皇', isOuter: true, hp: 718, atk: 83, def: 67, exp: 241, gold: 428,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M16 64 L44 42 L98 30 L84 54 L102 78 L46 80 Z" fill="#0d9488" stroke="#042f2e" stroke-width="3.5"/><polygon points="48,42 58,18 68,38" fill="#2dd4bf" stroke="#042f2e" stroke-width="2.5"/><circle cx="78" cy="42" r="5" fill="#fef08a"/><circle cx="78" cy="42" r="2.2" fill="#000"/><circle cx="80" cy="68" r="5" fill="#fef08a"/><circle cx="80" cy="68" r="2.2" fill="#000"/><path d="M72 52 L96 46 M74 74 L98 76" stroke="#fff" stroke-width="3.5" stroke-dasharray="3,2"/></svg>`
       },
       blizzardOwl: {
-        name: '極冰魔導貓頭鷹', isOuter: true, element: 'ice', skillName: '暴風雪審判', hp: 582, atk: 70, def: 53, exp: 198, gold: 348,
+        name: '極冰魔導貓頭鷹', isOuter: true, element: 'ice', skillName: '暴風雪審判', hp: 669, atk: 80, def: 61, exp: 228, gold: 400,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="60" cy="64" rx="34" ry="38" fill="#bae6fd" stroke="#0369a1" stroke-width="3.5"/><polygon points="34,34 46,18 54,36" fill="#38bdf8"/><polygon points="86,34 74,18 66,36" fill="#38bdf8"/><circle cx="48" cy="50" r="10" fill="#fef08a"/><circle cx="48" cy="50" r="4" fill="#000"/><circle cx="72" cy="50" r="10" fill="#fef08a"/><circle cx="72" cy="50" r="4" fill="#000"/><polygon points="55,60 65,60 60,72" fill="#f97316"/></svg>`
       },
       glacialTitan: {
-        name: '萬年永凍泰坦', isOuter: true, element: 'ice', skillName: '冰河世紀崩落', hp: 732, atk: 79, def: 70, exp: 258, gold: 456,
+        name: '萬年永凍泰坦', isOuter: true, element: 'ice', skillName: '冰河世紀崩落', hp: 842, atk: 91, def: 80, exp: 297, gold: 524,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,12 96,38 88,100 32,100 24,38" fill="#0369a1" stroke="#bae6fd" stroke-width="3.5"/><polygon points="36,22 46,6 56,22" fill="#e0f2fe"/><polygon points="64,22 74,6 84,22" fill="#e0f2fe"/><rect x="38" y="46" width="16" height="9" rx="2" fill="#facc15"/><rect x="66" y="46" width="16" height="9" rx="2" fill="#facc15"/><path d="M42 76 L52 68 L60 76 L68 68 L78 76" stroke="#e0f2fe" stroke-width="3.5" fill="none"/></svg>`
       },
       ancientRexLord: {
-        name: '太古暴龍骸骨皇', isOuter: true, hp: 690, atk: 77, def: 65, exp: 246, gold: 432,
+        name: '太古暴龍骸骨皇', isOuter: true, hp: 793, atk: 89, def: 75, exp: 283, gold: 497,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><ellipse cx="62" cy="56" rx="36" ry="28" fill="#fde68a" stroke="#78350f" stroke-width="4"/><circle cx="74" cy="48" r="9" fill="#451a03"/><circle cx="74" cy="48" r="3.5" fill="#ef4444"/><path d="M28 68 L78 76" stroke="#991b1b" stroke-width="6"/><polygon points="34,68 41,80 48,70 55,82 62,72" fill="#fff"/></svg>`
       },
       cursedPharaoh: {
-        name: '黃金法老木乃伊皇', isOuter: true, hp: 660, atk: 74, def: 62, exp: 234, gold: 414,
+        name: '黃金法老木乃伊皇', isOuter: true, hp: 759, atk: 85, def: 71, exp: 269, gold: 476,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="34,26 86,26 94,54 26,54" fill="#eab308" stroke="#713f12" stroke-width="3"/><rect x="38" y="24" width="44" height="78" rx="18" fill="#e7e5e4" stroke="#57534e" stroke-width="3"/><path d="M38 44 L82 50 M38 60 L82 54 M38 76 L82 82" stroke="#78716c" stroke-width="4"/><circle cx="50" cy="40" r="4.5" fill="#ef4444"/><circle cx="70" cy="40" r="4.5" fill="#ef4444"/></svg>`
       },
       obsidianColossus: {
-        name: '黑曜熔金巨神兵', isOuter: true, hp: 786, atk: 82, def: 77, exp: 282, gold: 498,
+        name: '黑曜熔金巨神兵', isOuter: true, hp: 904, atk: 94, def: 89, exp: 324, gold: 573,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,12 98,42 90,102 30,102 22,42" fill="#1c1917" stroke="#f59e0b" stroke-width="4"/><rect x="38" y="44" width="16" height="9" fill="#ef4444"/><rect x="66" y="44" width="16" height="9" fill="#ef4444"/><path d="M38 76 L60 66 L82 76" stroke="#facc15" stroke-width="4" fill="none"/></svg>`
       },
       crimsonDreadKnight: {
-        name: '血紅深淵死靈騎士', isOuter: true, hp: 828, atk: 86, def: 74, exp: 306, gold: 540,
+        name: '血紅深淵死靈騎士', isOuter: true, hp: 952, atk: 99, def: 85, exp: 352, gold: 621,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M34 32 L46 14 L52 32 Z M86 32 L74 14 L68 32 Z" fill="#fef08a"/><rect x="36" y="30" width="48" height="68" rx="14" fill="#7f1d1d" stroke="#fca5a5" stroke-width="3"/><rect x="44" y="48" width="32" height="10" rx="4" fill="#090d16"/><circle cx="52" cy="53" r="3" fill="#facc15"/><circle cx="68" cy="53" r="3" fill="#facc15"/><line x1="94" y1="20" x2="94" y2="100" stroke="#e2e8f0" stroke-width="6"/></svg>`
       },
       lavaKraken: {
-        name: '煉獄火山海怪王', isBoss: true, isOuter: true, hp: 948, atk: 89, def: 72, exp: 408, gold: 744,
+        name: '煉獄火山海怪王', isBoss: true, isOuter: true, hp: 1090, atk: 102, def: 83, exp: 469, gold: 856,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="38,40 60,10 82,40" fill="#44403c"/><polygon points="52,18 60,4 68,18" fill="#f97316"/><circle cx="60" cy="56" r="28" fill="#b91c1c" stroke="#fef08a" stroke-width="3"/><circle cx="49" cy="50" r="6" fill="#fef08a"/><circle cx="49" cy="50" r="3" fill="#000"/><circle cx="71" cy="50" r="6" fill="#fef08a"/><circle cx="71" cy="50" r="3" fill="#000"/><path d="M34 74 Q20 90 28 100 M48 78 Q42 98 48 106 M60 80 L60 108 M72 78 Q78 98 72 106 M86 74 Q100 90 92 100" stroke="#dc2626" stroke-width="7.5" stroke-linecap="round" fill="none"/></svg>`
       },
       abyssSeaGod: {
-        name: '深淵海神・克蘇魯霸王', isBoss: true, isChapter2Boss: true, hp: 3000, maxHp: 3000, atk: 106, def: 115, exp: 3000, gold: 3000,
+        name: '深淵海神・克蘇魯霸王', isBoss: true, isChapter2Boss: true, hp: 3450, maxHp: 3450, atk: 122, def: 132, exp: 3450, gold: 3450,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="50" fill="rgba(168,85,247,0.22)"/><path d="M26 36 Q14 12 38 22 L46 38 Z M94 36 Q106 12 82 22 L74 38 Z" fill="#facc15" stroke="#581c87" stroke-width="2.5"/><circle cx="60" cy="50" r="26" fill="#6b21a8" stroke="#38bdf8" stroke-width="3.5"/><circle cx="49" cy="46" r="5.5" fill="#fef08a"/><circle cx="49" cy="46" r="2.5" fill="#ef4444"/><circle cx="71" cy="46" r="5.5" fill="#fef08a"/><circle cx="71" cy="46" r="2.5" fill="#ef4444"/><circle cx="60" cy="34" r="4.5" fill="#ef4444"/><path d="M38 70 Q24 90 32 104 M50 74 Q44 96 50 108 M60 76 L60 110 M70 74 Q76 96 70 108 M82 70 Q96 90 88 104" stroke="#9333ea" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`
       }
     
       ,
       skyThunderHawk: {
-        name: '雲海雷鷹', isOuter: true, hp: 912, atk: 106, def: 86, exp: 408, gold: 672,
+        name: '雲海雷鷹', isOuter: true, hp: 1049, atk: 122, def: 99, exp: 469, gold: 773,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M12 58 Q38 22 60 52 Q82 22 108 58 Q82 68 60 64 Q38 68 12 58 Z" fill="#0284c7" stroke="#fef08a" stroke-width="3"/><circle cx="60" cy="46" r="16" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/><circle cx="54" cy="44" r="3.5" fill="#fef08a"/><circle cx="66" cy="44" r="3.5" fill="#fef08a"/><polygon points="56,50 64,50 60,60" fill="#f59e0b"/><path d="M32 76 L46 66 L42 84 L58 72" stroke="#facc15" stroke-width="3.5" fill="none"/></svg>`
       },
       angelKnight: {
-        name: '風暴天使騎士', isOuter: true, hp: 1008, atk: 113, def: 96, exp: 468, gold: 768,
+        name: '風暴天使騎士', isOuter: true, hp: 1159, atk: 130, def: 110, exp: 538, gold: 883,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M16 42 Q34 20 46 58 Q26 66 16 42 Z M104 42 Q86 20 74 58 Q94 66 104 42 Z" fill="#f8fafc" stroke="#38bdf8" stroke-width="2.5"/><rect x="42" y="34" width="36" height="62" rx="12" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><ellipse cx="60" cy="20" rx="16" ry="5" fill="none" stroke="#facc15" stroke-width="3"/><rect x="48" y="48" width="24" height="8" rx="3" fill="#0f172a"/><circle cx="55" cy="52" r="2.5" fill="#38bdf8"/><circle cx="65" cy="52" r="2.5" fill="#38bdf8"/><line x1="92" y1="16" x2="92" y2="104" stroke="#facc15" stroke-width="5"/></svg>`
       },
       skyGriffin: {
-        name: '蒼穹晶石獅鷲', isOuter: true, hp: 1056, atk: 118, def: 94, exp: 504, gold: 828,
+        name: '蒼穹晶石獅鷲', isOuter: true, hp: 1214, atk: 136, def: 108, exp: 580, gold: 952,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M18 46 Q42 16 56 54 M102 46 Q78 16 64 54" fill="#fde68a" stroke="#b45309" stroke-width="3"/><ellipse cx="60" cy="68" rx="30" ry="26" fill="#f59e0b" stroke="#78350f" stroke-width="3"/><circle cx="60" cy="40" r="18" fill="#fef3c7" stroke="#92400e" stroke-width="3"/><circle cx="53" cy="38" r="3.5" fill="#0284c7"/><circle cx="67" cy="38" r="3.5" fill="#0284c7"/><polygon points="55,45 65,45 60,55" fill="#eab308"/></svg>`
       },
       auroraPhoenix: {
-        name: '極光冰鳳凰', isOuter: true, element: 'ice', skillName: '星穹極光冰暴', hp: 1104, atk: 122, def: 98, exp: 540, gold: 888,
+        name: '極光冰鳳凰', isOuter: true, element: 'ice', skillName: '星穹極光冰暴', hp: 1270, atk: 140, def: 113, exp: 621, gold: 1021,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M10 44 Q40 10 60 48 Q80 10 110 44 Q86 80 60 66 Q34 80 10 44 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3"/><circle cx="60" cy="46" r="16" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/><polygon points="52,24 60,10 68,24" fill="#a855f7"/><circle cx="54" cy="44" r="3" fill="#0f172a"/><circle cx="66" cy="44" r="3" fill="#0f172a"/><path d="M44 76 Q60 108 76 76" stroke="#7dd3fc" stroke-width="8" fill="none" stroke-linecap="round"/></svg>`
       },
       sunGolem: {
-        name: '黃金太陽魔像', isOuter: true, hp: 1224, atk: 127, def: 113, exp: 588, gold: 984,
+        name: '黃金太陽魔像', isOuter: true, hp: 1408, atk: 146, def: 130, exp: 676, gold: 1132,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,10 98,40 88,104 32,104 22,40" fill="#d97706" stroke="#fef08a" stroke-width="4"/><circle cx="60" cy="54" r="18" fill="#fef08a" stroke="#ea580c" stroke-width="3"/><rect x="42" y="48" width="12" height="7" fill="#dc2626"/><rect x="66" y="48" width="12" height="7" fill="#dc2626"/><path d="M40 82 L60 72 L80 82" stroke="#fef08a" stroke-width="4" fill="none"/></svg>`
       },
       starDragonLord: {
-        name: '星界蒼龍皇', isOuter: true, hp: 1344, atk: 137, def: 110, exp: 660, gold: 1104,
+        name: '星界蒼龍皇', isOuter: true, hp: 1546, atk: 158, def: 126, exp: 759, gold: 1270,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M14 52 Q36 16 54 50 M106 52 Q84 16 66 50" fill="#6366f1" stroke="#c7d2fe" stroke-width="3"/><path d="M36 42 L24 18 L48 34 Z M84 42 L96 18 L72 34 Z" fill="#facc15"/><ellipse cx="60" cy="62" rx="28" ry="30" fill="#4338ca" stroke="#fef08a" stroke-width="3.5"/><circle cx="50" cy="54" r="5" fill="#fef08a"/><circle cx="50" cy="54" r="2.2" fill="#ef4444"/><circle cx="70" cy="54" r="5" fill="#fef08a"/><circle cx="70" cy="54" r="2.2" fill="#ef4444"/><path d="M46 76 L60 82 L74 76" stroke="#fff" stroke-width="3" stroke-dasharray="4,3"/></svg>`
       },
       thunderValkyrie: {
-        name: '天雷女武神', isBoss: true, isOuter: true, hp: 1740, atk: 142, def: 113, exp: 936, gold: 1620,
+        name: '天雷女武神', isBoss: true, isOuter: true, hp: 2001, atk: 163, def: 130, exp: 1076, gold: 1863,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M12 38 Q36 14 48 56 M108 38 Q84 14 72 56" fill="#fef08a" stroke="#f59e0b" stroke-width="3"/><circle cx="60" cy="40" r="18" fill="#fed7aa" stroke="#92400e" stroke-width="2.5"/><path d="M40 34 Q60 12 80 34" fill="#e11d48" stroke="#fef08a" stroke-width="2.5"/><rect x="44" y="58" width="32" height="44" rx="8" fill="#be123c" stroke="#fef08a" stroke-width="3"/><circle cx="54" cy="40" r="3" fill="#0284c7"/><circle cx="66" cy="40" r="3" fill="#0284c7"/><line x1="94" y1="12" x2="94" y2="108" stroke="#38bdf8" stroke-width="5"/></svg>`
       },
       celestialStarGod: {
-        name: '蒼穹創世星神・烏拉諾斯', isBoss: true, isChapter3Boss: true, hp: 6000, maxHp: 6000, atk: 163, def: 158, exp: 6000, gold: 6000,
+        name: '蒼穹創世星神・烏拉諾斯', isBoss: true, isChapter3Boss: true, hp: 6900, maxHp: 6900, atk: 187, def: 182, exp: 6900, gold: 6900,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="54" fill="rgba(250,204,21,0.16)" stroke="#facc15" stroke-width="2" stroke-dasharray="8,6"/><path d="M8 42 Q34 8 50 56 Q22 68 8 42 Z M112 42 Q86 8 70 56 Q98 68 112 42 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="2.5"/><circle cx="60" cy="50" r="24" fill="#312e81" stroke="#38bdf8" stroke-width="3.5"/><polygon points="60,12 67,30 84,30 70,40 76,56 60,46 44,56 50,40 36,30 53,30" fill="#facc15" opacity="0.85"/><circle cx="51" cy="48" r="4.5" fill="#fef08a"/><circle cx="69" cy="48" r="4.5" fill="#fef08a"/><circle cx="60" cy="36" r="4" fill="#38bdf8"/><path d="M40 76 L60 108 L80 76 Z" fill="#4f46e5" stroke="#fef08a" stroke-width="3"/></svg>`
       }
 
     
       ,
       chaosVoidWraith: {
-        name: '混沌虛空魔靈', isOuter: true, hp: 1584, atk: 175, def: 142, exp: 816, gold: 1380,
+        name: '混沌虛空魔靈', isOuter: true, hp: 1822, atk: 201, def: 163, exp: 938, gold: 1587,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="56" r="34" fill="#4c1d95" stroke="#f43f5e" stroke-width="3"/><circle cx="48" cy="50" r="5" fill="#fef08a"/><circle cx="72" cy="50" r="5" fill="#fef08a"/><path d="M34 80 Q46 66 60 82 Q74 66 86 80" stroke="#e879f9" stroke-width="4" fill="none"/></svg>`
       },
       astralJudicator: {
-        name: '星淵審判裁決者', isOuter: true, hp: 1776, atk: 190, def: 154, exp: 912, gold: 1560,
+        name: '星淵審判裁決者', isOuter: true, hp: 2042, atk: 218, def: 177, exp: 1049, gold: 1794,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,12 94,40 86,98 34,98 26,40" fill="#881337" stroke="#facc15" stroke-width="3.5"/><circle cx="60" cy="48" r="14" fill="#fef08a"/><circle cx="54" cy="48" r="3" fill="#000"/><circle cx="66" cy="48" r="3" fill="#000"/></svg>`
       },
       voidFrostWyrm: {
-        name: '虛空冰霜巨龍', isOuter: true, element: 'ice', skillName: '混沌零度星爆', hp: 1872, atk: 197, def: 158, exp: 984, gold: 1656,
+        name: '虛空冰霜巨龍', isOuter: true, element: 'ice', skillName: '混沌零度星爆', hp: 2153, atk: 227, def: 182, exp: 1132, gold: 1904,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M16 54 Q40 16 60 52 Q80 16 104 54 Q80 78 60 66 Q40 78 16 54 Z" fill="#38bdf8" stroke="#e879f9" stroke-width="3"/><circle cx="52" cy="46" r="4" fill="#fff"/><circle cx="68" cy="46" r="4" fill="#fff"/></svg>`
       },
       abyssalTitanEx: {
-        name: '星淵毀滅巨神', isOuter: true, hp: 2064, atk: 209, def: 175, exp: 1104, gold: 1860,
+        name: '星淵毀滅巨神', isOuter: true, hp: 2374, atk: 240, def: 201, exp: 1270, gold: 2139,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><polygon points="60,10 100,42 90,104 30,104 20,42" fill="#312e81" stroke="#fb7185" stroke-width="4"/><rect x="40" y="46" width="14" height="8" fill="#fef08a"/><rect x="66" y="46" width="14" height="8" fill="#fef08a"/></svg>`
       },
       chaosDragonLord: {
-        name: '太古混沌魔龍皇', isBoss: true, isOuter: true, hp: 2820, atk: 223, def: 182, exp: 1620, gold: 2700,
+        name: '太古混沌魔龍皇', isBoss: true, isOuter: true, hp: 3243, atk: 256, def: 209, exp: 1863, gold: 3105,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M10 48 Q38 10 60 50 Q82 10 110 48 Q84 86 60 68 Q36 86 10 48 Z" fill="#be123c" stroke="#facc15" stroke-width="3.5"/><circle cx="48" cy="44" r="5" fill="#fef08a"/><circle cx="72" cy="44" r="5" fill="#fef08a"/></svg>`
       },
       chaosOmnipotentGod: {
-        name: '混沌萬象神皇・艾特洛斯', isBoss: true, isChapter4Boss: true, hp: 10080, maxHp: 10080, atk: 246, def: 218, exp: 10800, gold: 10800,
+        name: '混沌萬象神皇・艾特洛斯', isBoss: true, isChapter4Boss: true, hp: 11592, maxHp: 11592, atk: 283, def: 251, exp: 12420, gold: 12420,
         art: () => `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="60" r="54" fill="rgba(244,63,94,0.22)" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="10,6"/><circle cx="60" cy="52" r="26" fill="#4c0519" stroke="#facc15" stroke-width="4"/><circle cx="49" cy="48" r="5" fill="#fef08a"/><circle cx="71" cy="48" r="5" fill="#fef08a"/><circle cx="60" cy="34" r="4.5" fill="#f43f5e"/><path d="M36 78 L60 110 L84 78 Z" fill="#881337" stroke="#facc15" stroke-width="3"/></svg>`
       }
 
@@ -1959,6 +2244,171 @@ let soundEnabled = true;
         <circle cx="44" cy="41" r="2.2" fill="#7e22ce"/><circle cx="56" cy="41" r="2.2" fill="#7e22ce"/>
         <polygon points="82,28 87,56 77,56" fill="#e879f9" stroke="#fff" stroke-width="1.2"/>
       </svg>`;
+    }
+
+
+    /* =========================================================================
+       5.9 16-Bit HD-2D 動態戰鬥姿態精靈生成器（Dynamic Action Sprites）
+       ========================================================================= */
+    function render16BitHeroBattleSprite(pose = 'stance') {
+      const w = getWeaponVisualInfo();
+      const a = getArmorVisualInfo();
+      const job = state.job || 'novice';
+      const bladeColor = w.tier >= 6 ? '#fef08a' : (w.tier >= 3 ? '#7dd3fc' : '#e0f2fe');
+      const arcColor = w.tier >= 6 ? '#f43f5e' : (w.tier >= 3 ? '#38bdf8' : '#7dd3fc');
+      const coatColor = a.coat || '#b91c1c';
+      const trimColor = a.trim || '#fbbf24';
+
+      // 依動作狀態切換姿態：'stance' 戰備前傾 / 'slash' 躍斬揮刃 / 'guard' 舉盾防禦 / 'hit' 受擊後仰
+      let bodyShiftX = 0, bodyShiftY = 0, bodyLean = 0;
+      let swordAngle = -26, swordPivotX = 76, swordPivotY = 48;
+      let capeTransform = '';
+      let fxOverlay = '';
+
+      if (pose === 'slash') {
+        bodyShiftX = 6; bodyShiftY = -6; bodyLean = 8;
+        swordAngle = 36; swordPivotX = 74; swordPivotY = 42;
+        capeTransform = `transform="translate(-6, 4) skewY(-8)"`;
+        fxOverlay = `
+          <path d="M46 8 Q112 24 102 88 Q82 104 42 88" fill="none" stroke="${arcColor}" stroke-width="8" stroke-linecap="square" opacity="0.95"/>
+          <path d="M56 14 Q104 30 96 82" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="square"/>
+          <polygon points="94,20 108,16 100,30" fill="#fef08a"/>`;
+      } else if (pose === 'guard') {
+        bodyShiftX = -3; bodyShiftY = 3; bodyLean = -5;
+        swordAngle = -65; swordPivotX = 64; swordPivotY = 46;
+        fxOverlay = `
+          <polygon points="72,30 92,38 92,72 72,82 62,56" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2.5"/>
+          <line x1="77" y1="38" x2="77" y2="72" stroke="#e0f2fe" stroke-width="2"/>`;
+      } else if (pose === 'hit') {
+        bodyShiftX = -7; bodyShiftY = 2; bodyLean = -12;
+        swordAngle = -45;
+        fxOverlay = `<polygon points="78,18 86,26 78,34 70,26" fill="#fb7185" opacity="0.85"/>`;
+      } else {
+        fxOverlay = `<path d="M64 22 Q98 38 88 74" fill="none" stroke="${arcColor}" stroke-width="3.5" stroke-dasharray="6,3" opacity="0.72"/>`;
+      }
+
+      // 職業專屬微光標記
+      let jobBadgeSvg = '';
+      if (job === 'swordmaster') {
+        jobBadgeSvg = `<polygon points="52,10 56,18 48,18" fill="#f87171"/>`;
+      } else if (job === 'archmage') {
+        jobBadgeSvg = `<polygon points="52,10 57,15 52,20 47,15" fill="#38bdf8"/>`;
+      } else if (job === 'juggernaut') {
+        jobBadgeSvg = `<rect x="48" y="11" width="8" height="8" fill="#facc15"/>`;
+      }
+
+      return `<svg viewBox="0 0 112 112" width="100%" height="100%" shape-rendering="crispEdges">
+        <g transform="translate(${bodyShiftX}, ${bodyShiftY}) rotate(${bodyLean} 56 64)">
+          <!-- 飄動披風與大衣下擺 -->
+          <g ${capeTransform}>
+            <polygon points="18,46 42,44 36,78 10,82 14,64" fill="#1e293b" stroke="#090d16" stroke-width="2"/>
+            <polygon points="22,64 46,62 42,92 14,90" fill="${coatColor}" stroke="#090d16" stroke-width="2"/>
+            <line x1="14" y1="88" x2="42" y2="90" stroke="${trimColor}" stroke-width="2.5"/>
+          </g>
+
+          <!-- 跨步雙腿與長靴（前弓後箭動態站姿） -->
+          <polygon points="36,76 48,76 34,102 22,102" fill="#1e293b" stroke="#090d16" stroke-width="2"/>
+          <rect x="20" y="94" width="16" height="10" fill="#451a03" stroke="#090d16" stroke-width="2"/>
+          <polygon points="52,74 66,74 78,102 64,102" fill="#334155" stroke="#090d16" stroke-width="2"/>
+          <rect x="62" y="94" width="18" height="10" fill="#451a03" stroke="#090d16" stroke-width="2"/>
+
+          <!-- 前傾軀幹與海賊船長大衣 -->
+          <polygon points="38,44 64,44 68,76 36,76" fill="${coatColor}" stroke="#090d16" stroke-width="2.2"/>
+          <rect x="48" y="46" width="10" height="28" fill="#0f172a"/>
+          <rect x="38" y="68" width="28" height="6" fill="#78350f" stroke="#090d16" stroke-width="1.5"/>
+          <rect x="52" y="68" width="6" height="6" fill="#facc15"/>
+          <!-- 金色肩章 -->
+          <rect x="34" y="42" width="10" height="6" fill="${trimColor}" stroke="#090d16" stroke-width="1.5"/>
+          <rect x="58" y="42" width="10" height="6" fill="${trimColor}" stroke="#090d16" stroke-width="1.5"/>
+
+          <!-- 側身堅毅頭部與海賊三角船長帽 + 羽毛 -->
+          <rect x="42" y="24" width="22" height="20" rx="2" fill="#fed7aa" stroke="#090d16" stroke-width="2"/>
+          <polygon points="40,24 64,24 62,32 48,30 42,34" fill="#451a03"/>
+          <rect x="56" y="32" width="4" height="4" fill="#090d16"/>
+          <rect x="58" y="32" width="2" height="2" fill="#ffffff"/>
+          <polygon points="28,24 76,24 66,10 38,12" fill="#0f172a" stroke="#090d16" stroke-width="2"/>
+          <line x1="30" y1="22" x2="74" y2="22" stroke="${trimColor}" stroke-width="2.5"/>
+          <polygon points="34,14 22,8 28,18" fill="#f8fafc" stroke="#090d16" stroke-width="1.5"/>
+          ${jobBadgeSvg}
+
+          <!-- 雙手橫握發光神兵＋動態揮擊角度 -->
+          <g transform="translate(${swordPivotX}, ${swordPivotY}) rotate(${swordAngle})">
+            <rect x="-14" y="2" width="16" height="8" fill="${coatColor}" stroke="#090d16" stroke-width="2"/>
+            <rect x="0" y="1" width="7" height="7" fill="#fed7aa" stroke="#090d16" stroke-width="1.5"/>
+            <rect x="4" y="-3" width="4" height="14" fill="#facc15" stroke="#090d16" stroke-width="1.5"/>
+            <polygon points="8,0 32,-10 34,-5 8,5" fill="${bladeColor}" stroke="#0284c7" stroke-width="1.5"/>
+          </g>
+        </g>
+        ${fxOverlay}
+      </svg>`;
+    }
+
+    function render16BitPartnerBattleSprite(partnerId, pose = 'stance') {
+      const surgeX = pose === 'slash' ? 6 : 0;
+      const surgeY = pose === 'slash' ? -5 : 0;
+      if (partnerId === 'warrior') {
+        return `<svg viewBox="0 0 100 100" width="100%" height="100%" shape-rendering="crispEdges">
+          <g transform="translate(${surgeX}, ${surgeY})">
+            <polygon points="20,48 38,46 32,78 14,76" fill="#14532d" stroke="#052e16" stroke-width="2"/>
+            <polygon points="34,70 46,70 32,92 22,92" fill="#0f172a" stroke="#000" stroke-width="2"/>
+            <polygon points="48,70 60,70 70,92 58,92" fill="#1e293b" stroke="#000" stroke-width="2"/>
+            <polygon points="36,42 58,42 62,70 34,70" fill="#15803d" stroke="#052e16" stroke-width="2"/>
+            <rect x="34" y="62" width="28" height="6" fill="#dc2626"/>
+            <rect x="40" y="22" width="20" height="20" fill="#fed7aa" stroke="#000" stroke-width="2"/>
+            <polygon points="38,22 62,22 60,29 40,29" fill="#22c55e" stroke="#052e16" stroke-width="1.5"/>
+            <rect x="54" y="30" width="4" height="4" fill="#000"/>
+            <polygon points="62,48 94,32 96,36 62,53" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+            <polygon points="24,38 56,24 58,28 26,42" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>
+            <path d="M74 22 Q96 36 86 64" fill="none" stroke="#4ade80" stroke-width="${pose === 'slash' ? '6.5' : '4'}" opacity="0.88"/>
+          </g>
+        </svg>`;
+      }
+      if (partnerId === 'mage') {
+        return `<svg viewBox="0 0 100 100" width="100%" height="100%" shape-rendering="crispEdges">
+          <g transform="translate(${surgeX}, ${surgeY})">
+            <polygon points="22,48 38,48 30,82 14,80" fill="#0369a1" stroke="#082f49" stroke-width="2"/>
+            <polygon points="34,68 58,68 64,90 28,90" fill="#0284c7" stroke="#082f49" stroke-width="2"/>
+            <line x1="34" y1="86" x2="62" y2="86" stroke="#facc15" stroke-width="2.5"/>
+            <polygon points="36,42 56,42 58,68 34,68" fill="#f8fafc" stroke="#0284c7" stroke-width="2"/>
+            <rect x="38" y="22" width="20" height="20" fill="#fed7aa" stroke="#000" stroke-width="2"/>
+            <polygon points="34,20 60,20 62,38 54,32 42,32 34,40" fill="#f97316" stroke="#7c2d12" stroke-width="1.5"/>
+            <rect x="52" y="30" width="4" height="4" fill="#0369a1"/>
+            <line x1="68" y1="18" x2="64" y2="90" stroke="#facc15" stroke-width="3.5"/>
+            <circle cx="68" cy="16" r="${pose === 'slash' ? '11' : '8'}" fill="#38bdf8" stroke="#fef08a" stroke-width="2"/>
+            <circle cx="68" cy="16" r="3.5" fill="#ffffff"/>
+          </g>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 100 100" width="100%" height="100%" shape-rendering="crispEdges">
+        <g transform="translate(${surgeX}, ${surgeY})">
+          <polygon points="18,46 38,44 30,80 12,78" fill="#3b0764" stroke="#090d16" stroke-width="2"/>
+          <polygon points="34,70 46,70 30,92 20,92" fill="#1e1b4b" stroke="#000" stroke-width="2"/>
+          <polygon points="48,70 60,70 72,92 60,92" fill="#1e1b4b" stroke="#000" stroke-width="2"/>
+          <polygon points="36,42 58,42 60,70 34,70" fill="#6b21a8" stroke="#090d16" stroke-width="2"/>
+          <rect x="38" y="22" width="20" height="20" fill="#fed7aa" stroke="#000" stroke-width="2"/>
+          <polygon points="34,20 60,20 60,42 54,32 42,32 34,42" fill="#0f172a"/>
+          <rect x="30" y="18" width="36" height="5" fill="#581c87" stroke="#e879f9" stroke-width="1.5"/>
+          <rect x="52" y="30" width="4" height="4" fill="#c084fc"/>
+          <polygon points="62,48 92,40 92,46 62,53" fill="#f0abfc" stroke="#86198f" stroke-width="1.5"/>
+          ${pose === 'slash' ? `<path d="M68 24 L94 42 L72 62" fill="none" stroke="#e879f9" stroke-width="4" opacity="0.9"/>` : ''}
+        </g>
+      </svg>`;
+    }
+
+    function updateHd2dBackdropTheme() {
+      const stage = document.getElementById('b-stage');
+      if (!stage) return;
+      stage.classList.remove('bg-ch1', 'bg-ch2', 'bg-ch3', 'bg-ch4');
+      stage.classList.add(`bg-ch${state.chapter || 1}`);
+    }
+
+    function playHd2dLunge(unitId, dirClass) {
+      const el = document.getElementById(unitId);
+      if (!el) return;
+      el.classList.remove('hd2d-lunge-right', 'hd2d-lunge-left');
+      void el.offsetWidth;
+      el.classList.add(dirClass);
+      setTimeout(() => el.classList.remove(dirClass), 540);
     }
 
     /* =========================================================================
@@ -3491,9 +3941,18 @@ let soundEnabled = true;
       artEl.innerHTML = m.art();
       document.getElementById('b-monster-hptrail').style.width = '100%';
 
+      updateHd2dBackdropTheme();
       document.getElementById('b-hero-doll').innerHTML = renderHeroPaperDollSVG();
+      document.getElementById('hd2d-hero-sprite').innerHTML = render16BitHeroBattleSprite('stance');
+      const bossArtBox = document.getElementById('b-monster-art');
+      bossArtBox.classList.toggle('boss-size', isEpicBoss || battle.isBoss);
       if (state.partner) {
         document.getElementById('b-partner-doll').innerHTML = renderPartnerPaperDollSVG(state.partner.id);
+        document.getElementById('hd2d-partner-unit').classList.remove('hidden');
+        document.getElementById('hd2d-partner-plate').textContent = `${state.partner.icon} ${state.partner.name}`;
+        document.getElementById('hd2d-partner-sprite').innerHTML = render16BitPartnerBattleSprite(state.partner.id);
+      } else {
+        document.getElementById('hd2d-partner-unit').classList.add('hidden');
       }
 
       document.getElementById('btn-run').disabled = battle.isBoss;
@@ -3588,10 +4047,13 @@ let soundEnabled = true;
         document.getElementById('b-p-ko-tag').classList.toggle('hidden', state.partner.hp > 0);
         heroBox.classList.toggle('active-turn-box', battle.turnActor === 'hero');
         partnerBox.classList.toggle('active-turn-box', battle.turnActor === 'partner');
+        document.getElementById('hd2d-hero-turn-arrow').classList.toggle('hidden', battle.turnActor !== 'hero');
+        document.getElementById('hd2d-partner-turn-arrow').classList.toggle('hidden', battle.turnActor !== 'partner');
       } else {
         partyGrid.classList.remove('has-partner');
         partnerBox.classList.add('hidden');
         heroBox.classList.remove('active-turn-box');
+        document.getElementById('hd2d-hero-turn-arrow').classList.remove('hidden');
       }
 
       document.getElementById('b-charge-badge').classList.toggle('hidden', !battle.bossCharged);
@@ -3763,6 +4225,9 @@ let soundEnabled = true;
       const effAtk = getEffectiveHeroAtk();
 
       if (action === 'attack') {
+        playHd2dLunge('hd2d-hero-unit', 'hd2d-lunge-right');
+        document.getElementById('hd2d-hero-sprite').innerHTML = render16BitHeroBattleSprite('slash');
+        setTimeout(() => { const hs = document.getElementById('hd2d-hero-sprite'); if (hs) hs.innerHTML = render16BitHeroBattleSprite('stance'); }, 560);
         const isCrit = Math.random() < getCritChance();
         const base = Math.max(6, effAtk - Math.floor(targetObj.def * 0.45) + Math.floor(Math.random() * 6 - 2));
         const dmg = isCrit ? Math.floor(base * 1.85) : base;
@@ -3777,6 +4242,7 @@ let soundEnabled = true;
           : `海賊王的攻擊！${weakNote}\n對 ${targetObj.name} 造成 ${dmg} 點傷害！`) + qiReadyNote);
       } else if (action === 'defend') {
         battle.defending = true;
+        { const hs = document.getElementById('hd2d-hero-sprite'); if (hs) hs.innerHTML = render16BitHeroBattleSprite('guard'); }
         state.mp = Math.min(getTotalMaxMp(), state.mp + 6);
         const gainedQi = addHeroQi(20);
         Sound.defend();
@@ -3793,6 +4259,9 @@ let soundEnabled = true;
     /* 集氣滿 100 釋放的全體敵人絕招：【霸王全體滅世轟】 */
     function castQiBurstAll() {
       if (battle.busy || battle.turnActor !== 'hero' || (battle.qi || 0) < 100) return;
+      playHd2dLunge('hd2d-hero-unit', 'hd2d-lunge-right');
+      document.getElementById('hd2d-hero-sprite').innerHTML = render16BitHeroBattleSprite('slash');
+      setTimeout(() => { const hs = document.getElementById('hd2d-hero-sprite'); if (hs) hs.innerHTML = render16BitHeroBattleSprite('stance'); }, 620);
       battle.busy = true;
       battle.defending = false;
       battle.qi = 0;
@@ -3819,6 +4288,11 @@ let soundEnabled = true;
     /* 雙人合體技（依同行夥伴：索隆 / 娜美 / 羅賓各自觸發不同合體奧義！） */
     function castPartnerCombo() {
       if (battle.busy || battle.turnActor !== 'hero' || !state.partner || state.partner.hp <= 0) return;
+      playHd2dLunge('hd2d-hero-unit', 'hd2d-lunge-right');
+      playHd2dLunge('hd2d-partner-unit', 'hd2d-lunge-right');
+      if (state.partner) { const ps = document.getElementById('hd2d-partner-sprite'); if (ps) { ps.innerHTML = render16BitPartnerBattleSprite(state.partner.id, 'slash'); setTimeout(() => { if (ps && state.partner) ps.innerHTML = render16BitPartnerBattleSprite(state.partner.id, 'stance'); }, 540); } }
+      document.getElementById('hd2d-hero-sprite').innerHTML = render16BitHeroBattleSprite('slash');
+      setTimeout(() => { const hs = document.getElementById('hd2d-hero-sprite'); if (hs) hs.innerHTML = render16BitHeroBattleSprite('stance'); }, 620);
       const p = state.partner;
       const cInfo = getPartnerComboInfo(p.id);
       if (state.mp < cInfo.heroMpCost || p.mp < cInfo.partnerMpCost) return;
@@ -3943,6 +4417,7 @@ let soundEnabled = true;
         state.mp -= 10;
         battle.counterBarrierTurns = 1;
         battle.defending = true;
+        { const hs = document.getElementById('hd2d-hero-sprite'); if (hs) hs.innerHTML = render16BitHeroBattleSprite('guard'); }
         Sound.defend(); popDamage('🔰 霸王反擊壁壘!', '#facc15'); updateBattleUI();
         typeLog('【鋼鐵霸王坦】海賊王開啟「霸王反擊壁壘」！！🔰\n本回合傷害大幅減免，並準備將敵方攻勢雙倍反震回去！', () => proceedAfterAllyAction());
       } else if (spell === 'pirateUlt') {
@@ -4018,6 +4493,8 @@ let soundEnabled = true;
 
     function runPartnerAutoTurn() {
       if (!state.partner || state.partner.hp <= 0) { setTimeout(enemyTurn, 420); return; }
+      playHd2dLunge('hd2d-partner-unit', 'hd2d-lunge-right');
+      if (state.partner) { const ps = document.getElementById('hd2d-partner-sprite'); if (ps) { ps.innerHTML = render16BitPartnerBattleSprite(state.partner.id, 'slash'); setTimeout(() => { if (ps && state.partner) ps.innerHTML = render16BitPartnerBattleSprite(state.partner.id, 'stance'); }, 540); } }
       battle.turnActor = 'partner';
       battle.busy = true;
       updateBattleUI();
@@ -4196,11 +4673,11 @@ let soundEnabled = true;
         const summonTriggerHp = battle.isChapter4Boss ? 10500 : (battle.isChapter3Boss ? 5160 : 2640);
         if ((battle.isChapter2Boss || battle.isChapter3Boss) && !battle.summoned && battle.hp <= summonTriggerHp) {
           battle.summoned = true;
-          const baseMinionHp = battle.isChapter3Boss ? 1680 : 960;
+          const baseMinionHp = battle.isChapter3Boss ? 1930 : 1104;
           const hp0 = baseMinionHp + Math.floor(Math.random() * 150);
           const hp1 = baseMinionHp + Math.floor(Math.random() * 150);
-          const mAtk = battle.isChapter3Boss ? 126 : 77;
-          const mDef = battle.isChapter3Boss ? 94 : 50;
+          const mAtk = battle.isChapter3Boss ? 145 : 89;
+          const mDef = battle.isChapter3Boss ? 108 : 58;
           battle.minions = [
             { name: battle.isChapter3Boss ? '天界熾天使衛' : '深淵觸手守衛', hp: hp0, maxHp: hp0, atk: mAtk, def: mDef },
             { name: battle.isChapter3Boss ? '星辰審判神官' : '星淵魔導守衛', hp: hp1, maxHp: hp1, atk: mAtk + 4, def: mDef + 4 }
@@ -4209,6 +4686,7 @@ let soundEnabled = true;
           Sound.bossCharge();
           battle.defending = false; battle.counterBarrierTurns = 0; battle.partnerShieldTurns = 0; battle.enemyAtkDebuffTurns = 0;
           showHeroCommandMenu(); updateBattleUI();
+        { const hs = document.getElementById('hd2d-hero-sprite'); if (hs && state.hp > 0) hs.innerHTML = render16BitHeroBattleSprite('stance'); }
           typeLog(`🌀 ${battle.name} 發動「神域召喚」！！\n召喚兩名守衛（HP ${hp0} 與 HP ${hp1}）加入圍攻！（點擊敵人可切換目標）`, () => { battle.busy = false; });
           return;
         }
@@ -4218,6 +4696,7 @@ let soundEnabled = true;
           Sound.bossCharge();
           battle.defending = false; battle.counterBarrierTurns = 0; battle.partnerShieldTurns = 0; battle.enemyAtkDebuffTurns = 0;
           showHeroCommandMenu(); updateBattleUI();
+        { const hs = document.getElementById('hd2d-hero-sprite'); if (hs && state.hp > 0) hs.innerHTML = render16BitHeroBattleSprite('stance'); }
           typeLog(`${battle.name} 正在凝聚毀滅能量「蓄力」！\n⚠️ 下回合將釋放終極大招並附帶虛弱，快防禦或補血！`, () => { battle.busy = false; });
           return;
         }
@@ -4261,6 +4740,7 @@ let soundEnabled = true;
           }
         }
 
+        playHd2dLunge('b-boss-target', 'hd2d-lunge-left');
         state.hp = Math.max(0, state.hp - heroDmg);
         if (state.partner && partnerDmg > 0) state.partner.hp = Math.max(0, state.partner.hp - partnerDmg);
         const setRegenNote = state.hp > 0 ? applyEndOfTurnSetRegen() : '';
@@ -4271,6 +4751,7 @@ let soundEnabled = true;
         const guardNote = battle.defending ? '（減傷！）' : '';
         battle.defending = false; battle.counterBarrierTurns = 0; battle.partnerShieldTurns = 0; battle.enemyAtkDebuffTurns = 0;
         showHeroCommandMenu(); updateBattleUI();
+        { const hs = document.getElementById('hd2d-hero-sprite'); if (hs && state.hp > 0) hs.innerHTML = render16BitHeroBattleSprite('stance'); }
 
         const partnerHitNote = partnerDmg > 0
           ? `\n${state.partner.icon} 夥伴「${state.partner.name}」承受了 ${partnerDmg} 點傷害！`
@@ -4317,6 +4798,7 @@ let soundEnabled = true;
         counterMsg = `⚡ 海賊王順勢反擊，對 ${targetObj.name} 造成 ${counterDmg} 點傷害！`;
       }
 
+      playHd2dLunge('b-boss-target', 'hd2d-lunge-left');
       state.hp = Math.max(0, state.hp - totalHeroDmg);
       if (state.partner && totalPartnerDmg > 0) state.partner.hp = Math.max(0, state.partner.hp - totalPartnerDmg);
       const setRegenNote = state.hp > 0 ? applyEndOfTurnSetRegen() : '';
@@ -4327,6 +4809,7 @@ let soundEnabled = true;
       const guardNote = battle.defending ? '（減傷！）' : '';
       battle.defending = false; battle.counterBarrierTurns = 0; battle.partnerShieldTurns = 0; battle.enemyAtkDebuffTurns = 0;
       showHeroCommandMenu(); updateBattleUI();
+        { const hs = document.getElementById('hd2d-hero-sprite'); if (hs && state.hp > 0) hs.innerHTML = render16BitHeroBattleSprite('stance'); }
 
       const lines = [];
       if (aliveEnemies.length > 1) lines.push(`${aliveEnemies.length} 隻敵軍發動聯合攻勢！${skillUsedName ? `（${skillUsedName}❄️）` : ''}`);
