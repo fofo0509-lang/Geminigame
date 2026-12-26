@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>康丁斯基的秘密：彈珠立體藝術遊戲書 (八章節終極挑戰版)</title>
+  <title>康丁斯基的秘密：彈珠立體藝術遊戲書 (第九章・屬於你自己的畫作)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -94,6 +94,18 @@
       color: #1c1917;
     }
 
+    .btn-green {
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      border-color: #86efac;
+      color: #ffffff;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+      border-color: #fca5a5;
+      color: #ffffff;
+    }
+
     #game-wrapper {
       position: relative;
       display: flex;
@@ -101,7 +113,7 @@
       justify-content: center;
       width: 100vw;
       height: 100vh;
-      padding: 60px 16px 16px 16px;
+      padding: 60px 14px 14px 14px;
     }
 
     canvas {
@@ -130,7 +142,7 @@
       color: #1e293b;
       border: 5px solid #c89654;
       border-radius: 24px;
-      max-width: 560px;
+      max-width: 580px;
       width: 100%;
       padding: 22px 20px;
       text-align: center;
@@ -156,21 +168,20 @@
 
     .modal-card h1 {
       margin: 0 0 8px 0;
-      font-size: 23px;
+      font-size: 22px;
       color: #1e293b;
     }
 
     .modal-card p {
       margin: 0 0 14px 0;
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.55;
       color: #475569;
     }
 
-    /* 8 章節快速選關網格 */
     .level-selector {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 7px;
       margin-bottom: 16px;
     }
@@ -207,6 +218,27 @@
     .lv-chip.special.active {
       background: #b91c1c;
       border-color: #7f1d1d;
+    }
+
+    .lv-chip.sandbox {
+      grid-column: span 3;
+      background: linear-gradient(90deg, #fef08a 0%, #fde047 100%);
+      border-color: #ca8a04;
+      color: #713f12;
+      font-size: 13.5px;
+      padding: 11px 8px;
+    }
+
+    @media (max-width: 480px) {
+      .lv-chip.sandbox {
+        grid-column: span 2;
+      }
+    }
+
+    .lv-chip.sandbox.active {
+      background: linear-gradient(90deg, #16a34a 0%, #15803d 100%);
+      border-color: #14532d;
+      color: #ffffff;
     }
 
     .start-btn {
@@ -267,16 +299,18 @@
       <div class="badge" id="level-label">第 1 章：點線面初探</div>
       <div class="badge" id="timer-label">00.0s</div>
     </div>
-    <div class="hud-group">
+    <div class="hud-group" id="right-hud">
       <span id="sensor-status">模式：搖桿 / 鍵盤</span>
       <button class="btn btn-gold" id="calibrate-btn">水平歸零</button>
+      <button class="btn btn-green" id="sandbox-toggle-btn" style="display:none;">▶️ 開始試玩</button>
+      <button class="btn btn-red" id="sandbox-clear-btn" style="display:none;">🗑️ 清空</button>
       <button class="btn" id="menu-btn">選關</button>
       <button class="btn" id="reset-btn">重來</button>
     </div>
   </div>
 
   <div id="game-wrapper">
-    <canvas id="bookCanvas" width="1000" height="640"></canvas>
+    <canvas id="bookCanvas" width="1220" height="660"></canvas>
   </div>
 
   <div id="joystick-zone" title="拖曳控制傾斜">
@@ -290,21 +324,22 @@
         <div class="geo-circle"></div>
         <div class="geo-square"></div>
       </div>
-      <h1 id="modal-title">康丁斯基的秘密 · 八章節終極挑戰版</h1>
+      <h1 id="modal-title">康丁斯基的秘密 · 第九關創作版</h1>
       <p id="modal-desc">
-        傾斜 iPad 讓金屬彈珠在立體藝術書中滾動！<br>
-        第 7～8 章集結<strong>點、線、面、圓弧、S型曲線、三角形、正方形、矩形與菱形</strong>，並加入<strong>動態巡邏幾何守衛</strong>，挑戰最高控球技巧！
+        挑戰第 1～8 章藝術謎題，或進入全新<strong>第九關：屬於你自己的畫作</strong>！<br>
+        分類整齊的素材就在桌邊（<strong>點・線・面</strong>與<strong>弧線・機關</strong>），拉進盒子後還能自由<strong>換色、旋轉角度、刪除</strong>，完成就按開始試玩！
       </p>
 
       <div class="level-selector" id="level-selector">
-        <button type="button" class="lv-chip active" data-lv="0">第1章 · 點線面</button>
-        <button type="button" class="lv-chip" data-lv="1">第2章 · 同心圓</button>
-        <button type="button" class="lv-chip" data-lv="2">第3章 · 構成八號</button>
-        <button type="button" class="lv-chip" data-lv="3">第4章 · 弧線迴廊</button>
-        <button type="button" class="lv-chip" data-lv="4">第5章 · 半圓拱門</button>
-        <button type="button" class="lv-chip" data-lv="5">第6章 · 黃紅藍</button>
-        <button type="button" class="lv-chip special" data-lv="6">第7章 · 全幾何總匯</button>
-        <button type="button" class="lv-chip special" data-lv="7">第8章 · 包浩斯終曲</button>
+        <button type="button" class="lv-chip active" data-lv="0">第1關 · 點線面</button>
+        <button type="button" class="lv-chip" data-lv="1">第2關 · 同心圓</button>
+        <button type="button" class="lv-chip" data-lv="2">第3關 · 構成八號</button>
+        <button type="button" class="lv-chip" data-lv="3">第4關 · 弧線迴廊</button>
+        <button type="button" class="lv-chip" data-lv="4">第5關 · 半圓拱門</button>
+        <button type="button" class="lv-chip" data-lv="5">第6關 · 黃紅藍</button>
+        <button type="button" class="lv-chip special" data-lv="6">第7關 · 全幾何總匯</button>
+        <button type="button" class="lv-chip special" data-lv="7">第8關 · 包浩斯終曲</button>
+        <button type="button" class="lv-chip sandbox" data-lv="8">🎨 第九關：屬於你自己的畫作（自由拉取・換色・旋轉角度）</button>
       </div>
 
       <button class="start-btn" id="start-btn">開啟體感藝術書</button>
@@ -375,6 +410,21 @@
         osc.start(now);
         osc.stop(now + 0.23);
       },
+      playPop() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      },
       playWin() {
         if (!this.ctx) return;
         const notes = [523.25, 659.25, 783.99, 1046.50];
@@ -397,15 +447,17 @@
     const canvas = document.getElementById('bookCanvas');
     const ctx = canvas.getContext('2d');
 
+    // 畫布加寬至 1220x660，讓左右兩側桌邊分類素材區寬敞、小朋友好抓取
     const BOOK = {
-      left: 56,
-      right: 944,
-      top: 52,
-      bottom: 588,
-      spineX: 500
+      left: 166,
+      right: 1054,
+      top: 62,
+      bottom: 598,
+      spineX: 610
     };
+    const OX = 110;
+    const OY = 10;
 
-    // 工具 1：將圓弧轉成平滑膠囊線段
     function generateArcSegments(arcs) {
       const segs = [];
       for (const a of arcs) {
@@ -426,7 +478,6 @@
       return segs;
     }
 
-    // 工具 2：將三次貝茲曲線（S型波浪曲線）離散為平滑膠囊線段
     function generateCurveSegments(curves) {
       const segs = [];
       for (const c of curves) {
@@ -453,7 +504,6 @@
       return segs;
     }
 
-    // 工具 3：將多邊形（三角形、菱形）轉成邊緣碰撞線段，並支援中心座標與動態位移
     function buildPolygonData(polys) {
       return polys.map(p => {
         const cx = p.pts.reduce((s, pt) => s + pt.x, 0) / p.pts.length;
@@ -477,10 +527,10 @@
       });
     }
 
-    const LEVELS = [
-      // 第 1 章
+    const RAW_LEVELS = [
+      // 第 1 關
       {
-        title: "第 1 章：點線面初探",
+        title: "第 1 關：點線面初探",
         start: { x: 120, y: 120 },
         goal: { x: 870, y: 515, r: 24 },
         walls: [
@@ -491,9 +541,7 @@
           { x: 492, y: 52, w: 16, h: 190, color: 'wood' },
           { x: 492, y: 382, w: 16, h: 206, color: 'wood' }
         ],
-        arcs: [],
-        curves: [],
-        polygons: [],
+        arcs: [], curves: [], polygons: [],
         circles: [
           { x: 140, y: 290, r: 28, color: 'red', bounce: 1.25 },
           { x: 390, y: 125, r: 24, color: 'blue', bounce: 1.15 },
@@ -501,14 +549,11 @@
           { x: 850, y: 270, r: 26, color: 'yellow', bounce: 1.25 }
         ],
         boosters: [],
-        traps: [
-          { x: 250, y: 490, r: 17 },
-          { x: 730, y: 110, r: 17 }
-        ]
+        traps: [{ x: 250, y: 490, r: 17 }, { x: 730, y: 110, r: 17 }]
       },
-      // 第 2 章
+      // 第 2 關
       {
-        title: "第 2 章：同心圓共鳴",
+        title: "第 2 關：同心圓共鳴",
         start: { x: 110, y: 520 },
         goal: { x: 880, y: 120, r: 24 },
         walls: [
@@ -518,9 +563,7 @@
           { x: 640, y: 230, w: 24, h: 358, color: 'red' },
           { x: 780, y: 52, w: 24, h: 360, color: 'blue' }
         ],
-        arcs: [],
-        curves: [],
-        polygons: [],
+        arcs: [], curves: [], polygons: [],
         circles: [
           { x: 125, y: 150, r: 32, color: 'yellow', bounce: 1.3 },
           { x: 275, y: 470, r: 26, color: 'red', bounce: 1.2 },
@@ -529,15 +572,11 @@
           { x: 720, y: 140, r: 26, color: 'red', bounce: 1.25 }
         ],
         boosters: [],
-        traps: [
-          { x: 275, y: 280, r: 17 },
-          { x: 570, y: 260, r: 17 },
-          { x: 870, y: 480, r: 18 }
-        ]
+        traps: [{ x: 275, y: 280, r: 17 }, { x: 570, y: 260, r: 17 }, { x: 870, y: 480, r: 18 }]
       },
-      // 第 3 章
+      // 第 3 關
       {
-        title: "第 3 章：構成第八號交響曲",
+        title: "第 3 關：構成第八號交響曲",
         start: { x: 500, y: 100 },
         goal: { x: 500, y: 530, r: 24 },
         walls: [
@@ -546,9 +585,7 @@
           { x: 604, y: 310, w: 340, h: 20, color: 'blue' },
           { x: 240, y: 445, w: 520, h: 20, color: 'yellow' }
         ],
-        arcs: [],
-        curves: [],
-        polygons: [],
+        arcs: [], curves: [], polygons: [],
         circles: [
           { x: 140, y: 120, r: 30, color: 'blue', bounce: 1.35 },
           { x: 860, y: 120, r: 30, color: 'red', bounce: 1.35 },
@@ -558,16 +595,11 @@
           { x: 850, y: 510, r: 32, color: 'blue', bounce: 1.3 }
         ],
         boosters: [],
-        traps: [
-          { x: 320, y: 245, r: 17 },
-          { x: 680, y: 245, r: 17 },
-          { x: 350, y: 530, r: 18 },
-          { x: 650, y: 530, r: 18 }
-        ]
+        traps: [{ x: 320, y: 245, r: 17 }, { x: 680, y: 245, r: 17 }, { x: 350, y: 530, r: 18 }, { x: 650, y: 530, r: 18 }]
       },
-      // 第 4 章
+      // 第 4 關
       {
-        title: "第 4 章：四分之一弧線迴廊",
+        title: "第 4 關：四分之一弧線迴廊",
         start: { x: 115, y: 105 },
         goal: { x: 875, y: 515, r: 24 },
         walls: [
@@ -582,62 +614,38 @@
           { cx: 660, cy: 255, radius: 150, startAngle: -Math.PI * 0.5, endAngle: 0, thickness: 18, color: 'red' },
           { cx: 740, cy: 420, radius: 135, startAngle: 0, endAngle: Math.PI * 0.5, thickness: 18, color: 'blue' }
         ],
-        curves: [],
-        polygons: [],
-        circles: [
-          { x: 365, y: 175, r: 26, color: 'yellow', bounce: 1.25 },
-          { x: 615, y: 440, r: 30, color: 'red', bounce: 1.3 }
-        ],
-        boosters: [
-          { x: 498, y: 315, r: 24, vx: 6.5, vy: 0, label: '→' }
-        ],
-        traps: [
-          { x: 130, y: 495, r: 17 },
-          { x: 865, y: 125, r: 17 },
-          { x: 635, y: 295, r: 16 }
-        ]
+        curves: [], polygons: [],
+        circles: [{ x: 365, y: 175, r: 26, color: 'yellow', bounce: 1.25 }, { x: 615, y: 440, r: 30, color: 'red', bounce: 1.3 }],
+        boosters: [{ x: 498, y: 315, r: 24, vx: 6.5, vy: 0, label: '→' }],
+        traps: [{ x: 130, y: 495, r: 17 }, { x: 865, y: 125, r: 17 }, { x: 635, y: 295, r: 16 }]
       },
-      // 第 5 章
+      // 第 5 關
       {
-        title: "第 5 章：二分之一半圓拱門",
+        title: "第 5 關：二分之一半圓拱門",
         start: { x: 115, y: 515 },
         goal: { x: 875, y: 115, r: 24 },
-        walls: [
-          { x: 56, y: 235, w: 120, h: 20, color: 'blue' },
-          { x: 824, y: 385, w: 120, h: 20, color: 'red' }
-        ],
+        walls: [{ x: 56, y: 235, w: 120, h: 20, color: 'blue' }, { x: 824, y: 385, w: 120, h: 20, color: 'red' }],
         arcs: [
           { cx: 285, cy: 255, radius: 115, startAngle: Math.PI, endAngle: Math.PI * 2, thickness: 18, color: 'yellow' },
           { cx: 520, cy: 320, radius: 155, startAngle: Math.PI * 0.5, endAngle: Math.PI * 1.5, thickness: 20, color: 'blue' },
           { cx: 715, cy: 390, radius: 115, startAngle: 0, endAngle: Math.PI, thickness: 18, color: 'red' },
           { cx: 770, cy: 185, radius: 115, startAngle: -Math.PI, endAngle: -Math.PI * 0.5, thickness: 16, color: 'yellow' }
         ],
-        curves: [],
-        polygons: [],
+        curves: [], polygons: [],
         circles: [
           { x: 285, y: 265, r: 26, color: 'red', bounce: 1.35 },
           { x: 535, y: 320, r: 30, color: 'yellow', bounce: 1.4 },
           { x: 715, y: 380, r: 24, color: 'blue', bounce: 1.35 }
         ],
-        boosters: [
-          { x: 285, y: 105, r: 22, vx: 6.2, vy: 1.5, label: '↘' },
-          { x: 715, y: 245, r: 22, vx: 4.5, vy: -5.5, label: '↗' }
-        ],
-        traps: [
-          { x: 145, y: 125, r: 17 },
-          { x: 430, y: 515, r: 18 },
-          { x: 865, y: 505, r: 18 }
-        ]
+        boosters: [{ x: 285, y: 105, r: 22, vx: 6.2, vy: 1.5, label: '↘' }, { x: 715, y: 245, r: 22, vx: 4.5, vy: -5.5, label: '↗' }],
+        traps: [{ x: 145, y: 125, r: 17 }, { x: 430, y: 515, r: 18 }, { x: 865, y: 505, r: 18 }]
       },
-      // 第 6 章
+      // 第 6 關
       {
-        title: "第 6 章：黃・紅・藍 幾何交響曲",
+        title: "第 6 關：黃・紅・藍 幾何交響曲",
         start: { x: 500, y: 95 },
         goal: { x: 500, y: 530, r: 24 },
-        walls: [
-          { x: 56, y: 315, w: 135, h: 20, color: 'yellow' },
-          { x: 809, y: 315, w: 135, h: 20, color: 'blue' }
-        ],
+        walls: [{ x: 56, y: 315, w: 135, h: 20, color: 'yellow' }, { x: 809, y: 315, w: 135, h: 20, color: 'blue' }],
         arcs: [
           { cx: 500, cy: 235, radius: 105, startAngle: Math.PI, endAngle: Math.PI * 2, thickness: 18, color: 'red' },
           { cx: 235, cy: 215, radius: 135, startAngle: Math.PI * 0.5, endAngle: Math.PI, thickness: 18, color: 'blue' },
@@ -645,8 +653,7 @@
           { cx: 270, cy: 435, radius: 110, startAngle: Math.PI * 0.25, endAngle: Math.PI * 1.25, thickness: 18, color: 'yellow' },
           { cx: 730, cy: 435, radius: 110, startAngle: -Math.PI * 0.25, endAngle: Math.PI * 0.75, thickness: 18, color: 'red' }
         ],
-        curves: [],
-        polygons: [],
+        curves: [], polygons: [],
         circles: [
           { x: 500, y: 245, r: 25, color: 'yellow', bounce: 1.45 },
           { x: 265, y: 320, r: 28, color: 'red', bounce: 1.35 },
@@ -654,172 +661,81 @@
           { x: 375, y: 525, r: 24, color: 'blue', bounce: 1.3 },
           { x: 625, y: 525, r: 24, color: 'yellow', bounce: 1.3 }
         ],
-        boosters: [
-          { x: 135, y: 135, r: 22, vx: 0, vy: 6.2, label: '↓' },
-          { x: 865, y: 135, r: 22, vx: 0, vy: 6.2, label: '↓' }
-        ],
-        traps: [
-          { x: 345, y: 145, r: 16 },
-          { x: 655, y: 145, r: 16 },
-          { x: 270, y: 435, r: 17 },
-          { x: 730, y: 435, r: 17 }
-        ]
+        boosters: [{ x: 135, y: 135, r: 22, vx: 0, vy: 6.2, label: '↓' }, { x: 865, y: 135, r: 22, vx: 0, vy: 6.2, label: '↓' }],
+        traps: [{ x: 345, y: 145, r: 16 }, { x: 655, y: 145, r: 16 }, { x: 270, y: 435, r: 17 }, { x: 730, y: 435, r: 17 }]
       },
-      // 第 7 章：難度進階提升——全幾何大總匯＋動態巡邏菱形與高彈力陣列
+      // 第 7 關
       {
-        title: "第 7 章：全幾何元素交響大總匯",
+        title: "第 7 關：全幾何元素交響大總匯",
         start: { x: 110, y: 110 },
         goal: { x: 880, y: 525, r: 22 },
         walls: [
-          // 矩形長條擋板（加長封鎖直線捷徑）
           { x: 56, y: 195, w: 245, h: 18, color: 'red' },
           { x: 695, y: 365, w: 249, h: 18, color: 'blue' },
-          // 正方形色塊陣列
           { x: 115, y: 385, w: 68, h: 68, color: 'blue' },
           { x: 795, y: 115, w: 68, h: 68, color: 'yellow' },
           { x: 435, y: 475, w: 56, h: 56, color: 'red' }
         ],
         arcs: [
-          // 四分之一導引弧（收緊彎道出口）
           { cx: 350, cy: 135, radius: 118, startAngle: Math.PI * 0.5, endAngle: Math.PI, thickness: 17, color: 'blue' },
           { cx: 645, cy: 455, radius: 118, startAngle: 0, endAngle: Math.PI * 0.5, thickness: 17, color: 'yellow' }
         ],
         curves: [
-          // 跨頁 S 型波浪曲線軌道
           {
-            p0: { x: 365, y: 315 },
-            p1: { x: 455, y: 175 },
-            p2: { x: 545, y: 455 },
-            p3: { x: 645, y: 305 },
-            thickness: 16,
-            color: 'purple'
+            p0: { x: 365, y: 315 }, p1: { x: 455, y: 175 },
+            p2: { x: 545, y: 455 }, p3: { x: 645, y: 305 },
+            thickness: 16, color: 'purple'
           }
         ],
         polygons: [
-          // 黃色銳角三角形（左頁中段分流器）
-          {
-            pts: [{ x: 265, y: 265 }, { x: 320, y: 355 }, { x: 210, y: 355 }],
-            color: 'yellow',
-            bounce: 1.05
-          },
-          // 紅色動態巡邏菱形（中央上方左右往返移動，增加通過時機考驗）
-          {
-            pts: [{ x: 500, y: 95 }, { x: 545, y: 145 }, { x: 500, y: 195 }, { x: 455, y: 145 }],
-            color: 'red',
-            bounce: 1.2,
-            moveX: 65,
-            moveY: 0,
-            speed: 0.0024
-          },
-          // 藍色動態巡邏菱形（右頁中段上下往返移動）
-          {
-            pts: [{ x: 690, y: 195 }, { x: 735, y: 245 }, { x: 690, y: 295 }, { x: 645, y: 245 }],
-            color: 'blue',
-            bounce: 1.18,
-            moveX: 0,
-            moveY: 48,
-            speed: 0.0026
-          },
-          // 紅色守護三角形（終點前方）
-          {
-            pts: [{ x: 575, y: 465 }, { x: 625, y: 545 }, { x: 525, y: 545 }],
-            color: 'red',
-            bounce: 1.05
-          }
+          { pts: [{ x: 265, y: 265 }, { x: 320, y: 355 }, { x: 210, y: 355 }], color: 'yellow', bounce: 1.05 },
+          { pts: [{ x: 500, y: 95 }, { x: 545, y: 145 }, { x: 500, y: 195 }, { x: 455, y: 145 }], color: 'red', bounce: 1.2, moveX: 65, moveY: 0, speed: 0.0024 },
+          { pts: [{ x: 690, y: 195 }, { x: 735, y: 245 }, { x: 690, y: 295 }, { x: 645, y: 245 }], color: 'blue', bounce: 1.18, moveX: 0, moveY: 48, speed: 0.0026 },
+          { pts: [{ x: 575, y: 465 }, { x: 625, y: 545 }, { x: 525, y: 545 }], color: 'red', bounce: 1.05 }
         ],
         circles: [
           { x: 150, y: 300, r: 21, color: 'yellow', bounce: 1.4 },
           { x: 345, y: 495, r: 24, color: 'red', bounce: 1.45 },
           { x: 860, y: 270, r: 23, color: 'purple', bounce: 1.4 }
         ],
-        boosters: [
-          { x: 430, y: 415, r: 20, vx: 5.8, vy: -3.5, label: '↗' }
-        ],
-        // 戰略黑洞增加至 5 個，封鎖容錯過高的邊角
-        traps: [
-          { x: 235, y: 525, r: 17 },
-          { x: 395, y: 115, r: 16 },
-          { x: 605, y: 115, r: 16 },
-          { x: 755, y: 455, r: 17 },
-          { x: 895, y: 395, r: 15 }
-        ]
+        boosters: [{ x: 430, y: 415, r: 20, vx: 5.8, vy: -3.5, label: '↗' }],
+        traps: [{ x: 235, y: 525, r: 17 }, { x: 395, y: 115, r: 16 }, { x: 605, y: 115, r: 16 }, { x: 755, y: 455, r: 17 }, { x: 895, y: 395, r: 15 }]
       },
-      // 第 8 章：終極高難度挑戰《包浩斯立體迷宮終曲》（更窄的終點入口、高速雙巡邏菱形、雙 S 曲線與 7 個黑洞陣列）
+      // 第 8 關
       {
-        title: "第 8 章：包浩斯立體迷宮終曲",
+        title: "第 8 關：包浩斯立體迷宮終曲",
         start: { x: 105, y: 530 },
         goal: { x: 885, y: 110, r: 21 },
         walls: [
-          // 矩形擋牆
           { x: 56, y: 225, w: 205, h: 18, color: 'blue' },
           { x: 740, y: 410, w: 204, h: 18, color: 'red' },
-          // 正方形障礙陣列（形成緊湊通道）
           { x: 180, y: 330, w: 62, h: 62, color: 'yellow' },
           { x: 745, y: 235, w: 62, h: 62, color: 'blue' },
           { x: 469, y: 52, w: 62, h: 62, color: 'red' },
           { x: 469, y: 526, w: 62, h: 62, color: 'yellow' }
         ],
         arcs: [
-          // 左頁頂部半圓拱門
           { cx: 295, cy: 175, radius: 95, startAngle: Math.PI, endAngle: Math.PI * 2, thickness: 17, color: 'red' },
-          // 右頁底部半圓碗
           { cx: 695, cy: 465, radius: 95, startAngle: 0, endAngle: Math.PI, thickness: 17, color: 'yellow' },
-          // 右上終點前四分之一急轉弧（收緊轉彎半徑）
           { cx: 805, cy: 185, radius: 102, startAngle: -Math.PI, endAngle: -Math.PI * 0.5, thickness: 17, color: 'blue' }
         ],
         curves: [
-          // 上下雙重 S 型波浪曲線狹長通道
           {
-            p0: { x: 385, y: 210 },
-            p1: { x: 465, y: 125 },
-            p2: { x: 535, y: 305 },
-            p3: { x: 615, y: 215 },
-            thickness: 16,
-            color: 'purple'
+            p0: { x: 385, y: 210 }, p1: { x: 465, y: 125 },
+            p2: { x: 535, y: 305 }, p3: { x: 615, y: 215 },
+            thickness: 16, color: 'purple'
           },
           {
-            p0: { x: 385, y: 425 },
-            p1: { x: 465, y: 335 },
-            p2: { x: 535, y: 515 },
-            p3: { x: 615, y: 415 },
-            thickness: 16,
-            color: 'blue'
+            p0: { x: 385, y: 425 }, p1: { x: 465, y: 335 },
+            p2: { x: 535, y: 515 }, p3: { x: 615, y: 415 },
+            thickness: 16, color: 'blue'
           }
         ],
         polygons: [
-          // 左下黃色三角形（發球後分流門）
-          {
-            pts: [{ x: 250, y: 445 }, { x: 300, y: 525 }, { x: 200, y: 525 }],
-            color: 'yellow',
-            bounce: 1.05
-          },
-          // 中央偏左高速上下巡邏紅色菱形
-          {
-            pts: [{ x: 345, y: 270 }, { x: 385, y: 315 }, { x: 345, y: 360 }, { x: 305, y: 315 }],
-            color: 'red',
-            bounce: 1.25,
-            moveX: 0,
-            moveY: 55,
-            speed: 0.0032
-          },
-          // 中央偏右高速反向巡邏紫色菱形
-          {
-            pts: [{ x: 650, y: 270 }, { x: 690, y: 315 }, { x: 650, y: 360 }, { x: 610, y: 315 }],
-            color: 'purple',
-            bounce: 1.25,
-            moveX: 0,
-            moveY: -55,
-            speed: 0.0032
-          },
-          // 右上黃色倒三角形（終點守門員，左右微幅擺動）
-          {
-            pts: [{ x: 660, y: 92 }, { x: 736, y: 92 }, { x: 698, y: 162 }],
-            color: 'yellow',
-            bounce: 1.15,
-            moveX: 28,
-            moveY: 0,
-            speed: 0.0028
-          }
+          { pts: [{ x: 250, y: 445 }, { x: 300, y: 525 }, { x: 200, y: 525 }], color: 'yellow', bounce: 1.05 },
+          { pts: [{ x: 345, y: 270 }, { x: 385, y: 315 }, { x: 345, y: 360 }, { x: 305, y: 315 }], color: 'red', bounce: 1.25, moveX: 0, moveY: 55, speed: 0.0032 },
+          { pts: [{ x: 650, y: 270 }, { x: 690, y: 315 }, { x: 650, y: 360 }, { x: 610, y: 315 }], color: 'purple', bounce: 1.25, moveX: 0, moveY: -55, speed: 0.0032 },
+          { pts: [{ x: 660, y: 92 }, { x: 736, y: 92 }, { x: 698, y: 162 }], color: 'yellow', bounce: 1.15, moveX: 28, moveY: 0, speed: 0.0028 }
         ],
         circles: [
           { x: 115, y: 130, r: 22, color: 'yellow', bounce: 1.45 },
@@ -828,29 +744,232 @@
           { x: 695, y: 455, r: 21, color: 'purple', bounce: 1.5 },
           { x: 880, y: 515, r: 22, color: 'yellow', bounce: 1.45 }
         ],
-        boosters: [
-          { x: 118, y: 310, r: 19, vx: 6.2, vy: -3.8, label: '↗' },
-          { x: 500, y: 470, r: 19, vx: 6.5, vy: -2.2, label: '→' }
-        ],
-        // 7 個高壓黑洞陷阱陣列
-        traps: [
-          { x: 192, y: 120, r: 17 },
-          { x: 375, y: 530, r: 17 },
-          { x: 500, y: 195, r: 16 },
-          { x: 612, y: 132, r: 17 },
-          { x: 855, y: 330, r: 17 },
-          { x: 785, y: 525, r: 16 },
-          { x: 885, y: 210, r: 15 }
-        ]
+        boosters: [{ x: 118, y: 310, r: 19, vx: 6.2, vy: -3.8, label: '↗' }, { x: 500, y: 470, r: 19, vx: 6.5, vy: -2.2, label: '→' }],
+        traps: [{ x: 192, y: 120, r: 17 }, { x: 375, y: 530, r: 17 }, { x: 500, y: 195, r: 16 }, { x: 612, y: 132, r: 17 }, { x: 855, y: 330, r: 17 }, { x: 785, y: 525, r: 16 }, { x: 885, y: 210, r: 15 }]
       }
     ];
 
-    // 預先編譯每個關卡的圓弧、波浪曲線與多邊形碰撞幾何
-    LEVELS.forEach(lv => {
-      lv.arcSegs = generateArcSegments(lv.arcs || []);
-      lv.curveSegs = generateCurveSegments(lv.curves || []);
-      lv.polyObjs = buildPolygonData(lv.polygons || []);
+    const LEVELS = RAW_LEVELS.map(raw => {
+      const lv = {
+        title: raw.title,
+        isSandbox: false,
+        start: { x: raw.start.x + OX, y: raw.start.y + OY },
+        goal: { x: raw.goal.x + OX, y: raw.goal.y + OY, r: raw.goal.r },
+        walls: raw.walls.map(w => ({ ...w, x: w.x + OX, y: w.y + OY })),
+        arcs: (raw.arcs || []).map(a => ({ ...a, cx: a.cx + OX, cy: a.cy + OY })),
+        curves: (raw.curves || []).map(c => ({
+          ...c,
+          p0: { x: c.p0.x + OX, y: c.p0.y + OY },
+          p1: { x: c.p1.x + OX, y: c.p1.y + OY },
+          p2: { x: c.p2.x + OX, y: c.p2.y + OY },
+          p3: { x: c.p3.x + OX, y: c.p3.y + OY }
+        })),
+        polygons: (raw.polygons || []).map(p => ({
+          ...p,
+          pts: p.pts.map(pt => ({ x: pt.x + OX, y: pt.y + OY }))
+        })),
+        circles: (raw.circles || []).map(c => ({ ...c, x: c.x + OX, y: c.y + OY })),
+        boosters: (raw.boosters || []).map(b => ({ ...b, x: b.x + OX, y: b.y + OY })),
+        traps: (raw.traps || []).map(t => ({ ...t, x: t.x + OX, y: t.y + OY }))
+      };
+      lv.arcSegs = generateArcSegments(lv.arcs);
+      lv.curveSegs = generateCurveSegments(lv.curves);
+      lv.polyObjs = buildPolygonData(lv.polygons);
+      return lv;
     });
+
+    // =========================================================================
+    // 第九關：屬於你自己的畫作（桌邊分類素材 + 自由拖放 + 自由旋轉 30° + 一鍵換色）
+    // =========================================================================
+    const SANDBOX_LEVEL = {
+      title: "第九關：屬於你自己的畫作",
+      isSandbox: true,
+      start: { x: BOOK.left + 80, y: BOOK.top + 80 },
+      goal: { x: BOOK.right - 80, y: BOOK.bottom - 80, r: 24 },
+      walls: [], arcs: [], curves: [], polygons: [], circles: [], boosters: [], traps: [],
+      arcSegs: [], curveSegs: [], polyObjs: []
+    };
+    LEVELS.push(SANDBOX_LEVEL);
+
+    const COLOR_ORDER = ['yellow', 'blue', 'red', 'purple'];
+
+    // 左右兩側桌邊清楚分類擺放
+    const PALETTE_ITEMS = [
+      // --- 左側桌邊：點・線・面 ---
+      { id: 'rect_h',    x: 80,   y: 120, label: '橫向長條', kind: 'wall',    w: 160, h: 18, color: 'yellow' },
+      { id: 'rect_v',    x: 80,   y: 192, label: '直立擋牆', kind: 'wall',    w: 18,  h: 150, color: 'blue' },
+      { id: 'square',    x: 80,   y: 264, label: '包浩斯方塊', kind: 'wall',  w: 64,  h: 64, color: 'red' },
+      { id: 'circle_b',  x: 80,   y: 336, label: '同心彈力圓', kind: 'circle', r: 26, color: 'blue', bounce: 1.35 },
+      { id: 'circle_y',  x: 80,   y: 408, label: '高彈黃金圓', kind: 'circle', r: 24, color: 'yellow', bounce: 1.5 },
+      { id: 'tri_y',     x: 80,   y: 480, label: '銳角三角形', kind: 'poly',   shape: 'triangle', size: 46, color: 'yellow', bounce: 1.05 },
+      { id: 'diamond_r', x: 80,   y: 552, label: '鑽石菱形', kind: 'poly',     shape: 'diamond',  size: 46, color: 'red', bounce: 1.2 },
+
+      // --- 右側桌邊：弧線・曲線・機關 ---
+      { id: 'arc_q1',    x: 1140, y: 120, label: '1/4 圓弧', kind: 'arc',     radius: 95, startAngle: Math.PI * 0.5, endAngle: Math.PI, color: 'blue' },
+      { id: 'arc_q2',    x: 1140, y: 192, label: '1/4 反弧', kind: 'arc',     radius: 95, startAngle: 0, endAngle: Math.PI * 0.5, color: 'yellow' },
+      { id: 'arc_half',  x: 1140, y: 264, label: '1/2 半圓拱', kind: 'arc',   radius: 85, startAngle: Math.PI, endAngle: Math.PI * 2, color: 'red' },
+      { id: 'arc_bowl',  x: 1140, y: 336, label: '1/2 半圓碗', kind: 'arc',   radius: 85, startAngle: 0, endAngle: Math.PI, color: 'blue' },
+      { id: 'curve_s',   x: 1140, y: 408, label: 'S型波浪線', kind: 'curve',  spanW: 170, spanH: 95, color: 'purple' },
+      { id: 'booster',   x: 1140, y: 480, label: '加速星門', kind: 'booster', r: 21, vx: 6.2, vy: -2.5, symbol: '↗' },
+      { id: 'trap',      x: 1140, y: 552, label: '黑洞陷阱', kind: 'trap',    r: 17 }
+    ];
+
+    const sandbox = {
+      mode: 'edit',
+      items: [],
+      selectedId: null,
+      draggingObj: null,
+      nextUid: 1
+    };
+
+    function createSandboxItemFromTemplate(tpl, x, y) {
+      return {
+        uid: sandbox.nextUid++,
+        kind: tpl.kind,
+        shape: tpl.shape || null,
+        x, y,
+        w: tpl.w || 60,
+        h: tpl.h || 20,
+        r: tpl.r || 24,
+        size: tpl.size || 46,
+        radius: tpl.radius || 90,
+        startAngle: tpl.startAngle || 0,
+        endAngle: tpl.endAngle || Math.PI,
+        spanW: tpl.spanW || 170,
+        spanH: tpl.spanH || 95,
+        color: tpl.color || 'blue',
+        bounce: tpl.bounce || 1.25,
+        vx: tpl.vx || 6.0,
+        vy: tpl.vy || 0,
+        symbol: tpl.symbol || '→',
+        angle: 0, // 自由旋轉角度（弧度，每次點擊旋轉鈕轉 30 度，支援斜放！）
+        dirIndex: 0
+      };
+    }
+
+    // 旋轉工具：每次順時針旋轉 30 度（π/6），讓小朋友輕鬆做出斜坡與任意角度造型！
+    function rotateSandboxItem(item) {
+      if (item.kind === 'booster') {
+        item.dirIndex = (item.dirIndex + 1) % 8;
+        const ang = item.dirIndex * (Math.PI / 4);
+        item.vx = Math.cos(ang) * 6.5;
+        item.vy = Math.sin(ang) * 6.5;
+        const arrows = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
+        item.symbol = arrows[item.dirIndex];
+      } else if (item.kind === 'arc') {
+        item.startAngle += Math.PI / 6;
+        item.endAngle += Math.PI / 6;
+      } else {
+        item.angle = (item.angle + Math.PI / 6) % (Math.PI * 2);
+      }
+      AudioEngine.playPop();
+      rebuildSandboxPhysics();
+    }
+
+    // 換色工具：一鍵切換 黃 / 藍 / 紅 / 紫，讓小朋友自由搭配聲音與色彩
+    function cycleColorSandboxItem(item) {
+      if (item.kind === 'trap' || item.kind === 'booster') return;
+      const idx = COLOR_ORDER.indexOf(item.color);
+      item.color = COLOR_ORDER[(idx + 1) % COLOR_ORDER.length];
+      AudioEngine.playHit(item.color, 3.0);
+      rebuildSandboxPhysics();
+    }
+
+    // 將旋轉後的幾何物件即時編譯成精準碰撞線段與渲染資料
+    function rebuildSandboxPhysics() {
+      const walls = [];
+      const arcs = [];
+      const curves = [];
+      const polygons = [];
+      const circles = [];
+      const boosters = [];
+      const traps = [];
+
+      for (const it of sandbox.items) {
+        if (it.kind === 'wall') {
+          const hw = it.w / 2;
+          const hh = it.h / 2;
+          const cos = Math.cos(it.angle || 0);
+          const sin = Math.sin(it.angle || 0);
+          const corners = [
+            { dx: -hw, dy: -hh },
+            { dx: hw,  dy: -hh },
+            { dx: hw,  dy: hh },
+            { dx: -hw, dy: hh }
+          ].map(c => ({ x: it.x + c.dx * cos - c.dy * sin, y: it.y + c.dx * sin + c.dy * cos }));
+
+          // 若幾乎是水平/垂直角度，仍用 AABB；斜放時用旋轉多邊形，碰撞更精準！
+          if (Math.abs(sin) < 0.01 || Math.abs(cos) < 0.01) {
+            const isRot90 = Math.abs(cos) < 0.01;
+            const rw = isRot90 ? it.h : it.w;
+            const rh = isRot90 ? it.w : it.h;
+            walls.push({ x: it.x - rw / 2, y: it.y - rh / 2, w: rw, h: rh, color: it.color, uid: it.uid });
+          } else {
+            polygons.push({ pts: corners, color: it.color, bounce: 0.78, uid: it.uid, isRectPoly: true });
+          }
+        } else if (it.kind === 'circle') {
+          circles.push({ x: it.x, y: it.y, r: it.r, color: it.color, bounce: it.bounce, uid: it.uid });
+        } else if (it.kind === 'poly') {
+          const s = it.size;
+          const basePts = (it.shape === 'triangle')
+            ? [{ dx: 0, dy: -s }, { dx: s, dy: s * 0.8 }, { dx: -s, dy: s * 0.8 }]
+            : [{ dx: 0, dy: -s }, { dx: s * 0.85, dy: 0 }, { dx: 0, dy: s }, { dx: -s * 0.85, dy: 0 }];
+          const cos = Math.cos(it.angle || 0);
+          const sin = Math.sin(it.angle || 0);
+          const pts = basePts.map(p => ({
+            x: it.x + p.dx * cos - p.dy * sin,
+            y: it.y + p.dx * sin + p.dy * cos
+          }));
+          polygons.push({ pts, color: it.color, bounce: it.bounce, uid: it.uid });
+        } else if (it.kind === 'arc') {
+          arcs.push({
+            cx: it.x, cy: it.y, radius: it.radius,
+            startAngle: it.startAngle, endAngle: it.endAngle,
+            thickness: 17, color: it.color, uid: it.uid
+          });
+        } else if (it.kind === 'curve') {
+          const hw = it.spanW / 2;
+          const hh = it.spanH;
+          const cos = Math.cos(it.angle || 0);
+          const sin = Math.sin(it.angle || 0);
+          const rotPt = (dx, dy) => ({ x: it.x + dx * cos - dy * sin, y: it.y + dx * sin + dy * cos });
+          curves.push({
+            p0: rotPt(-hw, 0),
+            p1: rotPt(-hw * 0.3, -hh),
+            p2: rotPt(hw * 0.3, hh),
+            p3: rotPt(hw, 0),
+            thickness: 16, color: it.color, uid: it.uid
+          });
+        } else if (it.kind === 'booster') {
+          boosters.push({ x: it.x, y: it.y, r: it.r, vx: it.vx, vy: it.vy, label: it.symbol, uid: it.uid });
+        } else if (it.kind === 'trap') {
+          traps.push({ x: it.x, y: it.y, r: it.r, uid: it.uid });
+        }
+      }
+
+      SANDBOX_LEVEL.walls = walls;
+      SANDBOX_LEVEL.arcs = arcs;
+      SANDBOX_LEVEL.curves = curves;
+      SANDBOX_LEVEL.polygons = polygons;
+      SANDBOX_LEVEL.circles = circles;
+      SANDBOX_LEVEL.boosters = boosters;
+      SANDBOX_LEVEL.traps = traps;
+      SANDBOX_LEVEL.arcSegs = generateArcSegments(arcs);
+      SANDBOX_LEVEL.curveSegs = generateCurveSegments(curves);
+      SANDBOX_LEVEL.polyObjs = buildPolygonData(polygons);
+    }
+
+    // 預先放置 3 個小示範素材，讓小朋友一打開第九關就知道可以直接拖曳、轉角度、換顏色
+    function initDefaultSandboxStage() {
+      sandbox.items = [
+        createSandboxItemFromTemplate(PALETTE_ITEMS[0], BOOK.left + 210, BOOK.top + 155),
+        createSandboxItemFromTemplate(PALETTE_ITEMS[3], BOOK.spineX, BOOK.top + 290),
+        createSandboxItemFromTemplate(PALETTE_ITEMS[9], BOOK.right - 220, BOOK.bottom - 145)
+      ];
+      sandbox.selectedId = null;
+      rebuildSandboxPhysics();
+    }
+    initDefaultSandboxStage();
 
     let currentLevelIdx = 0;
     let isPlaying = false;
@@ -858,7 +977,7 @@
     let rippleEffects = [];
     let boostCooldown = 0;
 
-    const ball = { x: 120, y: 120, vx: 0, vy: 0, r: 15 };
+    const ball = { x: 230, y: 130, vx: 0, vy: 0, r: 15 };
 
     const input = {
       gx: 0, gy: 0, useGyro: false,
@@ -870,18 +989,21 @@
     const startBtn = document.getElementById('start-btn');
     const sensorStatus = document.getElementById('sensor-status');
     const lvChips = document.querySelectorAll('.lv-chip');
+    const sandboxToggleBtn = document.getElementById('sandbox-toggle-btn');
+    const sandboxClearBtn = document.getElementById('sandbox-clear-btn');
+    const calibrateBtn = document.getElementById('calibrate-btn');
+    const timerLabel = document.getElementById('timer-label');
+    const joyZone = document.getElementById('joystick-zone');
 
     function syncLevelChips(idx) {
-      lvChips.forEach((chip, i) => {
-        chip.classList.toggle('active', i === idx);
-      });
+      lvChips.forEach((chip, i) => chip.classList.toggle('active', i === idx));
     }
 
     lvChips.forEach(chip => {
       chip.addEventListener('click', () => {
         currentLevelIdx = Number(chip.dataset.lv);
         syncLevelChips(currentLevelIdx);
-        startBtn.textContent = `進入 ${LEVELS[currentLevelIdx].title}`;
+        startBtn.textContent = (currentLevelIdx === 8) ? '進入 🎨 第九關：屬於你自己的畫作' : `進入 ${LEVELS[currentLevelIdx].title}`;
       });
     });
 
@@ -915,15 +1037,63 @@
       addRipple(ball.x, ball.y, '#eab308');
     }
 
-    document.getElementById('calibrate-btn').addEventListener('click', calibrateHorizon);
-    document.getElementById('reset-btn').addEventListener('click', () => loadLevel(currentLevelIdx));
+    calibrateBtn.addEventListener('click', calibrateHorizon);
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      if (LEVELS[currentLevelIdx].isSandbox) setSandboxMode('edit');
+      else loadLevel(currentLevelIdx);
+    });
+
     document.getElementById('menu-btn').addEventListener('click', () => {
       isPlaying = false;
       syncLevelChips(currentLevelIdx);
-      document.getElementById('modal-title').textContent = '選擇立體書章節（全 8 章）';
-      document.getElementById('modal-desc').innerHTML = '第 7 章整合<strong>點、線、面、圓弧、曲線、三角形、正方形、矩形、菱形</strong>與巡邏菱形；第 8 章為高難度包浩斯終極迷宮！';
-      startBtn.textContent = `開始挑戰：${LEVELS[currentLevelIdx].title}`;
+      document.getElementById('modal-title').textContent = '選擇關卡（第 1～9 關）';
+      document.getElementById('modal-desc').innerHTML = '挑戰第 1～8 關幾何謎題，或進入<strong>🎨 第九關：屬於你自己的畫作</strong>自由創作專屬彈珠台！';
+      startBtn.textContent = `進入：${LEVELS[currentLevelIdx].title}`;
       overlay.style.display = 'flex';
+    });
+
+    function setSandboxMode(mode) {
+      sandbox.mode = mode;
+      sandbox.selectedId = null;
+      sandbox.draggingObj = null;
+      rebuildSandboxPhysics();
+      ball.x = SANDBOX_LEVEL.start.x;
+      ball.y = SANDBOX_LEVEL.start.y;
+      ball.vx = 0;
+      ball.vy = 0;
+      boostCooldown = 0;
+
+      if (mode === 'edit') {
+        isPlaying = false;
+        sandboxToggleBtn.textContent = '▶️ 開始試玩';
+        sandboxToggleBtn.className = 'btn btn-green';
+        sandboxClearBtn.style.display = 'inline-flex';
+        calibrateBtn.style.display = 'none';
+        timerLabel.textContent = '自由創作中';
+        joyZone.style.display = 'none';
+      } else {
+        isPlaying = true;
+        startTime = performance.now();
+        sandboxToggleBtn.textContent = '🛠️ 返回編輯';
+        sandboxToggleBtn.className = 'btn btn-gold';
+        sandboxClearBtn.style.display = 'none';
+        calibrateBtn.style.display = 'inline-flex';
+        joyZone.style.display = 'flex';
+        addRipple(ball.x, ball.y, '#16a34a');
+      }
+    }
+
+    sandboxToggleBtn.addEventListener('click', () => {
+      AudioEngine.init();
+      setSandboxMode(sandbox.mode === 'edit' ? 'play' : 'edit');
+    });
+
+    sandboxClearBtn.addEventListener('click', () => {
+      AudioEngine.playPop();
+      sandbox.items = [];
+      sandbox.selectedId = null;
+      rebuildSandboxPhysics();
     });
 
     startBtn.addEventListener('click', async () => {
@@ -931,10 +1101,130 @@
       if (input.useGyro) setTimeout(calibrateHorizon, 150);
       overlay.style.display = 'none';
       loadLevel(currentLevelIdx);
-      isPlaying = true;
     });
 
-    const joyZone = document.getElementById('joystick-zone');
+    function getCanvasCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      const lv = LEVELS[currentLevelIdx];
+      if (!lv.isSandbox || sandbox.mode !== 'edit') return;
+
+      AudioEngine.init();
+      const pt = getCanvasCoords(e.clientX, e.clientY);
+      canvas.setPointerCapture(e.pointerId);
+
+      // 1. 若有選中物件，檢查頭頂三個大圓形按鈕：「🎨 換色」「🔄 轉30°」「✕ 刪除」
+      if (sandbox.selectedId !== null) {
+        const sel = sandbox.items.find(it => it.uid === sandbox.selectedId);
+        if (sel) {
+          const colBtnX = sel.x - 42, colBtnY = sel.y - 52;
+          const rotBtnX = sel.x,      rotBtnY = sel.y - 58;
+          const delBtnX = sel.x + 42, delBtnY = sel.y - 52;
+          if (sel.kind !== 'trap' && sel.kind !== 'booster' && Math.hypot(pt.x - colBtnX, pt.y - colBtnY) <= 20) {
+            cycleColorSandboxItem(sel);
+            return;
+          }
+          if (Math.hypot(pt.x - rotBtnX, pt.y - rotBtnY) <= 20) {
+            rotateSandboxItem(sel);
+            return;
+          }
+          if (Math.hypot(pt.x - delBtnX, pt.y - delBtnY) <= 20) {
+            AudioEngine.playPop();
+            sandbox.items = sandbox.items.filter(it => it.uid !== sel.uid);
+            sandbox.selectedId = null;
+            rebuildSandboxPhysics();
+            return;
+          }
+        }
+      }
+
+      // 2. 起點與終點自由拖曳
+      if (Math.hypot(pt.x - SANDBOX_LEVEL.start.x, pt.y - SANDBOX_LEVEL.start.y) <= 28) {
+        sandbox.selectedId = null;
+        sandbox.draggingObj = { type: 'start', offsetX: pt.x - SANDBOX_LEVEL.start.x, offsetY: pt.y - SANDBOX_LEVEL.start.y };
+        return;
+      }
+      if (Math.hypot(pt.x - SANDBOX_LEVEL.goal.x, pt.y - SANDBOX_LEVEL.goal.y) <= 28) {
+        sandbox.selectedId = null;
+        sandbox.draggingObj = { type: 'goal', offsetX: pt.x - SANDBOX_LEVEL.goal.x, offsetY: pt.y - SANDBOX_LEVEL.goal.y };
+        return;
+      }
+
+      // 3. 選取已放在盒子裡的素材
+      for (let i = sandbox.items.length - 1; i >= 0; i--) {
+        const it = sandbox.items[i];
+        const hitRadius = (it.kind === 'wall')
+          ? Math.max(it.w, it.h) * 0.52
+          : (it.kind === 'arc' ? it.radius * 0.85 : (it.kind === 'curve' ? it.spanW * 0.52 : 42));
+        if (Math.hypot(pt.x - it.x, pt.y - it.y) <= hitRadius) {
+          sandbox.selectedId = it.uid;
+          sandbox.draggingObj = { type: 'item', itemRef: it, offsetX: pt.x - it.x, offsetY: pt.y - it.y };
+          AudioEngine.playPop();
+          return;
+        }
+      }
+
+      // 4. 從桌邊分類素材區拖拉出新素材
+      for (const tpl of PALETTE_ITEMS) {
+        if (Math.abs(pt.x - tpl.x) <= 60 && Math.abs(pt.y - tpl.y) <= 32) {
+          const newItem = createSandboxItemFromTemplate(tpl, pt.x, pt.y);
+          sandbox.items.push(newItem);
+          sandbox.selectedId = newItem.uid;
+          sandbox.draggingObj = { type: 'item', itemRef: newItem, offsetX: 0, offsetY: 0 };
+          AudioEngine.playPop();
+          rebuildSandboxPhysics();
+          return;
+        }
+      }
+
+      sandbox.selectedId = null;
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!sandbox.draggingObj) return;
+      const pt = getCanvasCoords(e.clientX, e.clientY);
+      const nx = pt.x - sandbox.draggingObj.offsetX;
+      const ny = pt.y - sandbox.draggingObj.offsetY;
+
+      if (sandbox.draggingObj.type === 'start') {
+        SANDBOX_LEVEL.start.x = Math.max(BOOK.left + 26, Math.min(BOOK.right - 26, nx));
+        SANDBOX_LEVEL.start.y = Math.max(BOOK.top + 26, Math.min(BOOK.bottom - 26, ny));
+        ball.x = SANDBOX_LEVEL.start.x;
+        ball.y = SANDBOX_LEVEL.start.y;
+      } else if (sandbox.draggingObj.type === 'goal') {
+        SANDBOX_LEVEL.goal.x = Math.max(BOOK.left + 30, Math.min(BOOK.right - 30, nx));
+        SANDBOX_LEVEL.goal.y = Math.max(BOOK.top + 30, Math.min(BOOK.bottom - 30, ny));
+      } else if (sandbox.draggingObj.type === 'item') {
+        sandbox.draggingObj.itemRef.x = nx;
+        sandbox.draggingObj.itemRef.y = ny;
+        rebuildSandboxPhysics();
+      }
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      if (!sandbox.draggingObj) return;
+      if (sandbox.draggingObj.type === 'item') {
+        const it = sandbox.draggingObj.itemRef;
+        if (it.x < BOOK.left - 15 || it.x > BOOK.right + 15 || it.y < BOOK.top - 15 || it.y > BOOK.bottom + 15) {
+          sandbox.items = sandbox.items.filter(x => x.uid !== it.uid);
+          if (sandbox.selectedId === it.uid) sandbox.selectedId = null;
+          AudioEngine.playPop();
+        } else {
+          it.x = Math.max(BOOK.left + 22, Math.min(BOOK.right - 22, it.x));
+          it.y = Math.max(BOOK.top + 22, Math.min(BOOK.bottom - 22, it.y));
+        }
+        rebuildSandboxPhysics();
+      }
+      sandbox.draggingObj = null;
+    });
+
+    // 虛擬搖桿與鍵盤
     const joyKnob = document.getElementById('joystick-knob');
     let joyDragging = false;
 
@@ -977,21 +1267,31 @@
       currentLevelIdx = idx % LEVELS.length;
       syncLevelChips(currentLevelIdx);
       const lv = LEVELS[currentLevelIdx];
-      ball.x = lv.start.x;
-      ball.y = lv.start.y;
-      ball.vx = 0;
-      ball.vy = 0;
-      boostCooldown = 0;
-      startTime = performance.now();
       document.getElementById('level-label').textContent = lv.title;
-      addRipple(ball.x, ball.y, '#2563eb');
+
+      if (lv.isSandbox) {
+        sandboxToggleBtn.style.display = 'inline-flex';
+        setSandboxMode('edit');
+      } else {
+        sandboxToggleBtn.style.display = 'none';
+        sandboxClearBtn.style.display = 'none';
+        calibrateBtn.style.display = 'inline-flex';
+        joyZone.style.display = 'flex';
+        ball.x = lv.start.x;
+        ball.y = lv.start.y;
+        ball.vx = 0;
+        ball.vy = 0;
+        boostCooldown = 0;
+        startTime = performance.now();
+        isPlaying = true;
+        addRipple(ball.x, ball.y, '#2563eb');
+      }
     }
 
     function addRipple(x, y, color) {
       rippleEffects.push({ x, y, r: 10, alpha: 0.9, color });
     }
 
-    // 動態更新巡邏多邊形（菱形、三角形）的即時座標與碰撞邊
     function updateDynamicPolygons(lv, now) {
       if (!lv.polyObjs) return;
       const t = now - startTime;
@@ -1013,7 +1313,6 @@
       }
     }
 
-    // 膠囊線段與彈珠碰撞（用於圓弧、S型波浪曲線、多邊形邊緣）
     function collideCapsuleSegment(seg) {
       const vx = seg.x2 - seg.x1;
       const vy = seg.y2 - seg.y1;
@@ -1054,7 +1353,7 @@
       if (boostCooldown > 0) boostCooldown--;
 
       const elapsed = ((now - startTime) / 1000).toFixed(1);
-      document.getElementById('timer-label').textContent = `${elapsed}s`;
+      timerLabel.textContent = `${elapsed}s`;
 
       let gx = 0, gy = 0;
 
@@ -1066,20 +1365,16 @@
         if (isLandscape) {
           const orientationAngle = (screen.orientation && screen.orientation.angle) || window.orientation || 90;
           if (orientationAngle === -90 || orientationAngle === 270) {
-            gx = -dBeta / 28;
-            gy = dGamma / 28;
+            gx = -dBeta / 28; gy = dGamma / 28;
           } else {
-            gx = dBeta / 28;
-            gy = -dGamma / 28;
+            gx = dBeta / 28; gy = -dGamma / 28;
           }
         } else {
-          gx = dGamma / 28;
-          gy = dBeta / 28;
+          gx = dGamma / 28; gy = dBeta / 28;
         }
       }
 
-      gx += input.joyX;
-      gy += input.joyY;
+      gx += input.joyX; gy += input.joyY;
       if (input.keys['ArrowLeft'] || input.keys['a']) gx -= 0.75;
       if (input.keys['ArrowRight'] || input.keys['d']) gx += 0.75;
       if (input.keys['ArrowUp'] || input.keys['w']) gy -= 0.75;
@@ -1088,9 +1383,9 @@
       gx = Math.max(-1.2, Math.min(1.2, gx));
       gy = Math.max(-1.2, Math.min(1.2, gy));
 
-      // 第 7、8 章提高重力靈敏度與慣性速度，讓控球更具挑戰性
-      const accel = (currentLevelIdx >= 6) ? (currentLevelIdx === 7 ? 0.64 : 0.60) : 0.55;
-      const friction = (currentLevelIdx >= 6) ? 0.986 : 0.982;
+      const isHard = (currentLevelIdx === 6 || currentLevelIdx === 7);
+      const accel = isHard ? (currentLevelIdx === 7 ? 0.64 : 0.60) : 0.56;
+      const friction = isHard ? 0.986 : 0.982;
       ball.vx = (ball.vx + gx * accel) * friction;
       ball.vy = (ball.vy + gy * accel) * friction;
 
@@ -1100,28 +1395,18 @@
       const lv = LEVELS[currentLevelIdx];
       updateDynamicPolygons(lv, now);
 
-      // 1. 書本外框碰撞
       if (ball.x - ball.r < BOOK.left) {
-        ball.x = BOOK.left + ball.r;
-        AudioEngine.playHit('wood', Math.abs(ball.vx));
-        ball.vx *= -0.65;
+        ball.x = BOOK.left + ball.r; AudioEngine.playHit('wood', Math.abs(ball.vx)); ball.vx *= -0.65;
       } else if (ball.x + ball.r > BOOK.right) {
-        ball.x = BOOK.right - ball.r;
-        AudioEngine.playHit('wood', Math.abs(ball.vx));
-        ball.vx *= -0.65;
+        ball.x = BOOK.right - ball.r; AudioEngine.playHit('wood', Math.abs(ball.vx)); ball.vx *= -0.65;
       }
 
       if (ball.y - ball.r < BOOK.top) {
-        ball.y = BOOK.top + ball.r;
-        AudioEngine.playHit('wood', Math.abs(ball.vy));
-        ball.vy *= -0.65;
+        ball.y = BOOK.top + ball.r; AudioEngine.playHit('wood', Math.abs(ball.vy)); ball.vy *= -0.65;
       } else if (ball.y + ball.r > BOOK.bottom) {
-        ball.y = BOOK.bottom - ball.r;
-        AudioEngine.playHit('wood', Math.abs(ball.vy));
-        ball.vy *= -0.65;
+        ball.y = BOOK.bottom - ball.r; AudioEngine.playHit('wood', Math.abs(ball.vy)); ball.vy *= -0.65;
       }
 
-      // 2. 矩形與正方形幾何碰撞
       for (const w of lv.walls) {
         const closestX = Math.max(w.x, Math.min(ball.x, w.x + w.w));
         const closestY = Math.max(w.y, Math.min(ball.y, w.y + w.h));
@@ -1131,108 +1416,77 @@
 
         if (distSq < ball.r * ball.r) {
           const dist = Math.sqrt(distSq) || 0.001;
-          const nx = dx / dist;
-          const ny = dy / dist;
-          const overlap = ball.r - dist;
-
-          ball.x += nx * overlap;
-          ball.y += ny * overlap;
-
+          const nx = dx / dist, ny = dy / dist;
+          ball.x += nx * (ball.r - dist);
+          ball.y += ny * (ball.r - dist);
           const dot = ball.vx * nx + ball.vy * ny;
           if (dot < 0) {
             const impactSpeed = Math.abs(dot);
             AudioEngine.playHit(w.color, impactSpeed);
             if (impactSpeed > 2) addRipple(closestX, closestY, getColorHex(w.color));
-            const restitution = 0.74;
-            ball.vx -= (1 + restitution) * dot * nx;
-            ball.vy -= (1 + restitution) * dot * ny;
+            ball.vx -= 1.74 * dot * nx;
+            ball.vy -= 1.74 * dot * ny;
           }
         }
       }
 
-      // 3. 四分之一圓弧 & 二分之一圓弧碰撞
-      if (lv.arcSegs) {
-        for (const seg of lv.arcSegs) {
-          collideCapsuleSegment(seg);
-        }
-      }
+      if (lv.arcSegs) for (const seg of lv.arcSegs) collideCapsuleSegment(seg);
+      if (lv.curveSegs) for (const seg of lv.curveSegs) collideCapsuleSegment(seg);
+      if (lv.polyObjs) for (const poly of lv.polyObjs) for (const edge of poly.edges) collideCapsuleSegment(edge);
 
-      // 4. S型波浪曲線碰撞
-      if (lv.curveSegs) {
-        for (const seg of lv.curveSegs) {
-          collideCapsuleSegment(seg);
-        }
-      }
-
-      // 5. 三角形與菱形多邊形碰撞
-      if (lv.polyObjs) {
-        for (const poly of lv.polyObjs) {
-          for (const edge of poly.edges) {
-            collideCapsuleSegment(edge);
-          }
-        }
-      }
-
-      // 6. 點狀同心圓彈性件碰撞
       for (const c of lv.circles) {
-        const dx = ball.x - c.x;
-        const dy = ball.y - c.y;
+        const dx = ball.x - c.x, dy = ball.y - c.y;
         const dist = Math.hypot(dx, dy);
         const minDist = ball.r + c.r;
-
         if (dist < minDist) {
-          const nx = dx / (dist || 1);
-          const ny = dy / (dist || 1);
-          ball.x = c.x + nx * minDist;
-          ball.y = c.y + ny * minDist;
-
+          const nx = dx / (dist || 1), ny = dy / (dist || 1);
+          ball.x = c.x + nx * minDist; ball.y = c.y + ny * minDist;
           const dot = ball.vx * nx + ball.vy * ny;
-          const impactSpeed = Math.abs(dot);
-          AudioEngine.playHit(c.color, Math.max(impactSpeed, 2.5));
+          AudioEngine.playHit(c.color, Math.max(Math.abs(dot), 2.5));
           addRipple(c.x, c.y, getColorHex(c.color));
-
           const bounce = c.bounce || 1.2;
           ball.vx = (ball.vx - 2 * dot * nx) * 0.65 + nx * bounce * 2.2;
           ball.vy = (ball.vy - 2 * dot * ny) * 0.65 + ny * bounce * 2.2;
         }
       }
 
-      // 7. 黃金幾何加速星門檢測
       if (lv.boosters && boostCooldown === 0) {
         for (const b of lv.boosters) {
-          const dist = Math.hypot(ball.x - b.x, ball.y - b.y);
-          if (dist < ball.r + b.r) {
-            ball.vx = b.vx;
-            ball.vy = b.vy;
-            boostCooldown = 35;
-            AudioEngine.playHit('boost', 5);
-            addRipple(b.x, b.y, '#eab308');
-            break;
+          if (Math.hypot(ball.x - b.x, ball.y - b.y) < ball.r + b.r) {
+            ball.vx = b.vx; ball.vy = b.vy; boostCooldown = 35;
+            AudioEngine.playHit('boost', 5); addRipple(b.x, b.y, '#eab308'); break;
           }
         }
       }
 
-      // 8. 黑色陷阱洞口檢測（第 7、8 章提升引力吸附判定半徑，更需小心閃避）
-      const trapRatio = (currentLevelIdx >= 6) ? 0.94 : 0.85;
+      const trapRatio = isHard ? 0.94 : 0.85;
       for (const t of lv.traps) {
-        const dist = Math.hypot(ball.x - t.x, ball.y - t.y);
-        if (dist < t.r * trapRatio) {
+        if (Math.hypot(ball.x - t.x, ball.y - t.y) < t.r * trapRatio) {
           AudioEngine.playHit('red', 5);
-          loadLevel(currentLevelIdx);
+          if (lv.isSandbox) {
+            ball.x = lv.start.x; ball.y = lv.start.y; ball.vx = 0; ball.vy = 0;
+            addRipple(ball.x, ball.y, '#dc2626');
+          } else {
+            loadLevel(currentLevelIdx);
+          }
           return;
         }
       }
 
-      // 9. 紅色目標洞口檢測
-      const goalDist = Math.hypot(ball.x - lv.goal.x, ball.y - lv.goal.y);
-      if (goalDist < lv.goal.r * 0.85) {
-        isPlaying = false;
+      if (Math.hypot(ball.x - lv.goal.x, ball.y - lv.goal.y) < lv.goal.r * 0.85) {
         AudioEngine.playWin();
         const finalTime = ((performance.now() - startTime) / 1000).toFixed(1);
+        if (lv.isSandbox) {
+          addRipple(lv.goal.x, lv.goal.y, '#16a34a');
+          setSandboxMode('edit');
+          timerLabel.textContent = `試玩過關 (${finalTime}s)!`;
+          return;
+        }
+        isPlaying = false;
         document.getElementById('modal-title').textContent = `完成！${lv.title}`;
-        document.getElementById('modal-desc').innerHTML = `耗時 <strong>${finalTime} 秒</strong> 成功譜出康丁斯基樂章！<br>準備好挑戰下一頁立體書了嗎？`;
+        document.getElementById('modal-desc').innerHTML = `耗時 <strong>${finalTime} 秒</strong> 成功譜出康丁斯基樂章！<br>準備好挑戰下一關了嗎？`;
         const nextIdx = (currentLevelIdx + 1) % LEVELS.length;
-        startBtn.textContent = (currentLevelIdx + 1 < LEVELS.length) ? `翻開下一頁：${LEVELS[nextIdx].title}` : '全八章完全制霸！重新挑戰第 1 章';
+        startBtn.textContent = `前往：${LEVELS[nextIdx].title}`;
         currentLevelIdx = nextIdx;
         syncLevelChips(currentLevelIdx);
         overlay.style.display = 'flex';
@@ -1247,30 +1501,151 @@
       return '#78350f';
     }
 
+    function drawSandboxPaletteAndGizmos() {
+      const lv = LEVELS[currentLevelIdx];
+      if (!lv.isSandbox) return;
+
+      if (sandbox.mode === 'edit') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 1;
+        for (let gx = BOOK.left + 40; gx < BOOK.right; gx += 40) {
+          ctx.beginPath(); ctx.moveTo(gx, BOOK.top); ctx.lineTo(gx, BOOK.bottom); ctx.stroke();
+        }
+        for (let gy = BOOK.top + 40; gy < BOOK.bottom; gy += 40) {
+          ctx.beginPath(); ctx.moveTo(BOOK.left, gy); ctx.lineTo(BOOK.right, gy); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 左右分類托盤
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+      ctx.strokeStyle = '#d4a359';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(12, 46, 136, 560, 16);
+      ctx.roundRect(1072, 46, 136, 560, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      // 分類小標題
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('◆ 點・線・面 ◆', 80, 72);
+      ctx.fillText('◆ 弧線・機關 ◆', 1140, 72);
+
+      for (const tpl of PALETTE_ITEMS) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(253, 248, 238, 0.95)';
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(tpl.x - 58, tpl.y - 30, 116, 60, 11);
+        ctx.fill();
+        ctx.stroke();
+
+        const py = tpl.y - 8;
+        ctx.fillStyle = getColorHex(tpl.color);
+        ctx.strokeStyle = getColorHex(tpl.color);
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+
+        if (tpl.id === 'rect_h') ctx.fillRect(tpl.x - 24, py - 4, 48, 8);
+        else if (tpl.id === 'rect_v') ctx.fillRect(tpl.x - 4, py - 14, 8, 28);
+        else if (tpl.id === 'square') ctx.fillRect(tpl.x - 11, py - 11, 22, 22);
+        else if (tpl.kind === 'circle') {
+          ctx.beginPath(); ctx.arc(tpl.x, py, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fdf8ee'; ctx.beginPath(); ctx.arc(tpl.x, py, 6, 0, Math.PI * 2); ctx.fill();
+        } else if (tpl.shape === 'triangle') {
+          ctx.beginPath(); ctx.moveTo(tpl.x, py - 12); ctx.lineTo(tpl.x + 13, py + 11); ctx.lineTo(tpl.x - 13, py + 11); ctx.closePath(); ctx.fill();
+        } else if (tpl.shape === 'diamond') {
+          ctx.beginPath(); ctx.moveTo(tpl.x, py - 13); ctx.lineTo(tpl.x + 11, py); ctx.lineTo(tpl.x, py + 13); ctx.lineTo(tpl.x - 11, py); ctx.closePath(); ctx.fill();
+        } else if (tpl.id === 'arc_q1') { ctx.beginPath(); ctx.arc(tpl.x + 8, py - 8, 20, Math.PI * 0.5, Math.PI); ctx.stroke(); }
+        else if (tpl.id === 'arc_q2') { ctx.beginPath(); ctx.arc(tpl.x - 8, py - 8, 20, 0, Math.PI * 0.5); ctx.stroke(); }
+        else if (tpl.id === 'arc_half') { ctx.beginPath(); ctx.arc(tpl.x, py + 7, 15, Math.PI, Math.PI * 2); ctx.stroke(); }
+        else if (tpl.id === 'arc_bowl') { ctx.beginPath(); ctx.arc(tpl.x, py - 7, 15, 0, Math.PI); ctx.stroke(); }
+        else if (tpl.kind === 'curve') {
+          ctx.beginPath(); ctx.moveTo(tpl.x - 20, py); ctx.bezierCurveTo(tpl.x - 6, py - 18, tpl.x + 6, py + 18, tpl.x + 20, py); ctx.stroke();
+        } else if (tpl.kind === 'booster') {
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(tpl.x, py, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#92400e'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('↗', tpl.x, py);
+        } else if (tpl.kind === 'trap') {
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(tpl.x, py, 11, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 11.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(tpl.label, tpl.x, tpl.y + 22);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // 選中物件的兒童友善大按鈕操作環：「🎨 換色」「🔄 轉30°」「✕ 刪除」
+      if (sandbox.mode === 'edit' && sandbox.selectedId !== null) {
+        const sel = sandbox.items.find(it => it.uid === sandbox.selectedId);
+        if (sel) {
+          ctx.save();
+          ctx.strokeStyle = '#2563eb';
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(sel.x, sel.y, 44, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 換色鈕
+          if (sel.kind !== 'trap' && sel.kind !== 'booster') {
+            ctx.fillStyle = getColorHex(sel.color);
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(sel.x - 42, sel.y - 52, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('🎨', sel.x - 42, sel.y - 51);
+          }
+
+          // 旋轉 30° 鈕
+          ctx.fillStyle = '#eab308';
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(sel.x, sel.y - 58, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1e293b'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('🔄', sel.x, sel.y - 57);
+
+          // 刪除鈕
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath(); ctx.arc(sel.x + 42, sel.y - 52, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText('✕', sel.x + 42, sel.y - 51);
+          ctx.restore();
+        }
+      }
+    }
+
     function drawBook() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const lv = LEVELS[currentLevelIdx];
 
       ctx.fillStyle = '#b47b44';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+      ctx.roundRect(BOOK.left - 18, BOOK.top - 18, (BOOK.right - BOOK.left) + 36, (BOOK.bottom - BOOK.top) + 36, 20);
+      ctx.fill();
 
       ctx.fillStyle = '#f6efe0';
       ctx.beginPath();
       ctx.roundRect(BOOK.left, BOOK.top, BOOK.right - BOOK.left, BOOK.bottom - BOOK.top, 12);
       ctx.fill();
 
-      // 康丁斯基背景裝飾線條（淡彩幾何底圖）
       ctx.save();
       ctx.strokeStyle = 'rgba(30, 41, 59, 0.13)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(110, 80); ctx.lineTo(440, 540);
-      ctx.moveTo(890, 90); ctx.lineTo(540, 520);
-      ctx.arc(280, 310, 140, 0, Math.PI * 2);
-      ctx.arc(720, 310, 130, 0, Math.PI * 2);
+      ctx.moveTo(110 + OX, 80 + OY); ctx.lineTo(440 + OX, 540 + OY);
+      ctx.moveTo(890 + OX, 90 + OY); ctx.lineTo(540 + OX, 520 + OY);
+      ctx.arc(280 + OX, 310 + OY, 140, 0, Math.PI * 2);
+      ctx.arc(720 + OX, 310 + OY, 130, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      // 中央書背折線陰影
       const spineGrad = ctx.createLinearGradient(BOOK.spineX - 24, 0, BOOK.spineX + 24, 0);
       spineGrad.addColorStop(0, 'rgba(0,0,0,0)');
       spineGrad.addColorStop(0.5, 'rgba(60, 35, 15, 0.22)');
@@ -1278,267 +1653,142 @@
       ctx.fillStyle = spineGrad;
       ctx.fillRect(BOOK.spineX - 24, BOOK.top, 48, BOOK.bottom - BOOK.top);
 
-      // 書盒內壁立體陰影
       ctx.strokeStyle = '#6b421e';
       ctx.lineWidth = 8;
       ctx.strokeRect(BOOK.left, BOOK.top, BOOK.right - BOOK.left, BOOK.bottom - BOOK.top);
 
-      const lv = LEVELS[currentLevelIdx];
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+      ctx.beginPath(); ctx.arc(lv.start.x, lv.start.y, 24, 0, Math.PI * 2); ctx.fill();
+      if (lv.isSandbox && sandbox.mode === 'edit') {
+        ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('起點(可拉動)', lv.start.x, lv.start.y + 38);
+      }
 
-      // 起點標記
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.18)';
-      ctx.beginPath();
-      ctx.arc(lv.start.x, lv.start.y, 22, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 黃金幾何加速星門
       if (lv.boosters) {
         for (const b of lv.boosters) {
           ctx.save();
           ctx.fillStyle = 'rgba(234, 179, 8, 0.25)';
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, b.r + 6, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#fef08a';
-          ctx.strokeStyle = '#ca8a04';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#92400e';
-          ctx.font = '900 20px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#92400e'; ctx.font = '900 20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(b.label || '⚡', b.x, b.y + 1);
           ctx.restore();
         }
       }
 
-      // 黑色陷阱洞（第 7、8 章加上危險暗紅警戒外圈）
+      const isHard = (currentLevelIdx === 6 || currentLevelIdx === 7);
       for (const t of lv.traps) {
-        if (currentLevelIdx >= 6) {
+        if (isHard) {
           ctx.fillStyle = 'rgba(220, 38, 38, 0.15)';
-          ctx.beginPath();
-          ctx.arc(t.x, t.y, t.r + 5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(t.x, t.y, t.r + 5, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = currentLevelIdx >= 6 ? '#ef4444' : '#64748b';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isHard ? '#ef4444' : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
       }
 
-      // 紅色目標進洞口
       const pulse = Math.sin(performance.now() * 0.006) * 4;
       ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
-      ctx.beginPath();
-      ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r + 8 + pulse, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#991b1b';
-      ctx.beginPath();
-      ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#fef08a';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // 繪製矩形與正方形幾何零件
-      for (const w of lv.walls) {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-        ctx.beginPath();
-        ctx.roundRect(w.x + 5, w.y + 6, w.w, w.h, 6);
-        ctx.fill();
-
-        ctx.fillStyle = getColorHex(w.color);
-        ctx.beginPath();
-        ctx.roundRect(w.x, w.y, w.w, w.h, 6);
-        ctx.fill();
-
-        if (Math.abs(w.w - w.h) <= 4 && w.w >= 40) {
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(w.x + 11, w.y + 11, w.w - 22, w.h - 22);
-        }
-
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+      ctx.beginPath(); ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r + 8 + pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.stroke();
+      if (lv.isSandbox && sandbox.mode === 'edit') {
+        ctx.fillStyle = '#991b1b'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('終點(可拉動)', lv.goal.x, lv.goal.y + 39);
       }
 
-      // 繪製三角形與菱形立體面狀零件（含巡邏軌道虛線）
+      for (const w of lv.walls) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+        ctx.beginPath(); ctx.roundRect(w.x + 5, w.y + 6, w.w, w.h, 6); ctx.fill();
+        ctx.fillStyle = getColorHex(w.color);
+        ctx.beginPath(); ctx.roundRect(w.x, w.y, w.w, w.h, 6); ctx.fill();
+        if (Math.abs(w.w - w.h) <= 4 && w.w >= 40) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)'; ctx.lineWidth = 2.5;
+          ctx.strokeRect(w.x + 11, w.y + 11, w.w - 22, w.h - 22);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+      }
+
       if (lv.polyObjs) {
         for (const poly of lv.polyObjs) {
           ctx.save();
-          // 若為動態巡邏幾何，畫出淡淡的巡邏軌道參考線
           if (poly.moveX || poly.moveY) {
-            ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
-            ctx.setLineDash([5, 5]);
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(poly.baseCx - (poly.moveX || 0), poly.baseCy - (poly.moveY || 0));
             ctx.lineTo(poly.baseCx + (poly.moveX || 0), poly.baseCy + (poly.moveY || 0));
-            ctx.stroke();
-            ctx.setLineDash([]);
+            ctx.stroke(); ctx.setLineDash([]);
           }
-
           ctx.lineJoin = 'round';
           ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
           ctx.beginPath();
-          poly.pts.forEach((pt, idx) => {
-            if (idx === 0) ctx.moveTo(pt.x + 5, pt.y + 6);
-            else ctx.lineTo(pt.x + 5, pt.y + 6);
-          });
-          ctx.closePath();
-          ctx.fill();
+          poly.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x + 5, pt.y + 6) : ctx.lineTo(pt.x + 5, pt.y + 6));
+          ctx.closePath(); ctx.fill();
 
           ctx.fillStyle = getColorHex(poly.color);
           ctx.beginPath();
-          poly.pts.forEach((pt, idx) => {
-            if (idx === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
-          });
-          ctx.closePath();
-          ctx.fill();
+          poly.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.closePath(); ctx.fill();
 
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-
-          const cx = poly.pts.reduce((s, p) => s + p.x, 0) / poly.pts.length;
-          const cy = poly.pts.reduce((s, p) => s + p.y, 0) / poly.pts.length;
-          ctx.fillStyle = '#fdf8ee';
-          ctx.beginPath();
-          ctx.arc(cx, cy, 5, 0, Math.PI * 2);
-          ctx.fill();
-
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)'; ctx.lineWidth = 2.5; ctx.stroke();
+          if (!poly.isRectPoly) {
+            const cx = poly.pts.reduce((s, p) => s + p.x, 0) / poly.pts.length;
+            const cy = poly.pts.reduce((s, p) => s + p.y, 0) / poly.pts.length;
+            ctx.fillStyle = '#fdf8ee'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+          }
           ctx.restore();
         }
       }
 
-      // 繪製四分之一圓弧與二分之一圓弧立體零件
       if (lv.arcs) {
         for (const a of lv.arcs) {
-          ctx.save();
-          ctx.lineCap = 'round';
-
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
-          ctx.lineWidth = a.thickness || 18;
-          ctx.beginPath();
-          ctx.arc(a.cx + 5, a.cy + 6, a.radius, a.startAngle, a.endAngle);
-          ctx.stroke();
-
-          ctx.strokeStyle = getColorHex(a.color);
-          ctx.lineWidth = a.thickness || 18;
-          ctx.beginPath();
-          ctx.arc(a.cx, a.cy, a.radius, a.startAngle, a.endAngle);
-          ctx.stroke();
-
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(a.cx, a.cy, a.radius, a.startAngle, a.endAngle);
-          ctx.stroke();
+          ctx.save(); ctx.lineCap = 'round';
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)'; ctx.lineWidth = a.thickness || 18;
+          ctx.beginPath(); ctx.arc(a.cx + 5, a.cy + 6, a.radius, a.startAngle, a.endAngle); ctx.stroke();
+          ctx.strokeStyle = getColorHex(a.color); ctx.lineWidth = a.thickness || 18;
+          ctx.beginPath(); ctx.arc(a.cx, a.cy, a.radius, a.startAngle, a.endAngle); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(a.cx, a.cy, a.radius, a.startAngle, a.endAngle); ctx.stroke();
           ctx.restore();
         }
       }
 
-      // 繪製 S 型波浪曲線立體軌道
       if (lv.curves) {
         for (const c of lv.curves) {
-          ctx.save();
-          ctx.lineCap = 'round';
-
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
-          ctx.lineWidth = c.thickness || 16;
-          ctx.beginPath();
-          ctx.moveTo(c.p0.x + 5, c.p0.y + 6);
-          ctx.bezierCurveTo(c.p1.x + 5, c.p1.y + 6, c.p2.x + 5, c.p2.y + 6, c.p3.x + 5, c.p3.y + 6);
-          ctx.stroke();
-
-          ctx.strokeStyle = getColorHex(c.color);
-          ctx.lineWidth = c.thickness || 16;
-          ctx.beginPath();
-          ctx.moveTo(c.p0.x, c.p0.y);
-          ctx.bezierCurveTo(c.p1.x, c.p1.y, c.p2.x, c.p2.y, c.p3.x, c.p3.y);
-          ctx.stroke();
-
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(c.p0.x, c.p0.y);
-          ctx.bezierCurveTo(c.p1.x, c.p1.y, c.p2.x, c.p2.y, c.p3.x, c.p3.y);
-          ctx.stroke();
-
+          ctx.save(); ctx.lineCap = 'round';
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)'; ctx.lineWidth = c.thickness || 16;
+          ctx.beginPath(); ctx.moveTo(c.p0.x + 5, c.p0.y + 6); ctx.bezierCurveTo(c.p1.x + 5, c.p1.y + 6, c.p2.x + 5, c.p2.y + 6, c.p3.x + 5, c.p3.y + 6); ctx.stroke();
+          ctx.strokeStyle = getColorHex(c.color); ctx.lineWidth = c.thickness || 16;
+          ctx.beginPath(); ctx.moveTo(c.p0.x, c.p0.y); ctx.bezierCurveTo(c.p1.x, c.p1.y, c.p2.x, c.p2.y, c.p3.x, c.p3.y); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(c.p0.x, c.p0.y); ctx.bezierCurveTo(c.p1.x, c.p1.y, c.p2.x, c.p2.y, c.p3.x, c.p3.y); ctx.stroke();
           ctx.restore();
         }
       }
 
-      // 繪製點狀同心圓彈性零件
       for (const c of lv.circles) {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
-        ctx.beginPath();
-        ctx.arc(c.x + 5, c.y + 6, c.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = getColorHex(c.color);
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#fdf8ee';
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, c.r * 0.55, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, c.r * 0.24, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.24)'; ctx.beginPath(); ctx.arc(c.x + 5, c.y + 6, c.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = getColorHex(c.color); ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fdf8ee'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.55, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.24, 0, Math.PI * 2); ctx.fill();
       }
 
-      // 聲音擴散波紋特效
       for (let i = rippleEffects.length - 1; i >= 0; i--) {
         const rp = rippleEffects[i];
         ctx.save();
-        ctx.strokeStyle = rp.color;
-        ctx.globalAlpha = rp.alpha;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.strokeStyle = rp.color; ctx.globalAlpha = rp.alpha; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
-
-        rp.r += 2.2;
-        rp.alpha -= 0.035;
+        rp.r += 2.2; rp.alpha -= 0.035;
         if (rp.alpha <= 0) rippleEffects.splice(i, 1);
       }
 
-      // 金屬彈珠
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
-      ctx.beginPath();
-      ctx.arc(ball.x + 6, ball.y + 7, ball.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.32)'; ctx.beginPath(); ctx.arc(ball.x + 6, ball.y + 7, ball.r, 0, Math.PI * 2); ctx.fill();
+      const ballGrad = ctx.createRadialGradient(ball.x - ball.r * 0.35, ball.y - ball.r * 0.35, ball.r * 0.1, ball.x, ball.y, ball.r);
+      ballGrad.addColorStop(0, '#ffffff'); ballGrad.addColorStop(0.35, '#cbd5e1'); ballGrad.addColorStop(0.85, '#475569'); ballGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = ballGrad; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
 
-      const ballGrad = ctx.createRadialGradient(
-        ball.x - ball.r * 0.35, ball.y - ball.r * 0.35, ball.r * 0.1,
-        ball.x, ball.y, ball.r
-      );
-      ballGrad.addColorStop(0, '#ffffff');
-      ballGrad.addColorStop(0.35, '#cbd5e1');
-      ballGrad.addColorStop(0.85, '#475569');
-      ballGrad.addColorStop(1, '#1e293b');
-
-      ctx.fillStyle = ballGrad;
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      ctx.fill();
+      drawSandboxPaletteAndGizmos();
     }
 
     function loop() {
