@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>康丁斯基的秘密</title>
+  <title>康丁斯基的秘密 - 我的聲音構成畫</title>
   <style>
     * {
       box-sizing: border-box;
@@ -32,21 +32,22 @@
 
     #top-bar {
       position: fixed;
-      top: env(safe-area-inset-top, 10px);
+      top: env(safe-area-inset-top, 8px);
       left: 0;
       width: 100%;
-      padding: 10px 16px;
+      padding: 8px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       z-index: 20;
       pointer-events: none;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .hud-group {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       pointer-events: auto;
       flex-wrap: wrap;
@@ -56,8 +57,8 @@
       background: rgba(20, 26, 36, 0.88);
       border: 2px solid #d4a359;
       border-radius: 12px;
-      padding: 6px 12px;
-      font-size: 14px;
+      padding: 5px 11px;
+      font-size: 13.5px;
       font-weight: 700;
       letter-spacing: 0.5px;
       box-shadow: 0 4px 10px rgba(0,0,0,0.4);
@@ -67,9 +68,9 @@
       background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
       color: #fff;
       border: 2px solid #93c5fd;
-      border-radius: 12px;
-      padding: 7px 12px;
-      font-size: 14px;
+      border-radius: 11px;
+      padding: 6px 11px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
@@ -80,10 +81,12 @@
     }
 
     .btn:active { transform: scale(0.95); }
+    .btn:disabled { opacity: 0.45; pointer-events: none; }
     .btn-lobby { background: linear-gradient(180deg, #334155 0%, #1e293b 100%); border-color: #94a3b8; }
     .btn-gold { background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%); border-color: #fef08a; color: #1c1917; }
     .btn-green { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%); border-color: #86efac; color: #ffffff; }
     .btn-red { background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%); border-color: #fca5a5; color: #ffffff; }
+    .btn-purple { background: linear-gradient(180deg, #7e22ce 0%, #581c87 100%); border-color: #d8b4fe; color: #ffffff; }
 
     #game-wrapper {
       position: relative;
@@ -92,7 +95,7 @@
       justify-content: center;
       width: 100vw;
       height: 100vh;
-      padding: 60px 14px 14px 14px;
+      padding: 58px 10px 10px 10px;
     }
 
     canvas {
@@ -121,7 +124,7 @@
       color: #1e293b;
       border: 5px solid #c89654;
       border-radius: 24px;
-      max-width: 580px;
+      max-width: 600px;
       width: 100%;
       padding: 22px 20px;
       text-align: center;
@@ -221,6 +224,7 @@
     <div class="hud-group" id="right-hud">
       <span id="sensor-status">模式：搖桿 / 鍵盤</span>
       <button class="btn btn-gold" id="calibrate-btn">水平歸零</button>
+      <button class="btn btn-purple" id="sandbox-undo-btn" style="display:none;">↩️ 返回上一步</button>
       <button class="btn btn-green" id="sandbox-toggle-btn" style="display:none;">▶️ 開始試玩</button>
       <button class="btn btn-red" id="sandbox-clear-btn" style="display:none;">🗑️ 清空</button>
       <button class="btn" id="menu-btn">選關</button>
@@ -229,7 +233,7 @@
   </div>
 
   <div id="game-wrapper">
-    <canvas id="bookCanvas" width="1220" height="660"></canvas>
+    <canvas id="bookCanvas" width="1280" height="680"></canvas>
   </div>
 
   <div id="joystick-zone" title="拖曳控制傾斜">
@@ -246,7 +250,7 @@
       <h1 id="modal-title">康丁斯基的秘密</h1>
       <p id="modal-desc">
         傾斜 iPad 讓彈珠在立體藝術書中滾動！<br>
-        進入<strong>屬於你自己的畫作</strong>：可從桌邊拉取素材、<strong>放大縮小、切換粗線／細線、自由擺放多顆棋子彈珠</strong>，完成就能按開始試玩！
+        進入<strong>我的聲音構成畫</strong>：新增<strong>超大層次同心圓、閃電折線、黑色長直線、半透明色塊、黑白棋盤格</strong>，並可自由切換<strong>「背景圖案（球可滾過）」</strong>或<strong>「碰撞障礙（會反彈）」</strong>，還支援<strong>↩️ 返回上一步</strong>與<strong>15° 精準旋轉</strong>！
       </p>
 
       <div class="level-selector" id="level-selector">
@@ -258,7 +262,7 @@
         <button type="button" class="lv-chip" data-lv="5">第6關 · 黃紅藍</button>
         <button type="button" class="lv-chip special" data-lv="6">第7關 · 全幾何總匯</button>
         <button type="button" class="lv-chip special" data-lv="7">第8關 · 包浩斯終曲</button>
-        <button type="button" class="lv-chip sandbox" data-lv="8">🎨 屬於你自己的畫作（自由拉取・縮放・粗細線・多顆彈珠）</button>
+        <button type="button" class="lv-chip sandbox" data-lv="8">🎨 我的聲音構成畫（背景／障礙自由切換・15°旋轉・大縮放・復原鍵）</button>
       </div>
 
       <button class="start-btn" id="start-btn">開啟體感藝術書</button>
@@ -310,6 +314,14 @@
         } else if (colorType === 'purple') {
           osc.type = 'triangle';
           const notes = [440.00, 523.25, 659.25, 987.77];
+          osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], now);
+        } else if (colorType === 'black') {
+          osc.type = 'sawtooth';
+          const notes = [196.00, 220.00, 246.94, 261.63];
+          osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], now);
+        } else if (colorType === 'orange') {
+          osc.type = 'triangle';
+          const notes = [329.63, 392.00, 440.00, 523.25];
           osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], now);
         } else if (colorType === 'boost') {
           osc.type = 'sine';
@@ -367,14 +379,14 @@
     const ctx = canvas.getContext('2d');
 
     const BOOK = {
-      left: 166,
-      right: 1054,
-      top: 62,
-      bottom: 598,
-      spineX: 610
+      left: 190,
+      right: 1090,
+      top: 56,
+      bottom: 624,
+      spineX: 640
     };
-    const OX = 110;
-    const OY = 10;
+    const OX = 140;
+    const OY = 20;
 
     function generateArcSegments(arcs) {
       const segs = [];
@@ -408,15 +420,10 @@
           const x = mt * mt * mt * c.p0.x + 3 * mt * mt * t * c.p1.x + 3 * mt * t * t * c.p2.x + t * t * t * c.p3.x;
           const y = mt * mt * mt * c.p0.y + 3 * mt * mt * t * c.p1.y + 3 * mt * t * t * c.p2.y + t * t * t * c.p3.y;
           segs.push({
-            x1: prevX,
-            y1: prevY,
-            x2: x,
-            y2: y,
-            thick: c.thickness || 16,
-            color: c.color || 'purple'
+            x1: prevX, y1: prevY, x2: x, y2: y,
+            thick: c.thickness || 16, color: c.color || 'purple'
           });
-          prevX = x;
-          prevY = y;
+          prevX = x; prevY = y;
         }
       }
       return segs;
@@ -429,17 +436,8 @@
         const relPts = p.pts.map(pt => ({ dx: pt.x - cx, dy: pt.y - cy }));
         const edges = [];
         for (let i = 0; i < p.pts.length; i++) {
-          const p1 = p.pts[i];
-          const p2 = p.pts[(i + 1) % p.pts.length];
-          edges.push({
-            x1: p1.x,
-            y1: p1.y,
-            x2: p2.x,
-            y2: p2.y,
-            thick: 4,
-            color: p.color || 'yellow',
-            bounce: p.bounce || 0.85
-          });
+          const p1 = p.pts[i], p2 = p.pts[(i + 1) % p.pts.length];
+          edges.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, thick: 4, color: p.color || 'yellow', bounce: p.bounce || 0.85 });
         }
         return { ...p, baseCx: cx, baseCy: cy, relPts, edges };
       });
@@ -661,19 +659,20 @@
     });
 
     // =========================================================================
-    // 屬於你自己的畫作（自由拉取 + 放大縮小 + 粗線/細線 + 換色 + 旋轉 + 多顆棋子彈珠）
+    // 我的聲音構成畫：完整康丁斯基拼貼構成畫 × 體感彈珠創作工坊
     // =========================================================================
     const SANDBOX_LEVEL = {
-      title: "屬於你自己的畫作",
+      title: "我的聲音構成畫",
       isSandbox: true,
-      start: { x: BOOK.left + 80, y: BOOK.top + 80 },
-      goal: { x: BOOK.right - 80, y: BOOK.bottom - 80, r: 24 },
+      start: { x: BOOK.left + 85, y: BOOK.top + 90 },
+      goal: { x: BOOK.right - 85, y: BOOK.bottom - 85, r: 24 },
       walls: [], arcs: [], curves: [], polygons: [], circles: [], boosters: [], traps: [],
-      arcSegs: [], curveSegs: [], polyObjs: []
+      arcSegs: [], curveSegs: [], polyObjs: [],
+      bgItems: [] // 背景層圖案（球可滾過，顯示在球下方）
     };
     LEVELS.push(SANDBOX_LEVEL);
 
-    const COLOR_ORDER = ['yellow', 'blue', 'red', 'purple'];
+    const COLOR_ORDER = ['yellow', 'blue', 'red', 'purple', 'orange', 'black'];
     const MARBLE_STYLES = {
       silver: { label: '銀鋼珠', c0: '#ffffff', c1: '#cbd5e1', c2: '#475569', c3: '#1e293b' },
       gold:   { label: '黃金珠', c0: '#fef9c3', c1: '#fde047', c2: '#ca8a04', c3: '#713f12' },
@@ -681,39 +680,82 @@
       cobalt: { label: '藍寶珠', c0: '#bfdbfe', c1: '#60a5fa', c2: '#2563eb', c3: '#1e3a8a' }
     };
 
-    // 左右兩側桌邊清楚分類擺放（含粗線、細線、放大縮小幾何與多顆彈珠棋子）
+    // 左右兩側桌邊分類素材（新增超大層次同心圓、閃電折線、黑色長直線、半透明色塊、黑白棋盤格 4格/9宮格）
     const PALETTE_ITEMS = [
-      // --- 左側桌邊：點・線・面 (8 項) ---
-      { id: 'line_thick', x: 80, y: 108, label: '粗線擋板', kind: 'wall',   w: 160, h: 24, color: 'yellow', isLine: true },
-      { id: 'line_thin',  x: 80, y: 170, label: '細線導軌', kind: 'wall',   w: 160, h: 9,  color: 'blue',   isLine: true },
-      { id: 'rect_v',     x: 80, y: 232, label: '直立粗牆', kind: 'wall',   w: 22,  h: 145, color: 'red',   isLine: true },
-      { id: 'square',     x: 80, y: 294, label: '包浩斯方塊', kind: 'wall', w: 62,  h: 62, color: 'red' },
-      { id: 'circle_b',   x: 80, y: 356, label: '同心彈力圓', kind: 'circle', r: 26, color: 'blue', bounce: 1.35 },
-      { id: 'circle_y',   x: 80, y: 418, label: '高彈黃金圓', kind: 'circle', r: 22, color: 'yellow', bounce: 1.5 },
-      { id: 'tri_y',      x: 80, y: 480, label: '銳角三角形', kind: 'poly', shape: 'triangle', size: 46, color: 'yellow', bounce: 1.05 },
-      { id: 'diamond_r',  x: 80, y: 542, label: '鑽石菱形', kind: 'poly',   shape: 'diamond',  size: 46, color: 'red', bounce: 1.2 },
+      // --- 左側桌邊：點・線・面・色塊 (10 項) ---
+      { id: 'black_line',   x: 92, y: 92,  label: '黑色直線',   kind: 'wall',       w: 240, h: 8,  color: 'black',  isLine: true, defaultLayer: 'obstacle' },
+      { id: 'line_thick',   x: 92, y: 146, label: '粗線擋板',   kind: 'wall',       w: 170, h: 22, color: 'yellow', isLine: true, defaultLayer: 'obstacle' },
+      { id: 'zigzag',       x: 92, y: 200, label: '閃電折線',   kind: 'zigzag',     w: 175, h: 56, color: 'black',  thickness: 9, defaultLayer: 'obstacle' },
+      { id: 'concentric_lg',x: 92, y: 254, label: '大層次同心圓',kind: 'concentric', r: 95,  color: 'yellow', innerColor: 'red', coreColor: 'black', defaultLayer: 'bg' },
+      { id: 'circle_b',     x: 92, y: 308, label: '同心彈力圓', kind: 'circle',     r: 26,  color: 'blue',   bounce: 1.35, defaultLayer: 'obstacle' },
+      { id: 'trans_circle', x: 92, y: 362, label: '半透明圓',   kind: 'trans',      shape: 'circle',   r: 68, color: 'orange', alpha: 0.45, defaultLayer: 'bg' },
+      { id: 'trans_square', x: 92, y: 416, label: '半透明方塊', kind: 'trans',      shape: 'square',   size: 92, color: 'purple', alpha: 0.42, defaultLayer: 'bg' },
+      { id: 'trans_tri',    x: 92, y: 470, label: '半透明三角', kind: 'trans',      shape: 'triangle', size: 68, color: 'blue',   alpha: 0.45, defaultLayer: 'bg' },
+      { id: 'checker_4',    x: 92, y: 524, label: '4格棋盤格',  kind: 'checker',    grid: 2, size: 78, defaultLayer: 'bg' },
+      { id: 'checker_9',    x: 92, y: 578, label: '9宮格棋盤',  kind: 'checker',    grid: 3, size: 96, defaultLayer: 'bg' },
 
-      // --- 右側桌邊：弧線・曲線・彈珠・機關 (8 項) ---
-      { id: 'arc_q1',     x: 1140, y: 108, label: '1/4 圓弧', kind: 'arc',     radius: 90, startAngle: Math.PI * 0.5, endAngle: Math.PI, color: 'blue', thickness: 18 },
-      { id: 'arc_half',   x: 1140, y: 170, label: '1/2 半圓拱', kind: 'arc',   radius: 82, startAngle: Math.PI, endAngle: Math.PI * 2, color: 'red', thickness: 18 },
-      { id: 'arc_bowl',   x: 1140, y: 232, label: '1/2 半圓碗', kind: 'arc',   radius: 82, startAngle: 0, endAngle: Math.PI, color: 'blue', thickness: 18 },
-      { id: 'curve_thick',x: 1140, y: 294, label: 'S型粗曲線', kind: 'curve',  spanW: 165, spanH: 90, color: 'purple', thickness: 20 },
-      { id: 'curve_thin', x: 1140, y: 356, label: 'S型細曲線', kind: 'curve',  spanW: 165, spanH: 90, color: 'yellow', thickness: 9 },
-      { id: 'booster',    x: 1140, y: 418, label: '加速星門', kind: 'booster', r: 21, vx: 6.2, vy: -2.5, symbol: '↗' },
-      { id: 'trap',       x: 1140, y: 480, label: '黑洞陷阱', kind: 'trap',    r: 17 },
-      // 額外棋子彈珠（可拖放兩顆或多顆珠子同時玩！）
-      { id: 'marble_gold',x: 1140, y: 542, label: '黃金彈珠', kind: 'marble',  r: 15, styleKey: 'gold' },
-      { id: 'marble_ruby',x: 1140, y: 596, label: '紅寶彈珠', kind: 'marble',  r: 15, styleKey: 'ruby' }
+      // --- 右側桌邊：弧線・曲線・幾何・彈珠 (10 項) ---
+      { id: 'tri_y',        x: 1188, y: 92,  label: '銳角三角形', kind: 'poly',    shape: 'triangle', size: 48, color: 'yellow', bounce: 1.05, defaultLayer: 'obstacle' },
+      { id: 'diamond_r',    x: 1188, y: 146, label: '鑽石菱形',   kind: 'poly',    shape: 'diamond',  size: 46, color: 'red',    bounce: 1.2,  defaultLayer: 'obstacle' },
+      { id: 'square',       x: 1188, y: 200, label: '包浩斯方塊', kind: 'wall',    w: 62, h: 62, color: 'red', defaultLayer: 'obstacle' },
+      { id: 'arc_q1',       x: 1188, y: 254, label: '1/4 圓弧',   kind: 'arc',     radius: 95, startAngle: Math.PI * 0.5, endAngle: Math.PI, color: 'blue', thickness: 16, defaultLayer: 'obstacle' },
+      { id: 'arc_half',     x: 1188, y: 308, label: '1/2 黑拱門', kind: 'arc',     radius: 86, startAngle: Math.PI, endAngle: Math.PI * 2, color: 'black', thickness: 18, defaultLayer: 'obstacle' },
+      { id: 'curve_s',      x: 1188, y: 362, label: 'S型波浪線',  kind: 'curve',   spanW: 185, spanH: 88, color: 'blue', thickness: 12, defaultLayer: 'obstacle' },
+      { id: 'booster',      x: 1188, y: 416, label: '加速星門',   kind: 'booster', r: 21, vx: 6.2, vy: -2.5, symbol: '↗', defaultLayer: 'obstacle' },
+      { id: 'trap',         x: 1188, y: 470, label: '黑洞陷阱',   kind: 'trap',    r: 17, defaultLayer: 'obstacle' },
+      { id: 'marble_gold',  x: 1188, y: 524, label: '黃金彈珠',   kind: 'marble',  r: 15, styleKey: 'gold' },
+      { id: 'marble_ruby',  x: 1188, y: 578, label: '紅寶彈珠',   kind: 'marble',  r: 15, styleKey: 'ruby' }
     ];
 
     const sandbox = {
       mode: 'edit',
       items: [],
-      extraMarbles: [], // 使用者拖放進來的額外彈珠：{ uid, x, y, r, styleKey }
+      extraMarbles: [],
       selectedId: null,
+      selectedMarbleId: null, // 支援選取與刪除額外彈珠！
       draggingObj: null,
-      nextUid: 1
+      nextUid: 1,
+      history: [] // ↩️ 復原歷史堆疊
     };
+
+    const undoBtn = document.getElementById('sandbox-undo-btn');
+
+    function cloneState() {
+      return JSON.stringify({
+        items: sandbox.items,
+        extraMarbles: sandbox.extraMarbles,
+        start: SANDBOX_LEVEL.start,
+        goal: SANDBOX_LEVEL.goal
+      });
+    }
+
+    function pushHistory() {
+      sandbox.history.push(cloneState());
+      if (sandbox.history.length > 35) sandbox.history.shift();
+      updateUndoBtn();
+    }
+
+    function undoSandbox() {
+      if (sandbox.history.length === 0) return;
+      const snap = JSON.parse(sandbox.history.pop());
+      sandbox.items = snap.items || [];
+      sandbox.extraMarbles = snap.extraMarbles || [];
+      SANDBOX_LEVEL.start = snap.start || { x: BOOK.left + 85, y: BOOK.top + 90 };
+      SANDBOX_LEVEL.goal = snap.goal || { x: BOOK.right - 85, y: BOOK.bottom - 85, r: 24 };
+      sandbox.selectedId = null;
+      sandbox.selectedMarbleId = null;
+      AudioEngine.playPop();
+      rebuildSandboxPhysics();
+      resetActiveBallsForSandbox();
+      timerLabel.textContent = `已返回上一步（${activeBalls.length} 顆珠子）`;
+      updateUndoBtn();
+    }
+
+    function updateUndoBtn() {
+      undoBtn.disabled = sandbox.history.length === 0;
+    }
+
+    undoBtn.addEventListener('click', undoSandbox);
 
     function createSandboxItemFromTemplate(tpl, x, y) {
       return {
@@ -721,18 +763,23 @@
         kind: tpl.kind,
         shape: tpl.shape || null,
         isLine: Boolean(tpl.isLine),
+        layer: tpl.defaultLayer || 'obstacle', // 'bg' (背景圖案：球可滾過) | 'obstacle' (碰撞障礙：會反彈)
         x, y,
         w: tpl.w || 60,
         h: tpl.h || 20,
         r: tpl.r || 24,
         size: tpl.size || 46,
         radius: tpl.radius || 90,
-        thickness: tpl.thickness || 18,
+        thickness: tpl.thickness || 16,
+        grid: tpl.grid || 2,
+        alpha: tpl.alpha || 0.45,
         startAngle: tpl.startAngle || 0,
         endAngle: tpl.endAngle || Math.PI,
         spanW: tpl.spanW || 170,
         spanH: tpl.spanH || 95,
         color: tpl.color || 'blue',
+        innerColor: tpl.innerColor || 'red',
+        coreColor: tpl.coreColor || 'black',
         styleKey: tpl.styleKey || 'gold',
         bounce: tpl.bounce || 1.25,
         vx: tpl.vx || 6.0,
@@ -744,15 +791,17 @@
       };
     }
 
-    // 放大 / 縮小（0.5x ~ 2.0x）
+    // 放大／縮小範圍加大至 0.4x ~ 3.2x（可做出占畫板寬度一半以上的超大層次同心圓與長線！）
     function scaleSandboxItem(item, factor) {
-      item.scale = Math.max(0.55, Math.min(2.0, (item.scale || 1.0) * factor));
+      pushHistory();
+      item.scale = Math.max(0.4, Math.min(3.2, (item.scale || 1.0) * factor));
       AudioEngine.playPop();
       rebuildSandboxPhysics();
     }
 
-    // 旋轉工具：每次順時針 30 度
+    // 最小旋轉角度改為 15 度（Math.PI / 12），讓平行線、斜線交叉更精準！
     function rotateSandboxItem(item) {
+      pushHistory();
       if (item.kind === 'booster') {
         item.dirIndex = (item.dirIndex + 1) % 8;
         const ang = item.dirIndex * (Math.PI / 4);
@@ -761,38 +810,72 @@
         const arrows = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
         item.symbol = arrows[item.dirIndex];
       } else if (item.kind === 'arc') {
-        item.startAngle += Math.PI / 6;
-        item.endAngle += Math.PI / 6;
+        item.startAngle += Math.PI / 12;
+        item.endAngle += Math.PI / 12;
       } else {
-        item.angle = (item.angle + Math.PI / 6) % (Math.PI * 2);
+        item.angle = (item.angle + Math.PI / 12) % (Math.PI * 2);
       }
       AudioEngine.playPop();
       rebuildSandboxPhysics();
     }
 
-    // 換色工具
+    // 換色工具：支援 黃、藍、紅、紫、橘、黑（大同心圓可分別輪替各層顏色！）
     function cycleColorSandboxItem(item) {
-      if (item.kind === 'trap' || item.kind === 'booster' || item.kind === 'marble') return;
-      const idx = COLOR_ORDER.indexOf(item.color);
-      item.color = COLOR_ORDER[(idx + 1) % COLOR_ORDER.length];
+      if (item.kind === 'trap' || item.kind === 'booster' || item.kind === 'checker') return;
+      pushHistory();
+      if (item.kind === 'concentric') {
+        const idx = COLOR_ORDER.indexOf(item.color);
+        item.color = COLOR_ORDER[(idx + 1) % COLOR_ORDER.length];
+        item.innerColor = COLOR_ORDER[(idx + 2) % COLOR_ORDER.length];
+        item.coreColor = COLOR_ORDER[(idx + 5) % COLOR_ORDER.length];
+      } else {
+        const idx = COLOR_ORDER.indexOf(item.color);
+        item.color = COLOR_ORDER[(idx + 1) % COLOR_ORDER.length];
+      }
       AudioEngine.playHit(item.color, 3.0);
       rebuildSandboxPhysics();
     }
 
+    // 一鍵切換「背景圖案（球可滾過）」vs「碰撞障礙（會反彈）」
+    function toggleLayerSandboxItem(item) {
+      if (item.kind === 'trap' || item.kind === 'booster') return;
+      pushHistory();
+      item.layer = (item.layer === 'bg') ? 'obstacle' : 'bg';
+      AudioEngine.playPop();
+      rebuildSandboxPhysics();
+    }
+
+    // 產生閃電折線頂點（5段尖角折線，支援拉長與旋轉）
+    function getZigzagPts(it) {
+      const sc = it.scale || 1.0;
+      const hw = (it.w * sc) / 2;
+      const hh = (it.h * Math.min(2.0, 0.5 + 0.5 * sc)) / 2;
+      const local = [
+        { dx: -hw, dy: hh * 0.4 },
+        { dx: -hw * 0.45, dy: -hh },
+        { dx: 0, dy: hh * 0.6 },
+        { dx: hw * 0.45, dy: -hh },
+        { dx: hw, dy: hh * 0.4 }
+      ];
+      const cos = Math.cos(it.angle || 0), sin = Math.sin(it.angle || 0);
+      return local.map(p => ({ x: it.x + p.dx * cos - p.dy * sin, y: it.y + p.dx * sin + p.dy * cos }));
+    }
+
     function rebuildSandboxPhysics() {
-      const walls = [];
-      const arcs = [];
-      const curves = [];
-      const polygons = [];
-      const circles = [];
-      const boosters = [];
-      const traps = [];
+      const walls = [], arcs = [], curves = [], polygons = [], circles = [], boosters = [], traps = [], bgItems = [];
 
       for (const it of sandbox.items) {
         const sc = it.scale || 1.0;
+
+        // 若設為「背景圖案」，球可以從上方滾過不會被擋住！
+        if (it.layer === 'bg' && it.kind !== 'booster' && it.kind !== 'trap') {
+          bgItems.push(it);
+          continue;
+        }
+
         if (it.kind === 'wall') {
-          const sw = it.isLine ? it.w * sc : it.w * sc;
-          const sh = it.isLine ? Math.max(6, Math.min(36, it.h * (0.65 + 0.35 * sc))) : it.h * sc;
+          const sw = it.w * sc;
+          const sh = it.isLine ? Math.max(5, Math.min(34, it.h * (0.7 + 0.3 * Math.min(2.2, sc)))) : it.h * sc;
           const hw = sw / 2, hh = sh / 2;
           const cos = Math.cos(it.angle || 0), sin = Math.sin(it.angle || 0);
           const corners = [
@@ -802,41 +885,57 @@
 
           if (Math.abs(sin) < 0.01 || Math.abs(cos) < 0.01) {
             const isRot90 = Math.abs(cos) < 0.01;
-            const rw = isRot90 ? sh : sw;
-            const rh = isRot90 ? sw : sh;
+            const rw = isRot90 ? sh : sw, rh = isRot90 ? sw : sh;
             walls.push({ x: it.x - rw / 2, y: it.y - rh / 2, w: rw, h: rh, color: it.color, uid: it.uid });
           } else {
             polygons.push({ pts: corners, color: it.color, bounce: 0.78, uid: it.uid, isRectPoly: true });
           }
-        } else if (it.kind === 'circle') {
-          circles.push({ x: it.x, y: it.y, r: it.r * sc, color: it.color, bounce: it.bounce, uid: it.uid });
+        } else if (it.kind === 'zigzag') {
+          const pts = getZigzagPts(it);
+          const thick = Math.max(6, it.thickness * (0.7 + 0.3 * Math.min(2.0, sc)));
+          for (let i = 0; i < pts.length - 1; i++) {
+            curves.push({ p0: pts[i], p1: pts[i], p2: pts[i+1], p3: pts[i+1], thickness: thick, color: it.color, steps: 2, uid: it.uid, isZigzagSeg: true });
+          }
+        } else if (it.kind === 'circle' || it.kind === 'concentric') {
+          circles.push({
+            x: it.x, y: it.y, r: it.r * sc,
+            color: it.color, innerColor: it.innerColor, coreColor: it.coreColor,
+            isConcentric: it.kind === 'concentric', bounce: it.bounce || 1.35, uid: it.uid
+          });
         } else if (it.kind === 'poly') {
           const s = it.size * sc;
           const basePts = (it.shape === 'triangle')
             ? [{ dx: 0, dy: -s }, { dx: s, dy: s * 0.8 }, { dx: -s, dy: s * 0.8 }]
             : [{ dx: 0, dy: -s }, { dx: s * 0.85, dy: 0 }, { dx: 0, dy: s }, { dx: -s * 0.85, dy: 0 }];
           const cos = Math.cos(it.angle || 0), sin = Math.sin(it.angle || 0);
-          const pts = basePts.map(p => ({ x: it.x + p.dx * cos - p.dy * sin, y: it.y + p.dx * sin + p.dy * cos }));
-          polygons.push({ pts, color: it.color, bounce: it.bounce, uid: it.uid });
+          polygons.push({ pts: basePts.map(p => ({ x: it.x + p.dx * cos - p.dy * sin, y: it.y + p.dx * sin + p.dy * cos })), color: it.color, bounce: it.bounce, uid: it.uid });
+        } else if (it.kind === 'trans') {
+          if (it.shape === 'circle') {
+            circles.push({ x: it.x, y: it.y, r: it.r * sc, color: it.color, bounce: 1.25, uid: it.uid, alpha: it.alpha });
+          } else {
+            const s = (it.size * sc) / 2;
+            const basePts = (it.shape === 'triangle')
+              ? [{ dx: 0, dy: -s }, { dx: s * 1.1, dy: s * 0.9 }, { dx: -s * 1.1, dy: s * 0.9 }]
+              : [{ dx: -s, dy: -s }, { dx: s, dy: -s }, { dx: s, dy: s }, { dx: -s, dy: s }];
+            const cos = Math.cos(it.angle || 0), sin = Math.sin(it.angle || 0);
+            polygons.push({ pts: basePts.map(p => ({ x: it.x + p.dx * cos - p.dy * sin, y: it.y + p.dx * sin + p.dy * cos })), color: it.color, bounce: 0.85, uid: it.uid, alpha: it.alpha });
+          }
+        } else if (it.kind === 'checker') {
+          const s = (it.size * sc) / 2;
+          const cos = Math.cos(it.angle || 0), sin = Math.sin(it.angle || 0);
+          const pts = [{ dx: -s, dy: -s }, { dx: s, dy: -s }, { dx: s, dy: s }, { dx: -s, dy: s }].map(p => ({ x: it.x + p.dx * cos - p.dy * sin, y: it.y + p.dx * sin + p.dy * cos }));
+          polygons.push({ pts, color: 'black', bounce: 0.8, uid: it.uid, isChecker: true, grid: it.grid, cx: it.x, cy: it.y, size: it.size * sc, angle: it.angle || 0 });
         } else if (it.kind === 'arc') {
-          arcs.push({
-            cx: it.x, cy: it.y, radius: it.radius * sc,
-            startAngle: it.startAngle, endAngle: it.endAngle,
-            thickness: Math.max(8, it.thickness * (0.7 + 0.3 * sc)), color: it.color, uid: it.uid
-          });
+          arcs.push({ cx: it.x, cy: it.y, radius: it.radius * sc, startAngle: it.startAngle, endAngle: it.endAngle, thickness: Math.max(8, it.thickness * (0.7 + 0.3 * Math.min(2.0, sc))), color: it.color, uid: it.uid });
         } else if (it.kind === 'curve') {
           const hw = (it.spanW * sc) / 2, hh = it.spanH * sc;
           const cos = Math.cos(it.angle || 0), sin = Math.sin(it.angle || 0);
           const rotPt = (dx, dy) => ({ x: it.x + dx * cos - dy * sin, y: it.y + dx * sin + dy * cos });
-          curves.push({
-            p0: rotPt(-hw, 0), p1: rotPt(-hw * 0.3, -hh),
-            p2: rotPt(hw * 0.3, hh), p3: rotPt(hw, 0),
-            thickness: Math.max(7, it.thickness * (0.7 + 0.3 * sc)), color: it.color, uid: it.uid
-          });
+          curves.push({ p0: rotPt(-hw, 0), p1: rotPt(-hw * 0.3, -hh), p2: rotPt(hw * 0.3, hh), p3: rotPt(hw, 0), thickness: Math.max(7, it.thickness * (0.7 + 0.3 * Math.min(2.0, sc))), color: it.color, uid: it.uid });
         } else if (it.kind === 'booster') {
-          boosters.push({ x: it.x, y: it.y, r: it.r * sc, vx: it.vx, vy: it.vy, label: it.symbol, uid: it.uid });
+          boosters.push({ x: it.x, y: it.y, r: it.r * Math.min(1.8, sc), vx: it.vx, vy: it.vy, label: it.symbol, uid: it.uid });
         } else if (it.kind === 'trap') {
-          traps.push({ x: it.x, y: it.y, r: it.r * sc, uid: it.uid });
+          traps.push({ x: it.x, y: it.y, r: it.r * Math.min(2.0, sc), uid: it.uid });
         }
       }
 
@@ -847,22 +946,36 @@
       SANDBOX_LEVEL.circles = circles;
       SANDBOX_LEVEL.boosters = boosters;
       SANDBOX_LEVEL.traps = traps;
+      SANDBOX_LEVEL.bgItems = bgItems;
       SANDBOX_LEVEL.arcSegs = generateArcSegments(arcs);
       SANDBOX_LEVEL.curveSegs = generateCurveSegments(curves);
       SANDBOX_LEVEL.polyObjs = buildPolygonData(polygons);
     }
 
+    // 預設呈現接近參考圖《我的聲音構成畫》的豐富示範構成
     function initDefaultSandboxStage() {
-      sandbox.items = [
-        createSandboxItemFromTemplate(PALETTE_ITEMS[0], BOOK.left + 210, BOOK.top + 155),
-        createSandboxItemFromTemplate(PALETTE_ITEMS[4], BOOK.spineX, BOOK.top + 290),
-        createSandboxItemFromTemplate(PALETTE_ITEMS[10], BOOK.right - 220, BOOK.bottom - 145)
-      ];
+      const bigC = createSandboxItemFromTemplate(PALETTE_ITEMS[3], BOOK.left + 210, BOOK.top + 195);
+      bigC.scale = 1.45;
+      const transP = createSandboxItemFromTemplate(PALETTE_ITEMS[6], BOOK.spineX - 40, BOOK.top + 280);
+      transP.scale = 1.5;
+      const transO = createSandboxItemFromTemplate(PALETTE_ITEMS[5], BOOK.spineX + 35, BOOK.top + 320);
+      transO.scale = 1.35;
+      const chk = createSandboxItemFromTemplate(PALETTE_ITEMS[9], BOOK.left + 320, BOOK.top + 390);
+      chk.scale = 0.9;
+      const blkLine = createSandboxItemFromTemplate(PALETTE_ITEMS[0], BOOK.spineX + 40, BOOK.top + 260);
+      blkLine.scale = 1.85; blkLine.angle = -Math.PI / 2 + Math.PI / 12;
+      const arcB = createSandboxItemFromTemplate(PALETTE_ITEMS[14], BOOK.spineX + 125, BOOK.top + 395);
+      arcB.scale = 1.0;
+
+      sandbox.items = [bigC, transP, transO, chk, blkLine, arcB];
       sandbox.extraMarbles = [
-        { uid: sandbox.nextUid++, x: BOOK.left + 155, y: BOOK.top + 80, r: 15, styleKey: 'gold' }
+        { uid: sandbox.nextUid++, x: BOOK.left + 145, y: BOOK.top + 90, r: 15, styleKey: 'gold' }
       ];
+      sandbox.history = [];
       sandbox.selectedId = null;
+      sandbox.selectedMarbleId = null;
       rebuildSandboxPhysics();
+      updateUndoBtn();
     }
     initDefaultSandboxStage();
 
@@ -870,10 +983,7 @@
     let isPlaying = false;
     let startTime = 0;
     let rippleEffects = [];
-    let boostCooldown = 0;
-
-    // 支援多顆彈珠同步運行（第 1~8 關只有 1 顆銀鋼珠；自由創作模式可放 2 顆以上！）
-    let activeBalls = [{ x: 230, y: 130, vx: 0, vy: 0, r: 15, styleKey: 'silver', finished: false, boostCd: 0 }];
+    let activeBalls = [{ x: 260, y: 140, vx: 0, vy: 0, r: 15, styleKey: 'silver', finished: false, boostCd: 0 }];
 
     const input = {
       gx: 0, gy: 0, useGyro: false,
@@ -899,7 +1009,7 @@
       chip.addEventListener('click', () => {
         currentLevelIdx = Number(chip.dataset.lv);
         syncLevelChips(currentLevelIdx);
-        startBtn.textContent = (currentLevelIdx === 8) ? '進入 🎨 屬於你自己的畫作' : `進入 ${LEVELS[currentLevelIdx].title}`;
+        startBtn.textContent = (currentLevelIdx === 8) ? '進入 🎨 我的聲音構成畫' : `進入 ${LEVELS[currentLevelIdx].title}`;
       });
     });
 
@@ -944,7 +1054,7 @@
       isPlaying = false;
       syncLevelChips(currentLevelIdx);
       document.getElementById('modal-title').textContent = '康丁斯基的秘密';
-      document.getElementById('modal-desc').innerHTML = '挑戰第 1～8 關幾何謎題，或進入<strong>屬於你自己的畫作</strong>自由創作專屬彈珠台！';
+      document.getElementById('modal-desc').innerHTML = '挑戰第 1～8 關幾何謎題，或進入<strong>我的聲音構成畫</strong>自由創作！';
       startBtn.textContent = `進入：${LEVELS[currentLevelIdx].title}`;
       overlay.style.display = 'flex';
     });
@@ -961,6 +1071,7 @@
     function setSandboxMode(mode) {
       sandbox.mode = mode;
       sandbox.selectedId = null;
+      sandbox.selectedMarbleId = null;
       sandbox.draggingObj = null;
       rebuildSandboxPhysics();
       resetActiveBallsForSandbox();
@@ -970,15 +1081,18 @@
         sandboxToggleBtn.textContent = '▶️ 開始試玩';
         sandboxToggleBtn.className = 'btn btn-green';
         sandboxClearBtn.style.display = 'inline-flex';
+        undoBtn.style.display = 'inline-flex';
         calibrateBtn.style.display = 'none';
-        timerLabel.textContent = `自由創作中（${activeBalls.length} 顆珠子）`;
+        timerLabel.textContent = `編輯中（${activeBalls.length} 顆珠子）`;
         joyZone.style.display = 'none';
+        updateUndoBtn();
       } else {
         isPlaying = true;
         startTime = performance.now();
         sandboxToggleBtn.textContent = '🛠️ 返回編輯';
         sandboxToggleBtn.className = 'btn btn-gold';
         sandboxClearBtn.style.display = 'none';
+        undoBtn.style.display = 'none';
         calibrateBtn.style.display = 'inline-flex';
         joyZone.style.display = 'flex';
         for (const b of activeBalls) addRipple(b.x, b.y, '#16a34a');
@@ -991,13 +1105,16 @@
     });
 
     sandboxClearBtn.addEventListener('click', () => {
+      if (sandbox.items.length === 0 && sandbox.extraMarbles.length === 0) return;
+      pushHistory();
       AudioEngine.playPop();
       sandbox.items = [];
       sandbox.extraMarbles = [];
       sandbox.selectedId = null;
+      sandbox.selectedMarbleId = null;
       rebuildSandboxPhysics();
       resetActiveBallsForSandbox();
-      timerLabel.textContent = `自由創作中（${activeBalls.length} 顆珠子）`;
+      timerLabel.textContent = `編輯中（${activeBalls.length} 顆珠子）`;
     });
 
     startBtn.addEventListener('click', async () => {
@@ -1015,14 +1132,18 @@
       };
     }
 
-    // 計算選中物件頭頂 5 個按鈕的座標
+    // 選中幾何物件的 6 個操作大按鈕（含 背景/障礙 切換、換色、縮小、放大、旋轉15°、刪除）
     function getGizmoButtons(sel) {
+      const canLayer = (sel.kind !== 'trap' && sel.kind !== 'booster');
+      const canColor = (sel.kind !== 'trap' && sel.kind !== 'booster' && sel.kind !== 'checker');
+      const isBg = (sel.layer === 'bg');
       return [
-        { action: 'color',      x: sel.x - 64, y: sel.y - 54, bg: getColorHex(sel.color), fg: '#ffffff', label: '🎨', show: sel.kind !== 'trap' && sel.kind !== 'booster' },
-        { action: 'scale_down', x: sel.x - 32, y: sel.y - 68, bg: '#475569',              fg: '#ffffff', label: '－', show: true },
-        { action: 'scale_up',   x: sel.x,      y: sel.y - 72, bg: '#0ea5e9',              fg: '#ffffff', label: '＋', show: true },
-        { action: 'rotate',     x: sel.x + 32, y: sel.y - 68, bg: '#eab308',              fg: '#1e293b', label: '🔄', show: true },
-        { action: 'delete',     x: sel.x + 64, y: sel.y - 54, bg: '#dc2626',              fg: '#ffffff', label: '✕', show: true }
+        { action: 'layer',      x: sel.x - 84, y: sel.y - 46, bg: isBg ? '#64748b' : '#ea580c', fg: '#ffffff', label: isBg ? '底' : '障', show: canLayer },
+        { action: 'color',      x: sel.x - 52, y: sel.y - 68, bg: getColorHex(sel.color),       fg: '#ffffff', label: '🎨', show: canColor },
+        { action: 'scale_down', x: sel.x - 18, y: sel.y - 76, bg: '#475569',                    fg: '#ffffff', label: '－', show: true },
+        { action: 'scale_up',   x: sel.x + 18, y: sel.y - 76, bg: '#0ea5e9',                    fg: '#ffffff', label: '＋', show: true },
+        { action: 'rotate',     x: sel.x + 52, y: sel.y - 68, bg: '#eab308',                    fg: '#1e293b', label: '15°', show: true },
+        { action: 'delete',     x: sel.x + 84, y: sel.y - 46, bg: '#dc2626',                    fg: '#ffffff', label: '✕', show: true }
       ];
     }
 
@@ -1034,18 +1155,34 @@
       const pt = getCanvasCoords(e.clientX, e.clientY);
       canvas.setPointerCapture(e.pointerId);
 
-      // 1. 檢查選中物件的 5 個大按鈕
+      // 1. 檢查選中「額外彈珠」頭頂的刪除鈕
+      if (sandbox.selectedMarbleId !== null) {
+        const sm = sandbox.extraMarbles.find(m => m.uid === sandbox.selectedMarbleId);
+        if (sm && Math.hypot(pt.x - sm.x, pt.y - (sm.y - 36)) <= 18) {
+          pushHistory();
+          sandbox.extraMarbles = sandbox.extraMarbles.filter(m => m.uid !== sm.uid);
+          sandbox.selectedMarbleId = null;
+          AudioEngine.playPop();
+          resetActiveBallsForSandbox();
+          timerLabel.textContent = `編輯中（${activeBalls.length} 顆珠子）`;
+          return;
+        }
+      }
+
+      // 2. 檢查選中「幾何物件」頭頂的 6 個功能鈕
       if (sandbox.selectedId !== null) {
         const sel = sandbox.items.find(it => it.uid === sandbox.selectedId);
         if (sel) {
           for (const btn of getGizmoButtons(sel)) {
             if (!btn.show) continue;
             if (Math.hypot(pt.x - btn.x, pt.y - btn.y) <= 18) {
-              if (btn.action === 'color') cycleColorSandboxItem(sel);
-              else if (btn.action === 'scale_down') scaleSandboxItem(sel, 0.85);
-              else if (btn.action === 'scale_up') scaleSandboxItem(sel, 1.18);
+              if (btn.action === 'layer') toggleLayerSandboxItem(sel);
+              else if (btn.action === 'color') cycleColorSandboxItem(sel);
+              else if (btn.action === 'scale_down') scaleSandboxItem(sel, 0.84);
+              else if (btn.action === 'scale_up') scaleSandboxItem(sel, 1.2);
               else if (btn.action === 'rotate') rotateSandboxItem(sel);
               else if (btn.action === 'delete') {
+                pushHistory();
                 AudioEngine.playPop();
                 sandbox.items = sandbox.items.filter(it => it.uid !== sel.uid);
                 sandbox.selectedId = null;
@@ -1057,60 +1194,72 @@
         }
       }
 
-      // 2. 起點與終點自由拖曳
+      // 3. 起點與終點自由拖曳
       if (Math.hypot(pt.x - SANDBOX_LEVEL.start.x, pt.y - SANDBOX_LEVEL.start.y) <= 28) {
+        pushHistory();
         sandbox.selectedId = null;
+        sandbox.selectedMarbleId = null;
         sandbox.draggingObj = { type: 'start', offsetX: pt.x - SANDBOX_LEVEL.start.x, offsetY: pt.y - SANDBOX_LEVEL.start.y };
         return;
       }
       if (Math.hypot(pt.x - SANDBOX_LEVEL.goal.x, pt.y - SANDBOX_LEVEL.goal.y) <= 28) {
+        pushHistory();
         sandbox.selectedId = null;
+        sandbox.selectedMarbleId = null;
         sandbox.draggingObj = { type: 'goal', offsetX: pt.x - SANDBOX_LEVEL.goal.x, offsetY: pt.y - SANDBOX_LEVEL.goal.y };
         return;
       }
 
-      // 3. 檢查額外棋子彈珠拖曳
+      // 4. 選取與拖曳額外彈珠（會顯示頭頂刪除按鈕）
       for (let i = sandbox.extraMarbles.length - 1; i >= 0; i--) {
         const m = sandbox.extraMarbles[i];
         if (Math.hypot(pt.x - m.x, pt.y - m.y) <= 26) {
+          pushHistory();
           sandbox.selectedId = null;
+          sandbox.selectedMarbleId = m.uid;
           sandbox.draggingObj = { type: 'marble', marbleRef: m, offsetX: pt.x - m.x, offsetY: pt.y - m.y };
           AudioEngine.playPop();
           return;
         }
       }
 
-      // 4. 選取已放在盒子裡的幾何素材
-      for (let i = sandbox.items.length - 1; i >= 0; i--) {
-        const it = sandbox.items[i];
+      // 5. 選取已放在盒子裡的幾何素材（優先找障礙層，再找背景層）
+      const sorted = [...sandbox.items].sort((a, b) => (a.layer === 'bg' ? 0 : 1) - (b.layer === 'bg' ? 0 : 1));
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        const it = sorted[i];
         const sc = it.scale || 1.0;
-        const hitRadius = (it.kind === 'wall')
-          ? Math.max(it.w * sc, it.h * sc) * 0.52
-          : (it.kind === 'arc' ? it.radius * sc * 0.85 : (it.kind === 'curve' ? it.spanW * sc * 0.52 : 42 * sc));
-        if (Math.hypot(pt.x - it.x, pt.y - it.y) <= Math.max(30, hitRadius)) {
+        const hitRadius = (it.kind === 'wall' || it.kind === 'zigzag')
+          ? Math.max(it.w * sc, it.h * sc) * 0.45
+          : (it.kind === 'arc' ? it.radius * sc * 0.78 : (it.kind === 'curve' ? it.spanW * sc * 0.48 : (it.kind === 'concentric' || it.kind === 'trans' ? Math.max(it.r || it.size * 0.5) * sc : 40 * sc)));
+        if (Math.hypot(pt.x - it.x, pt.y - it.y) <= Math.max(28, hitRadius)) {
+          pushHistory();
           sandbox.selectedId = it.uid;
+          sandbox.selectedMarbleId = null;
           sandbox.draggingObj = { type: 'item', itemRef: it, offsetX: pt.x - it.x, offsetY: pt.y - it.y };
           AudioEngine.playPop();
           return;
         }
       }
 
-      // 5. 從桌邊拖拉出新素材（或新彈珠棋子）
+      // 6. 從桌邊拖拉出新素材（或新彈珠棋子）
       for (const tpl of PALETTE_ITEMS) {
-        if (Math.abs(pt.x - tpl.x) <= 60 && Math.abs(pt.y - tpl.y) <= 28) {
+        if (Math.abs(pt.x - tpl.x) <= 72 && Math.abs(pt.y - tpl.y) <= 26) {
+          pushHistory();
           if (tpl.kind === 'marble') {
             const newM = { uid: sandbox.nextUid++, x: pt.x, y: pt.y, r: tpl.r || 15, styleKey: tpl.styleKey || 'gold' };
             sandbox.extraMarbles.push(newM);
             sandbox.selectedId = null;
+            sandbox.selectedMarbleId = newM.uid;
             sandbox.draggingObj = { type: 'marble', marbleRef: newM, offsetX: 0, offsetY: 0 };
             AudioEngine.playPop();
             resetActiveBallsForSandbox();
-            timerLabel.textContent = `自由創作中（${activeBalls.length} 顆珠子）`;
+            timerLabel.textContent = `編輯中（${activeBalls.length} 顆珠子）`;
             return;
           }
           const newItem = createSandboxItemFromTemplate(tpl, pt.x, pt.y);
           sandbox.items.push(newItem);
           sandbox.selectedId = newItem.uid;
+          sandbox.selectedMarbleId = null;
           sandbox.draggingObj = { type: 'item', itemRef: newItem, offsetX: 0, offsetY: 0 };
           AudioEngine.playPop();
           rebuildSandboxPhysics();
@@ -1119,6 +1268,7 @@
       }
 
       sandbox.selectedId = null;
+      sandbox.selectedMarbleId = null;
     });
 
     canvas.addEventListener('pointermove', e => {
@@ -1151,13 +1301,14 @@
         const m = sandbox.draggingObj.marbleRef;
         if (m.x < BOOK.left - 12 || m.x > BOOK.right + 12 || m.y < BOOK.top - 12 || m.y > BOOK.bottom + 12) {
           sandbox.extraMarbles = sandbox.extraMarbles.filter(x => x.uid !== m.uid);
+          if (sandbox.selectedMarbleId === m.uid) sandbox.selectedMarbleId = null;
           AudioEngine.playPop();
         } else {
           m.x = Math.max(BOOK.left + 24, Math.min(BOOK.right - 24, m.x));
           m.y = Math.max(BOOK.top + 24, Math.min(BOOK.bottom - 24, m.y));
         }
         resetActiveBallsForSandbox();
-        timerLabel.textContent = `自由創作中（${activeBalls.length} 顆珠子）`;
+        timerLabel.textContent = `編輯中（${activeBalls.length} 顆珠子）`;
       } else if (sandbox.draggingObj.type === 'item') {
         const it = sandbox.draggingObj.itemRef;
         if (it.x < BOOK.left - 15 || it.x > BOOK.right + 15 || it.y < BOOK.top - 15 || it.y > BOOK.bottom + 15) {
@@ -1165,8 +1316,8 @@
           if (sandbox.selectedId === it.uid) sandbox.selectedId = null;
           AudioEngine.playPop();
         } else {
-          it.x = Math.max(BOOK.left + 22, Math.min(BOOK.right - 22, it.x));
-          it.y = Math.max(BOOK.top + 22, Math.min(BOOK.bottom - 22, it.y));
+          it.x = Math.max(BOOK.left + 16, Math.min(BOOK.right - 16, it.x));
+          it.y = Math.max(BOOK.top + 16, Math.min(BOOK.bottom - 16, it.y));
         }
         rebuildSandboxPhysics();
       }
@@ -1175,21 +1326,16 @@
 
     const joyKnob = document.getElementById('joystick-knob');
     let joyDragging = false;
-
     function updateJoystick(clientX, clientY) {
       const rect = joyZone.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
+      const centerX = rect.left + rect.width / 2, centerY = rect.top + rect.height / 2;
       const maxDist = 36;
-      let dx = clientX - centerX;
-      let dy = clientY - centerY;
+      let dx = clientX - centerX, dy = clientY - centerY;
       const dist = Math.hypot(dx, dy);
       if (dist > maxDist) { dx = (dx / dist) * maxDist; dy = (dy / dist) * maxDist; }
       joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      input.joyX = dx / maxDist;
-      input.joyY = dy / maxDist;
+      input.joyX = dx / maxDist; input.joyY = dy / maxDist;
     }
-
     joyZone.addEventListener('pointerdown', e => { joyDragging = true; joyZone.setPointerCapture(e.pointerId); updateJoystick(e.clientX, e.clientY); });
     joyZone.addEventListener('pointermove', e => { if (joyDragging) updateJoystick(e.clientX, e.clientY); });
     joyZone.addEventListener('pointerup', () => { joyDragging = false; joyKnob.style.transform = 'translate(0px, 0px)'; input.joyX = 0; input.joyY = 0; });
@@ -1201,8 +1347,7 @@
       currentLevelIdx = idx % LEVELS.length;
       syncLevelChips(currentLevelIdx);
       const lv = LEVELS[currentLevelIdx];
-      // 標題列只顯示「康丁斯基的秘密」於自由創作，不顯示第九關字樣
-      document.getElementById('level-label').textContent = lv.isSandbox ? "康丁斯基的秘密" : lv.title;
+      document.getElementById('level-label').textContent = lv.isSandbox ? "我的聲音構成畫" : lv.title;
 
       if (lv.isSandbox) {
         sandboxToggleBtn.style.display = 'inline-flex';
@@ -1210,6 +1355,7 @@
       } else {
         sandboxToggleBtn.style.display = 'none';
         sandboxClearBtn.style.display = 'none';
+        undoBtn.style.display = 'none';
         calibrateBtn.style.display = 'inline-flex';
         joyZone.style.display = 'flex';
         activeBalls = [{ x: lv.start.x, y: lv.start.y, vx: 0, vy: 0, r: 15, styleKey: 'silver', finished: false, boostCd: 0 }];
@@ -1219,9 +1365,7 @@
       }
     }
 
-    function addRipple(x, y, color) {
-      rippleEffects.push({ x, y, r: 10, alpha: 0.9, color });
-    }
+    function addRipple(x, y, color) { rippleEffects.push({ x, y, r: 10, alpha: 0.9, color }); }
 
     function updateDynamicPolygons(lv, now) {
       if (!lv.polyObjs) return;
@@ -1252,26 +1396,21 @@
       const minDist = ball.r + seg.thick * 0.5;
       if (dist < minDist) {
         const nx = dx / (dist || 0.001), ny = dy / (dist || 0.001);
-        ball.x += nx * (minDist - dist);
-        ball.y += ny * (minDist - dist);
+        ball.x += nx * (minDist - dist); ball.y += ny * (minDist - dist);
         const dot = ball.vx * nx + ball.vy * ny;
         if (dot < 0) {
-          const impactSpeed = Math.abs(dot);
-          AudioEngine.playHit(seg.color, impactSpeed);
-          if (impactSpeed > 2.2) addRipple(closestX, closestY, getColorHex(seg.color));
+          AudioEngine.playHit(seg.color, Math.abs(dot));
+          if (Math.abs(dot) > 2.2) addRipple(closestX, closestY, getColorHex(seg.color));
           const restitution = seg.bounce || 0.72;
-          ball.vx -= (1 + restitution) * dot * nx;
-          ball.vy -= (1 + restitution) * dot * ny;
+          ball.vx -= (1 + restitution) * dot * nx; ball.vy -= (1 + restitution) * dot * ny;
         }
       }
     }
 
     function updatePhysics() {
       if (!isPlaying) return;
-
       const now = performance.now();
-      const elapsed = ((now - startTime) / 1000).toFixed(1);
-      timerLabel.textContent = `${elapsed}s`;
+      timerLabel.textContent = `${((now - startTime) / 1000).toFixed(1)}s`;
 
       let gx = 0, gy = 0;
       if (input.useGyro && !joyDragging) {
@@ -1288,8 +1427,7 @@
       if (input.keys['ArrowRight'] || input.keys['d']) gx += 0.75;
       if (input.keys['ArrowUp'] || input.keys['w']) gy -= 0.75;
       if (input.keys['ArrowDown'] || input.keys['s']) gy += 0.75;
-      gx = Math.max(-1.2, Math.min(1.2, gx));
-      gy = Math.max(-1.2, Math.min(1.2, gy));
+      gx = Math.max(-1.2, Math.min(1.2, gx)); gy = Math.max(-1.2, Math.min(1.2, gy));
 
       const isHard = (currentLevelIdx === 6 || currentLevelIdx === 7);
       const accel = isHard ? (currentLevelIdx === 7 ? 0.64 : 0.60) : 0.56;
@@ -1303,8 +1441,7 @@
 
         ball.vx = (ball.vx + gx * accel) * friction;
         ball.vy = (ball.vy + gy * accel) * friction;
-        ball.x += ball.vx;
-        ball.y += ball.vy;
+        ball.x += ball.vx; ball.y += ball.vy;
 
         if (ball.x - ball.r < BOOK.left) { ball.x = BOOK.left + ball.r; AudioEngine.playHit('wood', Math.abs(ball.vx)); ball.vx *= -0.65; }
         else if (ball.x + ball.r > BOOK.right) { ball.x = BOOK.right - ball.r; AudioEngine.playHit('wood', Math.abs(ball.vx)); ball.vx *= -0.65; }
@@ -1314,8 +1451,7 @@
         for (const w of lv.walls) {
           const cx = Math.max(w.x, Math.min(ball.x, w.x + w.w));
           const cy = Math.max(w.y, Math.min(ball.y, w.y + w.h));
-          const dx = ball.x - cx, dy = ball.y - cy;
-          const dSq = dx * dx + dy * dy;
+          const dx = ball.x - cx, dy = ball.y - cy, dSq = dx * dx + dy * dy;
           if (dSq < ball.r * ball.r) {
             const dist = Math.sqrt(dSq) || 0.001;
             const nx = dx / dist, ny = dy / dist;
@@ -1334,8 +1470,7 @@
         if (lv.polyObjs) for (const poly of lv.polyObjs) for (const edge of poly.edges) collideCapsuleSegment(ball, edge);
 
         for (const c of lv.circles) {
-          const dx = ball.x - c.x, dy = ball.y - c.y;
-          const dist = Math.hypot(dx, dy);
+          const dx = ball.x - c.x, dy = ball.y - c.y, dist = Math.hypot(dx, dy);
           if (dist < ball.r + c.r) {
             const nx = dx / (dist || 1), ny = dy / (dist || 1);
             ball.x = c.x + nx * (ball.r + c.r); ball.y = c.y + ny * (ball.r + c.r);
@@ -1364,39 +1499,27 @@
             if (lv.isSandbox) {
               ball.x = lv.start.x; ball.y = lv.start.y; ball.vx = 0; ball.vy = 0;
               addRipple(ball.x, ball.y, '#dc2626');
-            } else {
-              loadLevel(currentLevelIdx);
-              return;
-            }
+            } else { loadLevel(currentLevelIdx); return; }
           }
         }
 
         if (Math.hypot(ball.x - lv.goal.x, ball.y - lv.goal.y) < lv.goal.r * 0.85) {
-          ball.finished = true;
-          AudioEngine.playWin();
-          addRipple(lv.goal.x, lv.goal.y, '#16a34a');
+          ball.finished = true; AudioEngine.playWin(); addRipple(lv.goal.x, lv.goal.y, '#16a34a');
         }
       }
 
-      // 多顆彈珠彼此碰撞彈性反彈
       for (let i = 0; i < activeBalls.length; i++) {
         for (let j = i + 1; j < activeBalls.length; j++) {
           const b1 = activeBalls[i], b2 = activeBalls[j];
           if (b1.finished || b2.finished) continue;
-          const dx = b2.x - b1.x, dy = b2.y - b1.y;
-          const dist = Math.hypot(dx, dy);
-          const minDist = b1.r + b2.r;
-          if (dist < minDist && dist > 0.001) {
-            const nx = dx / dist, ny = dy / dist;
-            const overlap = (minDist - dist) * 0.5;
-            b1.x -= nx * overlap; b1.y -= ny * overlap;
-            b2.x += nx * overlap; b2.y += ny * overlap;
-            const dvx = b2.vx - b1.vx, dvy = b2.vy - b1.vy;
-            const dot = dvx * nx + dvy * ny;
+          const dx = b2.x - b1.x, dy = b2.y - b1.y, dist = Math.hypot(dx, dy);
+          if (dist < b1.r + b2.r && dist > 0.001) {
+            const nx = dx / dist, ny = dy / dist, ov = (b1.r + b2.r - dist) * 0.5;
+            b1.x -= nx * ov; b1.y -= ny * ov; b2.x += nx * ov; b2.y += ny * ov;
+            const dot = (b2.vx - b1.vx) * nx + (b2.vy - b1.vy) * ny;
             if (dot < 0) {
               const imp = -dot * 0.85;
-              b1.vx -= imp * nx; b1.vy -= imp * ny;
-              b2.vx += imp * nx; b2.vy += imp * ny;
+              b1.vx -= imp * nx; b1.vy -= imp * ny; b2.vx += imp * nx; b2.vy += imp * ny;
               AudioEngine.playHit('yellow', Math.abs(dot) + 1.5);
             }
           }
@@ -1405,14 +1528,10 @@
 
       if (activeBalls.every(b => b.finished)) {
         const finalTime = ((performance.now() - startTime) / 1000).toFixed(1);
-        if (lv.isSandbox) {
-          setSandboxMode('edit');
-          timerLabel.textContent = `全部過關 (${finalTime}s)!`;
-          return;
-        }
+        if (lv.isSandbox) { setSandboxMode('edit'); timerLabel.textContent = `全部過關 (${finalTime}s)!`; return; }
         isPlaying = false;
         document.getElementById('modal-title').textContent = `完成！${lv.title}`;
-        document.getElementById('modal-desc').innerHTML = `耗時 <strong>${finalTime} 秒</strong> 成功譜出康丁斯基樂章！<br>準備好挑戰下一關了嗎？`;
+        document.getElementById('modal-desc').innerHTML = `耗時 <strong>${finalTime} 秒</strong> 成功譜出康丁斯基樂章！`;
         const nextIdx = (currentLevelIdx + 1) % LEVELS.length;
         startBtn.textContent = `前往：${LEVELS[nextIdx].title}`;
         currentLevelIdx = nextIdx;
@@ -1426,7 +1545,87 @@
       if (type === 'blue') return '#1d4ed8';
       if (type === 'red') return '#dc2626';
       if (type === 'purple') return '#7e22ce';
+      if (type === 'orange') return '#f97316';
+      if (type === 'black') return '#0f172a';
       return '#78350f';
+    }
+
+    function drawCheckerBoard(cx, cy, size, grid, angle, alpha = 1.0) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle || 0);
+      ctx.globalAlpha = alpha;
+      const cell = size / grid;
+      const half = size / 2;
+      for (let r = 0; r < grid; r++) {
+        for (let c = 0; c < grid; c++) {
+          ctx.fillStyle = ((r + c) % 2 === 0) ? '#0f172a' : '#fdf8ee';
+          ctx.fillRect(-half + c * cell, -half + r * cell, cell, cell);
+        }
+      }
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-half, -half, size, size);
+      ctx.restore();
+    }
+
+    // 繪製「背景層圖案」（彈珠可從上方滾過，不會被擋住）
+    function drawBackgroundLayerItems(lv) {
+      if (!lv.bgItems || lv.bgItems.length === 0) return;
+      for (const it of lv.bgItems) {
+        const sc = it.scale || 1.0;
+        ctx.save();
+        if (it.kind === 'concentric') {
+          const R = it.r * sc;
+          ctx.fillStyle = getColorHex(it.color); ctx.beginPath(); ctx.arc(it.x, it.y, R, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fdf8ee'; ctx.beginPath(); ctx.arc(it.x, it.y, R * 0.68, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = getColorHex(it.innerColor || 'red'); ctx.beginPath(); ctx.arc(it.x, it.y, R * 0.56, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = getColorHex(it.color); ctx.beginPath(); ctx.arc(it.x, it.y, R * 0.36, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = getColorHex(it.coreColor || 'black'); ctx.beginPath(); ctx.arc(it.x, it.y, R * 0.22, 0, Math.PI * 2); ctx.fill();
+        } else if (it.kind === 'trans') {
+          ctx.globalAlpha = it.alpha || 0.45;
+          ctx.fillStyle = getColorHex(it.color);
+          ctx.translate(it.x, it.y);
+          ctx.rotate(it.angle || 0);
+          if (it.shape === 'circle') {
+            ctx.beginPath(); ctx.arc(0, 0, it.r * sc, 0, Math.PI * 2); ctx.fill();
+          } else if (it.shape === 'square') {
+            const s = it.size * sc;
+            ctx.fillRect(-s/2, -s/2, s, s);
+          } else if (it.shape === 'triangle') {
+            const s = it.size * sc * 0.6;
+            ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 1.1, s * 0.9); ctx.lineTo(-s * 1.1, s * 0.9); ctx.closePath(); ctx.fill();
+          }
+        } else if (it.kind === 'checker') {
+          drawCheckerBoard(it.x, it.y, it.size * sc, it.grid || 2, it.angle || 0, 0.92);
+        } else if (it.kind === 'wall') {
+          ctx.translate(it.x, it.y); ctx.rotate(it.angle || 0);
+          ctx.fillStyle = getColorHex(it.color); ctx.globalAlpha = 0.72;
+          ctx.fillRect(-(it.w * sc)/2, -(it.h * Math.min(1.5, 0.7+0.3*sc))/2, it.w * sc, it.h * Math.min(1.5, 0.7+0.3*sc));
+        } else if (it.kind === 'zigzag') {
+          const pts = getZigzagPts(it);
+          ctx.strokeStyle = getColorHex(it.color); ctx.globalAlpha = 0.72; ctx.lineWidth = Math.max(6, it.thickness * (0.7+0.3*sc)); ctx.lineJoin = 'miter';
+          ctx.beginPath(); pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)); ctx.stroke();
+        } else if (it.kind === 'arc') {
+          ctx.strokeStyle = getColorHex(it.color); ctx.globalAlpha = 0.72; ctx.lineWidth = Math.max(8, it.thickness * (0.7+0.3*sc));
+          ctx.beginPath(); ctx.arc(it.x, it.y, it.radius * sc, it.startAngle, it.endAngle); ctx.stroke();
+        } else if (it.kind === 'curve') {
+          const hw = (it.spanW * sc)/2, hh = it.spanH * sc;
+          ctx.translate(it.x, it.y); ctx.rotate(it.angle || 0);
+          ctx.strokeStyle = getColorHex(it.color); ctx.globalAlpha = 0.72; ctx.lineWidth = Math.max(7, it.thickness * (0.7+0.3*sc));
+          ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.bezierCurveTo(-hw*0.3, -hh, hw*0.3, hh, hw, 0); ctx.stroke();
+        } else if (it.kind === 'circle') {
+          ctx.globalAlpha = 0.72; ctx.fillStyle = getColorHex(it.color); ctx.beginPath(); ctx.arc(it.x, it.y, it.r * sc, 0, Math.PI * 2); ctx.fill();
+        } else if (it.kind === 'poly') {
+          const s = it.size * sc;
+          ctx.translate(it.x, it.y); ctx.rotate(it.angle || 0); ctx.globalAlpha = 0.72; ctx.fillStyle = getColorHex(it.color);
+          ctx.beginPath();
+          if (it.shape === 'triangle') { ctx.moveTo(0, -s); ctx.lineTo(s, s*0.8); ctx.lineTo(-s, s*0.8); }
+          else { ctx.moveTo(0, -s); ctx.lineTo(s*0.85, 0); ctx.lineTo(0, s); ctx.lineTo(-s*0.85, 0); }
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
     }
 
     function drawSandboxPaletteAndGizmos() {
@@ -1435,7 +1634,7 @@
 
       if (sandbox.mode === 'edit') {
         ctx.save();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.20)';
         ctx.lineWidth = 1;
         for (let gx = BOOK.left + 40; gx < BOOK.right; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, BOOK.top); ctx.lineTo(gx, BOOK.bottom); ctx.stroke(); }
         for (let gy = BOOK.top + 40; gy < BOOK.bottom; gy += 40) { ctx.beginPath(); ctx.moveTo(BOOK.left, gy); ctx.lineTo(BOOK.right, gy); ctx.stroke(); }
@@ -1443,90 +1642,117 @@
       }
 
       ctx.save();
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
       ctx.strokeStyle = '#d4a359';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(12, 42, 136, 586, 16);
-      ctx.roundRect(1072, 42, 136, 586, 16);
+      ctx.roundRect(12, 34, 160, 586, 16);
+      ctx.roundRect(1108, 34, 160, 586, 16);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = '#fde047';
-      ctx.font = 'bold 12.5px sans-serif';
+      ctx.font = 'bold 12px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('◆ 點・粗細線・面 ◆', 80, 68);
-      ctx.fillText('◆ 弧線・彈珠・機關 ◆', 1140, 68);
+      ctx.fillText('◆ 點・線・色塊・棋盤 ◆', 92, 56);
+      ctx.fillText('◆ 幾何・弧線・彈珠 ◆', 1188, 56);
 
       for (const tpl of PALETTE_ITEMS) {
         ctx.save();
         ctx.fillStyle = 'rgba(253, 248, 238, 0.95)';
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = (tpl.defaultLayer === 'bg') ? '#94a3b8' : '#3b82f6';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.roundRect(tpl.x - 58, tpl.y - 25, 116, 50, 10);
+        ctx.roundRect(tpl.x - 68, tpl.y - 23, 136, 46, 9);
         ctx.fill();
         ctx.stroke();
 
-        const py = tpl.y - 7;
+        const py = tpl.y - 6;
         ctx.fillStyle = getColorHex(tpl.color);
         ctx.strokeStyle = getColorHex(tpl.color);
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3.5;
         ctx.lineCap = 'round';
 
-        if (tpl.id === 'line_thick') ctx.fillRect(tpl.x - 24, py - 5, 48, 10);
-        else if (tpl.id === 'line_thin') ctx.fillRect(tpl.x - 24, py - 2, 48, 4);
-        else if (tpl.id === 'rect_v') ctx.fillRect(tpl.x - 5, py - 12, 10, 24);
-        else if (tpl.id === 'square') ctx.fillRect(tpl.x - 10, py - 10, 20, 20);
-        else if (tpl.kind === 'circle') {
+        if (tpl.id === 'black_line') { ctx.fillStyle = '#0f172a'; ctx.fillRect(tpl.x - 28, py - 2, 56, 4); }
+        else if (tpl.id === 'line_thick') ctx.fillRect(tpl.x - 26, py - 5, 52, 10);
+        else if (tpl.id === 'zigzag') {
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(tpl.x - 22, py + 6); ctx.lineTo(tpl.x - 10, py - 7); ctx.lineTo(tpl.x, py + 7); ctx.lineTo(tpl.x + 10, py - 7); ctx.lineTo(tpl.x + 22, py + 6); ctx.stroke();
+        } else if (tpl.kind === 'concentric') {
+          ctx.fillStyle = '#eab308'; ctx.beginPath(); ctx.arc(tpl.x, py, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(tpl.x, py, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(tpl.x, py, 3.5, 0, Math.PI * 2); ctx.fill();
+        } else if (tpl.kind === 'circle') {
           ctx.beginPath(); ctx.arc(tpl.x, py, 10, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#fdf8ee'; ctx.beginPath(); ctx.arc(tpl.x, py, 5, 0, Math.PI * 2); ctx.fill();
+        } else if (tpl.kind === 'trans') {
+          ctx.globalAlpha = 0.55;
+          if (tpl.shape === 'circle') { ctx.beginPath(); ctx.arc(tpl.x, py, 10, 0, Math.PI * 2); ctx.fill(); }
+          else if (tpl.shape === 'square') { ctx.fillRect(tpl.x - 10, py - 10, 20, 20); }
+          else { ctx.beginPath(); ctx.moveTo(tpl.x, py - 10); ctx.lineTo(tpl.x + 11, py + 9); ctx.lineTo(tpl.x - 11, py + 9); ctx.closePath(); ctx.fill(); }
+          ctx.globalAlpha = 1;
+        } else if (tpl.kind === 'checker') {
+          drawCheckerBoard(tpl.x, py, 20, tpl.grid, 0, 1);
         } else if (tpl.shape === 'triangle') {
-          ctx.beginPath(); ctx.moveTo(tpl.x, py - 11); ctx.lineTo(tpl.x + 12, py + 10); ctx.lineTo(tpl.x - 12, py + 10); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(tpl.x, py - 10); ctx.lineTo(tpl.x + 11, py + 9); ctx.lineTo(tpl.x - 11, py + 9); ctx.closePath(); ctx.fill();
         } else if (tpl.shape === 'diamond') {
-          ctx.beginPath(); ctx.moveTo(tpl.x, py - 11); ctx.lineTo(tpl.x + 10, py); ctx.lineTo(tpl.x, py + 11); ctx.lineTo(tpl.x - 10, py); ctx.closePath(); ctx.fill();
-        } else if (tpl.id === 'arc_q1') { ctx.beginPath(); ctx.arc(tpl.x + 7, py - 7, 17, Math.PI * 0.5, Math.PI); ctx.stroke(); }
-        else if (tpl.id === 'arc_half') { ctx.beginPath(); ctx.arc(tpl.x, py + 6, 13, Math.PI, Math.PI * 2); ctx.stroke(); }
-        else if (tpl.id === 'arc_bowl') { ctx.beginPath(); ctx.arc(tpl.x, py - 6, 13, 0, Math.PI); ctx.stroke(); }
-        else if (tpl.id === 'curve_thick') { ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(tpl.x - 18, py); ctx.bezierCurveTo(tpl.x - 6, py - 14, tpl.x + 6, py + 14, tpl.x + 18, py); ctx.stroke(); }
-        else if (tpl.id === 'curve_thin') { ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(tpl.x - 18, py); ctx.bezierCurveTo(tpl.x - 6, py - 14, tpl.x + 6, py + 14, tpl.x + 18, py); ctx.stroke(); }
+          ctx.beginPath(); ctx.moveTo(tpl.x, py - 10); ctx.lineTo(tpl.x + 9, py); ctx.lineTo(tpl.x, py + 10); ctx.lineTo(tpl.x - 9, py); ctx.closePath(); ctx.fill();
+        } else if (tpl.id === 'square') {
+          ctx.fillRect(tpl.x - 9, py - 9, 18, 18);
+        } else if (tpl.id === 'arc_q1') { ctx.beginPath(); ctx.arc(tpl.x + 7, py - 7, 16, Math.PI * 0.5, Math.PI); ctx.stroke(); }
+        else if (tpl.id === 'arc_half') { ctx.strokeStyle = '#0f172a'; ctx.beginPath(); ctx.arc(tpl.x, py + 6, 12, Math.PI, Math.PI * 2); ctx.stroke(); }
+        else if (tpl.kind === 'curve') { ctx.beginPath(); ctx.moveTo(tpl.x - 18, py); ctx.bezierCurveTo(tpl.x - 6, py - 12, tpl.x + 6, py + 12, tpl.x + 18, py); ctx.stroke(); }
         else if (tpl.kind === 'booster') {
           ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(tpl.x, py, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#92400e'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('↗', tpl.x, py);
+          ctx.fillStyle = '#92400e'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('↗', tpl.x, py);
         } else if (tpl.kind === 'trap') {
-          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(tpl.x, py, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(tpl.x, py, 9, 0, Math.PI * 2); ctx.fill();
         } else if (tpl.kind === 'marble') {
           const st = MARBLE_STYLES[tpl.styleKey] || MARBLE_STYLES.gold;
-          const g = ctx.createRadialGradient(tpl.x - 3, py - 3, 2, tpl.x, py, 11);
+          const g = ctx.createRadialGradient(tpl.x - 3, py - 3, 2, tpl.x, py, 10);
           g.addColorStop(0, st.c0); g.addColorStop(0.5, st.c1); g.addColorStop(1, st.c3);
-          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tpl.x, py, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tpl.x, py, 10, 0, Math.PI * 2); ctx.fill();
         }
 
         ctx.fillStyle = '#1e293b';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.font = 'bold 10.5px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
-        ctx.fillText(tpl.label, tpl.x, tpl.y + 19);
+        ctx.fillText(tpl.label, tpl.x, tpl.y + 18);
         ctx.restore();
       }
       ctx.restore();
 
+      // 選中額外彈珠時：顯示頭頂「✕ 刪除」大圓鈕
+      if (sandbox.mode === 'edit' && sandbox.selectedMarbleId !== null) {
+        const sm = sandbox.extraMarbles.find(m => m.uid === sandbox.selectedMarbleId);
+        if (sm) {
+          ctx.save();
+          ctx.strokeStyle = '#dc2626'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(sm.x, sm.y, 24, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(sm.x, sm.y - 36, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('✕', sm.x, sm.y - 35);
+          ctx.restore();
+        }
+      }
+
+      // 選中幾何素材時：顯示頭頂 6 個操作大按鈕（底/障切換、換色、縮小、放大、旋轉15°、刪除）
       if (sandbox.mode === 'edit' && sandbox.selectedId !== null) {
         const sel = sandbox.items.find(it => it.uid === sandbox.selectedId);
         if (sel) {
           ctx.save();
-          ctx.strokeStyle = '#2563eb';
-          ctx.setLineDash([6, 4]);
-          ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(sel.x, sel.y, Math.max(38, 44 * (sel.scale || 1)), 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = (sel.layer === 'bg') ? '#64748b' : '#2563eb';
+          ctx.setLineDash([6, 4]); ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(sel.x, sel.y, Math.max(36, 44 * Math.min(2.2, sel.scale || 1)), 0, Math.PI * 2); ctx.stroke();
           ctx.setLineDash([]);
 
           for (const btn of getGizmoButtons(sel)) {
             if (!btn.show) continue;
-            ctx.fillStyle = btn.bg;
-            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2;
+            ctx.fillStyle = btn.bg; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(btn.x, btn.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = btn.fg; ctx.font = 'bold 13.5px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = btn.fg; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(btn.label, btn.x, btn.y + 0.5);
           }
           ctx.restore();
@@ -1540,7 +1766,7 @@
 
       ctx.fillStyle = '#b47b44';
       ctx.beginPath();
-      ctx.roundRect(BOOK.left - 18, BOOK.top - 18, (BOOK.right - BOOK.left) + 36, (BOOK.bottom - BOOK.top) + 36, 20);
+      ctx.roundRect(BOOK.left - 16, BOOK.top - 16, (BOOK.right - BOOK.left) + 32, (BOOK.bottom - BOOK.top) + 32, 20);
       ctx.fill();
 
       ctx.fillStyle = '#f6efe0';
@@ -1548,20 +1774,13 @@
       ctx.roundRect(BOOK.left, BOOK.top, BOOK.right - BOOK.left, BOOK.bottom - BOOK.top, 12);
       ctx.fill();
 
-      ctx.save();
-      ctx.strokeStyle = 'rgba(30, 41, 59, 0.13)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(110 + OX, 80 + OY); ctx.lineTo(440 + OX, 540 + OY);
-      ctx.moveTo(890 + OX, 90 + OY); ctx.lineTo(540 + OX, 520 + OY);
-      ctx.arc(280 + OX, 310 + OY, 140, 0, Math.PI * 2);
-      ctx.arc(720 + OX, 310 + OY, 130, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+      // 1. 先繪製「背景層圖案」（彈珠會顯示在它們上方並自由滾過！）
+      drawBackgroundLayerItems(lv);
 
+      // 中央書背淡影
       const spineGrad = ctx.createLinearGradient(BOOK.spineX - 24, 0, BOOK.spineX + 24, 0);
       spineGrad.addColorStop(0, 'rgba(0,0,0,0)');
-      spineGrad.addColorStop(0.5, 'rgba(60, 35, 15, 0.22)');
+      spineGrad.addColorStop(0.5, 'rgba(60, 35, 15, 0.16)');
       spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = spineGrad;
       ctx.fillRect(BOOK.spineX - 24, BOOK.top, 48, BOOK.bottom - BOOK.top);
@@ -1570,10 +1789,10 @@
       ctx.lineWidth = 8;
       ctx.strokeRect(BOOK.left, BOOK.top, BOOK.right - BOOK.left, BOOK.bottom - BOOK.top);
 
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
-      ctx.beginPath(); ctx.arc(lv.start.x, lv.start.y, 24, 0, Math.PI * 2); ctx.fill();
+      // 起點標記
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.22)'; ctx.beginPath(); ctx.arc(lv.start.x, lv.start.y, 24, 0, Math.PI * 2); ctx.fill();
       if (lv.isSandbox && sandbox.mode === 'edit') {
-        ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#1d4ed8'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('起點(可拉動)', lv.start.x, lv.start.y + 38);
       }
 
@@ -1601,10 +1820,11 @@
       ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.arc(lv.goal.x, lv.goal.y, lv.goal.r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3; ctx.stroke();
       if (lv.isSandbox && sandbox.mode === 'edit') {
-        ctx.fillStyle = '#991b1b'; ctx.font = 'bold 11.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#991b1b'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('終點(可拉動)', lv.goal.x, lv.goal.y + 39);
       }
 
+      // 2. 繪製「碰撞障礙層」
       for (const w of lv.walls) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.22)'; ctx.beginPath(); ctx.roundRect(w.x + 5, w.y + 6, w.w, w.h, 6); ctx.fill();
         ctx.fillStyle = getColorHex(w.color); ctx.beginPath(); ctx.roundRect(w.x, w.y, w.w, w.h, 6); ctx.fill();
@@ -1618,6 +1838,11 @@
       if (lv.polyObjs) {
         for (const poly of lv.polyObjs) {
           ctx.save();
+          if (poly.isChecker) {
+            drawCheckerBoard(poly.cx, poly.cy, poly.size, poly.grid || 2, poly.angle || 0, 1);
+            ctx.restore(); continue;
+          }
+          if (poly.alpha) ctx.globalAlpha = poly.alpha;
           if (poly.moveX || poly.moveY) {
             ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2;
             ctx.beginPath();
@@ -1626,18 +1851,13 @@
             ctx.stroke(); ctx.setLineDash([]);
           }
           ctx.lineJoin = 'round';
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.24)'; ctx.beginPath();
-          poly.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x + 5, pt.y + 6) : ctx.lineTo(pt.x + 5, pt.y + 6));
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.20)'; ctx.beginPath();
+          poly.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x + 4, pt.y + 5) : ctx.lineTo(pt.x + 4, pt.y + 5));
           ctx.closePath(); ctx.fill();
           ctx.fillStyle = getColorHex(poly.color); ctx.beginPath();
           poly.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
           ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)'; ctx.lineWidth = 2.5; ctx.stroke();
-          if (!poly.isRectPoly) {
-            const cx = poly.pts.reduce((s, p) => s + p.x, 0) / poly.pts.length;
-            const cy = poly.pts.reduce((s, p) => s + p.y, 0) / poly.pts.length;
-            ctx.fillStyle = '#fdf8ee'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
-          }
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)'; ctx.lineWidth = 2; ctx.stroke();
           ctx.restore();
         }
       }
@@ -1649,7 +1869,7 @@
           ctx.beginPath(); ctx.arc(a.cx + 5, a.cy + 6, a.radius, a.startAngle, a.endAngle); ctx.stroke();
           ctx.strokeStyle = getColorHex(a.color); ctx.lineWidth = a.thickness || 18;
           ctx.beginPath(); ctx.arc(a.cx, a.cy, a.radius, a.startAngle, a.endAngle); ctx.stroke();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.arc(a.cx, a.cy, a.radius, a.startAngle, a.endAngle); ctx.stroke();
           ctx.restore();
         }
@@ -1657,35 +1877,42 @@
 
       if (lv.curves) {
         for (const c of lv.curves) {
-          ctx.save(); ctx.lineCap = 'round';
-          ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)'; ctx.lineWidth = c.thickness || 16;
-          ctx.beginPath(); ctx.moveTo(c.p0.x + 5, c.p0.y + 6); ctx.bezierCurveTo(c.p1.x + 5, c.p1.y + 6, c.p2.x + 5, c.p2.y + 6, c.p3.x + 5, c.p3.y + 6); ctx.stroke();
+          ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'miter';
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.20)'; ctx.lineWidth = c.thickness || 16;
+          ctx.beginPath(); ctx.moveTo(c.p0.x + 4, c.p0.y + 5); ctx.bezierCurveTo(c.p1.x + 4, c.p1.y + 5, c.p2.x + 4, c.p2.y + 5, c.p3.x + 4, c.p3.y + 5); ctx.stroke();
           ctx.strokeStyle = getColorHex(c.color); ctx.lineWidth = c.thickness || 16;
-          ctx.beginPath(); ctx.moveTo(c.p0.x, c.p0.y); ctx.bezierCurveTo(c.p1.x, c.p1.y, c.p2.x, c.p2.y, c.p3.x, c.p3.y); ctx.stroke();
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.moveTo(c.p0.x, c.p0.y); ctx.bezierCurveTo(c.p1.x, c.p1.y, c.p2.x, c.p2.y, c.p3.x, c.p3.y); ctx.stroke();
           ctx.restore();
         }
       }
 
       for (const c of lv.circles) {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.24)'; ctx.beginPath(); ctx.arc(c.x + 5, c.y + 6, c.r, 0, Math.PI * 2); ctx.fill();
+        ctx.save();
+        if (c.alpha) ctx.globalAlpha = c.alpha;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.22)'; ctx.beginPath(); ctx.arc(c.x + 4, c.y + 5, c.r, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = getColorHex(c.color); ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fdf8ee'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.55, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.24, 0, Math.PI * 2); ctx.fill();
+        if (c.isConcentric) {
+          ctx.fillStyle = '#fdf8ee'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.68, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = getColorHex(c.innerColor || 'red'); ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.56, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = getColorHex(c.color); ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.36, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = getColorHex(c.coreColor || 'black'); ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.22, 0, Math.PI * 2); ctx.fill();
+        } else if (!c.alpha) {
+          ctx.fillStyle = '#fdf8ee'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.55, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 0.24, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
       }
 
+      // 聲音擴散波紋
       for (let i = rippleEffects.length - 1; i >= 0; i--) {
         const rp = rippleEffects[i];
-        ctx.save();
-        ctx.strokeStyle = rp.color; ctx.globalAlpha = rp.alpha; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke();
-        ctx.restore();
+        ctx.save(); ctx.strokeStyle = rp.color; ctx.globalAlpha = rp.alpha; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         rp.r += 2.2; rp.alpha -= 0.035;
         if (rp.alpha <= 0) rippleEffects.splice(i, 1);
       }
 
-      // 繪製全部彈珠（支援多顆不同顏色棋子彈珠！）
+      // 3. 彈珠永遠顯示在背景圖案上方！
       for (const b of activeBalls) {
         if (b.finished) continue;
         const st = MARBLE_STYLES[b.styleKey] || MARBLE_STYLES.silver;
