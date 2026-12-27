@@ -34,15 +34,15 @@ body{
 #hud.on{display:block;animation:screenIn .35s ease}
 .hud-top{position:absolute;top:0;left:0;right:0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 0;
   display:flex;flex-direction:column;gap:6px}
-.hud-row{display:flex;align-items:flex-start;gap:8px}
+.hud-row{display:flex;align-items:flex-start;gap:6px}
 .pill{background:rgba(8,18,24,.58);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22);
   border-radius:12px;padding:6px 10px;line-height:1.15}
-#hudRoad{font-weight:900;font-size:15px;letter-spacing:.04em}
-#hudRoad small{display:block;font-weight:500;font-size:11px;opacity:.85;letter-spacing:.02em}
-#hudRank{margin-left:auto;text-align:center;min-width:86px}
-#hudRank b{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:30px;line-height:.95;color:#ffd84d}
+#hudRoad{flex:1 1 auto;min-width:0;font-weight:900;font-size:14.5px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hudRoad small{display:block;font-weight:500;font-size:11px;opacity:.85;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hudRank{flex:0 0 auto;text-align:center;min-width:68px}
+#hudRank b{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-size:27px;line-height:.95;color:#ffd84d}
 #hudRank span{display:block;font-size:11px;opacity:.9}
-#hudScore{text-align:right;min-width:84px}
+#hudScore{flex:0 0 auto;text-align:right;min-width:74px}
 #hudScore b{font-family:"Barlow Condensed",sans-serif;font-size:24px;line-height:1;color:#fff}
 #hudScore span{display:block;font-size:11px;opacity:.85}
 .icon-btn{pointer-events:auto;width:44px;height:44px;flex:0 0 44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);
@@ -58,22 +58,26 @@ body{
   border:1.5px solid rgba(255,255,255,.9);z-index:2}
 #playerDot{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);
   background:#fff;border:3px solid #ff7a3d;z-index:3;box-shadow:0 1px 5px rgba(0,0,0,.5)}
-#coach{position:absolute;top:152px;left:50%;transform:translate(-50%,-8px);max-width:88%;
-  background:rgba(10,24,32,.78);border:1.5px solid #ffd84d;color:#fff;font-weight:800;font-size:16.5px;
-  padding:9px 16px;border-radius:999px;opacity:0;transition:all .22s;text-align:center;white-space:nowrap;
-  box-shadow:0 6px 22px rgba(0,0,0,.35)}
-#coach.show{opacity:1;transform:translate(-50%,0)}
-#coach small{display:block;font-size:11px;font-weight:600;color:#ffd84d;letter-spacing:.18em}
+/* 狀態提示改成上方小條：跟著 HUD 排版、不疊儀表，也不擋路中央 */
+#coach{display:none;align-self:flex-start;max-width:min(84%,340px);pointer-events:none;
+  background:rgba(10,24,32,.62);backdrop-filter:blur(6px);border:1px solid rgba(255,216,77,.8);color:#fff;
+  font-weight:700;font-size:13.5px;line-height:1.35;padding:5px 10px;border-radius:12px;
+  box-shadow:0 4px 14px rgba(0,0,0,.28)}
+#coach.show{display:block;animation:coachIn .18s ease-out}
+@keyframes coachIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+#coach small{display:inline;font-size:11px;font-weight:800;color:#ffd84d;letter-spacing:.08em;margin-right:6px}
 #effectsBar{display:flex;gap:6px;flex-wrap:wrap}
+.hud-top:has(#coach.show) #effectsBar,.hud-top:has(#attackWarn.show) #effectsBar,
+.hud-top:has(#coach.show) #draftBox,.hud-top:has(#attackWarn.show) #draftBox{display:none!important}
 #effectsBar:empty{display:none}
 .fx-chip{background:rgba(8,18,24,.62);border:1px solid rgba(255,216,77,.65);color:#fff;border-radius:999px;
   padding:3px 10px;font-size:12px;font-weight:900;letter-spacing:.03em;backdrop-filter:blur(6px)}
 .fx-chip.bad{border-color:rgba(255,90,90,.9);background:rgba(90,14,14,.7)}
-#attackWarn{position:absolute;top:202px;left:50%;transform:translate(-50%,-8px) scale(.96);max-width:94%;
-  background:rgba(120,18,18,.9);border:2px solid #ffd84d;color:#fff;font-weight:900;font-size:16px;
-  padding:9px 16px;border-radius:14px;opacity:0;transition:all .18s;text-align:center;
-  box-shadow:0 8px 26px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap;z-index:7}
-#attackWarn.show{opacity:1;transform:translate(-50%,0) scale(1);animation:warnPulse .45s ease-in-out infinite alternate}
+#attackWarn{display:none;align-self:flex-start;max-width:min(88%,360px);pointer-events:none;
+  background:rgba(120,18,18,.8);backdrop-filter:blur(6px);border:1.5px solid #ffd84d;color:#fff;
+  font-weight:900;font-size:14px;line-height:1.35;padding:6px 11px;border-radius:12px;
+  box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#attackWarn.show{display:block;animation:warnPulse .45s ease-in-out infinite alternate}
 @keyframes warnPulse{from{box-shadow:0 8px 26px rgba(0,0,0,.45)}to{box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 6px rgba(255,216,77,.35)}}
 .pause-box .legend{font-size:12px;line-height:1.7;opacity:.95;background:rgba(255,255,255,.07);
   border-radius:12px;padding:8px 10px;text-align:left}
@@ -86,15 +90,15 @@ body{
 #rpmBar{height:9px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
 #rpmFill{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,#37d67a 55%,#ffd84d 78%,#ff4747 94%)}
 #rpmLabel{font-size:10px;letter-spacing:.14em;opacity:.85;margin-top:3px;display:flex;justify-content:space-between}
-#durBox{position:absolute;right:10px;bottom:104px;width:118px;padding:8px 11px 9px;text-align:right}
-#durBox .t{font-size:11px;font-weight:800;letter-spacing:.14em;opacity:.9}
-#durBar{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:5px}
+#durBox{position:absolute;right:8px;bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:112px;padding:5px 9px 7px;text-align:right;display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:6px;background:rgba(8,18,24,.5)}
+#durBox .t{font-size:10.5px;font-weight:800;letter-spacing:.04em;opacity:.9;white-space:nowrap}
+#durBar{grid-column:1/-1;height:7px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:3px}
 #durFill{height:100%;width:100%;background:linear-gradient(90deg,#ff8a3d,#ffd84d);border-radius:99px;transition:width .25s}
-#durNum{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:700;line-height:1.05}
-#draftBox{position:absolute;left:50%;bottom:142px;transform:translateX(-50%);width:128px;text-align:center;
-  padding:6px 10px 8px;opacity:0;transition:opacity .2s}
-#draftBox.show{opacity:1}
-#draftBox .t{font-size:12px;font-weight:900;letter-spacing:.16em;color:#8be9ff}
+#durNum{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;line-height:1.05}
+#draftBox{display:none;align-self:flex-start;width:132px;text-align:left;
+  padding:4px 10px 6px;background:rgba(8,18,24,.5)}
+#draftBox.show{display:block}
+#draftBox .t{font-size:11.5px;font-weight:900;letter-spacing:.1em;color:#8be9ff}
 #draftBar{height:7px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-top:4px}
 #draftFill{height:100%;width:0;background:#39c6ff;border-radius:99px}
 #draftBox.boost .t{color:#ffd84d}
@@ -110,11 +114,11 @@ body{
   background:linear-gradient(transparent,rgba(5,12,16,.55) 38%)}
 #controls.on{display:grid;grid-template-columns:.95fr .95fr 1.42fr .95fr}
 .ctl{height:78px;border-radius:18px;border:1.5px solid rgba(255,255,255,.35);color:#fff;cursor:pointer;
-  font-family:inherit;font-weight:900;font-size:16px;letter-spacing:.06em;touch-action:none;
+  font-family:inherit;font-weight:900;font-size:15.5px;letter-spacing:.03em;touch-action:none;white-space:nowrap;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   backdrop-filter:blur(5px);transition:transform .06s,filter .06s}
 .ctl .ic{font-size:27px;line-height:1}
-.ctl small{font-size:10.5px;font-weight:700;opacity:.85;letter-spacing:.1em}
+.ctl small{font-size:10px;font-weight:700;opacity:.85;letter-spacing:.02em;white-space:nowrap}
 .ctl.lean{background:rgba(23,68,96,.72)}
 .ctl.brake{background:rgba(150,42,42,.78)}
 .ctl.gas{position:relative;overflow:hidden;height:118px;border-radius:22px;border-width:2px;font-size:21px;gap:2px;
@@ -126,7 +130,7 @@ body{
   background:#ffd84d;animation:gasLockFill .6s linear forwards}
 @keyframes gasLockFill{from{width:0}to{width:100%}}
 .ctl.gas .ic{font-size:40px}
-.ctl.gas small{font-size:12px}
+.ctl.gas small{font-size:11.5px;white-space:nowrap}
 .ctl.held{transform:scale(.95);filter:brightness(1.45)}
 /* ---------- screens ---------- */
 .screen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:flex-end;
@@ -206,8 +210,8 @@ h1.game-title em{font-style:normal;color:#ffd84d}
 .gyro-status{text-align:center;font-size:12.5px;font-weight:700;color:#bfe9ff;margin-top:8px;min-height:17px;line-height:1.45;white-space:pre-line}
 #controls.gyro{grid-template-columns:1fr 1fr}
 #controls.gyro .ctl.lean{display:none}
-#tiltMeter{position:absolute;left:10px;bottom:222px;width:132px;text-align:center;
-  padding:6px 10px 8px;display:none}
+#tiltMeter{position:absolute;left:8px;bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:118px;text-align:center;
+  padding:4px 9px 7px;display:none;background:rgba(8,18,24,.5)}
 #tiltMeter.show{display:block}
 #tiltTrack{position:relative;height:8px;background:rgba(255,255,255,.2);border-radius:99px;margin-top:5px}
 #tiltDot{position:absolute;top:50%;left:50%;width:16px;height:16px;border-radius:50%;background:#ffd84d;
@@ -268,19 +272,21 @@ h1.game-title em{font-style:normal;color:#ffd84d}
   #bikeCards .card{padding:8px 10px 9px}
   #bikeCards h3{font-size:15px}
   #bikeCards p{font-size:10.8px;min-height:30px;line-height:1.4}
-  #durBox{bottom:96px}#draftBox{bottom:130px}
+  #durBox{bottom:calc(130px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .mode-row{margin-top:8px;gap:8px}
   .mode-btn{height:44px;font-size:14px}
   .gyro-status{font-size:11.5px;margin-top:5px;min-height:15px}
-  #tiltMeter{bottom:210px}
+  #tiltMeter{bottom:calc(130px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .ctl{height:70px}
   .ctl.gas{height:106px}
 }
 @media(max-width:380px){
-  #speedo .num{font-size:30px}#durBox{width:100px}
+  #speedo .num{font-size:30px}#durBox{width:96px}
   #tiltMeter{width:112px}
-  #coach{font-size:14.5px;top:146px}
-  #attackWarn{font-size:14px;top:194px}
+  #coach{font-size:13px;max-width:92%}
+  #attackWarn{font-size:13.5px}
+  #hudRoad{font-size:13.5px}
+  #hudRank{min-width:60px}#hudScore{min-width:66px}
   .stats{grid-template-columns:1fr 1fr;gap:3px 9px}
 }
 </style>
@@ -314,14 +320,14 @@ h1.game-title em{font-style:normal;color:#ffd84d}
         </div>
       </div>
       <div id="effectsBar"></div>
+      <div id="attackWarn"></div>
+      <div id="coach"><small>教練</small><span id="coachText"></span></div>
+      <div class="pill" id="draftBox">
+        <div class="t" id="draftText">破風蓄力</div>
+        <div id="draftBar"><div id="draftFill"></div></div>
+      </div>
     </div>
-    <div id="coach"><small>教練</small><span id="coachText"></span></div>
-    <div id="attackWarn"></div>
     <div class="pill" id="tiltMeter"><div class="t">📱 傾斜壓車</div><div id="tiltTrack"><div id="tiltDot"></div></div></div>
-    <div class="pill" id="draftBox">
-      <div class="t" id="draftText">破風蓄力</div>
-      <div id="draftBar"><div id="draftFill"></div></div>
-    </div>
     <div class="pill" id="durBox">
       <div class="t">車輛耐久</div>
       <div id="durNum">100</div>
@@ -1244,8 +1250,8 @@ function drawFxOverlay(){
   floatTexts.forEach(function(ft,idx){
     var age=(now-ft.born)/1000;
     ctx.globalAlpha=Math.max(0,1-age/1.45);
-    ctx.font="900 22px 'Noto Sans TC',sans-serif";
-    var fy=H*0.6-age*52-idx*4;
+    ctx.font="900 19px 'Noto Sans TC',sans-serif";
+    var fy=H*0.5-age*46-idx*4;
     ctx.lineWidth=5;ctx.strokeStyle="rgba(5,12,16,.75)";
     ctx.strokeText(ft.text,W/2+ft.xoff,fy);
     ctx.fillStyle=ft.color;
@@ -3085,7 +3091,8 @@ function addFloatText(text,color){
 }
 function showWarn(text,secs){
   var el=$("attackWarn");
-  el.textContent=text;el.classList.add("show");warnT=secs||2.6;
+  clearTimeout(coachTimer);$("coach").classList.remove("show");
+  el.textContent=text;el.classList.add("show");warnT=Math.min(secs||1.8,1.8);
 }
 function hideWarn(){$("attackWarn").classList.remove("show");warnT=0}
 function clearFxState(){
@@ -3325,20 +3332,20 @@ function updateEffectsHUD(){
   if(slipT>0)chips.push('<span class="fx-chip bad">💫 打滑中</span>');
   if(zapT>0)chips.push('<span class="fx-chip bad">⚡ 電擊 '+zapT.toFixed(1)+'s</span>');
   if(smokeT>0)chips.push('<span class="fx-chip bad">🌫 煙霧 '+smokeT.toFixed(1)+'s</span>');
-  if(pendingAttack)chips.push('<span class="fx-chip bad">⚠ 攻擊來襲</span>');
   var html=chips.join("");
   if(html!==lastFxHtml){lastFxHtml=html;$("effectsBar").innerHTML=html}
 }
 
 /* ================= 教練提示 ================= */
 function showCoach(text,key,cd){
+  if($("attackWarn").classList.contains("show"))return;
   var now=performance.now()/1000;
   if(key&&coachCd[key]&&now-coachCd[key]<(cd||5))return;
   if(key)coachCd[key]=now;
   $("coachText").textContent=text;
   $("coach").classList.add("show");
   clearTimeout(coachTimer);
-  coachTimer=setTimeout(function(){$("coach").classList.remove("show")},2400);
+  coachTimer=setTimeout(function(){$("coach").classList.remove("show")},1600);
 }
 
 /* ================= 比賽邏輯 ================= */
