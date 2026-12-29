@@ -667,27 +667,59 @@ function decorate(rd,rnd){
 function findSegment(z){return segments[clamp(Math.floor(z/SEG),0,segments.length-1)]}
 
 /* ================= 音效（Web Audio 合成） ================= */
-var AC=null,masterGain=null,engOsc=null,engOsc2=null,engFilter=null,engGain=null,windGain=null,muted=false;
+var AC=null,masterGain=null,engOsc=null,engOsc2=null,engOsc3=null,engG1=null,engG2=null,engG3=null,
+    engFilter=null,engGain=null,engNoiseGain=null,engNoiseFilter=null,
+    windGain=null,brakeGain=null,brakeFilter=null,muted=false;
+var MASTER_VOL=0.55; /* 保守音量 + 壓縮限幅，避免爆音 */
 function initAudio(){
   if(AC){if(AC.state==="suspended")AC.resume();return}
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
-    masterGain=AC.createGain();masterGain.gain.value=muted?0:0.9;masterGain.connect(AC.destination);
-    engFilter=AC.createBiquadFilter();engFilter.type="lowpass";engFilter.frequency.value=500;engFilter.Q.value=2;
+    /* 主音量 -> 壓縮器（限幅）-> 輸出：多個音效疊加也不爆音 */
+    var comp=AC.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=8;
+    comp.attack.value=0.004;comp.release.value=0.18;
+    comp.connect(AC.destination);
+    masterGain=AC.createGain();masterGain.gain.value=muted?0:MASTER_VOL;masterGain.connect(comp);
+    /* 引擎：主振盪 + 低八度 + 高八度泛音，經輕微飽和與低通濾波 */
+    engFilter=AC.createBiquadFilter();engFilter.type="lowpass";engFilter.frequency.value=500;engFilter.Q.value=1.1;
+    var shaper=AC.createWaveShaper();
+    var curve=new Float32Array(256);
+    for(var ci=0;ci<256;ci++){var xv=ci/128-1;curve[ci]=Math.tanh(xv*1.7)*0.82}
+    shaper.curve=curve;
     engGain=AC.createGain();engGain.gain.value=0;
     engOsc=AC.createOscillator();engOsc.type="sawtooth";engOsc.frequency.value=60;
     engOsc2=AC.createOscillator();engOsc2.type="square";engOsc2.frequency.value=30;
-    var g2=AC.createGain();g2.gain.value=0.55;
-    engOsc.connect(engFilter);engOsc2.connect(g2);g2.connect(engFilter);
-    engFilter.connect(engGain);engGain.connect(masterGain);
-    engOsc.start();engOsc2.start();
-    /* 風聲 */
+    engOsc3=AC.createOscillator();engOsc3.type="sawtooth";engOsc3.frequency.value=121;
+    engG1=AC.createGain();engG1.gain.value=0.62;
+    engG2=AC.createGain();engG2.gain.value=0.5;
+    engG3=AC.createGain();engG3.gain.value=0.16;
+    engOsc.connect(engG1);engG1.connect(shaper);
+    engOsc2.connect(engG2);engG2.connect(shaper);
+    engOsc3.connect(engG3);engG3.connect(shaper);
+    shaper.connect(engFilter);engFilter.connect(engGain);engGain.connect(masterGain);
+    engOsc.start();engOsc2.start();engOsc3.start();
+    /* 共用噪聲緩衝：風聲 / 排氣氣流 / 煞車尖嘯 */
     var len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0),i;
     for(i=0;i<len;i++)d[i]=Math.random()*2-1;
-    var src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+    function noiseSrc(rate){var n=AC.createBufferSource();n.buffer=buf;n.loop=true;
+      n.playbackRate.value=rate;return n}
+    var src=noiseSrc(1);
     var bp=AC.createBiquadFilter();bp.type="bandpass";bp.frequency.value=900;bp.Q.value=0.6;
     windGain=AC.createGain();windGain.gain.value=0;
     src.connect(bp);bp.connect(windGain);windGain.connect(masterGain);src.start();
+    var esrc=noiseSrc(0.72);
+    engNoiseFilter=AC.createBiquadFilter();engNoiseFilter.type="bandpass";
+    engNoiseFilter.frequency.value=620;engNoiseFilter.Q.value=0.8;
+    engNoiseGain=AC.createGain();engNoiseGain.gain.value=0;
+    esrc.connect(engNoiseFilter);engNoiseFilter.connect(engNoiseGain);
+    engNoiseGain.connect(masterGain);esrc.start();
+    var bsrc=noiseSrc(1.31);
+    brakeFilter=AC.createBiquadFilter();brakeFilter.type="bandpass";
+    brakeFilter.frequency.value=3300;brakeFilter.Q.value=7;
+    brakeGain=AC.createGain();brakeGain.gain.value=0;
+    bsrc.connect(brakeFilter);brakeFilter.connect(brakeGain);
+    brakeGain.connect(masterGain);bsrc.start();
   }catch(e){AC=null}
 }
 function beep(freq,dur,type,vol){
@@ -701,7 +733,7 @@ function thud(){
   if(!AC)return;
   var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
   o.type="sine";o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(38,t+0.28);
-  g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);
+  g.gain.setValueAtTime(0.34,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);
   o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+0.32);
 }
 function whoosh(){
@@ -712,7 +744,7 @@ function whoosh(){
   var bp=AC.createBiquadFilter();bp.type="bandpass";bp.Q.value=1.4;
   var t=AC.currentTime;
   bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(2400,t+0.3);
-  var g=AC.createGain();g.gain.value=0.32;
+  var g=AC.createGain();g.gain.value=0.2;
   src.connect(bp);bp.connect(g);g.connect(masterGain);src.start();
 }
 function sweep(f1,f2,dur,type,vol){
@@ -738,26 +770,53 @@ function sfxCoin(){beep(1568,0.08,"square",0.05);setTimeout(function(){beep(2093
 function sfxWarn(){beep(988,0.13,"square",0.13);setTimeout(function(){beep(988,0.13,"square",0.13)},165)}
 function sfxZap(){sweep(1100,140,0.38,"sawtooth",0.16);noiseBurst(0.25,3200,0.12)}
 function sfxSlip(){sweep(520,1500,0.22,"sine",0.15);setTimeout(function(){sweep(1500,620,0.3,"sine",0.14)},200)}
-function sfxSmoke(){noiseBurst(0.55,520,0.34);whoosh()}
+function sfxSmoke(){noiseBurst(0.55,520,0.24);whoosh()}
 function sfxShieldBlock(){beep(1175,0.16,"triangle",0.18);setTimeout(function(){beep(1760,0.24,"triangle",0.16)},90)}
-function sfxCrash(big){thud();noiseBurst(big?0.4:0.22,big?700:1100,big?0.4:0.26)}
+function sfxCrash(big){thud();noiseBurst(big?0.38:0.2,big?700:1100,big?0.28:0.17)}
+function sfxGraze(){noiseBurst(0.16,2600,0.09)} /* 側向擦撞的金屬刮擦 */
+function sfxBoost(nitro){ /* 氮氣/破風啟動：上揚嘯聲 */
+  sweep(nitro?340:260,nitro?1650:1180,0.46,"sawtooth",0.055);whoosh();
+}
 function updateAudio(rpm,speedPct,active){
   if(!AC)return;
   var t=AC.currentTime;
-  if(bike.electric){ /* 電動馬達嗡鳴 */
-    var ef=180+rpm*0.16;
+  var throttle=(active&&input.gas)?1:0;
+  var boosting=(nitroT>0||boostT>0)&&state==="racing";
+  if(bike.electric){ /* 電動馬達嗡鳴：正弦基音 + 泛音，隨轉速上揚 */
+    var ef=140+rpm*0.13;
+    engOsc.type="sine";engOsc2.type="triangle";engOsc3.type="sine";
     engOsc.frequency.setTargetAtTime(ef,t,0.03);
     engOsc2.frequency.setTargetAtTime(ef*2.02,t,0.03);
-    engFilter.frequency.setTargetAtTime(1400+rpm*0.35,t,0.05);
-    engGain.gain.setTargetAtTime(active?(input.gas?0.028:0.016):0,t,0.08);
-  }else{
-    var f=42+rpm/1000*38;
+    engOsc3.frequency.setTargetAtTime(ef*3.01,t,0.03);
+    engG1.gain.setTargetAtTime(0.8,t,0.06);
+    engG2.gain.setTargetAtTime(0.3,t,0.06);
+    engG3.gain.setTargetAtTime(0.1,t,0.06);
+    engFilter.frequency.setTargetAtTime(900+rpm*0.3+throttle*700,t,0.05);
+    engGain.gain.setTargetAtTime(active?(throttle?0.021:0.012)*(boosting?1.3:1):0,t,0.08);
+    if(engNoiseGain)engNoiseGain.gain.setTargetAtTime(active?0.004*speedPct:0,t,0.1);
+  }else{ /* 汽油引擎：鋸齒波基音 + 低八度 + 高泛音，油門開濾波變亮 */
+    var f=38+rpm/1000*34;
+    engOsc.type="sawtooth";engOsc2.type="square";engOsc3.type="sawtooth";
     engOsc.frequency.setTargetAtTime(f,t,0.03);
     engOsc2.frequency.setTargetAtTime(f*0.5+2,t,0.03);
-    engFilter.frequency.setTargetAtTime(320+rpm*0.55,t,0.05);
-    engGain.gain.setTargetAtTime(active?(input.gas?0.085:0.055):0,t,0.08);
+    engOsc3.frequency.setTargetAtTime(f*2.01+3,t,0.03);
+    engG1.gain.setTargetAtTime(0.62,t,0.06);
+    engG2.gain.setTargetAtTime(0.5,t,0.06);
+    engG3.gain.setTargetAtTime(throttle?0.2:0.1,t,0.06);
+    engFilter.frequency.setTargetAtTime(260+rpm*0.5+throttle*650,t,0.05);
+    engGain.gain.setTargetAtTime(active?(throttle?0.07:0.042)*(boosting?1.15:1):0,t,0.08);
+    if(engNoiseGain){
+      engNoiseFilter.frequency.setTargetAtTime(480+rpm*0.13,t,0.06);
+      engNoiseGain.gain.setTargetAtTime(active?(throttle?0.013:0.005)+0.008*speedPct:0,t,0.1);
+    }
   }
-  windGain.gain.setTargetAtTime(active?speedPct*speedPct*0.14:0,t,0.1);
+  windGain.gain.setTargetAtTime(active?speedPct*speedPct*0.09:0,t,0.1);
+  /* 煞車尖嘯：高速重煞才出聲，音量保守 */
+  if(brakeGain){
+    var braking=active&&input.brake&&state==="racing"&&speedPct>0.24;
+    brakeFilter.frequency.setTargetAtTime(2550+speedPct*1500,t,0.05);
+    brakeGain.gain.setTargetAtTime(braking?Math.min(0.018,(speedPct-0.24)*0.03):0,t,0.06);
+  }
 }
 
 /* ================= 渲染 ================= */
@@ -1383,9 +1442,76 @@ var gl3d={ready:false,failed:false,renderer:null,scene:null,camera:null,sun:null
   sky:null,skyMat:null,sunSprite:null,stars:null,cloudSea:null,
   world:null,worldRoadId:null,center:null,clouds:[],mist:[],sea:null,
   player:null,playerLean:null,playerRider:null,playerWheels:[],playerTail:null,playerFlame:null,
+  trailL:null,trailR:null,trailPts:[],trailI:0,trailCol:[1,0.42,0.08],
   rivalVis:[],sunDir:null,fov:64,menuBlend:1,camDist:2.6,camH:3.4,lookH:0.7,seaY:0};
 var gogoro3D={ready:false,failed:false,snapshot:null,wrapper:null};
-var matCache={};
+var matCache={},paintMatCache={},envTex=null,gogoroMats=[];
+/* 環境反射貼圖：依賽道天空/夕陽/地面程序生成等距柱狀圖，
+   給車漆材質 envMap 用，金黑車身與對手車身會映出天空與陽光。 */
+function makeEnvTexture(th,t3){
+  var cv=document.createElement("canvas");cv.width=512;cv.height=256;
+  var c=cv.getContext("2d");
+  var g=c.createLinearGradient(0,0,0,256);
+  g.addColorStop(0,th.skyTop);g.addColorStop(0.36,th.skyMid);
+  g.addColorStop(0.5,th.skyBot);g.addColorStop(0.56,th.groundD);
+  g.addColorStop(1,"#23271f");
+  c.fillStyle=g;c.fillRect(0,0,512,256);
+  /* 地平線亮帶 */
+  var hg=c.createLinearGradient(0,112,0,146);
+  hg.addColorStop(0,"rgba(255,255,255,0)");
+  hg.addColorStop(0.5,"rgba(255,244,220,.55)");
+  hg.addColorStop(1,"rgba(255,255,255,0)");
+  c.fillStyle=hg;c.fillRect(0,112,512,34);
+  /* 遠山暗影，讓反射有明暗變化而不是一片平色 */
+  c.fillStyle="rgba(24,36,28,.5)";
+  for(var i=0;i<9;i++){
+    var mx=i*62+((i*37)%23),mw=86+((i*53)%70),mh=20+((i*29)%26);
+    c.beginPath();c.ellipse(mx,140,mw,mh,0,Math.PI,0);c.fill();
+  }
+  /* 太陽亮斑（方位角依賽道日照方向） */
+  var sd=t3.sunDir;
+  var az=Math.atan2(sd[0],-sd[2]);
+  var sx=((az/(Math.PI*2))+0.5)*512;
+  var sy=(0.5-Math.asin(Math.max(-1,Math.min(1,sd[1])))/Math.PI)*256;
+  [-512,0,512].forEach(function(off){
+    var sg=c.createRadialGradient(sx+off,sy,2,sx+off,sy,105);
+    sg.addColorStop(0,"rgba(255,255,255,.98)");
+    sg.addColorStop(0.16,t3.sun);
+    sg.addColorStop(0.45,"rgba(255,214,160,.34)");
+    sg.addColorStop(1,"rgba(255,214,160,0)");
+    c.fillStyle=sg;c.fillRect(sx+off-110,sy-110,220,220);
+  });
+  var tx=new THREE.CanvasTexture(cv);
+  tx.mapping=THREE.EquirectangularReflectionMapping;
+  tx.encoding=THREE.sRGBEncoding;
+  return tx;
+}
+function applyEnvMap(){
+  var k,m;
+  for(k in paintMatCache){m=paintMatCache[k];m.envMap=envTex;m.needsUpdate=true}
+  for(var i=0;i<gogoroMats.length;i++){
+    m=gogoroMats[i];m.envMap=envTex;
+    if("reflectivity" in m)m.reflectivity=0.55;
+    if("envMapIntensity" in m)m.envMapIntensity=0.9;
+    m.needsUpdate=true;
+  }
+}
+function updateEnvMap(th,t3){
+  var old=envTex;
+  envTex=makeEnvTexture(th,t3);
+  applyEnvMap();
+  if(old)old.dispose();
+}
+/* 車漆專用材質：低粗糙度 + 金屬感 + 環境反射（與一般 stdMat 分開快取） */
+function paintMat(color,rough,metal,intensity){
+  var key=color+"|"+rough+"|"+metal+"|"+(intensity||1);
+  if(!paintMatCache[key]){
+    var m=new THREE.MeshStandardMaterial({color:linColor(color),roughness:rough,
+      metalness:metal,envMap:envTex,envMapIntensity:intensity||1});
+    m.userData.cached=true;paintMatCache[key]=m;
+  }
+  return paintMatCache[key];
+}
 function linColor(hex){var c=new THREE.Color(hex);if(c.convertSRGBToLinear)c.convertSRGBToLinear();return c}
 function stdMat(color,rough,metal,flat){
   var key=color+"|"+rough+"|"+(metal||0)+"|"+(flat?1:0);
@@ -1434,9 +1560,9 @@ function makeWheel(parent,x,y,z,r,width){
   var g=new THREE.Group();g.position.set(x,y,z);parent.add(g);
   var tire=new THREE.Mesh(new THREE.CylinderGeometry(r,r,width,22),stdMat("#15181c",0.92,0));
   tire.rotation.z=Math.PI/2;tire.castShadow=true;g.add(tire);
-  var disc=new THREE.Mesh(new THREE.CylinderGeometry(r*0.58,r*0.58,width+0.012,18),stdMat("#454e57",0.42,0.55));
+  var disc=new THREE.Mesh(new THREE.CylinderGeometry(r*0.58,r*0.58,width+0.012,18),paintMat("#454e57",0.34,0.72,0.85));
   disc.rotation.z=Math.PI/2;g.add(disc);
-  var hub=new THREE.Mesh(new THREE.CylinderGeometry(r*0.2,r*0.2,width+0.03,12),stdMat("#9aa4ac",0.3,0.6));
+  var hub=new THREE.Mesh(new THREE.CylinderGeometry(r*0.2,r*0.2,width+0.03,12),paintMat("#9aa4ac",0.22,0.85,1.0));
   hub.rotation.z=Math.PI/2;g.add(hub);
   return g;
 }
@@ -1444,8 +1570,8 @@ function makeWheel(parent,x,y,z,r,width){
 /* ---------- 騎士（程式建模） ---------- */
 function buildRider(opt,scooter){
   var jacket=stdMat(opt.jacket,0.82,0),pants=stdMat("#232a33",0.88,0),
-      helmetM=stdMat(opt.helmet,0.28,0.12),accent=stdMat(opt.color,0.4,0.1),
-      black=stdMat("#14171b",0.85,0),visorM=stdMat("#10161d",0.16,0.35);
+      helmetM=paintMat(opt.helmet,0.2,0.32,1.05),accent=paintMat(opt.color,0.27,0.38,0.95),
+      black=stdMat("#14171b",0.85,0),visorM=paintMat("#10161d",0.1,0.6,1.3);
   var P=scooter?
     {hip:[0,0.88,0.24],sho:[0,1.30,0.08],head:[0,1.50,0.03],
      elb:[0.34,1.09,-0.10],hand:[0.26,1.03,-0.42],
@@ -1492,9 +1618,9 @@ function plateTexture(text){
   var tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;return tx;
 }
 function buildBikeVisual(opt){
-  var paint=stdMat(opt.color,0.3,0.18),paintD=stdMat(opt.colorD,0.42,0.12),
-      dark=stdMat("#1c2026",0.8,0.1),metal=stdMat("#8b959e",0.32,0.55),
-      chrome=stdMat("#d4dde3",0.2,0.6),engineM=stdMat("#333a42",0.5,0.5);
+  var paint=paintMat(opt.color,0.23,0.42,1.18),paintD=paintMat(opt.colorD,0.33,0.36,0.88),
+      dark=stdMat("#1c2026",0.8,0.1),metal=paintMat("#8b959e",0.3,0.75,0.92),
+      chrome=paintMat("#d4dde3",0.13,0.92,1.3),engineM=paintMat("#333a42",0.44,0.6,0.62);
   var g=new THREE.Group(),wheels=[],tailMat,flame=null;
   tailMat=new THREE.MeshStandardMaterial({color:linColor("#c22727"),emissive:linColor("#ff2a2a"),
     emissiveIntensity:0.9,roughness:0.4});
@@ -1519,6 +1645,11 @@ function buildBikeVisual(opt){
     });
     addSph(g,0.075,headMat,0,0.86,-0.66,1.25,0.8,0.6);                 /* 大燈 */
     addBox(g,0.17,0.055,0.03,tailMat,0,0.72,0.74,0.3,0,0);             /* 尾燈 */
+    flame=new THREE.Mesh(new THREE.ConeGeometry(0.065,0.55,10),
+      new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:0.85,
+        blending:THREE.AdditiveBlending,depthWrite:false}));
+    flame.position.set(0.14,0.34,0.92);flame.rotation.x=Math.PI/2;
+    flame.visible=false;g.add(flame);
   }else{
     wheels.push(makeWheel(g,0,0.31,-0.72,0.31,0.1));
     wheels.push(makeWheel(g,0,0.31,0.68,0.31,0.135));
@@ -1538,7 +1669,8 @@ function buildBikeVisual(opt){
     addSph(g,0.5,paintD,0,0.52,-0.68,0.36,0.4,0.55,0.45);
     var screen=new THREE.Mesh(new THREE.BoxGeometry(0.31,0.36,0.015),
       new THREE.MeshStandardMaterial({color:linColor("#a8c8d8"),transparent:true,opacity:0.42,
-        roughness:0.12,metalness:0.1,side:THREE.DoubleSide}));
+        roughness:0.1,metalness:0.35,envMap:envTex,envMapIntensity:1.25,
+        side:THREE.DoubleSide}));
     screen.position.set(0,0.95,-0.54);screen.rotation.x=-0.58;g.add(screen);
     addBox(g,0.23,0.075,0.035,headMat,0,0.67,-0.83,0.35,0,0);          /* 大燈 */
     addBox(g,0.17,0.035,0.45,paint,0,0.64,-0.72,0.14,0,0);             /* 前土除 */
@@ -1571,6 +1703,78 @@ function buildBikeVisual(opt){
   return {group:g,wheels:wheels,tailMat:tailMat,flame:flame,rider:rider};
 }
 function black0(){return stdMat("#14171b",0.85,0)}
+
+/* ---------- 氮氣 / 破風光軌 ----------
+   車尾左右兩條發光緞帶：記錄車尾世界座標歷史，逐段變細變淡。
+   加色混合 + 頂點色衰減，結束後平滑淡出，不擋視線。 */
+var TRAIL_N=44;
+function makeTrailMesh(){
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(TRAIL_N*2*3),3));
+  geo.setAttribute("color",new THREE.BufferAttribute(new Float32Array(TRAIL_N*2*3),3));
+  var idx=[],i;
+  for(i=0;i<TRAIL_N-1;i++){
+    var a=i*2;
+    idx.push(a,a+1,a+2,a+1,a+3,a+2);
+  }
+  geo.setIndex(idx);
+  var mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,
+    transparent:true,opacity:0.92,blending:THREE.AdditiveBlending,
+    depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=5;
+  return mesh;
+}
+function updateTrail(dt){
+  if(!gl3d.trailL||state==="paused")return;
+  var boosting=state==="racing"&&(nitroT>0||boostT>0);
+  var target=boosting?1:0;
+  gl3d.trailI+=(target-gl3d.trailI)*Math.min(1,dt*(boosting?11:3.4));
+  if(gl3d.trailI<0.02&&!boosting){
+    gl3d.trailL.visible=false;gl3d.trailR.visible=false;
+    gl3d.trailPts.length=0;return;
+  }
+  /* 顏色：氮氣橘、破風青，兩者都有以氮氣為主，平滑過渡 */
+  var base=nitroT>0?[1,0.42,0.08]:[0.22,0.72,1];
+  for(var ci=0;ci<3;ci++)
+    gl3d.trailCol[ci]+=(base[ci]-gl3d.trailCol[ci])*Math.min(1,dt*7);
+  var fx=Math.sin(_pp.h),fz=-Math.cos(_pp.h);       /* 前進方向 */
+  var rx=Math.cos(_pp.h),rz=Math.sin(_pp.h);        /* 右側方向 */
+  var cx=_pp.x-fx*0.95+rx*lean*0.3,cz=_pp.z-fz*0.95+rz*lean*0.3,cy=_pp.y+0.5;
+  var pts=gl3d.trailPts;
+  if(!pts.length){
+    pts.push({x:cx,y:cy,z:cz,rx:rx,rz:rz});
+  }else{
+    var dx=cx-pts[0].x,dz=cz-pts[0].z,dist=Math.sqrt(dx*dx+dz*dz);
+    if(dist>28){ /* 傳送/重置：清掉舊軌跡，避免拉出一條長線 */
+      pts.length=0;pts.push({x:cx,y:cy,z:cz,rx:rx,rz:rz});
+    }else if(dist>0.34){
+      pts.unshift({x:cx,y:cy,z:cz,rx:rx,rz:rz});
+      if(pts.length>TRAIL_N)pts.length=TRAIL_N;
+    }else{
+      pts[0].x=cx;pts[0].y=cy;pts[0].z=cz;pts[0].rx=rx;pts[0].rz=rz;
+    }
+  }
+  [-1,1].forEach(function(side){
+    var mesh=side<0?gl3d.trailL:gl3d.trailR;
+    var pos=mesh.geometry.attributes.position.array;
+    var col=mesh.geometry.attributes.color.array;
+    for(var i=0;i<TRAIL_N;i++){
+      var pt=pts[Math.min(i,pts.length-1)];
+      var fade=i<pts.length?Math.pow(1-i/(TRAIL_N-1),1.65)*gl3d.trailI:0;
+      var wdt=0.088*(1-i/TRAIL_N*0.78)+0.012;
+      var ox=pt.x+pt.rx*side*0.17,oz=pt.z+pt.rz*side*0.17;
+      var o=i*6;
+      pos[o]=ox-pt.rx*wdt;pos[o+1]=pt.y;pos[o+2]=oz-pt.rz*wdt;
+      pos[o+3]=ox+pt.rx*wdt;pos[o+4]=pt.y;pos[o+5]=oz+pt.rz*wdt;
+      var b=fade*0.95;
+      col[o]=gl3d.trailCol[0]*b;col[o+1]=gl3d.trailCol[1]*b;col[o+2]=gl3d.trailCol[2]*b;
+      col[o+3]=col[o];col[o+4]=col[o+1];col[o+5]=col[o+2];
+    }
+    mesh.geometry.attributes.position.needsUpdate=true;
+    mesh.geometry.attributes.color.needsUpdate=true;
+    mesh.visible=true;
+  });
+}
 
 /* ---------- 中心線 ---------- */
 function buildCenterline(){
@@ -1627,21 +1831,71 @@ function canvasTex(w,h,draw){
   tx.anisotropy=8;return tx;
 }
 function roadTexture(th){
-  return canvasTex(256,256,function(c,w,h){
+  return canvasTex(512,512,function(c,w,h){
     c.fillStyle=th.roadL;c.fillRect(0,0,w,h);
     var i,x,y;
-    for(i=0;i<2600;i++){
-      x=Math.random()*w;y=Math.random()*h;
-      c.fillStyle=Math.random()<0.5?"rgba(255,255,255,.06)":"rgba(0,0,0,.13)";
-      c.fillRect(x,y,1.6,1.6);
+    /* 大面積修補色塊 */
+    for(i=0;i<30;i++){
+      c.fillStyle=Math.random()<0.5?"rgba(0,0,0,.055)":"rgba(255,255,255,.04)";
+      c.beginPath();
+      c.ellipse(Math.random()*w,Math.random()*h,26+Math.random()*80,14+Math.random()*44,
+        Math.random()*0.6-0.3,0,7);
+      c.fill();
     }
-    c.fillStyle="rgba(0,0,0,.07)";                       /* 車輪磨痕 */
-    [0.22,0.38,0.62,0.78].forEach(function(u){c.fillRect(w*u-7,0,14,h)});
+    /* 柏油骨材顆粒 */
+    for(i=0;i<8000;i++){
+      x=Math.random()*w;y=Math.random()*h;
+      var r=Math.random();
+      c.fillStyle=r<0.42?"rgba(255,255,255,.05)":(r<0.85?"rgba(0,0,0,.09)":"rgba(210,200,180,.07)");
+      var sz=1+Math.random()*1.7;
+      c.fillRect(x,y,sz,sz);
+    }
+    /* 細裂縫 */
+    c.strokeStyle="rgba(0,0,0,.2)";c.lineWidth=1.1;
+    for(i=0;i<8;i++){
+      x=Math.random()*w;y=Math.random()*h;
+      c.beginPath();c.moveTo(x,y);
+      for(var j=0;j<5;j++){x+=(Math.random()-0.5)*44;y+=Math.random()*30;c.lineTo(x,y)}
+      c.stroke();
+    }
+    c.fillStyle="rgba(0,0,0,.08)";                       /* 車輪磨痕 */
+    [0.22,0.38,0.62,0.78].forEach(function(u){c.fillRect(w*u-13,0,26,h)});
     c.fillStyle="rgba(245,245,240,.92)";                 /* 路緣白線 */
-    c.fillRect(w*0.028,0,5,h);c.fillRect(w*0.972-5,0,5,h);
+    c.fillRect(w*0.028,0,9,h);c.fillRect(w*0.972-9,0,9,h);
     c.fillStyle="#f2c230";                               /* 雙黃線 */
-    c.fillRect(w*0.478,0,4.5,h);c.fillRect(w*0.522-4.5,0,4.5,h);
+    c.fillRect(w*0.478,0,8,h);c.fillRect(w*0.522-8,0,8,h);
   });
+}
+/* 柏油凹凸圖（灰階高度）：骨材顆粒 + 石粒，給路面 bumpMap 用 */
+function roadBumpTexture(){
+  var cv=document.createElement("canvas");cv.width=cv.height=512;
+  var c=cv.getContext("2d"),i,x,y;
+  c.fillStyle="#808080";c.fillRect(0,0,512,512);
+  for(i=0;i<12000;i++){
+    var v=98+Math.floor(Math.random()*62);
+    c.fillStyle="rgb("+v+","+v+","+v+")";
+    var sz=1+Math.random()*2.2;
+    c.fillRect(Math.random()*512,Math.random()*512,sz,sz);
+  }
+  /* 較大的石粒：亮面 + 暗影邊，近看有立體顆粒感 */
+  for(i=0;i<700;i++){
+    x=Math.random()*512;y=Math.random()*512;
+    var r=1.4+Math.random()*2.6,lv=138+Math.floor(Math.random()*40);
+    c.fillStyle="rgba(70,70,70,.55)";
+    c.beginPath();c.arc(x+r*0.35,y+r*0.4,r,0,7);c.fill();
+    c.fillStyle="rgb("+lv+","+lv+","+lv+")";
+    c.beginPath();c.arc(x,y,r*0.82,0,7);c.fill();
+  }
+  c.strokeStyle="rgba(64,64,64,.5)";c.lineWidth=1.2;
+  for(i=0;i<8;i++){
+    x=Math.random()*512;y=Math.random()*512;
+    c.beginPath();c.moveTo(x,y);
+    for(var j=0;j<5;j++){x+=(Math.random()-0.5)*46;y+=Math.random()*32;c.lineTo(x,y)}
+    c.stroke();
+  }
+  var tx=new THREE.CanvasTexture(cv);
+  tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;
+  return tx;
 }
 function signTexture(){
   return canvasTex(320,200,function(c,w,h){
@@ -1756,6 +2010,7 @@ function disposeGroup(g,keep){
       mats.forEach(function(m){
         if(m.userData&&m.userData.cached)return;
         if(m.map&&m.map!==keep)m.map.dispose();
+        if(m.bumpMap)m.bumpMap.dispose();
         m.dispose();
       });
     }
@@ -1819,6 +2074,7 @@ function buildWorld3D(){
   u.botColor.value=new THREE.Color(th.skyBot);
   u.sunColor.value=new THREE.Color(t3.sun);
   u.sunDir.value.copy(gl3d.sunDir);
+  updateEnvMap(th,t3); /* 車漆反射跟著這條賽道的天空與夕陽走 */
   gl3d.sunSprite.material.color=new THREE.Color(t3.sun);
   gl3d.sunSprite.material.opacity=(kind==="sunset"||kind==="jiufen")?0.95:0.7;
   var ss=(kind==="sunset"||kind==="jiufen")?330:190;
@@ -1829,7 +2085,8 @@ function buildWorld3D(){
   /* 路面 */
   var roadTex=roadTexture(th);
   roadTex.wrapT=THREE.RepeatWrapping;
-  var roadMat=ownMat(new THREE.MeshStandardMaterial({map:roadTex,roughness:0.94,metalness:0}));
+  var roadMat=ownMat(new THREE.MeshStandardMaterial({map:roadTex,
+    bumpMap:roadBumpTexture(),bumpScale:0.42,roughness:0.93,metalness:0}));
   addRibbon(world,0,c.n,[-HALF_W,HALF_W],[0.02,0.02],1,null,roadMat,0.5,true);
   /* 紅白路肩石 */
   var rumL=rgbOf(th.rumbleL),rumD=rgbOf(th.rumbleD);
@@ -2696,10 +2953,17 @@ async function loadGogoro(){
         var mats=Array.isArray(o.material)?o.material:[o.material];
         mats.forEach(function(m){
           if(m.map){
-            m.color.set(0xffffff);
-            if(m.specular)m.specular.set(0x2a2a2a);
+            m.color.set(0xffffff); /* 不洗掉原貼圖的金黑配色 */
+            if(m.specular)m.specular.set(0x777777);
             texMap=m.map;
           }
+          /* 反光車漆：加上環境反射（天空/夕陽），反射強度保守 */
+          if(gogoroMats.indexOf(m)<0)gogoroMats.push(m);
+          m.envMap=envTex;
+          if("reflectivity" in m)m.reflectivity=0.55;
+          if("envMapIntensity" in m)m.envMapIntensity=0.9;
+          if("shininess" in m)m.shininess=Math.max(m.shininess||0,72);
+          m.needsUpdate=true;
         });
       }
     });
@@ -2859,6 +3123,8 @@ function init3D(){
     gl3d.playerLean=new THREE.Group();
     gl3d.player.add(gl3d.playerLean);
     gl3d.scene.add(gl3d.player);
+    gl3d.trailL=makeTrailMesh();gl3d.trailR=makeTrailMesh();
+    gl3d.scene.add(gl3d.trailL);gl3d.scene.add(gl3d.trailR);
     gl3d.ready=true;
     rebuildPlayerVisual();
   }catch(e){gl3d.failed=true;gl3d.ready=false}
@@ -2928,6 +3194,7 @@ function render3D(dt){
     gl3d.playerFlame.visible=boostT>0||nitroT>0;
     if(boostT>0||nitroT>0)gl3d.playerFlame.scale.set(nitroT>0?1.5:1,(0.85+Math.random()*0.8)*(nitroT>0?1.7:1),1);
   }
+  updateTrail(dt);
   /* 對手 */
   ensureRivalVisuals();
   for(var i=0;i<gl3d.rivalVis.length;i++){
@@ -3114,7 +3381,7 @@ function applyPlayerItem(type){
   addFloatText(def.icon+" "+def.name+"！",def.color);
   if(typeof burstPlayer==="function")burstPlayer(def.color,24);
   if(type==="nitro"){
-    nitroT=3.2;speed=Math.min(speed+430,bike.maxSpeed*1.22);whoosh();
+    nitroT=3.2;speed=Math.min(speed+430,bike.maxSpeed*1.22);sfxBoost(true);
     showCoach("⚡ 氮氣加速！極速衝刺 3 秒","item",1);
   }else if(type==="shield"){
     if(shieldOn){score+=200;showCoach("🛡 已有護盾，轉成分數 +200","item",1)}
@@ -3125,7 +3392,7 @@ function applyPlayerItem(type){
   }else if(type==="magnet"){
     magnetT=8;showCoach("🧲 磁吸開啟！附近金幣自動飛過來","item",1);
   }else if(type==="draft"){
-    boostT=Math.max(boostT,4.2);boostDur=4.2;drafts++;score+=150;whoosh();
+    boostT=Math.max(boostT,4.2);boostDur=4.2;drafts++;score+=150;sfxBoost(false);
     showCoach("💨 破風衝刺延長！一口氣衝出去","item",1);
   }else if(type==="slow"){
     slowT=5;showCoach("⏳ 對手減速！對手變慢 5 秒，你的速度不變，趁機超車","item",1);
@@ -3555,7 +3822,7 @@ function update(dt){
     updateRivals(dt);
     skyOff+=playerSeg.curve*(speed/bike.maxSpeed)*dt*0.5;
     hillOff+=playerSeg.curve*(speed/bike.maxSpeed)*dt;
-    updateAudio(1400,speed/bike.maxSpeed,speed>60);
+    updateAudio(1400,speed/bike.maxSpeed,speed>180);
     if(finishT>1.15&&$("screenFinish").classList.contains("hide"))showSettlement();
     updateHUD();
     return;
@@ -3599,7 +3866,7 @@ function update(dt){
         showCoach("🛡 護盾擋下了護欄擦撞！","shieldblock",2);
       }else{
         durability-=6;speed*=0.7;shake=15;
-        score=Math.max(0,score-150);thud();
+        score=Math.max(0,score-150);sfxCrash(false);
         showCoach("擦到護欄了！穩住龍頭","guard",4);
       }
     }
@@ -3633,10 +3900,10 @@ function update(dt){
         speed*=0.96;
         playerX+=(playerX>=r.offset?1:-1)*0.2;
         r.offset=clamp(r.offset+(r.offset>=playerX?0.14:-0.14),-0.8,0.8);
-        showCoach("擦到 "+r.name+"，穩住就好","graze",3);
+        sfxGraze();showCoach("擦到 "+r.name+"，穩住就好","graze",3);
       }else if(r.shieldT>0){ /* 對手有護盾：撞不動，他護盾消失、你被彈開 */
         collideCd=1.1;r.shieldT=0;collisions++;shake=11;
-        speed*=0.88;thud();
+        speed*=0.88;sfxCrash(false);
         playerX+=(playerX>=r.offset?1:-1)*0.3;
         showCoach(r.name+" 有 🛡 護盾，撞不動他！繞過去","rivalshield",3);
       }else if(consumeShield()){
@@ -3647,7 +3914,7 @@ function update(dt){
       }else{ /* 正面追撞才扣耐久（也比以前輕） */
         collideCd=1.2;durability-=5;collisions++;shake=13;
         speed=Math.min(speed,r.speed*0.86);
-        score=Math.max(0,score-120);thud();
+        score=Math.max(0,score-120);sfxCrash(true);
         playerX+=(playerX>=r.offset?1:-1)*0.18;
         showCoach("撞到 "+r.name+" 了！保持距離","hit",4);
       }
@@ -3656,7 +3923,7 @@ function update(dt){
       drafting=true;
       draftCharge+=dt/1.15;
       if(draftCharge>=1){
-        draftCharge=0;boostT=2.3;boostDur=2.3;drafts++;score+=300;whoosh();
+        draftCharge=0;boostT=2.3;boostDur=2.3;drafts++;score+=300;sfxBoost(false);
         showCoach("破風衝刺！衝出去！","boost",3);
       }
     }
@@ -3882,7 +4149,7 @@ $("quitBtn").addEventListener("click",function(){goMenu("menuRoad")});
 $("muteBtn").addEventListener("click",function(){
   muted=!muted;
   $("muteBtn").textContent=muted?"🔇":"🔊";
-  if(masterGain)masterGain.gain.value=muted?0:0.9;
+  if(masterGain)masterGain.gain.value=muted?0:MASTER_VOL;
 });
 document.addEventListener("visibilitychange",function(){
   if(document.hidden)pauseGame();
